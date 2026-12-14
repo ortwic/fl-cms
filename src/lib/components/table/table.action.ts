@@ -31,7 +31,7 @@ import * as luxon from 'luxon';
 import type { ColumnDefinition } from './tabulator/types';
 import { default as ResponsiveLayoutModule, type CollapsedCellData } from './tabulator/modules/ResponsiveLayout';
 import { Observable } from 'rxjs';
-import { orientation, type Orientation } from './stores/media.store';
+import { orientation, type Orientation } from '../../stores/media.store';
 import responsiveCollapse from './tabulator/modules/formatters/responsiveCollapse';
 
 window['luxon'] = luxon;

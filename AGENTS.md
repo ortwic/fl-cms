@@ -8,8 +8,6 @@ The migration to Svelte 5 is complete in the code. Keep only what further work n
 - Deliver changes as a patch. Do not push or deploy without asking.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
-- Do not touch `apps/random-spa`. `apps/song-repo` is no longer needed.
-- `packages/svelte-tabulator` should be moved into fl-cms at some point in the future. But that is part of a bigger discussion whether to keep the mono-repo web-apps.
 
 ## Conventions
 
@@ -34,8 +32,6 @@ The migration to Svelte 5 is complete in the code. Keep only what further work n
 ## Checks
 
     pnpm install          # also after applying a patch that touches a package.json
-    pnpm -F @web-apps/svelte-tabulator package
-    cd apps/fl-cms
     pnpm test:once        # needs the Firestore emulator
     pnpm vite build
     pnpm check

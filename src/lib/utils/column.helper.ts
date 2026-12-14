@@ -1,13 +1,13 @@
 import { marked } from "marked";
-import { autoFilter, label, timestamp } from "@web-apps/svelte-tabulator";
-import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "@web-apps/svelte-tabulator";
-import type { Collection } from "../models/schema.type";
+import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
 import type { AnyProperty, BlockSetProperty, MapProperty } from "../packages/firecms_core/types/properties.simple";
+import { timestamp } from "../components/table/templates/index";
 import type { ColumnOptions } from "../models/column.type";
-import { arrayToSectionMap, isFileType, isUrlProperty, isMarkdown, sortByOrder } from "./content.helper";
-import { currentStorage$ } from "../stores/storage/storage.service";
-import { getCurrentValue } from "./rx.helper";
 import type { SectionType } from "../models/content.type";
+import type { Collection } from "../models/schema.type";
+import { currentStorage$ } from "../stores/storage/storage.service";
+import { arrayToSectionMap, isFileType, isUrlProperty, isMarkdown, sortByOrder } from "./content.helper";
+import { getCurrentValue } from "./rx.helper";
 import { isRelativeUrl } from "./string.helper";
 import { arrayInputEditor } from "./tabulator/input.editor";
 

@@ -4,8 +4,9 @@
     import { onDestroy, untrack, type Snippet } from 'svelte';
     import { push } from '@keenmate/svelte-spa-router';
     import { combineLatest, firstValueFrom, map, Observable, of, shareReplay, switchMap } from 'rxjs';
-    import { createTable, appendColumnSelectorMenu } from '@web-apps/svelte-tabulator';
-    import type { CellComponent, ColumnComponent, Options, TableView } from '@web-apps/svelte-tabulator';
+    import { createTable } from '../table/table.action';
+    import { appendColumnSelectorMenu } from '../table/templates';    
+    import type { CellComponent, ColumnComponent, Options, TableView } from 'tabulator-tables';
     import { createDefault } from '../../utils/content.helper';
     import type { Entity, Collection } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';

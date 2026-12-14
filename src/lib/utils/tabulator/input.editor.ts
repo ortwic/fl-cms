@@ -1,5 +1,5 @@
 
-import type { Editor } from "@web-apps/svelte-tabulator";
+import type { Editor } from "tabulator-tables";
 
 export const arrayInputEditor: Editor = (cell, onRendered, success, cancel) => {
     const initialValue = (cell.getValue() as string[] | undefined) ?? [];

@@ -1,7 +1,7 @@
 <script lang="ts" generics="T">
-    import { codemirror } from '../../directives/schemaEditor';
     import type { Extension } from '@codemirror/state';
-    import { colorScheme } from '@web-apps/svelte-tabulator';
+    import { codemirror } from '../../directives/schemaEditor';
+    import { colorScheme } from '../../stores/media.store';
 
     const anyJsonSchema = {
         $schema: 'https://json-schema.org/draft/2020-12/schema',

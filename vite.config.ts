@@ -11,7 +11,7 @@ export default defineConfig({
                     utils: ['rxjs', 'rxfire', 'luxon', 'nanoid', 'object-hash', 'json5'],
                     firebase: ['firebase/app', 'firebase/auth', 'firebase/analytics'],
                     firestore: ['firebase/firestore'],
-                    tabulator: ['@web-apps/svelte-tabulator'],
+                    tabulator: ['tabulator-tables'],
                     codemirror: [
                         'codemirror',
                         '@codemirror/view',

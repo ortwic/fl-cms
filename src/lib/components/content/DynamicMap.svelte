@@ -2,7 +2,8 @@
     import { untrack } from 'svelte';
     import { of } from "rxjs";
     import yaml from 'js-yaml';
-    import { createTable, Tabulator, type CellComponent, type ColumnDefinition, type TableView } from "@web-apps/svelte-tabulator";
+    import { createTable, type TableView } from '../table/table.action';
+    import { Tabulator, type CellComponent, type ColumnDefinition } from "tabulator-tables";
     import type { CMSType } from '../../packages/firecms_core/types/properties.simple';
     import { currentClientUser$ } from "../../stores/app.store";
     import { arrayToNestedRecord, arrayToRecord, objectToIterableArray } from "../../utils/content.helper";
