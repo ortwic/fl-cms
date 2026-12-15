@@ -76,7 +76,6 @@ Fix only when requested. A: critical or blocking. B: usually has a workaround. C
 - `Modal`: the close button fires `onclose` twice.
 - Snackbar: an expiring timer removes the oldest message, not its own.
 - `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
-- `README.md` still says Svelte 4; `ROADMAP.md` lists the Svelte 5 migration as open.
 
 ## Missing tests
 

@@ -1,7 +1,7 @@
 import { marked } from "marked";
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
 import type { AnyProperty, BlockSetProperty, MapProperty } from "../packages/firecms_core/types/properties.simple";
-import { timestamp } from "../components/table/templates/index";
+import { autoFilter, label, timestamp } from "../components/table/templates/index";
 import type { ColumnOptions } from "../models/column.type";
 import type { SectionType } from "../models/content.type";
 import type { Collection } from "../models/schema.type";

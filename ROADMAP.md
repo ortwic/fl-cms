@@ -17,7 +17,7 @@
   - [x] Other UI-Components for better UX
 - [x] Manage storage contents
 - [x] Emulator support for testing
-- [ ] Svelte 5 Migration
+- [x] Svelte 5 Migration
 - [ ] Bugfixing and refactorings
 - [ ] Maybe SvelteKit...
 

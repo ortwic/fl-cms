@@ -78,6 +78,7 @@ interface TableViewParams {
 export interface TableView extends TableViewParams {
     id?: string;
     table: Tabulator;
+    columns?: ColumnDefinition[];
     groups: string[];
     toggleGroup(field: string): void;
     useResponsiveLayout: boolean;
@@ -187,6 +188,7 @@ export function createTable<T extends {}>(node: HTMLElement, params: TableParams
             addAction: params.addAction,
             exportAction: params.exportAction,
             table,
+            columns: params.columns,
             useResponsiveLayout,
             groups: Object.keys(rowGroups),
             toggleGroup: (field: string) => toggleGroup(table, field),

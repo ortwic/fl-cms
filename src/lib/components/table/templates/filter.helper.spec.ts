@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { rangeFilter } from './filter.helper';
 
-const minMaxFilterFunction = rangeFilter().headerFilterFunc as (headerValue, rowValue) => boolean;
+const minMaxFilterFunction = rangeFilter().headerFilterFunc as (headerValue: string, rowValue: string | number) => boolean;
 
 describe('test minMaxFilterFunction', () => {
 

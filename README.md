@@ -3,7 +3,7 @@
 # 🔥 Fl-CMS (aka Firelighter CMS) 🔥
 
 A minimal and lean browser-based headless CMS for [Firebase](https://firebase.google.com/) simular to [FireCMS](https://app.firecms.co) Firestore --- built
-with Svelte 4 and delivered as a PWA.
+with Svelte 5 and delivered as a PWA.
 
 **Live Demo:** 
 - Prod: [fl-cms.web.app](https://fl-cms.web.app)
@@ -46,7 +46,7 @@ First of all the UI is much simpler. You can create subcollections just like
 -   🏝️ **Integrated [storage management](./docs/images/fl-cms_media.png) for your images**
 -   📁 **Metadata stored directly in your Firestore** (`__schema`)
 -   📱 **PWA support** --- can be installed on desktop/mobile
--   🛠️ **Built with Svelte 4 (SPA)**
+-   🛠️ **Built with Svelte 5 (SPA)**
 
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -61,10 +61,10 @@ First of all the UI is much simpler. You can create subcollections just like
 ## Quick Start
 
 ``` bash
-git clone https://github.com/ortwic/web-apps.git
-cd web-apps/apps/fl-cms
-npm install
-npm run dev
+git clone https://github.com/ortwic/fl-cms.git
+cd fl-cms
+pnpm install
+pnpm dev
 ```
 
 Then open the app in your browser:

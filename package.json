@@ -7,10 +7,10 @@
   "license": "BSD 3-Clause",
   "type": "module",
   "packageManager": "pnpm@9.1.4",
-  "homepage": "https://github.com/ortwic/web-apps/tree/main/apps/fl-cms",
+  "homepage": "https://github.com/ortwic/fl-cms",
   "funding": "https://liberapay.com/OCSoft42/donate",
   "bugs": {
-    "url": "https://github.com/ortwic/web-apps/issues"
+    "url": "https://github.com/ortwic/fl-cms/issues"
   },
   "keywords": [
     "cms",
@@ -24,6 +24,7 @@
   "scripts": {
     "dev": "vite",
     "fbem": "node scripts/setup-localstore.mjs",
+    "dev:local": "pnpm fbem & pnpm dev",
     "build": "pnpm test:once && vite build",
     "build:host": "pnpm build && pnpm host:prod",
     "build:icons": "node scripts/export-icons.mjs",
@@ -78,6 +79,7 @@
     "object-hash": "^3.0.0",
     "rxfire": "^6.1.0",
     "rxjs": "^7.8.2",
+    "sass-embedded": "^1.109.0",
     "sharp": "^0.34.5",
     "svelte": "^5.0.0",
     "svelte-check": "^4.0.0",

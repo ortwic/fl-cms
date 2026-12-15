@@ -1,6 +1,8 @@
 import type { ColumnComponent, ColumnDefinition, MenuObject } from "tabulator-tables";
 import type { TableView } from "../table.action";
 
+const CHOOSE_COLUMNS_LABEL = 'Choose columns';
+
 const toggleVisibilityItem = (column: ColumnComponent): MenuObject<ColumnComponent> => {
     const label = document.createElement('span');
     label.classList.add(column.isVisible() ? 'fa-check-square' : 'fa-square');
@@ -32,11 +34,13 @@ export function appendColumnSelectorMenu(view: TableView) {
 
     view.columns?.filter(c => c.headerMenu).forEach(c => {
       if (Array.isArray(c.headerMenu)) {
-        if (c.headerMenu.length) {
-          c.headerMenu.length = 0;
+        // keep other entries (e.g. "Group by"), only replace a previous column chooser
+        const index = c.headerMenu.findIndex(item => 'label' in item && item.label === CHOOSE_COLUMNS_LABEL);
+        if (index >= 0) {
+          c.headerMenu.splice(index, 1);
         }
         c.headerMenu.push({
-          label: 'Choose columns',
+          label: CHOOSE_COLUMNS_LABEL,
           menu: [ ...columnSelectors ]
         });
       }
