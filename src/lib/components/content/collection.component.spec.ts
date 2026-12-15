@@ -4,12 +4,18 @@ import { of } from 'rxjs';
 import { Tabulator } from 'tabulator-tables';
 import { stubDomApis } from '../../../tests/dom.stubs';
 import { renderRune } from '../../../tests/render';
+import { showError } from '../../stores/notification.store';
 
 vi.mock('../../stores/app.store', async () => {
     const { of } = await import('rxjs');
     return { currentClientUser$: of({ uid: 'u' }), appAdapter$: of({ getFirestore: () => null }) };
 });
 vi.mock('@keenmate/svelte-spa-router', () => ({ push: vi.fn() }));
+vi.mock('../../stores/notification.store', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../../stores/notification.store')>()),
+    showError: vi.fn(),
+    showInfo: vi.fn(),
+}));
 vi.mock('../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
 vi.mock('../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
 
@@ -29,12 +35,12 @@ const initialDocs = [
     { id: 'b', title: 'second', count: 2, slug: 'second' },
 ];
 
-function createStore(docs = initialDocs) {
+function createStore(docs: Record<string, unknown>[] = initialDocs, total = docs.length) {
     const setDocuments = vi.fn().mockResolvedValue(true);
     const store = {
         path: 'pages',
         getDocuments: () => of(docs),
-        countDocuments: () => of(docs.length),
+        countDocuments: () => of(total),
         setDocuments,
         setDocument: vi.fn().mockResolvedValue(true),
         removeDocuments: vi.fn().mockResolvedValue(true),
@@ -46,9 +52,8 @@ function createStore(docs = initialDocs) {
 // `initialized` is set by Tabulator once it is built, but missing in its typings
 type BuiltTabulator = Tabulator & { initialized: boolean };
 
-async function renderCollection() {
-    const { store, setDocuments } = createStore();
-    renderRune(Collection as any, {
+async function renderStore(store: ReturnType<typeof createStore>['store'], expectedRows: number) {
+    const view = renderRune(Collection as any, {
         schema$: of(schema),
         documentStore$: of(store),
     });
@@ -56,9 +61,15 @@ async function renderCollection() {
     await waitFor(() => {
         // findTable returns false as long as no table exists
         const found = (Tabulator.findTable('#table') || [])[0] as BuiltTabulator | undefined;
-        expect(found?.initialized && found.getRows().length).toBe(initialDocs.length);
+        expect(found?.initialized && found.getRows().length).toBe(expectedRows);
         table = found!;
     });
+    return { table, view };
+}
+
+async function renderCollection() {
+    const { store, setDocuments } = createStore();
+    const { table } = await renderStore(store, initialDocs.length);
     return { table, setDocuments, store };
 }
 
@@ -147,5 +158,214 @@ describe('Collection delete', () => {
 
         await waitFor(() => expect(store.removeDocuments).toHaveBeenCalledWith('b'));
         await waitFor(() => expect(table.getData().map(d => d.id)).toEqual(['a']));
+    });
+});
+
+function resetDom() {
+    document.body.innerHTML = '';
+    document.body.append(document.createElement('footer'));
+}
+
+describe('Collection add entry', () => {
+    beforeAll(() => stubDomApis());
+    beforeEach(resetDom);
+
+    async function openAddDialog() {
+        const rendered = await renderCollection();
+        await fireEvent.click(screen.getByTitle('Add new entry'));
+        const input = await screen.findByPlaceholderText('documentId') as HTMLInputElement;
+        return { ...rendered, input };
+    }
+
+    it('cannot add an entry without an id', async () => {
+        await openAddDialog();
+
+        expect(screen.getByText('Add to collection').closest('button')!.disabled).toBe(true);
+    });
+
+    it('creates an entry with the given id and the defaults of the schema', async () => {
+        const { store, input } = await openAddDialog();
+
+        await fireEvent.input(input, { target: { value: 'new-page' } });
+        await fireEvent.click(screen.getByText('Add to collection'));
+
+        await waitFor(() => expect(store.setDocument).toHaveBeenCalledWith(
+            { id: 'new-page', title: '', count: 0, slug: '' },
+            true,
+        ));
+    });
+
+    it('creates the entry on Enter as well', async () => {
+        const { store, input } = await openAddDialog();
+
+        await fireEvent.input(input, { target: { value: 'via-enter' } });
+        await fireEvent.keyDown(input, { key: 'Enter' });
+
+        await waitFor(() => expect(store.setDocument).toHaveBeenCalledWith(
+            expect.objectContaining({ id: 'via-enter' }),
+            true,
+        ));
+    });
+});
+
+describe('Collection export', () => {
+    beforeAll(() => stubDomApis());
+    beforeEach(() => {
+        resetDom();
+        vi.mocked(showError).mockClear();
+    });
+
+    function readBlob(blob: Blob): Promise<string> {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.readAsText(blob);
+        });
+    }
+
+    it('downloads all documents as YAML named after the collection path', async () => {
+        const blobs: Blob[] = [];
+        window.URL.createObjectURL = vi.fn((blob: Blob) => (blobs.push(blob), 'blob:test'));
+        let fileName = '';
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+            fileName = this.download;
+        });
+        await renderCollection();
+
+        await fireEvent.click(screen.getByTitle('Export to YAML'));
+
+        await waitFor(() => expect(blobs).toHaveLength(1));
+        expect(fileName).toBe('pages.yaml');
+        const text = await readBlob(blobs[0]);
+        expect(text).toContain('id: a');
+        expect(text).toContain('title: second');
+    });
+
+    it('reports an error when the documents cannot be loaded', async () => {
+        const { store } = createStore();
+        store.getDocumentsAsync.mockRejectedValue(new Error('offline'));
+        await renderStore(store, initialDocs.length);
+
+        await fireEvent.click(screen.getByTitle('Export to YAML'));
+
+        await waitFor(() => expect(showError).toHaveBeenCalled());
+    });
+});
+
+describe('Collection import', () => {
+    beforeAll(() => stubDomApis());
+    beforeEach(() => {
+        resetDom();
+        vi.mocked(showError).mockClear();
+    });
+
+    /** jsdom has no Blob.text(), the importer relies on it. */
+    function selectFile(container: HTMLElement, name: string, content: string) {
+        const file = new File([content], name);
+        Object.defineProperty(file, 'text', { value: async () => content });
+        const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+        Object.defineProperty(input, 'files', { value: [file], configurable: true });
+        return fireEvent.change(input);
+    }
+
+    it('stores the documents of a confirmed file', async () => {
+        const { store, setDocuments } = createStore();
+        const { view } = await renderStore(store, initialDocs.length);
+
+        await selectFile(view.container, 'import.json', JSON.stringify([
+            { id: 'i1', title: 'imported 1' },
+            { id: 'i2', title: 'imported 2' },
+        ]));
+        await fireEvent.click(await screen.findByText('Confirm'));
+
+        await waitFor(() => expect(setDocuments).toHaveBeenCalledWith(
+            { id: 'i1', title: 'imported 1' },
+            { id: 'i2', title: 'imported 2' },
+        ));
+    });
+
+    it('derives the id from the name field when an entry has none', async () => {
+        const { store, setDocuments } = createStore();
+        const { view } = await renderStore(store, initialDocs.length);
+
+        await selectFile(view.container, 'import.json', JSON.stringify([{ name: 'Hello World', title: 't' }]));
+        await fireEvent.click(await screen.findByText('Confirm'));
+
+        await waitFor(() => expect(setDocuments).toHaveBeenCalledWith(
+            expect.objectContaining({ id: 'hello-world', title: 't' }),
+        ));
+    });
+
+    it('does not store anything when the file cannot be parsed', async () => {
+        const { store, setDocuments } = createStore();
+        const { view } = await renderStore(store, initialDocs.length);
+
+        await selectFile(view.container, 'broken.json', '{ not json');
+
+        await waitFor(() => expect(showError).toHaveBeenCalled());
+        expect(screen.queryByText('Confirm')).toBeNull();
+        expect(setDocuments).not.toHaveBeenCalled();
+    });
+});
+
+describe('Collection lazy loading', () => {
+    beforeAll(() => stubDomApis());
+    beforeEach(resetDom);
+
+    const page = (from: number, size: number) =>
+        Array.from({ length: size }, (_, i) => ({ id: `d${from + i}`, title: `doc ${from + i}`, count: from + i, slug: '' }));
+
+    /** More than the realtime threshold (250) documents, so the source is paginated: 100 per page. */
+    function createPagedStore() {
+        const { store, setDocuments } = createStore([], 300);
+        store.getDocumentsAsync.mockImplementation(async (cursor: string | null) => {
+            if (cursor === null) return { docs: page(0, 100), nextCursor: 'page-2' };
+            if (cursor === 'page-2') return { docs: page(100, 100), nextCursor: 'page-3' };
+            return { docs: page(200, 100), nextCursor: null };
+        });
+        return { store, setDocuments };
+    }
+
+    /** Scrolls the table body to the end, like the user does. */
+    function scrollToEnd(table: Tabulator, top: number) {
+        const holder = table.rowManager.element as HTMLElement;
+        Object.defineProperty(holder, 'scrollTop', { value: top, configurable: true });
+        holder.dispatchEvent(new Event('scroll'));
+    }
+
+    it('loads the first page only and shows the total', async () => {
+        const { store } = createPagedStore();
+
+        await renderStore(store, 100);
+
+        expect(store.getDocumentsAsync).toHaveBeenCalledTimes(1);
+        expect(store.getDocumentsAsync).toHaveBeenCalledWith(null, 100);
+        expect(screen.getByText(/Σ 100\/300/)).toBeInTheDocument();
+    });
+
+    it('loads the next page when scrolled to the end and appends it', async () => {
+        const { store } = createPagedStore();
+        const { table } = await renderStore(store, 100);
+
+        scrollToEnd(table, 50);
+
+        // jsdom has no layout (height 0), so the end is always reached and further pages may follow immediately
+        await waitFor(() => expect(table.getRows().length).toBeGreaterThanOrEqual(200));
+        expect(store.getDocumentsAsync).toHaveBeenNthCalledWith(2, 'page-2', 100);
+        expect(table.getData().slice(0, 2).map(d => d.id)).toEqual(['d0', 'd1']);
+        expect(table.getData()[100].id).toBe('d100');
+    });
+
+    it('stops loading after the last page', async () => {
+        const { store } = createPagedStore();
+        const { table } = await renderStore(store, 100);
+
+        scrollToEnd(table, 50);
+        await waitFor(() => expect(table.getRows().length).toBe(300));
+        scrollToEnd(table, 100);
+        await new Promise(resolve => setTimeout(resolve, 50));
+
+        expect(store.getDocumentsAsync).toHaveBeenCalledTimes(3);
+        expect(table.getRows().length).toBe(300);
     });
 });

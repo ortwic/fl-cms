@@ -36,7 +36,7 @@ The migration to Svelte 5 is complete in the code. Keep only what further work n
     pnpm vite build
     pnpm check
 
-As of 2026-12-15 without emulator: 186 tests pass, 13 failures only in `schema.service.test.ts` and
+As of 2026-12-15 without emulator: 205 tests pass, 13 failures only in `schema.service.test.ts` and
 `document-persistence.test.ts`; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
 
 To check in the browser without emulator: real Firestore SDK with `disableNetwork`, replace `firebase/auth` and
@@ -68,7 +68,6 @@ Fix only when requested. A: critical or blocking. B: usually has a workaround. C
 - Failed export or import: the message lacks the error detail and never disappears (`showError` gets the error
   text as duration). Workaround: reload.
 - `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
-- Switching from emulator to regular settings is problematic (reported by Ortwin, not analysed).
 - Changed config with the same `projectId`: the old Firebase app stays active until reload (from the code).
 
 ### C
@@ -77,8 +76,13 @@ Fix only when requested. A: critical or blocking. B: usually has a workaround. C
 - Snackbar: an expiring timer removes the oldest message, not its own.
 - `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
 
+### UX
+
+- Dark cursor within bytemd editor not recognizeable in dark mode
+- On new document entry generate an id beforehand as suggestion. Should be not random (nanoid) but kind of chronological but still short
+- Decent visualization if document id is already used
+
 ## Missing tests
 
-- `Collection.svelte`: lazy loading (paginated source), add entry, import/export. Cell edit, bulk edit and delete are covered
-  by `collection.component.spec.ts`.
-- `createTable` in `DynamicMap`.
+- None known. Real Firebase and lazy loading in a real browser stay manual checks (see "To verify"), jsdom has no
+  layout: see the comments in `collection.component.spec.ts` and `dynamic-map.component.spec.ts`.
