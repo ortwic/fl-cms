@@ -36,7 +36,7 @@ The migration to Svelte 5 is complete in the code. Keep only what further work n
     pnpm vite build
     pnpm check
 
-As of 2026-12-14 without emulator: 174 tests pass, 13 failures only in `schema.service.test.ts` and
+As of 2026-12-15 without emulator: 186 tests pass, 13 failures only in `schema.service.test.ts` and
 `document-persistence.test.ts`; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
 
 To check in the browser without emulator: real Firestore SDK with `disableNetwork`, replace `firebase/auth` and
@@ -55,7 +55,7 @@ Fix only when requested. A: critical or blocking. B: usually has a workaround. C
 
 ### A
 
-- Editing a number cell in the collection table saves it as a string (from the code, not reproduced).
+- None known.
 
 ### B
 
@@ -79,4 +79,6 @@ Fix only when requested. A: critical or blocking. B: usually has a workaround. C
 
 ## Missing tests
 
-- `Collection.svelte` (cell edit, bulk edit, lazy loading) and `createTable` in `Collection` / `DynamicMap`.
+- `Collection.svelte`: lazy loading (paginated source), add entry, import/export. Cell edit, bulk edit and delete are covered
+  by `collection.component.spec.ts`.
+- `createTable` in `DynamicMap`.

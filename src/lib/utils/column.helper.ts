@@ -99,6 +99,10 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             case 'boolean':
                 return { formatter: 'tickCross', ...editor('tickCross') };
 
+            case 'number':
+                // the plain input editor would hand over the typed text, the number editor converts it
+                return { formatter: previewFormatter, ...editor('number') };
+
             case 'date':
                 return timestamp();
             
