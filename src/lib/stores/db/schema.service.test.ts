@@ -62,8 +62,11 @@ describe('schema store (Firestore emulator)', () => {
         });
 
         it('provides path, pathSegments and parent on every level', async () => {
-            await listed('a/b/c/d');
-            const collections = (await firstValueFrom(schema.collections$)).filter((c) => c.path.split('/')[0] === 'a');
+            // the stream starts with [], wait until the listener has delivered the tree
+            const collections = await firstValueFrom(schema.collections$.pipe(
+                map((all) => all.filter((c) => c.path.split('/')[0] === 'a')),
+                filter((all) => all.some((c) => c.path === 'a/b/c/d')),
+            ));
 
             expect(collections.map((c) => c.path)).toEqual(['a', 'a/b', 'a/b/c', 'a/b/c/d']);
             expect(collections.map((c) => c.pathSegments)).toEqual([['a'], ['a', 'b'], ['a', 'b', 'c'], ['a', 'b', 'c', 'd']]);
