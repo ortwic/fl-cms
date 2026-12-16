@@ -95,14 +95,11 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-Agreed plan for #D11, #D9 (owner's OK on 2026-12-16), in this order. Schema service tests run against
+Agreed plan for #D9 (owner's OK on 2026-12-16). Schema service tests run against
 the emulator, the owner does not trust a mocked store here. The emulator cannot be started in the cloud session
 (download of the JAR is blocked), so results come from the GitHub Action `test.yml`, which runs on every push to
 `develop/agents`.
 
-- #D11 | A | S | F — Saving properties of `x/y/x` writes them to the root `x`: `setProperties` compares only
-  `target.id` and matches the first node with that id. Add a failing emulator test first. Idea: assign only when all
-  path segments are consumed.
 - #D9 | B | S | F — Index: a failing `removeCollections` shows no message, `remove()` in `Index.svelte` has no `catch`
   (verified). Add `try/catch` with `showError` as in `add()`. Tests: rejection of `removeCollections` for a root and a
   subcollection against the emulator, the UI message in `index.component.spec.ts`.

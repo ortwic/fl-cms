@@ -104,7 +104,7 @@ describe('schema store (Firestore emulator)', () => {
             expect(root?.subcollections?.[0]?.subcollections?.map((c) => c.id)).toEqual(['c', 'e']);
         });
 
-        it.fails('updates a subcollection that has the same id as the root', async () => {
+        it('updates a subcollection that has the same id as the root', async () => {
             await schema.createCollections('x/y/x');
 
             await setProperties('x/y/x', number);
