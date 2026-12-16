@@ -1,5 +1,4 @@
 import { firstValueFrom, map, of, shareReplay, Observable } from "rxjs";
-import { merge as deepmerge } from 'ts-deepmerge';
 import type { Collection } from "../../models/schema.type";
 import type { DocumentStore } from "./document.service";
 
@@ -83,11 +82,25 @@ export class SchemaStore {
             };
         }
 
+        // subcollections are matched by id, an existing one is extended instead of added again
+        function mergeTree(target: Collection, source: Collection): Collection {
+            const subcollections = [...(target.subcollections ?? [])];
+            for (const child of source.subcollections ?? []) {
+                const index = subcollections.findIndex(c => c.id === child.id);
+                if (index > -1) {
+                    subcollections[index] = mergeTree(subcollections[index]!, child);
+                } else {
+                    subcollections.push(child);
+                }
+            }
+            return { ...target, ...source, subcollections };
+        }
+
         if (path) {
             const segments = path.toLowerCase().split('/').filter(Boolean);
             const existing = await firstValueFrom(this.store.getDocument(segments[0]));
             const newDoc = createTree(segments, []);
-            const document = existing && mergeDoc ? deepmerge(existing, newDoc) : newDoc;
+            const document = existing && mergeDoc ? mergeTree(existing, newDoc) : newDoc;
             await this.store.setDocument(document, mergeDoc);
         }
     }

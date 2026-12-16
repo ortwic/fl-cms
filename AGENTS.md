@@ -95,14 +95,11 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-Agreed plan for #D10, #D11, #D9 (owner's OK on 2026-12-16), in this order. Schema service tests run against
+Agreed plan for #D11, #D9 (owner's OK on 2026-12-16), in this order. Schema service tests run against
 the emulator, the owner does not trust a mocked store here. The emulator cannot be started in the cloud session
 (download of the JAR is blocked), so results come from the GitHub Action `test.yml`, which runs on every push to
 `develop/agents`.
 
-- #D10 | A | S | F — Creating `a/b/e` when `a/b/c/d` exists stores `b` twice: `deepmerge` in `createCollections`
-  concatenates arrays. Add a failing emulator test first (expected: one `b` with `c` and `e`). Idea: walk the tree and
-  insert only missing nodes. Existing duplicates in stored schemas are not covered.
 - #D11 | A | S | F — Saving properties of `x/y/x` writes them to the root `x`: `setProperties` compares only
   `target.id` and matches the first node with that id. Add a failing emulator test first. Idea: assign only when all
   path segments are consumed.

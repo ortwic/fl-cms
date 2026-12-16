@@ -96,7 +96,7 @@ describe('schema store (Firestore emulator)', () => {
             expect(await get('a')).toEqual(tree(sibling));
         });
 
-        it.fails('adds a second branch to an existing subcollection', async () => {
+        it('adds a second branch to an existing subcollection', async () => {
             await schema.createCollections('a/b/e');
 
             const root = await get('a');
