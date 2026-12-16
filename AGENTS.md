@@ -114,7 +114,6 @@ Firebase config, login, roles.
 UI components, settings, notifications.
 
 - #14 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
-- #12 | C | S | F — `Modal`: the close button fires `onclose` twice.
 - #13 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
   it is not a bug; maybe reevaluate later.
 

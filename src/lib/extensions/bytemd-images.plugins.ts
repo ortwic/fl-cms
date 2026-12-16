@@ -38,7 +38,7 @@ export const imageSelectPlugin = (selectImage: () => Promise<string>): BytemdPlu
 </svg>`,
             handler: {
                 type: 'action',
-                click: ({ editor }) => selectImage().then((path) => editor.replaceSelection(`![image](/${path})`))
+                click: ({ editor }) => selectImage().then((path) => path && editor.replaceSelection(`![image](/${path})`))
             },
         },
     ],
