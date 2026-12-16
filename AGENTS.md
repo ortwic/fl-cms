@@ -32,6 +32,7 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
   of the dialog says so.
 - One combined stream per view instead of several subscriptions in the template.
 - The UI does not modify stored data itself, it shows what comes back from the store.
+- A failure shows an error message in the UI (`showError`), it never fails silently.
 
 ## Design decisions
 
@@ -54,7 +55,7 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
     pnpm vite build
     pnpm check
 
-As of 2026-12-16 without emulator: 219 tests pass, 13 failures only in `schema.service.test.ts` and
+As of 2026-12-16 without emulator: 221 tests pass, 13 failures only in `schema.service.test.ts` and
 `document-persistence.test.ts`; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
 
 To check in the browser without emulator: real Firestore SDK with `disableNetwork`, replace `firebase/auth` and
@@ -109,6 +110,14 @@ Fix only when requested. One aspect per item. Format: `#n | severity | priority 
 
 - #13 | low | small? — Snackbar: an expiring timer removes the oldest message, not its own. This is intended, so it is not a
   bug; make that clear in the code.
+
+### Observations
+
+Noticed, but deliberately not fixed. Change nothing for them unless the owner moves one to the bugs.
+
+- #18 — Image selection after a failed save: the old image should be shown again (wanted behaviour). `ImageSelect`
+  shows a new selection immediately on purpose and gets no feedback about the save. Whether it jumps back with the
+  next realtime snapshot is not verified.
 
 ## Missing tests
 
