@@ -46,6 +46,71 @@ describe('schema store (Firestore emulator)', () => {
         await testEnv?.cleanup();
     });
 
+    describe('subcollections nested deeper than two levels', () => {
+        const node = (path: string, ...subcollections: Collection[]): Collection => {
+            const id = path.split('/').at(-1)!;
+            return { id, name: id, path, subcollections };
+        };
+        const tree = (...leaves: Collection[]) => node('a', node('a/b', node('a/b/c', ...leaves)));
+
+        beforeEach(async () => {
+            await schema.createCollections('a/b/c/d');
+        });
+
+        it('creates the structure with the path on every level', async () => {
+            expect(await get('a')).toEqual(tree(node('a/b/c/d')));
+        });
+
+        it('provides path, pathSegments and parent on every level', async () => {
+            await listed('a/b/c/d');
+            const collections = (await firstValueFrom(schema.collections$)).filter((c) => c.path.split('/')[0] === 'a');
+
+            expect(collections.map((c) => c.path)).toEqual(['a', 'a/b', 'a/b/c', 'a/b/c/d']);
+            expect(collections.map((c) => c.pathSegments)).toEqual([['a'], ['a', 'b'], ['a', 'b', 'c'], ['a', 'b', 'c', 'd']]);
+            expect(collections.map((c) => c.parent)).toEqual([undefined, ...collections.slice(0, -1)]);
+        });
+
+        it('reads the deepest collection by schema path', async () => {
+            expect(await get('a', 'b', 'c', 'd')).toEqual(node('a/b/c/d'));
+        });
+
+        it('reads the deepest collection by full path', async () => {
+            expect(await schema.getCollectionAsync('a/1/b/2/c/3/d')).toEqual(node('a/b/c/d'));
+        });
+
+        it('updates the properties of the deepest collection only', async () => {
+            await setProperties('a/b/c/d', number);
+
+            expect(await get('a')).toEqual(tree({ ...node('a/b/c/d'), properties: number }));
+        });
+
+        it('removes the deepest collection only', async () => {
+            const sibling = node('a/b/c/sibling');
+            await store.setDocument(tree(node('a/b/c/d'), sibling), false);
+
+            await schema.removeCollections('a/b/c/d');
+
+            expect(await get('a')).toEqual(tree(sibling));
+        });
+
+        it.fails('adds a second branch to an existing subcollection', async () => {
+            await schema.createCollections('a/b/e');
+
+            const root = await get('a');
+            expect(root?.subcollections?.map((c) => c.id)).toEqual(['b']);
+            expect(root?.subcollections?.[0]?.subcollections?.map((c) => c.id)).toEqual(['c', 'e']);
+        });
+
+        it.fails('updates a subcollection that has the same id as the root', async () => {
+            await schema.createCollections('x/y/x');
+
+            await setProperties('x/y/x', number);
+
+            expect((await get('x'))?.properties).toBeUndefined();
+            expect((await get('x', 'y', 'x'))?.properties).toEqual(number);
+        });
+    });
+
     describe('reading', () => {
         it('returns nothing for an unknown collection', async () => {
             expect(await get('invalid')).toBeFalsy();
