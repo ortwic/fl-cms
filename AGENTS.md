@@ -81,7 +81,6 @@ Items are grouped by area and sorted by priority, then effort, so the first item
 
 Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
-- #15 | B | S? | F — UX: Dark cursor within the bytemd editor is hardly visible in dark mode. Disturbs while working.
 - #10 | B | S? | V — `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
 - #3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
   edit is saved. Workaround: uncheck it. Probably obsolete with #4.
