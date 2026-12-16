@@ -177,10 +177,37 @@ describe('Collection add entry', () => {
         return { ...rendered, input };
     }
 
+    it('suggests a chronological id', async () => {
+        const { input } = await openAddDialog();
+
+        expect(input.value).toMatch(/^\w{8}$/);
+    });
+
     it('cannot add an entry without an id', async () => {
-        await openAddDialog();
+        const { input } = await openAddDialog();
+
+        await fireEvent.input(input, { target: { value: '' } });
 
         expect(screen.getByText('Add to collection').closest('button')!.disabled).toBe(true);
+    });
+
+    it('marks the button as overwrite when the id is already used', async () => {
+        const { input } = await openAddDialog();
+
+        await fireEvent.input(input, { target: { value: 'a' } });
+
+        const button = (await screen.findByText('Overwrite existing entry')).closest('button')!;
+        expect(button.classList.contains('overwrite')).toBe(true);
+        expect(screen.queryByText('Add to collection')).toBeNull();
+    });
+
+    it('keeps the plain button for an unused id', async () => {
+        const { input } = await openAddDialog();
+
+        await fireEvent.input(input, { target: { value: 'unused' } });
+
+        const button = screen.getByText('Add to collection').closest('button')!;
+        expect(button.classList.contains('overwrite')).toBe(false);
     });
 
     it('creates an entry with the given id and the defaults of the schema', async () => {

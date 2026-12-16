@@ -36,7 +36,7 @@ The migration to Svelte 5 is complete in the code. Keep only what further work n
     pnpm vite build
     pnpm check
 
-As of 2026-12-15 without emulator: 205 tests pass, 13 failures only in `schema.service.test.ts` and
+As of 2026-12-15 without emulator: 212 tests pass, 13 failures only in `schema.service.test.ts` and
 `document-persistence.test.ts`; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
 
 To check in the browser without emulator: real Firestore SDK with `disableNetwork`, replace `firebase/auth` and
@@ -79,8 +79,6 @@ Fix only when requested. A: critical or blocking. B: usually has a workaround. C
 ### UX
 
 - Dark cursor within bytemd editor not recognizeable in dark mode
-- On new document entry generate an id beforehand as suggestion. Should be not random (nanoid) but kind of chronological but still short
-- Decent visualization if document id is already used
 
 ## Missing tests
 
