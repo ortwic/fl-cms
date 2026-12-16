@@ -52,7 +52,7 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
     pnpm vite build
     pnpm check
 
-As of 2026-12-16 without emulator: 221 tests pass, 13 failures only in `schema.service.test.ts` and
+As of 2026-12-16 without emulator: 224 tests pass, 13 failures only in `schema.service.test.ts` and
 `document-persistence.test.ts`; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
 
 To check in the browser without emulator: real Firestore SDK with `disableNetwork`, replace `firebase/auth` and
@@ -83,9 +83,6 @@ Fix only when requested. One aspect per item. Format: `#n | severity | priority 
 - #4 | MF | P3 | L — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned:
   `cellEdited` collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte`
   decides between `setDocument` and a Firestore `writeBatch`.
-- #8 | MF | P3 | S — Failed export or import: the message lacks the error detail.
-- #9 | MF | P3 | S — Failed export or import: the message never disappears (`showError` gets the error text
-  as duration). Same cause as #8. Workaround: reload.
 - #10 | MF | P3 | S? — `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
 - #12 | CS | P3 | S — `Modal`: the close button fires `onclose` twice.
 - #14 | MF | P3 | S — `settingsStore.load()` returns the default object itself on empty storage, `save*()`
@@ -93,6 +90,8 @@ Fix only when requested. One aspect per item. Format: `#n | severity | priority 
 - #16 | MF | P2 | L — The order of the schema elements is not stable: the JSON is loaded from Firestore as
   it is and comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the
   order explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
+- #19 | MF | P2 | S? — Index: removing a collection has no `catch` around `removeCollections`, so a failure may give
+  no message. Not verified that `removeCollections` throws.
 
 ### UX
 

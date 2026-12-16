@@ -195,7 +195,7 @@
             link.click();
             document.body.removeChild(link);
         } catch (error: any) {
-            showError("Failed to download documents:", error.message);
+            showError(`Failed to download documents: ${error.message}`);
         }
     }
 </script>

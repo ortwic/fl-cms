@@ -275,7 +275,8 @@ describe('Collection export', () => {
 
         await fireEvent.click(screen.getByTitle('Export to YAML'));
 
-        await waitFor(() => expect(showError).toHaveBeenCalled());
+        // one argument: a second one would be taken as the duration of the message
+        await waitFor(() => expect(showError).toHaveBeenCalledWith('Failed to download documents: offline'));
     });
 });
 
@@ -332,6 +333,18 @@ describe('Collection import', () => {
         await waitFor(() => expect(showError).toHaveBeenCalled());
         expect(screen.queryByText('Confirm')).toBeNull();
         expect(setDocuments).not.toHaveBeenCalled();
+    });
+
+    it('reports the error with its detail when storing fails', async () => {
+        const { store, setDocuments } = createStore();
+        setDocuments.mockImplementation(() => { throw new Error('boom'); });
+        const { view } = await renderStore(store, initialDocs.length);
+
+        await selectFile(view.container, 'import.json', JSON.stringify([{ id: 'i1', title: 'imported 1' }]));
+        await fireEvent.click(await screen.findByText('Confirm'));
+
+        // one argument: a second one would be taken as the duration of the message
+        await waitFor(() => expect(showError).toHaveBeenCalledWith('Failed to import documents: boom'));
     });
 });
 
