@@ -83,8 +83,6 @@ Fix only when requested. One aspect per item. Format: `#n | severity | priority 
 - #4 | MF | P3 | L — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned:
   `cellEdited` collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte`
   decides between `setDocument` and a Firestore `writeBatch`.
-- #7 | MF | P3 | S — "Add collection": errors from `createCollections` are not caught, the user gets no
-  message.
 - #8 | MF | P3 | S — Failed export or import: the message lacks the error detail.
 - #9 | MF | P3 | S — Failed export or import: the message never disappears (`showError` gets the error text
   as duration). Same cause as #8. Workaround: reload.
