@@ -115,5 +115,6 @@ Fix only when requested. One aspect per item. Format: `#n · severity · priorit
 
 ## Missing tests
 
-- None known. Real Firebase and lazy loading in a real browser stay manual checks (see "To verify"), jsdom has no
-  layout: see the comments in `collection.component.spec.ts` and `dynamic-map.component.spec.ts`.
+- #17 · P3 · M? — Schema configuration with subcollections nested deeper than two levels is not tested.
+- Otherwise none known. Real Firebase and lazy loading in a real browser stay manual checks (see "To verify"), jsdom
+  has no layout: see the comments in `collection.component.spec.ts` and `dynamic-map.component.spec.ts`.
