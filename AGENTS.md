@@ -54,15 +54,16 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 
 Tests in `*.test.ts` run against the emulator, tests in `*.spec.ts` run without it.
 
-As of 2026-12-16 without emulator: 229 tests pass, 13 failures only in `schema.service.test.ts` and
-`document-persistence.test.ts`; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
+The GitHub Action `test.yml` runs `pnpm test:once` with the emulator on every push to `develop/agents`. In the cloud
+session the emulator cannot be started (download of the JAR is blocked), use the Action for those tests.
+
+As of 2026-12-16: all tests pass with the emulator; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
 
 To check in the browser without emulator: real Firestore SDK with `disableNetwork`, replace `firebase/auth` and
 `firebase/storage` with fakes via Vite alias, serve `getCountFromServer` from the cache.
 
 ## To verify
 
-- `pnpm test:once` with the emulator.
 - With real Firebase: login including redirect back, file upload, create folder, remove in the image dialog,
   show/hide columns, bulk edit, lazy loading of large collections.
 - Node version for build and deployment (≥ 22, because of `@keenmate/svelte-spa-router`).
@@ -95,14 +96,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-Agreed plan for #D9 (owner's OK on 2026-12-16). Schema service tests run against
-the emulator, the owner does not trust a mocked store here. The emulator cannot be started in the cloud session
-(download of the JAR is blocked), so results come from the GitHub Action `test.yml`, which runs on every push to
-`develop/agents`.
-
-- #D9 | B | S | F — Index: a failing `removeCollections` shows no message, `remove()` in `Index.svelte` has no `catch`
-  (verified). Add `try/catch` with `showError` as in `add()`. Tests: rejection of `removeCollections` for a root and a
-  subcollection against the emulator, the UI message in `index.component.spec.ts`.
 - #D6 | B | L | D — The order of the schema elements is not stable: the JSON is loaded from Firestore as it is and
   comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the order
   explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.

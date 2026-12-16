@@ -3,10 +3,11 @@ import { screen, waitFor, fireEvent } from '@testing-library/svelte';
 import { of } from 'rxjs';
 
 const createCollections = vi.hoisted(() => vi.fn());
+const removeCollections = vi.hoisted(() => vi.fn());
 
 vi.mock('../lib/stores/app.store', () => ({ currentClientUser$: of({ uid: 'u' }) }));
 vi.mock('../lib/stores/db/firestore.helper', () => ({
-    createSchemaStore: () => of({ collections$: of([]), createCollections }),
+    createSchemaStore: () => of({ collections$: of([{ id: 'pages', path: 'pages', name: 'pages' }]), createCollections, removeCollections }),
 }));
 vi.mock('../lib/stores/notification.store', () => ({ showError: vi.fn(), showWarn: vi.fn() }));
 
@@ -44,6 +45,16 @@ describe('Index: add collection', () => {
         renderRune(Index as any, {});
 
         await enterName('posts');
+
+        await waitFor(() => expect(showError).toHaveBeenCalledWith('Missing or insufficient permissions.'));
+    });
+
+    it('shows an error message when removing a collection fails', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+        removeCollections.mockRejectedValue(new Error('Missing or insufficient permissions.'));
+        renderRune(Index as any, {});
+
+        await fireEvent.click(screen.getByTitle('delete pages'));
 
         await waitFor(() => expect(showError).toHaveBeenCalledWith('Missing or insufficient permissions.'));
     });

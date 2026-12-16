@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import { collection, doc, getDocFromServer, setDoc, type Firestore } from "firebase/firestore";
-import type { RulesTestEnvironment } from "@firebase/rules-unit-testing";
+import { initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import { filter, firstValueFrom, map } from 'rxjs';
 import { SchemaStore } from './schema.service';
 import { setupTestEnvironment } from "../../../tests/firebase.setup";
@@ -222,5 +222,45 @@ describe('schema store (Firestore emulator)', () => {
             const snapshots = await Promise.all(['bar', 'baz'].map((id) => getDocFromServer(doc(firestore, '__schema', id))));
             expect(snapshots.map((s) => s.exists())).toEqual([false, false]);
         });
+    });
+});
+
+describe('schema store without write permission (Firestore emulator)', () => {
+    let testEnv: RulesTestEnvironment | undefined;
+
+    beforeAll(async () => {
+        testEnv = await initializeTestEnvironment({
+            projectId: 'fl-cms-test-schema-readonly',
+            firestore: {
+                rules: `rules_version = '2';
+                    service cloud.firestore {
+                        match /databases/{database}/documents {
+                            match /{document=**} {
+                                allow read;
+                                allow write: if false;
+                            }
+                        }
+                    }`,
+            },
+        });
+    });
+
+    beforeEach(async () => {
+        await testEnv!.clearFirestore();
+        await testEnv!.withSecurityRulesDisabled(async (context) => {
+            const firestore = context.firestore() as unknown as Firestore;
+            await setDoc(doc(firestore, '__schema', schemeRoot.id), schemeRoot);
+        });
+    });
+
+    afterAll(async () => {
+        await testEnv?.cleanup();
+    });
+
+    it.each(['root', 'root/sub1'])('rejects removing %s', async (path) => {
+        const firestore = testEnv!.unauthenticatedContext().firestore() as unknown as Firestore;
+        const schema = new SchemaStore(new DocumentStore<Collection>(firestore, '__schema'));
+
+        await expect(schema.removeCollections(path)).rejects.toMatchObject({ code: 'permission-denied' });
     });
 });
