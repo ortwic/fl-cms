@@ -102,15 +102,17 @@ describe('MarkdownEditor image selection', () => {
         await waitFor(() => expect(document.querySelector('dialog')?.hasAttribute('open')).toBe(false));
     });
 
-    it('inserts an empty path when the dialog is closed without selection', async () => {
+    it('inserts nothing when the dialog is closed without selection', async () => {
         renderRune(MarkdownEditor, { value: 'x' });
 
         await fireEvent.click(screen.getByText('insert image'));
         await screen.findByText('cat.png');
         await fireEvent.keyDown(document.querySelector('dialog')!, { key: 'Escape' });
 
-        await waitFor(() => expect(document.body.dataset.inserted).toBe('![image](/)'));
-        expect(document.querySelector('dialog')?.hasAttribute('open')).toBe(false);
+        await waitFor(() => expect(document.querySelector('dialog')?.hasAttribute('open')).toBe(false));
+        // lets the handler of the resolved selection run
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(document.body.dataset.inserted).toBe('');
     });
 });
 
