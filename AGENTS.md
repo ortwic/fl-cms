@@ -14,9 +14,9 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 ### Sessions and tokens
 
 - A fresh checkout is expensive. Work through one thematically related block per session (guess: 2-4 items of size
-  S/M, adjust with the owner's feedback). After each item tell the owner briefly how full the context is and whether a
+  small or medium, adjust with the owner's feedback). After each item tell the owner briefly how full the context is and whether a
   new session makes sense.
-- Ask before starting if an item is size L or will probably use very many tokens.
+- Ask before starting if an item is size large or will probably use very many tokens.
 - Read selectively (grep, parts of files), not whole files and not unrelated code.
 - Effort estimates come from the owner. Do not derive them from reading code, ask instead.
 
@@ -69,49 +69,49 @@ To check in the browser without emulator: real Firestore SDK with `disableNetwor
 
 ## Open items
 
-Fix only when requested. One aspect per item. Format: `#n · severity · priority · effort — description`.
+Fix only when requested. One aspect per item. Format: `#n | severity | priority | effort — description`. UX, DX and test items have no severity.
 
 - Severity: `data-loss`, `malfunction`, `cosmetic`.
-- Priority: `P1` now, `P2` when convenient, `P3` only on request.
-- Effort: `S` one file, up to about 30 min. `M` several files plus tests. `L` needs a design, agree with the owner
-  first. A trailing `?` means not yet confirmed by the owner.
+- Priority: `high` now, `medium` when convenient, `low` only on request.
+- Effort: `small` one file, up to about 30 min. `medium` several files plus tests. `large` needs a design, agree with
+  the owner first. A trailing `?` means not yet confirmed by the owner.
 
 ### Bugs
 
-- #2 · malfunction · P3 · L — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected
+- #2 | malfunction | low | large — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected
   table edit. Solution open.
-- #3 · malfunction · P3 · M? — Option "Only update same values in bulk edit mode" is not implemented: while checked,
+- #3 | malfunction | low | medium? — Option "Only update same values in bulk edit mode" is not implemented: while checked,
   no table edit is saved. Workaround: uncheck it. Probably obsolete with #4.
-- #4 · malfunction · P3 · L — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned:
+- #4 | malfunction | low | large — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned:
   `cellEdited` collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte`
   decides between `setDocument` and a Firestore `writeBatch`.
-- #7 · malfunction · P3 · S — "Add collection": errors from `createCollections` are not caught, the user gets no
+- #7 | malfunction | low | small — "Add collection": errors from `createCollections` are not caught, the user gets no
   message.
-- #8 · malfunction · P3 · S — Failed export or import: the message lacks the error detail.
-- #9 · malfunction · P3 · S — Failed export or import: the message never disappears (`showError` gets the error text
+- #8 | malfunction | low | small — Failed export or import: the message lacks the error detail.
+- #9 | malfunction | low | small — Failed export or import: the message never disappears (`showError` gets the error text
   as duration). Same cause as #8. Workaround: reload.
-- #10 · malfunction · P3 · S? — `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
-- #12 · cosmetic · P3 · S — `Modal`: the close button fires `onclose` twice.
-- #14 · malfunction · P3 · S — `settingsStore.load()` returns the default object itself on empty storage, `save*()`
+- #10 | malfunction | low | small? — `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
+- #12 | cosmetic | low | small — `Modal`: the close button fires `onclose` twice.
+- #14 | malfunction | low | small — `settingsStore.load()` returns the default object itself on empty storage, `save*()`
   mutates it.
-- #16 · malfunction · P2 · L — The order of the schema elements is not stable: the JSON is loaded from Firestore as
+- #16 | malfunction | medium | large — The order of the schema elements is not stable: the JSON is loaded from Firestore as
   it is and comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the
   order explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
 
 ### UX
 
-- #11 · P3 · to evaluate — Changed config with the same `projectId`: the old Firebase app stays active until reload
+- #11 | low | to evaluate — Changed config with the same `projectId`: the old Firebase app stays active until reload
   (from the code). Probably won't fix, since changing single settings of a config is rare. Alternative: tell the user
   in the UI.
-- #15 · P2 · S? — Dark cursor within the bytemd editor is hardly visible in dark mode. Disturbs while working.
+- #15 | medium | small? — Dark cursor within the bytemd editor is hardly visible in dark mode. Disturbs while working.
 
 ### DX
 
-- #13 · P3 · S? — Snackbar: an expiring timer removes the oldest message, not its own. This is intended, so it is not a
+- #13 | low | small? — Snackbar: an expiring timer removes the oldest message, not its own. This is intended, so it is not a
   bug; make that clear in the code.
 
 ## Missing tests
 
-- #17 · P3 · M? — Schema configuration with subcollections nested deeper than two levels is not tested.
+- #17 | low | medium? — Schema configuration with subcollections nested deeper than two levels is not tested.
 - Otherwise none known. Real Firebase and lazy loading in a real browser stay manual checks (see "To verify"), jsdom
   has no layout: see the comments in `collection.component.spec.ts` and `dynamic-map.component.spec.ts`.
