@@ -85,7 +85,6 @@ Fix only when requested. One aspect per item. Format: `#n · severity · priorit
 - #4 · malfunction · P3 · L — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned:
   `cellEdited` collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte`
   decides between `setDocument` and a Firestore `writeBatch`.
-- #5 · malfunction · P3 · S? — Image dialog: pressing Enter in the URL field removes the image.
 - #6 · malfunction · P2 · S? — `ImageSelect` shows a new selection even if saving it fails.
 - #7 · malfunction · P3 · S — "Add collection": errors from `createCollections` are not caught, the user gets no
   message.

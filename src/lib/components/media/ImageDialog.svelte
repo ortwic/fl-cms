@@ -13,14 +13,23 @@
         name?: string;
         open?: boolean;
         onselect?: (file: StorageFile) => void;
+        onurl?: (url: string) => void;
         onremove?: () => void;
         onclose?: () => void;
     }
 
-    let { path, value = '', name = '', open = false, onselect, onremove, onclose }: Props = $props();
+    let { path, value = '', name = '', open = false, onselect, onurl, onremove, onclose }: Props = $props();
 
     const urlSubject = new BehaviorSubject(untrack(() => path) ?? '');
     const url$ = urlSubject.asObservable();
+
+    /** Enter in the URL field takes over the edited url, as long as it is not empty and has changed. */
+    function applyUrl(ev: KeyboardEvent) {
+        const url = (ev.currentTarget as HTMLTextAreaElement).value.trim();
+        if (confirmed(ev) && url && url !== value) {
+            onurl?.(url);
+        }
+    }
 </script>
 
 <Modal {open} onclose={() => onclose?.()}>
@@ -39,7 +48,7 @@
                 <span>Select image from library</span>
                 {/snippet}
             </Toolbar>
-            <textarea title="Image URL" onkeyup={(ev) => confirmed(ev) && onremove?.()}>{value}</textarea>
+            <textarea title="Image URL" onkeyup={applyUrl}>{value}</textarea>
         </span>
         <div class="colspan">
             <MediaBrowser path={url$} 

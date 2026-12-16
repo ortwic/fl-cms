@@ -44,6 +44,11 @@
         shown = url;
         onchanged?.(url);
     }
+
+    function applyUrl(url: string) {
+        update(url);
+        open = false;
+    }
 </script>
 
 {#if storage}
@@ -56,7 +61,7 @@
 </button>
 
 <ImageDialog {open} path={`${storage?.storagePath}`} value={$url$} onclose={() => open = false}
-    onselect={(item) => select(storage, item)} onremove={() => select(storage)}/>
+    onselect={(item) => select(storage, item)} onurl={applyUrl} onremove={() => select(storage)}/>
 {:else}
 <span>
     {#if shown}
