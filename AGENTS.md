@@ -18,18 +18,15 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
   new session makes sense.
 - Ask before starting if an item is size L or will probably use very many tokens.
 - Read selectively (grep, parts of files), not whole files and not unrelated code.
-- Effort estimates come from the owner. Do not derive them from reading code, ask instead.
+- Guess effort estimates and ask if not sure.
 
 ## Conventions
 
 - Events are callback props (`onchanged`, `onupdate`, `onselect`, `onclose` …).
   Exception: `bytemd` in `MarkdownEditor.svelte` only offers `on:change`.
 - `preventDefault` through the helper in `lib/utils/event.helper.ts`, not inline.
-- Buttons without visible text have a `title`.
 - State and streams run through RxJS. Derived streams get `shareReplay` (central instances `refCount: false`,
   Firestore listeners `refCount: true`; `currentStorage$` deliberately `true`). `BehaviorSubject` stays private.
-- "Add new entry" with an existing ID overwrites fields with defaults by design (creator's responsibility); the button
-  of the dialog says so.
 - One combined stream per view instead of several subscriptions in the template.
 - The UI does not modify stored data itself, it shows what comes back from the store.
 - A failure shows an error message in the UI (`showError`), it never fails silently.
@@ -38,7 +35,7 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 
 - The schema (`__schema`) lives in the Firestore it is used for, as its own central collection, never somewhere
   external.
-- Idea, not decided: further settings (e.g. users, `__user`) as special collections beside the schema.
+- Idea, not decided: further settings (e.g. users, `__user`) as special collections beside or within the schema.
 
 ## Pitfalls
 
@@ -73,7 +70,7 @@ To check in the browser without emulator: real Firestore SDK with `disableNetwor
 Fix only when requested. One aspect per item. Format: `#n | severity | priority | effort — description`. UX, DX and test items have no severity.
 
 - Severity: `DL` data loss, `MF` malfunction, `CS` cosmetic.
-- Priority: `P1` now, `P2` when convenient, `P3` only on request.
+- Priority: `P1` critical or blocking, `P2` usually has a workaround, `P3` cosmetic.
 - Effort: `S` one file, up to about 30 min. `M` several files plus tests. `L` needs a design, agree with the owner
   first. A trailing `?` means not yet confirmed by the owner.
 
@@ -108,8 +105,8 @@ Fix only when requested. One aspect per item. Format: `#n | severity | priority 
 
 ### DX
 
-- #13 | P3 | S? — Snackbar: an expiring timer removes the oldest message, not its own. This is intended, so it is not a
-  bug; make that clear in the code.
+- #13 | P3 | S? — Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so it is not a
+  bug; maybe reevaluate later.
 
 ### Observations
 
