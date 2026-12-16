@@ -35,3 +35,92 @@ export const schemeRoot: Collection = {
     },
     subcollections: [schemeSub]
 };
+
+
+// Leaves have `subcollections: []`, like the collections created by `SchemaStore.createCollections`.
+export const blogs: Collection = {
+    id: 'blogs',
+    path: 'blogs',
+    name: 'Blogs',
+    properties: {
+        title: { dataType: 'string' },
+        language: { dataType: 'string' },
+    },
+    subcollections: [
+        {
+            id: 'authors',
+            path: 'blogs/authors',
+            name: 'Authors',
+            properties: {
+                name: { dataType: 'string' },
+                email: { dataType: 'string' },
+            },
+            subcollections: [],
+        },
+        {
+            id: 'posts',
+            path: 'blogs/posts',
+            name: 'Posts',
+            properties: {
+                title: { dataType: 'string' },
+                content: { dataType: 'string' },
+                publishedAt: { dataType: 'date' },
+            },
+            subcollections: [
+                {
+                    id: 'comments',
+                    path: 'blogs/posts/comments',
+                    name: 'Comments',
+                    properties: {
+                        text: { dataType: 'string' },
+                        approved: { dataType: 'boolean' },
+                    },
+                    subcollections: [
+                        {
+                            id: 'replies',
+                            path: 'blogs/posts/comments/replies',
+                            name: 'Replies',
+                            properties: {
+                                text: { dataType: 'string' },
+                                likes: { dataType: 'number' },
+                            },
+                            subcollections: [],
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+};
+
+export const users: Collection = {
+    id: 'users',
+    path: 'users',
+    name: 'Users',
+    properties: {
+        name: { dataType: 'string' },
+        email: { dataType: 'string' },
+    },
+    subcollections: [
+        {
+            id: 'projects',
+            path: 'users/projects',
+            name: 'Projects',
+            properties: {
+                title: { dataType: 'string' },
+                deadline: { dataType: 'date' },
+            },
+            subcollections: [
+                {
+                    id: 'users',
+                    path: 'users/projects/users',
+                    name: 'Project users',
+                    properties: {
+                        role: { dataType: 'string' },
+                    },
+                    subcollections: [],
+                },
+            ],
+        },
+    ],
+};

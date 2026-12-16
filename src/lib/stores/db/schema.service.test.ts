@@ -6,7 +6,7 @@ import { setupTestEnvironment } from "../../../tests/firebase.setup";
 import type { Properties } from '../../packages/firecms_core/types/properties.simple';
 import { DocumentStore } from './document.service';
 import type { Collection } from '../../models/schema.type';
-import { schemeNestedSub, schemeRoot, schemeSub } from '../../../tests/seed.data';
+import { blogs, schemeRoot } from '../../../tests/seed.data';
 import { firstValueFrom, type Subscription } from 'rxjs';
 import { getCurrentValue } from '../../utils/rx.helper';
 
@@ -44,10 +44,29 @@ describe('schema store CRUD firebase tests', () => {
         expect(invalid).toBeFalsy();
     });
 
-    it('should get node from collection or subcollection', async () => {
-        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('root'))).toEqual(schemeRoot);    
-        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1'))).toEqual(schemeSub);    
-        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1', 'sub11'))).toEqual(schemeNestedSub);    
+    describe('reading', () => {
+        const posts = blogs.subcollections![1]!;
+        const comments = posts.subcollections![0]!;
+        const replies = comments.subcollections![0]!;
+
+        beforeEach(async () => {
+            await store.setDocument(structuredClone(blogs), false);
+        });
+
+        it.each([blogs, posts, comments, replies])('returns $path by its schema path', async (expected) => {
+            const result = await firstValueFrom(scheme.getCollectionFromSchemaPath(...expected.path.split('/')));
+
+            expect(result).toEqual(expected);
+        });
+
+        it.each([
+            ['blogs', blogs],
+            ['blogs/b1/posts', posts],
+            ['blogs/b1/posts/p1/comments', comments],
+            ['blogs/b1/posts/p1/comments/c1/replies', replies],
+        ])('resolves the full path %s', async (fullPath, expected) => {
+            expect(await scheme.getCollectionAsync(fullPath)).toEqual(expected);
+        });
     });
 
     it('should remove initial collection and subcollections', async () => {
