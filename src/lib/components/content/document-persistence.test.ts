@@ -1,4 +1,4 @@
-import { vi, describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
+import { vi, describe, it, expect, beforeAll, beforeEach, afterEach, afterAll } from 'vitest';
 import { fireEvent, waitFor, cleanup } from '@testing-library/svelte';
 import { doc, getDocFromServer, setDoc, type Firestore } from 'firebase/firestore';
 import type { RulesTestEnvironment } from '@firebase/rules-unit-testing';
@@ -49,23 +49,24 @@ const cases: [string, object, object, (string | number)[]][] = [
 ];
 
 describe('document view persists array changes', () => {
-    let testEnv: RulesTestEnvironment;
+    let testEnv: RulesTestEnvironment | undefined;
     let firestore: Firestore;
 
-    beforeAll(stubDomApis);
-
-    beforeEach(async () => {
-        const env = await setupTestEnvironment('fl-cms-test');
-        if (!env) {
-            throw new Error('Firestore emulator is not running, use `pnpm test:once`');
-        }
-        testEnv = env;
-        firestore = env.unauthenticatedContext().firestore() as unknown as Firestore;
+    beforeAll(async () => {
+        stubDomApis();
+        testEnv = await setupTestEnvironment('fl-cms-test-persistence');
     });
 
-    afterEach(async () => {
+    beforeEach(async () => {
+        await testEnv!.clearFirestore();
+        firestore = testEnv!.unauthenticatedContext().firestore() as unknown as Firestore;
+    });
+
+    afterEach(() => {
         cleanup();
-        await testEnv?.clearFirestore();
+    });
+
+    afterAll(async () => {
         await testEnv?.cleanup();
     });
 

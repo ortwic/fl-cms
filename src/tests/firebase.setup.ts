@@ -1,18 +1,19 @@
 import { initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import * as fs from "fs";
 
-export async function setupTestEnvironment(projectId: string): Promise<RulesTestEnvironment | null> {
+/**
+ * Creates a test environment on the Firestore emulator. Test files run in parallel and clear their project,
+ * so every file needs its own `projectId`.
+ */
+export async function setupTestEnvironment(projectId: string): Promise<RulesTestEnvironment> {
   try {
-    const testEnv = await initializeTestEnvironment({
+    return await initializeTestEnvironment({
       projectId,
       firestore: {
         rules: fs.readFileSync("firebase/firestore-test.rules", "utf8"),
       },
     });
-    
-    return testEnv;
-  } catch (err) {
-    console.warn("Failed to setup test environment");
-    return null;
+  } catch (cause) {
+    throw new Error("Firestore emulator is not available, use `pnpm test:once`", { cause });
   }
 }
