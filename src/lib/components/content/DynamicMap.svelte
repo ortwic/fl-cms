@@ -2,7 +2,7 @@
     import { untrack } from 'svelte';
     import { of } from "rxjs";
     import yaml from 'js-yaml';
-    import { createTable, type TableView } from '../table/table.action';
+    import { createTable } from '../table/table.action';
     import { Tabulator, type CellComponent, type ColumnDefinition } from "tabulator-tables";
     import type { CMSType } from '../../packages/firecms_core/types/properties.simple';
     import { currentClientUser$ } from "../../stores/app.store";
@@ -21,7 +21,7 @@
 
     const disabled = $derived(!$currentClientUser$);
     
-    let addElementButton = $state<HTMLButtonElement>();
+    let currentTable: Tabulator | undefined;
 
     const KEY_NAME = 'key';
     const VAL_NAME = 'value';
@@ -63,10 +63,6 @@
 
     function hasValidKey(cell: CellComponent): boolean {
         return Boolean(cell.getRow().getData()[KEY_NAME]);
-    }
-
-    function init({ table }: TableView) {
-        addElementButton?.addEventListener('click', () => addElement(table));
     }
 
     async function addElement(table: Tabulator) {
@@ -112,7 +108,7 @@
     {#snippet header()}
     <span class="x-flex-full">
         <span class="emphasis no-wrap center">{title}</span>
-        <button bind:this={addElementButton} class="icon clear" {disabled} title="Add element">
+        <button class="icon clear" {disabled} title="Add element" onclick={() => currentTable && addElement(currentTable)}>
             <i class="bx bx-plus"></i>
         </button>
     </span>
@@ -123,7 +119,7 @@
             columns: getColumns(),
             data$,
             persistenceID: title, 
-            onInit: init,
+            onInit: ({ table }) => currentTable = table,
             onError: (err) => showError(`${err}`)
         }}></div>
     </div>

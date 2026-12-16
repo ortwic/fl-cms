@@ -81,31 +81,30 @@ Items are grouped by area and sorted by priority, then effort, so the first item
 
 Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
-- #10 | B | S? | V — `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
-- #3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
-  edit is saved. Workaround: uncheck it. Probably obsolete with #4.
-- #2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
+- #C2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
   Solution open.
-- #4 | B | L | D — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned: `cellEdited`
+- #C3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
+  edit is saved. Workaround: uncheck it. Probably obsolete with #4.
+- #C4 | B | L | D — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned: `cellEdited`
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
 
-### Schema
+### Schema and definition
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-- #19 | B | S? | V — Index: removing a collection has no `catch` around `removeCollections`, so a failure may give no
+- #D9 | B | S? | V — Index: removing a collection has no `catch` around `removeCollections`, so a failure may give no
   message. Not verified that `removeCollections` throws.
-- #16 | B | L | D — The order of the schema elements is not stable: the JSON is loaded from Firestore as it is and
+- #D6 | B | L | D — The order of the schema elements is not stable: the JSON is loaded from Firestore as it is and
   comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the order
   explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
-- #17 | C | M? | F — Test: Schema configuration with subcollections nested deeper than two levels is not tested.
+- #D7 | C | M? | F — Test: Schema configuration with subcollections nested deeper than two levels is not tested.
 
 ### Interop and users
 
 Firebase config, login, roles.
 
-- #11 | C | S? | E — UX: Changed config with the same `projectId`: the old Firebase app stays active until reload
+- #I1 | C | S? | E — UX: Changed config with the same `projectId`: the old Firebase app stays active until reload
   (from the code). Probably won't fix, since changing single settings of a config is rare. Alternative: tell the user
   in the UI.
 
@@ -113,15 +112,15 @@ Firebase config, login, roles.
 
 UI components, settings, notifications.
 
-- #14 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
-- #13 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
+- #S5 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
+- #S3 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
   it is not a bug; maybe reevaluate later.
 
 ### Observations
 
 Noticed, but deliberately not fixed. Change nothing for them unless the owner moves one to the bugs.
 
-- #18 — Image selection after a failed save: the old image should be shown again (wanted behaviour). `ImageSelect`
+- #C8 — Image selection after a failed save: the old image should be shown again (wanted behaviour). `ImageSelect`
   shows a new selection immediately on purpose and gets no feedback about the save. Whether it jumps back with the
   next realtime snapshot is not verified.
 
