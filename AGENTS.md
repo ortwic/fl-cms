@@ -54,7 +54,7 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
     pnpm vite build
     pnpm check
 
-As of 2026-12-15 without emulator: 212 tests pass, 13 failures only in `schema.service.test.ts` and
+As of 2026-12-16 without emulator: 219 tests pass, 13 failures only in `schema.service.test.ts` and
 `document-persistence.test.ts`; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
 
 To check in the browser without emulator: real Firestore SDK with `disableNetwork`, replace `firebase/auth` and
@@ -85,7 +85,12 @@ Fix only when requested. One aspect per item. Format: `#n · severity · priorit
 - #4 · malfunction · P3 · L — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned:
   `cellEdited` collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte`
   decides between `setDocument` and a Firestore `writeBatch`.
-- #6 · malfunction · P2 · S? — `ImageSelect` shows a new selection even if saving it fails.
+- #6 · malfunction · P3 · S? — Deferred until the owner has tested whether it happens. A failed save of a changed
+  document shows no error message: `saveChanges` in `content.service.ts` has no `catch`, and
+  `DocumentStore.setDocument` throws when Firestore rejects the write (e.g. by security rules). Consequence for
+  images: `ImageSelect` shows a new selection immediately on purpose (see the comment in the component) and gets
+  no feedback about the save, so after a failed save it may keep showing the new image. Whether it jumps back with
+  the next realtime snapshot is not verified.
 - #7 · malfunction · P3 · S — "Add collection": errors from `createCollections` are not caught, the user gets no
   message.
 - #8 · malfunction · P3 · S — Failed export or import: the message lacks the error detail.
