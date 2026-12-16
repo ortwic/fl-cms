@@ -78,7 +78,6 @@ Fix only when requested. One aspect per item. Format: `#n · severity · priorit
 
 ### Bugs
 
-- #1 · malfunction · P2 · S — A rejected table edit still reports "Updated".
 - #2 · malfunction · P3 · L — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected
   table edit. Solution open.
 - #3 · malfunction · P3 · M? — Option "Only update same values in bulk edit mode" is not implemented: while checked,
