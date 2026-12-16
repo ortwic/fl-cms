@@ -1,13 +1,24 @@
 # FL CMS: Agent working notes
 
-The migration to Svelte 5 is complete in the code. Keep only what further work needs; delete finished items
+Open items are numbered (`#n`). Numbers stay stable: finished items are deleted, the others are not renumbered
 (history: git).
 
 ## Rules
 
-- Deliver changes as a patch. Do not push or deploy without asking.
+- Push only to the branch `develop/agents`, one commit per item, and attach the same change as a patch in the chat
+  until the owner has decided which of the two works better for him. Do not deploy without asking.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
+- Agree larger implementations with the owner before starting.
+
+### Sessions and tokens
+
+- A fresh checkout is expensive. Work through one thematically related block per session (guess: 2-4 items of size
+  S/M, adjust with the owner's feedback). After each item tell the owner briefly how full the context is and whether a
+  new session makes sense.
+- Ask before starting if an item is size L or will probably use very many tokens.
+- Read selectively (grep, parts of files), not whole files and not unrelated code.
+- Effort estimates come from the owner. Do not derive them from reading code, ask instead.
 
 ## Conventions
 
@@ -17,9 +28,16 @@ The migration to Svelte 5 is complete in the code. Keep only what further work n
 - Buttons without visible text have a `title`.
 - State and streams run through RxJS. Derived streams get `shareReplay` (central instances `refCount: false`,
   Firestore listeners `refCount: true`; `currentStorage$` deliberately `true`). `BehaviorSubject` stays private.
-- "Add new entry" with an existing ID overwriting fields with defaults is by design (creator's responsibility). But it is a good idea to inform the user about an existing ID in the dialog. (visual feedback)
+- "Add new entry" with an existing ID overwrites fields with defaults by design (creator's responsibility); the button
+  of the dialog says so.
 - One combined stream per view instead of several subscriptions in the template.
 - The UI does not modify stored data itself, it shows what comes back from the store.
+
+## Design decisions
+
+- The schema (`__schema`) lives in the Firestore it is used for, as its own central collection, never somewhere
+  external.
+- Idea, not decided: further settings (e.g. users, `__user`) as special collections beside the schema.
 
 ## Pitfalls
 
@@ -49,36 +67,51 @@ To check in the browser without emulator: real Firestore SDK with `disableNetwor
   show/hide columns, bulk edit, lazy loading of large collections.
 - Node version for build and deployment (≥ 22, because of `@keenmate/svelte-spa-router`).
 
-## Known bugs
+## Open items
 
-Fix only when requested. A: critical or blocking. B: usually has a workaround. C: cosmetic.
+Fix only when requested. One aspect per item. Format: `#n · severity · priority · effort — description`.
 
-### A
+- Severity: `data-loss`, `malfunction`, `cosmetic`.
+- Priority: `P1` now, `P2` when convenient, `P3` only on request.
+- Effort: `S` one file, up to about 30 min. `M` several files plus tests. `L` needs a design, agree with the owner
+  first. A trailing `?` means not yet confirmed by the owner.
 
-- None known.
+### Bugs
 
-### B
-
-- A rejected table edit still reports "Updated"; paginated collections (> 250 docs) keep showing the unsaved value.
-- Option "Only update same values in bulk edit mode" is not implemented: while checked, no table edit is saved.
-  Workaround: uncheck it. A redesign of bulk edit (one cell edit applied to all selected rows) is planned.
-- Image dialog: pressing Enter in the URL field removes the image.
-- `ImageSelect` shows a new selection even if saving it fails.
-- "Add collection": errors from `createCollections` are not caught, the user gets no message.
-- Failed export or import: the message lacks the error detail and never disappears (`showError` gets the error
-  text as duration). Workaround: reload.
-- `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
-- Changed config with the same `projectId`: the old Firebase app stays active until reload (from the code).
-
-### C
-
-- `Modal`: the close button fires `onclose` twice.
-- Snackbar: an expiring timer removes the oldest message, not its own.
-- `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
+- #1 · malfunction · P2 · S — A rejected table edit still reports "Updated".
+- #2 · malfunction · P3 · L — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected
+  table edit. Solution open.
+- #3 · malfunction · P3 · M? — Option "Only update same values in bulk edit mode" is not implemented: while checked,
+  no table edit is saved. Workaround: uncheck it. Probably obsolete with #4.
+- #4 · malfunction · P3 · L — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned:
+  `cellEdited` collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte`
+  decides between `setDocument` and a Firestore `writeBatch`.
+- #5 · malfunction · P3 · S? — Image dialog: pressing Enter in the URL field removes the image.
+- #6 · malfunction · P2 · S? — `ImageSelect` shows a new selection even if saving it fails.
+- #7 · malfunction · P3 · S — "Add collection": errors from `createCollections` are not caught, the user gets no
+  message.
+- #8 · malfunction · P3 · S — Failed export or import: the message lacks the error detail.
+- #9 · malfunction · P3 · S — Failed export or import: the message never disappears (`showError` gets the error text
+  as duration). Same cause as #8. Workaround: reload.
+- #10 · malfunction · P3 · S? — `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
+- #12 · cosmetic · P3 · S — `Modal`: the close button fires `onclose` twice.
+- #14 · malfunction · P3 · S — `settingsStore.load()` returns the default object itself on empty storage, `save*()`
+  mutates it.
+- #16 · malfunction · P2 · L — The order of the schema elements is not stable: the JSON is loaded from Firestore as
+  it is and comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the
+  order explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
 
 ### UX
 
-- Dark cursor within bytemd editor not recognizeable in dark mode
+- #11 · P3 · to evaluate — Changed config with the same `projectId`: the old Firebase app stays active until reload
+  (from the code). Probably won't fix, since changing single settings of a config is rare. Alternative: tell the user
+  in the UI.
+- #15 · P2 · S? — Dark cursor within the bytemd editor is hardly visible in dark mode. Disturbs while working.
+
+### DX
+
+- #13 · P3 · S? — Snackbar: an expiring timer removes the oldest message, not its own. This is intended, so it is not a
+  bug; make that clear in the code.
 
 ## Missing tests
 
