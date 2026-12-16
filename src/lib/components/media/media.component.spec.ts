@@ -23,6 +23,7 @@ vi.mock('bytemd', async () => ({
 }));
 
 import MediaBrowser from './MediaBrowser.svelte';
+import ImageDialog from './ImageDialog.svelte';
 import MarkdownEditor from '../ui/MarkdownEditor.svelte';
 import { renderRune } from '../../../tests/render';
 
@@ -101,14 +102,78 @@ describe('MarkdownEditor image selection', () => {
         await waitFor(() => expect(document.querySelector('dialog')?.hasAttribute('open')).toBe(false));
     });
 
-    it('inserts an empty path when the dialog is closed without selection', async () => {
+    it('inserts nothing when the dialog is closed without selection', async () => {
         renderRune(MarkdownEditor, { value: 'x' });
 
         await fireEvent.click(screen.getByText('insert image'));
         await screen.findByText('cat.png');
         await fireEvent.keyDown(document.querySelector('dialog')!, { key: 'Escape' });
 
-        await waitFor(() => expect(document.body.dataset.inserted).toBe('![image](/)'));
-        expect(document.querySelector('dialog')?.hasAttribute('open')).toBe(false);
+        await waitFor(() => expect(document.querySelector('dialog')?.hasAttribute('open')).toBe(false));
+        // lets the handler of the resolved selection run
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(document.body.dataset.inserted).toBe('');
+    });
+});
+
+describe('ImageDialog url field', () => {
+    beforeAll(stubDomApis);
+
+    const current = 'https://files.example/photos/cat.png';
+
+    function openDialog() {
+        const handlers = { onurl: vi.fn(), onremove: vi.fn(), onselect: vi.fn() };
+        renderRune(ImageDialog as any, { open: true, path: 'photos', value: current, ...handlers });
+        return handlers;
+    }
+
+    async function pressKeyIn(field: HTMLElement, key: string, text?: string) {
+        if (text !== undefined) {
+            await fireEvent.input(field, { target: { value: text } });
+        }
+        await fireEvent.keyUp(field, { key });
+    }
+
+    it('takes over the edited url on Enter without removing the image', async () => {
+        const { onurl, onremove } = openDialog();
+
+        await pressKeyIn(screen.getByTitle('Image URL'), 'Enter', ' https://files.example/dog.png\n');
+
+        expect(onurl).toHaveBeenCalledWith('https://files.example/dog.png');
+        expect(onremove).not.toHaveBeenCalled();
+    });
+
+    it('does nothing on Enter while the url is unchanged', async () => {
+        const { onurl, onremove } = openDialog();
+
+        await pressKeyIn(screen.getByTitle('Image URL'), 'Enter');
+
+        expect(onurl).not.toHaveBeenCalled();
+        expect(onremove).not.toHaveBeenCalled();
+    });
+
+    it('does nothing on Enter while the url is empty', async () => {
+        const { onurl, onremove } = openDialog();
+
+        await pressKeyIn(screen.getByTitle('Image URL'), 'Enter', '  ');
+
+        expect(onurl).not.toHaveBeenCalled();
+        expect(onremove).not.toHaveBeenCalled();
+    });
+
+    it('ignores other keys', async () => {
+        const { onurl } = openDialog();
+
+        await pressKeyIn(screen.getByTitle('Image URL'), 'a', 'https://files.example/dog.png');
+
+        expect(onurl).not.toHaveBeenCalled();
+    });
+
+    it('removes the image only with the remove button', async () => {
+        const { onremove } = openDialog();
+
+        await fireEvent.click(screen.getByTitle('Remove'));
+
+        expect(onremove).toHaveBeenCalledTimes(1);
     });
 });

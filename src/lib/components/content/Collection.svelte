@@ -8,6 +8,7 @@
     import { appendColumnSelectorMenu } from '../table/templates';
     import type { CellComponent, ColumnComponent, Options } from 'tabulator-tables';
     import { createDefault } from '../../utils/content.helper';
+    import { createChronologicalId } from '../../utils/id.helper';
     import type { Entity, Collection } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
     import { DocumentStore } from '../../stores/db/document.service';
@@ -61,6 +62,8 @@
     const source$ = createDocumentSource(storeSource$, dsOptions);
     const shared = { bufferSize: 1, refCount: true };
     const documents$ = source$.pipe(switchMap(s => s), shareReplay(shared));
+    // adding an existing id overwrites its fields with the defaults (by design), so the button says so
+    const entryExists = $derived(!!newEntryId && !!$documents$?.some(d => d[idField] === newEntryId));
     const isLoading$ = source$.pipe(switchMap(s => s.isLoading), shareReplay(shared));
     const hasMore$ = source$.pipe(switchMap(s => s.hasMore), shareReplay(shared));
     const totalCount$ = storeSource$.pipe(switchMap(s => s.countDocuments()), shareReplay(shared));
@@ -158,6 +161,11 @@
         }
     }
 
+    function openAddEntry() {
+        newEntryId = createChronologicalId();
+        showAddEntry = true;
+    }
+
     async function addEntry(schema: Collection | null) {
         const doc = createDefault<Entity>(schema);
         doc.id = newEntryId;
@@ -187,14 +195,14 @@
             link.click();
             document.body.removeChild(link);
         } catch (error: any) {
-            showError("Failed to download documents:", error.message);
+            showError(`Failed to download documents: ${error.message}`);
         }
     }
 </script>
 
 <header bind:this={headerEl}>
     <Toolbar showNav={true}>
-        <button title="Add new entry" {disabled} class="icon clear" onclick={() => showAddEntry = true}>
+        <button title="Add new entry" {disabled} class="icon clear" onclick={openAddEntry}>
             <i class="bx bx-plus hl"></i>
         </button>
         <button title="Delete selected rows" {disabled} class="icon clear" onclick={() => deleteRowsHandler()}>
@@ -251,9 +259,9 @@
     <input id="entry-id" type="text" required placeholder="documentId" pattern="\w+"
         bind:value={newEntryId} onkeydown={(e) => e.key === 'Enter' && addEntry(schema)} />
     <br/>
-    <button disabled={!newEntryId} onclick={() => addEntry(schema)}>
+    <button disabled={!newEntryId} class:overwrite={entryExists} onclick={() => addEntry(schema)}>
         <i class="bx bx-plus"></i>
-        Add to collection
+        {entryExists ? 'Overwrite existing entry' : 'Add to collection'}
     </button>
 </Modal>
 {/await}
@@ -279,6 +287,10 @@
 <style lang="scss">
     .menu-item {
         padding: .2rem .6rem;
+    }
+
+    button.overwrite {
+        outline: 2px solid orange;
     }
 
   #table {

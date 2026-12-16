@@ -69,7 +69,7 @@
         try {
             onconfirmed?.(importData);
         } catch (error: any) {
-            showError("Failed to import documents:", error.message);
+            showError(`Failed to import documents: ${error.message}`);
         } finally {
             close();
         }

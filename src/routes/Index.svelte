@@ -39,7 +39,7 @@
         pathInput.value = '';
 
         try {
-            return $schemaStore$?.createCollections(path);
+            return await $schemaStore$?.createCollections(path);
         } catch (ex: any) {
             showError(ex.message);
         }

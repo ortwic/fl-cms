@@ -1,25 +1,41 @@
 # FL CMS: Agent working notes
 
-The migration to Svelte 5 is complete in the code. Keep only what further work needs; delete finished items
+Open items are numbered (`#n`). Numbers stay stable: finished items are deleted, the others are not renumbered
 (history: git).
 
 ## Rules
 
-- Deliver changes as a patch. Do not push or deploy without asking.
+- Push only to the branch `develop/agents`, one commit per item, and attach the same change as a patch in the chat
+  until the owner has decided which of the two works better for him. Do not deploy without asking.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
+- Agree larger implementations with the owner before starting.
+
+### Sessions and tokens
+
+- A fresh checkout is expensive. Work through one area (or a related part of it) per session (guess: 2-4 items of size
+  S or M, adjust with the owner's feedback). After each item tell the owner briefly how full the context is and whether a
+  new session makes sense.
+- Ask before starting if an item is size L or will probably use very many tokens.
+- Read selectively (grep, parts of files), not whole files and not unrelated code.
+- Guess effort estimates and ask if not sure.
 
 ## Conventions
 
 - Events are callback props (`onchanged`, `onupdate`, `onselect`, `onclose` …).
   Exception: `bytemd` in `MarkdownEditor.svelte` only offers `on:change`.
 - `preventDefault` through the helper in `lib/utils/event.helper.ts`, not inline.
-- Buttons without visible text have a `title`.
 - State and streams run through RxJS. Derived streams get `shareReplay` (central instances `refCount: false`,
   Firestore listeners `refCount: true`; `currentStorage$` deliberately `true`). `BehaviorSubject` stays private.
-- "Add new entry" with an existing ID overwriting fields with defaults is by design (creator's responsibility). But it is a good idea to inform the user about an existing ID in the dialog. (visual feedback)
 - One combined stream per view instead of several subscriptions in the template.
 - The UI does not modify stored data itself, it shows what comes back from the store.
+- A failure shows an error message in the UI (`showError`), it never fails silently.
+
+## Design decisions
+
+- The schema (`__schema`) lives in the Firestore it is used for, as its own central collection, never somewhere
+  external.
+- Idea, not decided: further settings (e.g. users, `__user`) as special collections beside or within the schema.
 
 ## Pitfalls
 
@@ -36,7 +52,7 @@ The migration to Svelte 5 is complete in the code. Keep only what further work n
     pnpm vite build
     pnpm check
 
-As of 2026-12-15 without emulator: 186 tests pass, 13 failures only in `schema.service.test.ts` and
+As of 2026-12-16 without emulator: 224 tests pass, 13 failures only in `schema.service.test.ts` and
 `document-persistence.test.ts`; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
 
 To check in the browser without emulator: real Firestore SDK with `disableNetwork`, replace `firebase/auth` and
@@ -49,36 +65,67 @@ To check in the browser without emulator: real Firestore SDK with `disableNetwor
   show/hide columns, bulk edit, lazy loading of large collections.
 - Node version for build and deployment (≥ 22, because of `@keenmate/svelte-spa-router`).
 
-## Known bugs
+## Open items
 
-Fix only when requested. A: critical or blocking. B: usually has a workaround. C: cosmetic.
+Fix only when requested. One aspect per item. Format: `#n | priority | effort | next step — description`.
+Items are grouped by area and sorted by priority, then effort, so the first item of an area comes first.
+`UX:`, `DX:` and `Test:` in front of a description name the kind, no prefix means a bug.
 
-### A
+- Priority: `A` critical or blocking, `B` usually has a workaround, `C` cosmetic.
+- Effort: `S` one file, up to about 30 min. `M` several files plus tests. `L` needs a design, agree with the owner
+  first. A trailing `?` means not yet confirmed by the owner.
+- Next step: `F` fix directly, the cause is known. `D` design or decision with the owner first. `V` verify or
+  reproduce first, then report. `E` evaluate with the owner whether it is worth doing, it may become won't fix.
 
-- None known.
+### Content
 
-### B
+Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
-- A rejected table edit still reports "Updated"; paginated collections (> 250 docs) keep showing the unsaved value.
-- Option "Only update same values in bulk edit mode" is not implemented: while checked, no table edit is saved.
-  Workaround: uncheck it. A redesign of bulk edit (one cell edit applied to all selected rows) is planned.
-- Image dialog: pressing Enter in the URL field removes the image.
-- `ImageSelect` shows a new selection even if saving it fails.
-- "Add collection": errors from `createCollections` are not caught, the user gets no message.
-- Failed export or import: the message lacks the error detail and never disappears (`showError` gets the error
-  text as duration). Workaround: reload.
-- `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
-- Switching from emulator to regular settings is problematic (reported by Ortwin, not analysed).
-- Changed config with the same `projectId`: the old Firebase app stays active until reload (from the code).
+- #C2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
+  Solution open.
+- #C3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
+  edit is saved. Workaround: uncheck it. Probably obsolete with #4.
+- #C4 | B | L | D — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned: `cellEdited`
+  collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
+  `setDocument` and a Firestore `writeBatch`.
 
-### C
+### Schema and definition
 
-- `Modal`: the close button fires `onclose` twice.
-- Snackbar: an expiring timer removes the oldest message, not its own.
-- `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
+Collections and properties. So far mainly the YAML editor, little else.
+
+- #D9 | B | S? | V — Index: removing a collection has no `catch` around `removeCollections`, so a failure may give no
+  message. Not verified that `removeCollections` throws.
+- #D6 | B | L | D — The order of the schema elements is not stable: the JSON is loaded from Firestore as it is and
+  comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the order
+  explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
+- #D7 | C | M? | F — Test: Schema configuration with subcollections nested deeper than two levels is not tested.
+
+### Interop and users
+
+Firebase config, login, roles.
+
+- #I1 | C | S? | E — UX: Changed config with the same `projectId`: the old Firebase app stays active until reload
+  (from the code). Probably won't fix, since changing single settings of a config is rare. Alternative: tell the user
+  in the UI.
+
+### Shared
+
+UI components, settings, notifications.
+
+- #S5 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
+- #S3 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
+  it is not a bug; maybe reevaluate later.
+
+### Observations
+
+Noticed, but deliberately not fixed. Change nothing for them unless the owner moves one to the bugs.
+
+- #C8 — Image selection after a failed save: the old image should be shown again (wanted behaviour). `ImageSelect`
+  shows a new selection immediately on purpose and gets no feedback about the save. Whether it jumps back with the
+  next realtime snapshot is not verified.
 
 ## Missing tests
 
-- `Collection.svelte`: lazy loading (paginated source), add entry, import/export. Cell edit, bulk edit and delete are covered
-  by `collection.component.spec.ts`.
-- `createTable` in `DynamicMap`.
+- Known gaps are listed in the areas above with the prefix `Test:`. Otherwise none known. Real Firebase and lazy
+  loading in a real browser stay manual checks (see "To verify"), jsdom has no layout: see the comments in
+  `collection.component.spec.ts` and `dynamic-map.component.spec.ts`.

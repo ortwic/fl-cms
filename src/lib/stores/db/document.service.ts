@@ -153,12 +153,13 @@ export class DocumentStore<T extends Entity> implements DocumentContract<T> {
 
             try {            
                 await batch.commit();
+                return true;
             } catch (error: any) {
                 console.error(error);
                 console.debug(commitedData);
-                showError(error.message);                
+                showError(error.message);
+                return false;
             }
-            return true;
         }
         return false;
     }

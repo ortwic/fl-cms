@@ -5,7 +5,7 @@ import type { Content, SectionType } from "../../models/content.type";
 import type { Collection, UpdateArgs } from "../../models/schema.type";
 import { arrayPropertyToMapProperty, defaultValueByType, mergeObject } from "../../utils/content.helper";
 import { isUnique } from "../../utils/input.helper";
-import { showInfo } from "../notification.store";
+import { showError, showInfo } from "../notification.store";
 
 type SaveOptions = { index?: number, merge?: boolean };
 const contentKey: keyof Content = 'content';
@@ -98,13 +98,17 @@ export class ContentService {
     }
 
     private async saveChanges(data: Content, { index, merge }: SaveOptions) {
-        if (await this.store.setDocument(data, merge)) {
-            if (index !== undefined) {
-                const section = data && data[contentKey][index];
-                showInfo(`Contents of section #${index} [${section.type}] ${merge ? 'merged' : 'updated'}.`);
-            } else {
-                showInfo(`Contents of ${this.name} ${merge ? 'merged' : 'updated'}.`);
+        try {
+            if (await this.store.setDocument(data, merge)) {
+                if (index !== undefined) {
+                    const section = data && data[contentKey][index];
+                    showInfo(`Contents of section #${index} [${section.type}] ${merge ? 'merged' : 'updated'}.`);
+                } else {
+                    showInfo(`Contents of ${this.name} ${merge ? 'merged' : 'updated'}.`);
+                }
             }
+        } catch (error: any) {
+            showError(`Failed to save ${this.name ?? 'document'}: ${error?.message}`);
         }
     }
 }

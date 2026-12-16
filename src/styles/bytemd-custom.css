@@ -4,6 +4,14 @@
   border-color: var(--color-bg-0) !important;
 }
 
+.bytemd .CodeMirror-cursor {
+  border-left-color: var(--color-text);
+}
+
+.bytemd .CodeMirror div.CodeMirror-selected {
+  background: color-mix(in srgb, var(--color-theme-1) 30%, transparent);
+}
+
 .bytemd-toolbar {
   background-color: var(--bytemd-toolbar-bg) !important;
   color: var(--bytemd-toolbar-color) !important;

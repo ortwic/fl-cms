@@ -20,6 +20,7 @@ vi.mock('firebase/firestore', () => ({
 }));
 vi.mock('rxfire/firestore', () => ({ collectionData: vi.fn(), docData: vi.fn(), collectionCount: vi.fn() }));
 
+import { writeBatch } from 'firebase/firestore';
 import { DocumentStore } from './document.service';
 
 const store = {} as never;
@@ -66,5 +67,40 @@ describe('DocumentStore.documents$', () => {
         const subscription = new DocumentStore(store, 'schemas').documents$.subscribe();
         subscription.unsubscribe();
         expect(fb.unsubscribe).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('DocumentStore.setDocuments', () => {
+    function mockBatch(commit: () => Promise<void>) {
+        const batch = { set: vi.fn(), commit: vi.fn(commit) };
+        vi.mocked(writeBatch).mockReturnValue(batch as never);
+        return batch;
+    }
+
+    beforeEach(() => {
+        while (messageStack.pop());
+    });
+
+    it('returns true when the batch is committed', async () => {
+        const batch = mockBatch(() => Promise.resolve());
+
+        const result = await new DocumentStore(store, 'pages').setDocuments({ id: 'a' } as never);
+
+        expect(result).toBe(true);
+        expect(batch.commit).toHaveBeenCalledTimes(1);
+        expect(messageStack.pop()).toBeFalsy();
+    });
+
+    it('returns false and shows the error when Firestore rejects the batch', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.spyOn(console, 'debug').mockImplementation(() => {});
+        mockBatch(() => Promise.reject(new Error('Missing or insufficient permissions.')));
+
+        const result = await new DocumentStore(store, 'pages').setDocuments({ id: 'a' } as never);
+
+        expect(result).toBe(false);
+        const message = messageStack.pop();
+        expect(message?.type).toBe('error');
+        expect(message?.message).toContain('Missing or insufficient permissions.');
     });
 });
