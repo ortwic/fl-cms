@@ -5,8 +5,10 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 
 ## Rules
 
-- Push only to the branch `develop/agents`, one commit per item, and attach the same change as a patch in the chat
-  until the owner has decided which of the two works better for him. Do not deploy without asking.
+- Push only to the branch `develop/agents`. Deliver either a commit or a patch in the chat, not both: patches are for
+  large items or unfinished work where commits would be noise. Do not deploy without asking.
+- Never make more than one commit at a time, so that the owner can review it. After each commit, stop and wait for his
+  review, even if the agreed plan has further steps.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
 - Agree larger implementations with the owner before starting.
@@ -51,6 +53,8 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
     pnpm test:once        # needs the Firestore emulator
     pnpm vite build
     pnpm check
+
+Tests in `*.test.ts` run against the emulator, tests in `*.spec.ts` run without it.
 
 As of 2026-12-16 without emulator: 224 tests pass, 13 failures only in `schema.service.test.ts` and
 `document-persistence.test.ts`; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
