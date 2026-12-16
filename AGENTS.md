@@ -13,7 +13,7 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 
 ### Sessions and tokens
 
-- A fresh checkout is expensive. Work through one thematically related block per session (guess: 2-4 items of size
+- A fresh checkout is expensive. Work through one area (or a related part of it) per session (guess: 2-4 items of size
   S or M, adjust with the owner's feedback). After each item tell the owner briefly how full the context is and whether a
   new session makes sense.
 - Ask before starting if an item is size L or will probably use very many tokens.
@@ -67,43 +67,57 @@ To check in the browser without emulator: real Firestore SDK with `disableNetwor
 
 ## Open items
 
-Fix only when requested. One aspect per item. Format: `#n | severity | priority | effort — description`. UX, DX and test items have no severity.
+Fix only when requested. One aspect per item. Format: `#n | priority | effort | next step — description`.
+Items are grouped by area and sorted by priority, then effort, so the first item of an area comes first.
+`UX:`, `DX:` and `Test:` in front of a description name the kind, no prefix means a bug.
 
-- Severity: `DL` data loss, `MF` malfunction, `CS` cosmetic.
-- Priority: `P1` critical or blocking, `P2` usually has a workaround, `P3` cosmetic.
+- Priority: `A` critical or blocking, `B` usually has a workaround, `C` cosmetic.
 - Effort: `S` one file, up to about 30 min. `M` several files plus tests. `L` needs a design, agree with the owner
   first. A trailing `?` means not yet confirmed by the owner.
+- Next step: `F` fix directly, the cause is known. `D` design or decision with the owner first. `V` verify or
+  reproduce first, then report. `E` evaluate with the owner whether it is worth doing, it may become won't fix.
 
-### Bugs
+### Content
 
-- #2 | MF | P3 | L — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected
-  table edit. Solution open.
-- #3 | MF | P3 | M? — Option "Only update same values in bulk edit mode" is not implemented: while checked,
-  no table edit is saved. Workaround: uncheck it. Probably obsolete with #4.
-- #4 | MF | P3 | L — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned:
-  `cellEdited` collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte`
-  decides between `setDocument` and a Firestore `writeBatch`.
-- #10 | MF | P3 | S? — `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
-- #12 | CS | P3 | S — `Modal`: the close button fires `onclose` twice.
-- #14 | MF | P3 | S — `settingsStore.load()` returns the default object itself on empty storage, `save*()`
-  mutates it.
-- #16 | MF | P2 | L — The order of the schema elements is not stable: the JSON is loaded from Firestore as
-  it is and comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the
-  order explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
-- #19 | MF | P2 | S? — Index: removing a collection has no `catch` around `removeCollections`, so a failure may give
-  no message. Not verified that `removeCollections` throws.
+Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
-### UX
+- #15 | B | S? | F — UX: Dark cursor within the bytemd editor is hardly visible in dark mode. Disturbs while working.
+- #10 | B | S? | V — `DynamicMap`: listeners on "Add element" pile up each time the table is rebuilt.
+- #3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
+  edit is saved. Workaround: uncheck it. Probably obsolete with #4.
+- #2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
+  Solution open.
+- #4 | B | L | D — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned: `cellEdited`
+  collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
+  `setDocument` and a Firestore `writeBatch`.
 
-- #11 | P3 | to evaluate — Changed config with the same `projectId`: the old Firebase app stays active until reload
+### Schema
+
+Collections and properties. So far mainly the YAML editor, little else.
+
+- #19 | B | S? | V — Index: removing a collection has no `catch` around `removeCollections`, so a failure may give no
+  message. Not verified that `removeCollections` throws.
+- #16 | B | L | D — The order of the schema elements is not stable: the JSON is loaded from Firestore as it is and
+  comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the order
+  explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
+- #17 | C | M? | F — Test: Schema configuration with subcollections nested deeper than two levels is not tested.
+
+### Interop and users
+
+Firebase config, login, roles.
+
+- #11 | C | S? | E — UX: Changed config with the same `projectId`: the old Firebase app stays active until reload
   (from the code). Probably won't fix, since changing single settings of a config is rare. Alternative: tell the user
   in the UI.
-- #15 | P2 | S? — Dark cursor within the bytemd editor is hardly visible in dark mode. Disturbs while working.
 
-### DX
+### Shared
 
-- #13 | P3 | S? — Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so it is not a
-  bug; maybe reevaluate later.
+UI components, settings, notifications.
+
+- #14 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
+- #12 | C | S | F — `Modal`: the close button fires `onclose` twice.
+- #13 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
+  it is not a bug; maybe reevaluate later.
 
 ### Observations
 
@@ -115,6 +129,6 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
 
 ## Missing tests
 
-- #17 | P3 | M? — Schema configuration with subcollections nested deeper than two levels is not tested.
-- Otherwise none known. Real Firebase and lazy loading in a real browser stay manual checks (see "To verify"), jsdom
-  has no layout: see the comments in `collection.component.spec.ts` and `dynamic-map.component.spec.ts`.
+- Known gaps are listed in the areas above with the prefix `Test:`. Otherwise none known. Real Firebase and lazy
+  loading in a real browser stay manual checks (see "To verify"), jsdom has no layout: see the comments in
+  `collection.component.spec.ts` and `dynamic-map.component.spec.ts`.
