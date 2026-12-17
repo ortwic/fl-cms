@@ -1,7 +1,7 @@
 import { initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import * as fs from "fs";
 
-export async function setupTestEnvironment(projectId: string): Promise<RulesTestEnvironment | null> {
+export async function setupTestEnvironment(projectId: string): Promise<RulesTestEnvironment> {
   try {
     const testEnv = await initializeTestEnvironment({
       projectId,
@@ -11,8 +11,7 @@ export async function setupTestEnvironment(projectId: string): Promise<RulesTest
     });
     
     return testEnv;
-  } catch (err) {
-    console.warn("Failed to setup test environment");
-    return null;
+  } catch (cause) {
+    throw new Error("Firestore emulator is not running, use `pnpm test:once`", { cause });
   }
 }

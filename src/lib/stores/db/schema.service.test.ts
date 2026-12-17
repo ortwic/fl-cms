@@ -11,7 +11,7 @@ import { firstValueFrom, type Subscription } from 'rxjs';
 import { getCurrentValue } from '../../utils/rx.helper';
 
 describe('schema store CRUD firebase tests', () => {
-    let testEnv: RulesTestEnvironment | null;
+    let testEnv: RulesTestEnvironment;
     let store: DocumentStore<Collection>;
     let scheme: SchemaStore;
     let listener: Subscription;
@@ -19,22 +19,22 @@ describe('schema store CRUD firebase tests', () => {
     // the first request to the emulator can take longer than the test timeout
     beforeAll(async () => {
         const env = await setupTestEnvironment('fl-cms-test-schema');
-        const firestore = env?.unauthenticatedContext().firestore() as unknown as Firestore;
+        const firestore = env.unauthenticatedContext().firestore() as unknown as Firestore;
         await getDocFromServer(doc(firestore, '__schema', 'warmup'));
-        await env?.cleanup();
+        await env.cleanup();
     }, 15_000);
 
     beforeEach(async () => {
         testEnv = await setupTestEnvironment('fl-cms-test-schema');
-        if (testEnv) {
-            const context = testEnv.unauthenticatedContext();
-            const firestore = context.firestore() as unknown as Firestore;
-    
-            const schema = collection(firestore, '__schema');
-            await setDoc(doc(schema, websites.id), websites);
+        await testEnv.clearFirestore();
 
-            store = new DocumentStore<Collection>(firestore, '__schema');
-        } 
+        const context = testEnv.unauthenticatedContext();
+        const firestore = context.firestore() as unknown as Firestore;
+
+        const schema = collection(firestore, '__schema');
+        await setDoc(doc(schema, websites.id), websites);
+
+        store = new DocumentStore<Collection>(firestore, '__schema');
         scheme = new SchemaStore(store);
         // keeps the Firestore listener open, so that getCurrentValue() sees the latest documents
         listener = scheme.collections$.subscribe();
