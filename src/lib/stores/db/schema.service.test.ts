@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { collection, doc, setDoc, type Firestore } from "firebase/firestore";
+import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
+import { collection, doc, getDocFromServer, setDoc, type Firestore } from "firebase/firestore";
 import type { RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import { SchemaStore } from './schema.service';
 import { setupTestEnvironment } from "../../../tests/firebase.setup";
@@ -15,6 +15,14 @@ describe('schema store CRUD firebase tests', () => {
     let store: DocumentStore<Collection>;
     let scheme: SchemaStore;
     let listener: Subscription;
+
+    // the first request to the emulator can take longer than the test timeout
+    beforeAll(async () => {
+        const env = await setupTestEnvironment('fl-cms-test-schema');
+        const firestore = env?.unauthenticatedContext().firestore() as unknown as Firestore;
+        await getDocFromServer(doc(firestore, '__schema', 'warmup'));
+        await env?.cleanup();
+    }, 15_000);
 
     beforeEach(async () => {
         testEnv = await setupTestEnvironment('fl-cms-test-schema');
@@ -39,7 +47,7 @@ describe('schema store CRUD firebase tests', () => {
         await testEnv?.cleanup()
     });
 
-    it('should prevent timeouts by warming up firestore for very first test', async () => {
+    it('should return nothing for an unknown collection', async () => {
         const invalid = await firstValueFrom(scheme.getCollectionFromSchemaPath('invalid'));
         expect(invalid).toBeFalsy();
     });
