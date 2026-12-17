@@ -3,6 +3,8 @@
 Open items are numbered (`#n`). Numbers stay stable: finished items are deleted, the others are not renumbered
 (history: git).
 
+→ [Open items](#open-items)
+
 ## Rules
 
 - Push only to the branch `develop/agents`. Deliver either a commit or a patch in the chat, not both: patches are for
