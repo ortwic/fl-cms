@@ -1,6 +1,5 @@
 import type { Collection } from "../lib/models/schema.type";
 
-// The id of `websites` has to sort after `foo`: tests in schema.service.test.ts read their collections by index.
 // Leaves have `subcollections: []`, like the collections created by `SchemaStore.createCollections`.
 export const websites: Collection = {
     id: 'websites',

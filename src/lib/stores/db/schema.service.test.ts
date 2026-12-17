@@ -7,7 +7,7 @@ import type { Properties } from '../../packages/firecms_core/types/properties.si
 import { DocumentStore } from './document.service';
 import type { Collection } from '../../models/schema.type';
 import { comments, posts, websites } from '../../../tests/seed.data';
-import { firstValueFrom, type Subscription } from 'rxjs';
+import { filter, firstValueFrom, map, type Subscription } from 'rxjs';
 import { getCurrentValue } from '../../utils/rx.helper';
 
 describe('schema store CRUD firebase tests', () => {
@@ -15,6 +15,12 @@ describe('schema store CRUD firebase tests', () => {
     let store: DocumentStore<Collection>;
     let scheme: SchemaStore;
     let listener: Subscription;
+
+    // waits until the listener has delivered the collection with this path
+    const findCollection = (path: string) => firstValueFrom(scheme.collections$.pipe(
+        map((collections) => collections.find((c) => c.path === path)),
+        filter((c) => c !== undefined),
+    ));
 
     beforeEach(async () => {
         testEnv = await setupTestEnvironment('fl-cms-test-schema');
@@ -109,7 +115,7 @@ describe('schema store CRUD firebase tests', () => {
 
     it('should update properties without override', async () => {
         await scheme.createCollections('shops');
-        const [shopExt] = getCurrentValue(scheme.collections$);
+        const shopExt = await findCollection('shops');
         
         // act
         await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
@@ -129,7 +135,7 @@ describe('schema store CRUD firebase tests', () => {
 
     it('should update properties on level 1 twice', async () => {
         await scheme.createCollections('shops/products');
-        const [shopExt] = getCurrentValue(scheme.collections$);
+        const shopExt = await findCollection('shops');
 
         // act #1
         await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
@@ -153,7 +159,8 @@ describe('schema store CRUD firebase tests', () => {
 
     it('should update properties on level 2 twice', async () => {
         await scheme.createCollections('shops/products/reviews');
-        let [shopExt, productExt] = getCurrentValue(scheme.collections$);
+        let shopExt = await findCollection('shops');
+        let productExt = await findCollection('shops/products');
 
         // act #1
         await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
@@ -167,7 +174,8 @@ describe('schema store CRUD firebase tests', () => {
         expect((<Properties>shop?.properties).employees?.dataType).equals('number');
         expect((<Properties>product?.properties).openedAt?.dataType).equals('date');
 
-        [shopExt, productExt] = getCurrentValue(scheme.collections$);
+        shopExt = await findCollection('shops');
+        productExt = await findCollection('shops/products');
 
         // act #2
         await scheme.updateProperties({ ...shopExt!, properties: { description: { dataType: 'string' } } }, false);
@@ -185,7 +193,9 @@ describe('schema store CRUD firebase tests', () => {
 
     it('should update nested properties on level 3', async () => {
         await scheme.createCollections('shops/products/reviews');
-        const [shopExt, productExt, reviewExt] = getCurrentValue(scheme.collections$);
+        const shopExt = await findCollection('shops');
+        const productExt = await findCollection('shops/products');
+        const reviewExt = await findCollection('shops/products/reviews');
 
         // act #1
         await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
