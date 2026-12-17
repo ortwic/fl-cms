@@ -62,8 +62,7 @@ describe('Modal', () => {
         const { unmount } = renderRune(Modal, { open: true, onclose });
         await waitFor(() => expect(document.querySelector('dialog')).toHaveAttribute('open'));
         await fireEvent.click(document.querySelector('button.clear')!);
-        // the click also bubbles to the dialog, so close may be reported more than once (as before)
-        expect(onclose).toHaveBeenCalled();
+        expect(onclose).toHaveBeenCalledTimes(1);
         unmount();
 
         const onclose2 = vi.fn();
