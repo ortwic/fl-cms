@@ -24,6 +24,20 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 - Do not change, merge or remove existing tests or assertions without the owner's OK. Changes to the test environment
   are a separate item.
 
+Best practices:
+
+- Readability and traceability first. Whether e.g. `it.each` is fine depends on the case: use it if the test is as easy
+  or easier to read, not just to save lines.
+- Test every public method on its own. Being called by another method or used in another test does not count as tested.
+- Keep the existing structure. If a test has to be adapted, make the change as small as possible. Restructuring is a
+  separate item and agreed first.
+- No parallel tests. Check whether a test for the case exists already. If only an aspect is missing, add just that, in
+  the style of the file.
+- A test does not depend on the order of the tests, on other tests or on their data. This applies to new tests,
+  existing ones are only changed on request.
+- Data that a test creates itself uses other names than the seed data.
+- `*.test.ts` runs against the emulator, `*.spec.ts` without it.
+
 ### Sessions and tokens
 
 - A fresh checkout is expensive. Work through one area (or a related part of it) per session (guess: 2-4 items of size
