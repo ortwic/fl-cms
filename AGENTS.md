@@ -114,9 +114,6 @@ Items are grouped by area and sorted by priority, then effort, so the first item
 
 Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
-- #C9 | B | S | D — A field cannot be set to `null`: `omitUndefinedFields` (`document.service.ts`) also removes `null`,
-  so with `merge: true` the old value stays, without an error message. Intended: only `undefined` is omitted, `null`
-  is stored so that a field can be cleared. Applies to `setDocument` as well. Agree fix and test with the owner.
 - #C2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
   Solution open.
 - #C3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
@@ -163,6 +160,10 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
 - #C8 — Image selection after a failed save: the old image should be shown again (wanted behaviour). `ImageSelect`
   shows a new selection immediately on purpose and gets no feedback about the save. Whether it jumps back with the
   next realtime snapshot is not verified.
+- #C9 — `omitUndefinedFields` (`document.service.ts`) removes `null` as well as `undefined` before saving. So a field
+  cannot be set to `null` through `setDocument` or `setDocuments`: with `merge: true` the old value stays, without an
+  error message. Possibly intended, so it is left as it is. If it is ever changed, only `undefined` is omitted and the
+  recursion needs a `null` guard.
 
 ## Missing tests
 
