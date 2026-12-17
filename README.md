@@ -9,6 +9,12 @@ with Svelte 5 and delivered as a PWA.
 - Prod: [fl-cms.web.app](https://fl-cms.web.app)
 - Beta: [firelighter-cms.web.app](https://firelighter-cms.web.app)
 
+**Contents:**
+- [Open items](AGENTS.md#open-items)
+- [Roadmap](ROADMAP.md)
+- [Known bugs and limitations](#known-bugs-and-limitations)
+- [Local test environment](#local-test-environment-firebase-emulator)
+
 ## Why Fl-CMS?
 
 I wanted a Firestore CMS that is:

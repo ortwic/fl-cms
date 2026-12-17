@@ -3,13 +3,44 @@
 Open items are numbered (`#n`). Numbers stay stable: finished items are deleted, the others are not renumbered
 (history: git).
 
+→ [Open items](#open-items)
+
 ## Rules
 
-- Push only to the branch `develop/agents`, one commit per item, and attach the same change as a patch in the chat
-  until the owner has decided which of the two works better for him. Do not deploy without asking.
+- Work on a feature branch `develop/<topic>` created from `main`. A branch is a package of related items, not one branch
+  per open item. The owner commits to it as well: fetch before working and never overwrite his commits. Never push to
+  `main`. The owner squash merges the PR, the next package starts from `main` again.
+- Deliver either a commit or a patch in the chat, not both: patches are for large items or unfinished work where
+  commits would be noise. Do not deploy without asking.
+- Keep commits easy to review and avoid commit noise, usually one commit at a time. Use judgement whether to show the
+  diff before committing: typically yes for changes to logic, existing tests or anything with room for discussion,
+  not needed for small, obvious or already agreed changes.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
 - Agree larger implementations with the owner before starting.
+
+### Tests
+
+- Question every new test: what does it protect that no existing test already does? No clear answer, no test.
+- Do not add tests that were not requested or agreed, propose them first.
+- A test verifies the intended behaviour, not whatever the code currently does. If the intention of a feature is
+  unclear or the current behaviour looks wrong, ask the owner instead of writing a test that locks it in.
+- Do not change, merge or remove existing tests or assertions without the owner's OK. Changes to the test environment
+  are a separate item.
+
+Best practices:
+
+- Readability and traceability first. Whether e.g. `it.each` is fine depends on the case: use it if the test is as easy
+  or easier to read, not just to save lines.
+- Test every public method on its own. Being called by another method or used in another test does not count as tested.
+- Keep the existing structure. If a test has to be adapted, make the change as small as possible. Restructuring is a
+  separate item and agreed first.
+- No parallel tests. Check whether a test for the case exists already. If only an aspect is missing, add just that, in
+  the style of the file.
+- A test does not depend on the order of the tests, on other tests or on their data. This applies to new tests,
+  existing ones are only changed on request.
+- Data that a test creates itself uses other names than the seed data.
+- `*.test.ts` runs against the emulator, `*.spec.ts` without it.
 
 ### Sessions and tokens
 
@@ -51,6 +82,8 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
     pnpm test:once        # needs the Firestore emulator
     pnpm vite build
     pnpm check
+
+Tests in `*.test.ts` run against the emulator, tests in `*.spec.ts` run without it.
 
 As of 2026-12-16 without emulator: 224 tests pass, 13 failures only in `schema.service.test.ts` and
 `document-persistence.test.ts`; `svelte-check` 0 errors, 0 warnings; `vite build` ok.
@@ -115,6 +148,10 @@ UI components, settings, notifications.
 - #S5 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
 - #S3 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
   it is not a bug; maybe reevaluate later.
+
+- #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
+  `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules under "Tests"?
+  Deliver a change report to the owner first, change nothing before his OK.
 
 ### Observations
 

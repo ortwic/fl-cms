@@ -55,12 +55,9 @@ describe('document view persists array changes', () => {
     beforeAll(stubDomApis);
 
     beforeEach(async () => {
-        const env = await setupTestEnvironment('fl-cms-test');
-        if (!env) {
-            throw new Error('Firestore emulator is not running, use `pnpm test:once`');
-        }
-        testEnv = env;
-        firestore = env.unauthenticatedContext().firestore() as unknown as Firestore;
+        testEnv = await setupTestEnvironment('fl-cms-test-documents');
+        await testEnv.clearFirestore();
+        firestore = testEnv.unauthenticatedContext().firestore() as unknown as Firestore;
     });
 
     afterEach(async () => {

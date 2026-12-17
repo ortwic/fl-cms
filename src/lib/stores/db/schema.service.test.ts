@@ -1,32 +1,40 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { collection, doc, setDoc, type Firestore } from "firebase/firestore";
+import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
+import { collection, doc, getDocFromServer, setDoc, type Firestore } from "firebase/firestore";
 import type { RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import { SchemaStore } from './schema.service';
 import { setupTestEnvironment } from "../../../tests/firebase.setup";
 import type { Properties } from '../../packages/firecms_core/types/properties.simple';
 import { DocumentStore } from './document.service';
 import type { Collection } from '../../models/schema.type';
-import { schemeNestedSub, schemeRoot, schemeSub } from '../../../tests/seed.data';
+import { comments, posts, websites } from '../../../tests/seed.data';
 import { firstValueFrom, type Subscription } from 'rxjs';
 import { getCurrentValue } from '../../utils/rx.helper';
 
 describe('schema store CRUD firebase tests', () => {
-    let testEnv: RulesTestEnvironment | null;
+    let testEnv: RulesTestEnvironment;
     let store: DocumentStore<Collection>;
     let scheme: SchemaStore;
     let listener: Subscription;
 
-    beforeEach(async () => {
-        testEnv = await setupTestEnvironment('fl-cms-test');
-        if (testEnv) {
-            const context = testEnv.unauthenticatedContext();
-            const firestore = context.firestore() as unknown as Firestore;
-    
-            const schema = collection(firestore, '__schema');
-            await setDoc(doc(schema, schemeRoot.id), schemeRoot);
+    // the first request to the emulator can take longer than the test timeout
+    beforeAll(async () => {
+        const env = await setupTestEnvironment('fl-cms-test-schema');
+        const firestore = env.unauthenticatedContext().firestore() as unknown as Firestore;
+        await getDocFromServer(doc(firestore, '__schema', 'warmup'));
+        await env.cleanup();
+    }, 15_000);
 
-            store = new DocumentStore<Collection>(firestore, '__schema');
-        } 
+    beforeEach(async () => {
+        testEnv = await setupTestEnvironment('fl-cms-test-schema');
+        await testEnv.clearFirestore();
+
+        const context = testEnv.unauthenticatedContext();
+        const firestore = context.firestore() as unknown as Firestore;
+
+        const schema = collection(firestore, '__schema');
+        await setDoc(doc(schema, websites.id), websites);
+
+        store = new DocumentStore<Collection>(firestore, '__schema');
         scheme = new SchemaStore(store);
         // keeps the Firestore listener open, so that getCurrentValue() sees the latest documents
         listener = scheme.collections$.subscribe();
@@ -39,186 +47,193 @@ describe('schema store CRUD firebase tests', () => {
         await testEnv?.cleanup()
     });
 
-    it('should prevent timeouts by warming up firestore for very first test', async () => {
+    it('should return nothing for an unknown collection', async () => {
         const invalid = await firstValueFrom(scheme.getCollectionFromSchemaPath('invalid'));
         expect(invalid).toBeFalsy();
     });
 
     it('should get node from collection or subcollection', async () => {
-        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('root'))).toEqual(schemeRoot);    
-        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1'))).toEqual(schemeSub);    
-        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1', 'sub11'))).toEqual(schemeNestedSub);    
+        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'))).toEqual(websites);    
+        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts'))).toEqual(posts);    
+        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts', 'comments'))).toEqual(comments);    
     });
 
     it('should remove initial collection and subcollections', async () => {
         // act #1
-        await scheme.removeCollections('root/sub1/sub11');
-        let init = await firstValueFrom(scheme.getCollectionFromSchemaPath('root'));
-        let sub1 = await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1'));
-        const sub11 = await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1', 'sub11'));
+        await scheme.removeCollections('websites/posts/comments');
+        let website = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'));
+        let post = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts'));
+        const comment = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts', 'comments'));
 
         // assert #1
-        expect(init?.id).equals('root');
-        expect(sub1?.id).equals('sub1');
-        expect(sub11).toBeFalsy();
+        expect(website?.id).equals('websites');
+        expect(post?.id).equals('posts');
+        expect(comment).toBeFalsy();
 
         // act #2
-        await scheme.removeCollections('root/sub1');
-        init = await firstValueFrom(scheme.getCollectionFromSchemaPath('root'));
-        sub1 = await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1'));
+        await scheme.removeCollections('websites/posts');
+        website = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'));
+        post = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts'));
 
         // assert #2
-        expect(init?.id).equals('root');
-        expect(sub1).toBeFalsy();
+        expect(website?.id).equals('websites');
+        expect(post).toBeFalsy();
     });
 
     it('should create collections with subcollections', async () => {
         // act #1
-        await scheme.createCollections('single');
-        const single = await firstValueFrom(scheme.getCollectionFromSchemaPath('single'));
+        await scheme.createCollections('events');
+        const event = await firstValueFrom(scheme.getCollectionFromSchemaPath('events'));
 
         // assert #1
-        expect(single?.id).equals('single');
+        expect(event?.id).equals('events');
 
         // act #2
-        await scheme.createCollections('foo/bar/baz');
-        await scheme.createCollections('foo/baz');
-        let foo = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo'));
-        let foobar = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'bar'));
-        let foobarbaz = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'bar', 'baz'));
-        let foobaz = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'baz'));
+        await scheme.createCollections('shops/products/reviews');
+        await scheme.createCollections('shops/reviews');
+        let shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        let shopProduct = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
+        let shopProductReview = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products', 'reviews'));
+        let shopReview = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'reviews'));
         
         // assert #2
-        expect(foo?.path).equals('foo');
-        expect(foobar?.path).equals('foo/bar');
-        expect(foobarbaz?.path).equals('foo/bar/baz');
-        expect(foobaz?.path).equals('foo/baz');
+        expect(shop?.path).equals('shops');
+        expect(shopProduct?.path).equals('shops/products');
+        expect(shopProductReview?.path).equals('shops/products/reviews');
+        expect(shopReview?.path).equals('shops/reviews');
 
         // act #3
-        foo = await firstValueFrom(scheme.getCollectionFromFullPath('foo'));
-        foobar = await firstValueFrom(scheme.getCollectionFromFullPath('foo/1/bar'));
-        foobarbaz = await firstValueFrom(scheme.getCollectionFromFullPath('foo/2/bar/3/baz'));
-        foobaz = await firstValueFrom(scheme.getCollectionFromFullPath('foo/1/baz'));
+        shop = await firstValueFrom(scheme.getCollectionFromFullPath('shops'));
+        shopProduct = await firstValueFrom(scheme.getCollectionFromFullPath('shops/1/products'));
+        shopProductReview = await firstValueFrom(scheme.getCollectionFromFullPath('shops/2/products/3/reviews'));
+        shopReview = await firstValueFrom(scheme.getCollectionFromFullPath('shops/1/reviews'));
 
         // assert #3
-        expect(foo?.id).equals('foo');
-        expect(foobar?.id).equals('bar');
-        expect(foobarbaz?.id).equals('baz');
-        expect(foobaz?.id).equals('baz');
+        expect(shop?.id).equals('shops');
+        expect(shopProduct?.id).equals('products');
+        expect(shopProductReview?.id).equals('reviews');
+        expect(shopReview?.id).equals('reviews');
     });
 
     it('should update properties without override', async () => {
-        await scheme.createCollections('foo');
-        const [fooExt] = getCurrentValue(scheme.collections$);
+        await scheme.createCollections('shops');
+        const shopExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'shops');
         
         // act
-        await scheme.updateProperties({ ...fooExt!, properties: { num: { dataType: 'number' } } }, false);
-        await scheme.createCollections('foo/bar/baz');
+        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
+        await scheme.createCollections('shops/products/reviews');
 
         // assert
-        const foo = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo'));
-        expect(foo?.path).equals('foo', 'foo should not be removed');
-        expect((<Properties>foo?.properties)?.num?.dataType).equals('number');
+        const shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        expect(shop?.path).equals('shops', 'shops should not be removed');
+        expect((<Properties>shop?.properties)?.employees?.dataType).equals('number');
 
-        const bar = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'bar'));
-        expect(bar?.path).equals('foo/bar');
+        const product = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
+        expect(product?.path).equals('shops/products');
         
-        const baz = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'bar', 'baz'));
-        expect(baz?.path).equals('foo/bar/baz');
+        const review = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products', 'reviews'));
+        expect(review?.path).equals('shops/products/reviews');
     });
 
     it('should update properties on level 1 twice', async () => {
-        await scheme.createCollections('foo/bar');
-        const [fooExt] = getCurrentValue(scheme.collections$);
+        await scheme.createCollections('shops/products');
+        const shopExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'shops');
 
         // act #1
-        await scheme.updateProperties({ ...fooExt!, properties: { foo: { dataType: 'number' } } }, false);
+        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
 
         // assert #1
-        let foo = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo'));
-        expect(foo?.id).equals('foo', 'foo should still exist');
-        expect(foo?.subcollections?.find(c => c.id === 'bar')).toBeTruthy();
-        expect((<Properties>foo?.properties).foo?.dataType).equals('number');
+        let shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        expect(shop?.id).equals('shops', 'shops should still exist');
+        expect(shop?.subcollections?.find(c => c.id === 'products')).toBeTruthy();
+        expect((<Properties>shop?.properties).employees?.dataType).equals('number');
 
         // act #2
-        await scheme.updateProperties({ ...foo!, properties: { bar: { dataType: 'date' } } }, false);
+        await scheme.updateProperties({ ...shop!, properties: { openedAt: { dataType: 'date' } } }, false);
         
         // assert #2
-        foo = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo'));
-        expect(foo?.id).equals('foo', 'foo should still exist');
-        expect(foo?.subcollections?.find(c => c.id === 'bar')).toBeTruthy();
-        expect((<Properties>foo?.properties).foo?.dataType).equals('number');
-        expect((<Properties>foo?.properties).bar?.dataType).equals('date');
+        shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        expect(shop?.id).equals('shops', 'shops should still exist');
+        expect(shop?.subcollections?.find(c => c.id === 'products')).toBeTruthy();
+        expect((<Properties>shop?.properties).employees?.dataType).equals('number');
+        expect((<Properties>shop?.properties).openedAt?.dataType).equals('date');
     });
 
     it('should update properties on level 2 twice', async () => {
-        await scheme.createCollections('foo/bar/baz');
-        let [fooExt, barExt] = getCurrentValue(scheme.collections$);
+        await scheme.createCollections('shops/products/reviews');
+        let collections = getCurrentValue(scheme.collections$);
+        let shopExt = collections.find((c) => c.path === 'shops');
+        let productExt = collections.find((c) => c.path === 'shops/products');
 
         // act #1
-        await scheme.updateProperties({ ...fooExt!, properties: { foo: { dataType: 'number' } } }, false);
-        await scheme.updateProperties({ ...barExt!, properties: { bar: { dataType: 'date' } } }, false);
+        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
+        await scheme.updateProperties({ ...productExt!, properties: { openedAt: { dataType: 'date' } } }, false);
         
         // assert #1
-        let foo = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo'));
-        let bar = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'bar'));
-        expect(bar?.id).equals('bar', 'bar should still exist');
-        expect(bar?.subcollections?.find(c => c.id === 'baz')).toBeTruthy();
-        expect((<Properties>foo?.properties).foo?.dataType).equals('number');
-        expect((<Properties>bar?.properties).bar?.dataType).equals('date');
+        let shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        let product = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
+        expect(product?.id).equals('products', 'products should still exist');
+        expect(product?.subcollections?.find(c => c.id === 'reviews')).toBeTruthy();
+        expect((<Properties>shop?.properties).employees?.dataType).equals('number');
+        expect((<Properties>product?.properties).openedAt?.dataType).equals('date');
 
-        [fooExt, barExt] = getCurrentValue(scheme.collections$);
+        collections = getCurrentValue(scheme.collections$);
+        shopExt = collections.find((c) => c.path === 'shops');
+        productExt = collections.find((c) => c.path === 'shops/products');
 
         // act #2
-        await scheme.updateProperties({ ...fooExt!, properties: { baz: { dataType: 'string' } } }, false);
-        await scheme.updateProperties({ ...barExt!, properties: { baz: { dataType: 'string' } } }, false);
+        await scheme.updateProperties({ ...shopExt!, properties: { description: { dataType: 'string' } } }, false);
+        await scheme.updateProperties({ ...productExt!, properties: { description: { dataType: 'string' } } }, false);
         
         // assert #2
-        foo = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo'));
-        bar = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'bar'));
-        expect(bar?.id).equals('bar', 'bar should still exist');
-        expect((<Properties>foo?.properties).foo?.dataType).equals('number');
-        expect((<Properties>foo?.properties).baz?.dataType).equals('string');
-        expect((<Properties>bar?.properties).bar?.dataType).equals('date');
-        expect((<Properties>bar?.properties).baz?.dataType).equals('string');
+        shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        product = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
+        expect(product?.id).equals('products', 'products should still exist');
+        expect((<Properties>shop?.properties).employees?.dataType).equals('number');
+        expect((<Properties>shop?.properties).description?.dataType).equals('string');
+        expect((<Properties>product?.properties).openedAt?.dataType).equals('date');
+        expect((<Properties>product?.properties).description?.dataType).equals('string');
     });
 
     it('should update nested properties on level 3', async () => {
-        await scheme.createCollections('foo/bar/baz');
-        const [fooExt, barExt, bazExt] = getCurrentValue(scheme.collections$);
+        await scheme.createCollections('shops/products/reviews');
+        const collections = getCurrentValue(scheme.collections$);
+        const shopExt = collections.find((c) => c.path === 'shops');
+        const productExt = collections.find((c) => c.path === 'shops/products');
+        const reviewExt = collections.find((c) => c.path === 'shops/products/reviews');
 
         // act #1
-        await scheme.updateProperties({ ...fooExt!, properties: { foo: { dataType: 'number' } } }, false);
+        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
 
         // assert #2
-        const foo = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo'));
-        expect(foo?.id).equals('foo', 'foo should still exist');
-        expect(foo?.subcollections?.find(c => c.id === 'bar')).toBeTruthy();
-        expect((<Properties>foo?.properties).foo?.dataType).equals('number');
+        const shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        expect(shop?.id).equals('shops', 'shops should still exist');
+        expect(shop?.subcollections?.find(c => c.id === 'products')).toBeTruthy();
+        expect((<Properties>shop?.properties).employees?.dataType).equals('number');
 
         // act #2
-        await scheme.updateProperties({ ...barExt!, properties: { bar: { dataType: 'date' } } }, false);
+        await scheme.updateProperties({ ...productExt!, properties: { openedAt: { dataType: 'date' } } }, false);
         
         // assert #2
-        const bar = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'bar'));
-        expect(bar?.id).equals('bar', 'bar should still exist');
-        expect(bar?.subcollections?.find(c => c.id === 'baz')).toBeTruthy();
-        expect((<Properties>foo?.properties).foo?.dataType).equals('number');
-        expect((<Properties>bar?.properties).bar?.dataType).equals('date');
+        const product = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
+        expect(product?.id).equals('products', 'products should still exist');
+        expect(product?.subcollections?.find(c => c.id === 'reviews')).toBeTruthy();
+        expect((<Properties>shop?.properties).employees?.dataType).equals('number');
+        expect((<Properties>product?.properties).openedAt?.dataType).equals('date');
 
         // act #3
-        await scheme.updateProperties({ ...bazExt!, properties: { baz: { dataType: 'string' } } }, false);
+        await scheme.updateProperties({ ...reviewExt!, properties: { description: { dataType: 'string' } } }, false);
         
         // assert #3
         const docs = getCurrentValue(store.documents$);
-        expect(docs.find(d => d.id === 'foo')).toBeTruthy();
-        expect(docs.find(d => d.id === 'bar')).toBeFalsy();
-        expect(docs.find(d => d.id === 'baz')).toBeFalsy();
+        expect(docs.find(d => d.id === 'shops')).toBeTruthy();
+        expect(docs.find(d => d.id === 'products')).toBeFalsy();
+        expect(docs.find(d => d.id === 'reviews')).toBeFalsy();
 
-        const baz = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'bar', 'baz'));
-        expect(baz?.id).equals('baz', 'baz should still exist');
-        expect((<Properties>foo?.properties).foo?.dataType).equals('number');
-        expect((<Properties>bar?.properties).bar?.dataType).equals('date');
-        expect((<Properties>baz?.properties).baz?.dataType).equals('string');
+        const review = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products', 'reviews'));
+        expect(review?.id).equals('reviews', 'reviews should still exist');
+        expect((<Properties>shop?.properties).employees?.dataType).equals('number');
+        expect((<Properties>product?.properties).openedAt?.dataType).equals('date');
+        expect((<Properties>review?.properties).description?.dataType).equals('string');
     });
 });
