@@ -41,6 +41,9 @@ Best practices:
   existing ones are only changed on request.
 - Data that a test creates itself uses other names than the seed data.
 - `*.test.ts` runs against the emulator, `*.spec.ts` without it.
+- Prefer local tests (`*.spec.ts`), they are faster. Use the emulator (`*.test.ts`) when the result depends on what
+  Firebase does with our call: merge, batches, queries and cursors, security rules. Mocks are for what our code does
+  with a given response or error.
 
 ### Sessions and tokens
 
