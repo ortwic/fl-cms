@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG_KEY, DefaultAppSettings, settingsStore } from './settings.store';
 import type { AppConfig, AppSettings } from './settings.type';
 import { firstValueFrom } from 'rxjs';
+import { messageStack } from './notification.store';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -73,13 +74,18 @@ describe('load()', () => {
         expect(() => settingsStore.load()).not.toThrow();
     });
 
-    it('should throw when localStorage contains invalid JSON5', () => {
+    it('should fall back to DefaultAppSettings and show an error when localStorage contains invalid JSON5', () => {
         // Arrange: corrupt data — e.g. truncated write
         localStorage.setItem(CONFIG_KEY, '{ broken ::');
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        while (messageStack.pop()) { /* messages of earlier tests */ }
 
-        // Assert: documents current behavior — no error boundary exists yet.
-        // If this test starts failing after a fix, update it to expect a fallback.
-        expect(() => settingsStore.load()).toThrow();
+        // Act
+        const result = settingsStore.load();
+
+        // Assert
+        expect(result).toEqual(DefaultAppSettings);
+        expect(messageStack.pop()).toEqual(expect.objectContaining({ type: 'error' }));
     });
 
     it('should return DefaultAppSettings when localStorage value is empty string', () => {
