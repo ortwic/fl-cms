@@ -145,6 +145,10 @@ UI components, settings, notifications.
 - #S3 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
   it is not a bug; maybe reevaluate later.
 
+- #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
+  `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules under "Tests"?
+  Deliver a change report to the owner first, change nothing before his OK.
+
 ### Observations
 
 Noticed, but deliberately not fixed. Change nothing for them unless the owner moves one to the bugs.

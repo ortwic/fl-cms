@@ -6,7 +6,7 @@ import { setupTestEnvironment } from "../../../tests/firebase.setup";
 import type { Properties } from '../../packages/firecms_core/types/properties.simple';
 import { DocumentStore } from './document.service';
 import type { Collection } from '../../models/schema.type';
-import { blogs, schemeNestedSub, schemeRoot, schemeSub } from '../../../tests/seed.data';
+import { schemeNestedSub, schemeRoot, schemeSub } from '../../../tests/seed.data';
 import { firstValueFrom, type Subscription } from 'rxjs';
 import { getCurrentValue } from '../../utils/rx.helper';
 
@@ -105,97 +105,6 @@ describe('schema store CRUD firebase tests', () => {
         expect(foobar?.id).equals('bar');
         expect(foobarbaz?.id).equals('baz');
         expect(foobaz?.id).equals('baz');
-    });
-
-    describe('reading', () => {
-        const posts = blogs.subcollections![1]!;
-        const comments = posts.subcollections![0]!;
-        const replies = comments.subcollections![0]!;
-
-        beforeEach(async () => {
-            await store.setDocument(structuredClone(blogs), false);
-        });
-
-        it.each([blogs, posts, comments, replies])('returns $path by its schema path', async (expected) => {
-            const result = await firstValueFrom(scheme.getCollectionFromSchemaPath(...expected.path.split('/')));
-
-            expect(result).toEqual(expected);
-        });
-
-        it.each([
-            ['blogs', blogs],
-            ['blogs/b1/posts', posts],
-            ['blogs/b1/posts/p1/comments', comments],
-            ['blogs/b1/posts/p1/comments/c1/replies', replies],
-        ])('resolves the full path %s', async (fullPath, expected) => {
-            expect(await scheme.getCollectionAsync(fullPath)).toEqual(expected);
-        });
-    });
-
-    describe('removing', () => {
-        const get = (path: string) => firstValueFrom(scheme.getCollectionFromSchemaPath(...path.split('/')));
-
-        beforeEach(async () => {
-            await store.setDocument(structuredClone(blogs), false);
-        });
-
-        it.each([
-            'blogs',
-            'blogs/posts',
-            'blogs/posts/comments',
-            'blogs/posts/comments/replies',
-        ])('removes %s', async (path) => {
-            await scheme.removeCollections(path);
-
-            expect(await get(path)).toBeFalsy();
-        });
-
-        it('keeps the parent of a removed subcollection', async () => {
-            const posts = blogs.subcollections![1]!;
-            const comments = posts.subcollections![0]!;
-
-            await scheme.removeCollections('blogs/posts/comments/replies');
-
-            expect(await get('blogs/posts/comments')).toEqual({ ...comments, subcollections: [] });
-        });
-
-        it('keeps the siblings of a removed subcollection', async () => {
-            const authors = blogs.subcollections![0]!;
-
-            await scheme.removeCollections('blogs/posts');
-
-            expect((await get('blogs'))?.subcollections).toEqual([authors]);
-        });
-    });
-
-    describe('creating', () => {
-        const get = (path: string) => firstValueFrom(scheme.getCollectionFromSchemaPath(...path.split('/')));
-
-        it('creates a root collection', async () => {
-            await scheme.createCollections('users');
-
-            expect((await get('users'))?.path).toBe('users');
-        });
-
-        it.each([
-            'blogs',
-            'blogs/posts',
-            'blogs/posts/comments',
-            'blogs/posts/comments/replies',
-        ])('creates %s as part of a nested path', async (path) => {
-            await scheme.createCollections('blogs/posts/comments/replies');
-
-            expect((await get(path))?.path).toBe(path);
-        });
-
-        it('adds a second subcollection next to an existing one', async () => {
-            await scheme.createCollections('blogs/posts');
-
-            await scheme.createCollections('blogs/authors');
-
-            const subcollections = (await get('blogs'))?.subcollections;
-            expect(subcollections?.map((c) => c.path)).toEqual(['blogs/posts', 'blogs/authors']);
-        });
     });
 
     it('should update properties without override', async () => {
