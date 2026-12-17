@@ -7,10 +7,14 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 
 ## Rules
 
-- Push only to the branch `develop/agents`. Deliver either a commit or a patch in the chat, not both: patches are for
-  large items or unfinished work where commits would be noise. Do not deploy without asking.
-- Never make more than one commit at a time, so that the owner can review it. After each commit, stop and wait for his
-  review, even if the agreed plan has further steps.
+- Work on a feature branch `develop/<topic>` created from `main`. A branch is a package of related items, not one branch
+  per open item. The owner commits to it as well: fetch before working and never overwrite his commits. Never push to
+  `main`. The owner squash merges the PR, the next package starts from `main` again.
+- Deliver either a commit or a patch in the chat, not both: patches are for large items or unfinished work where
+  commits would be noise. Do not deploy without asking.
+- Keep commits easy to review and avoid commit noise, usually one commit at a time. Use judgement whether to show the
+  diff before committing: typically yes for changes to logic, existing tests or anything with room for discussion,
+  not needed for small, obvious or already agreed changes.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
 - Agree larger implementations with the owner before starting.
