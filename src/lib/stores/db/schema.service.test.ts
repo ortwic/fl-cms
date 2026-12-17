@@ -69,26 +69,40 @@ describe('schema store CRUD firebase tests', () => {
         });
     });
 
-    it('should remove initial collection and subcollections', async () => {
-        // act #1
-        await scheme.removeCollections('root/sub1/sub11');
-        let init = await firstValueFrom(scheme.getCollectionFromSchemaPath('root'));
-        let sub1 = await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1'));
-        const sub11 = await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1', 'sub11'));
+    describe('removing', () => {
+        const get = (path: string) => firstValueFrom(scheme.getCollectionFromSchemaPath(...path.split('/')));
 
-        // assert #1
-        expect(init?.id).equals('root');
-        expect(sub1?.id).equals('sub1');
-        expect(sub11).toBeFalsy();
+        beforeEach(async () => {
+            await store.setDocument(structuredClone(blogs), false);
+        });
 
-        // act #2
-        await scheme.removeCollections('root/sub1');
-        init = await firstValueFrom(scheme.getCollectionFromSchemaPath('root'));
-        sub1 = await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1'));
+        it.each([
+            'blogs',
+            'blogs/posts',
+            'blogs/posts/comments',
+            'blogs/posts/comments/replies',
+        ])('removes %s', async (path) => {
+            await scheme.removeCollections(path);
 
-        // assert #2
-        expect(init?.id).equals('root');
-        expect(sub1).toBeFalsy();
+            expect(await get(path)).toBeFalsy();
+        });
+
+        it('keeps the parent of a removed subcollection', async () => {
+            const posts = blogs.subcollections![1]!;
+            const comments = posts.subcollections![0]!;
+
+            await scheme.removeCollections('blogs/posts/comments/replies');
+
+            expect(await get('blogs/posts/comments')).toEqual({ ...comments, subcollections: [] });
+        });
+
+        it('keeps the siblings of a removed subcollection', async () => {
+            const authors = blogs.subcollections![0]!;
+
+            await scheme.removeCollections('blogs/posts');
+
+            expect((await get('blogs'))?.subcollections).toEqual([authors]);
+        });
     });
 
     describe('creating', () => {
