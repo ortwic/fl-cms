@@ -15,6 +15,15 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 - If a check gets worse than before: stop and report, do not adapt tests.
 - Agree larger implementations with the owner before starting.
 
+### Tests
+
+- Question every new test: what does it protect that no existing test already does? No clear answer, no test.
+- Do not add tests that were not requested or agreed, propose them first.
+- A test verifies the intended behaviour, not whatever the code currently does. If the intention of a feature is
+  unclear or the current behaviour looks wrong, ask the owner instead of writing a test that locks it in.
+- Do not change, merge or remove existing tests or assertions without the owner's OK. Changes to the test environment
+  are a separate item.
+
 ### Sessions and tokens
 
 - A fresh checkout is expensive. Work through one area (or a related part of it) per session (guess: 2-4 items of size
