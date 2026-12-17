@@ -6,7 +6,7 @@ import { setupTestEnvironment } from "../../../tests/firebase.setup";
 import type { Properties } from '../../packages/firecms_core/types/properties.simple';
 import { DocumentStore } from './document.service';
 import type { Collection } from '../../models/schema.type';
-import { schemeNestedSub, schemeRoot, schemeSub } from '../../../tests/seed.data';
+import { comments, posts, websites } from '../../../tests/seed.data';
 import { firstValueFrom, type Subscription } from 'rxjs';
 import { getCurrentValue } from '../../utils/rx.helper';
 
@@ -23,7 +23,7 @@ describe('schema store CRUD firebase tests', () => {
             const firestore = context.firestore() as unknown as Firestore;
     
             const schema = collection(firestore, '__schema');
-            await setDoc(doc(schema, schemeRoot.id), schemeRoot);
+            await setDoc(doc(schema, websites.id), websites);
 
             store = new DocumentStore<Collection>(firestore, '__schema');
         } 
@@ -45,31 +45,31 @@ describe('schema store CRUD firebase tests', () => {
     });
 
     it('should get node from collection or subcollection', async () => {
-        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('root'))).toEqual(schemeRoot);    
-        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1'))).toEqual(schemeSub);    
-        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1', 'sub11'))).toEqual(schemeNestedSub);    
+        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'))).toEqual(websites);    
+        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts'))).toEqual(posts);    
+        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts', 'comments'))).toEqual(comments);    
     });
 
     it('should remove initial collection and subcollections', async () => {
         // act #1
-        await scheme.removeCollections('root/sub1/sub11');
-        let init = await firstValueFrom(scheme.getCollectionFromSchemaPath('root'));
-        let sub1 = await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1'));
-        const sub11 = await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1', 'sub11'));
+        await scheme.removeCollections('websites/posts/comments');
+        let website = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'));
+        let post = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts'));
+        const comment = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts', 'comments'));
 
         // assert #1
-        expect(init?.id).equals('root');
-        expect(sub1?.id).equals('sub1');
-        expect(sub11).toBeFalsy();
+        expect(website?.id).equals('websites');
+        expect(post?.id).equals('posts');
+        expect(comment).toBeFalsy();
 
         // act #2
-        await scheme.removeCollections('root/sub1');
-        init = await firstValueFrom(scheme.getCollectionFromSchemaPath('root'));
-        sub1 = await firstValueFrom(scheme.getCollectionFromSchemaPath('root', 'sub1'));
+        await scheme.removeCollections('websites/posts');
+        website = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'));
+        post = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts'));
 
         // assert #2
-        expect(init?.id).equals('root');
-        expect(sub1).toBeFalsy();
+        expect(website?.id).equals('websites');
+        expect(post).toBeFalsy();
     });
 
     it('should create collections with subcollections', async () => {

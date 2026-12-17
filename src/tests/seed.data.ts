@@ -1,47 +1,11 @@
 import type { Collection } from "../lib/models/schema.type";
 
-export const schemeNestedSub: Collection = {
-    id: 'sub11',
-    path: 'root/sub1/sub11',
-    name: 'Nested Sub',
-    properties: {
-        prop111: {
-            name: 'Prop 1.1.1',
-            dataType: 'string'
-        }
-    }
-};
-export const schemeSub: Collection = {
-    id: 'sub1',
-    path: 'root/sub1',
-    name: 'Sub',
-    properties: {
-        prop11: {
-            name: 'Prop 1.1',
-            dataType: 'string'
-        }
-    },
-    subcollections: [schemeNestedSub]
-};
-export const schemeRoot: Collection = {
-    id: 'root',
-    path: 'root',
-    name: 'Root',
-    properties: {
-        prop1: {
-            name: 'Prop 1',
-            dataType: 'string'
-        }
-    },
-    subcollections: [schemeSub]
-};
-
-
+// The id of `websites` has to sort after `foo`: tests in schema.service.test.ts read their collections by index.
 // Leaves have `subcollections: []`, like the collections created by `SchemaStore.createCollections`.
-export const blogs: Collection = {
-    id: 'blogs',
-    path: 'blogs',
-    name: 'Blogs',
+export const websites: Collection = {
+    id: 'websites',
+    path: 'websites',
+    name: 'Websites',
     properties: {
         title: { dataType: 'string' },
         language: { dataType: 'string' },
@@ -49,7 +13,7 @@ export const blogs: Collection = {
     subcollections: [
         {
             id: 'authors',
-            path: 'blogs/authors',
+            path: 'websites/authors',
             name: 'Authors',
             properties: {
                 name: { dataType: 'string' },
@@ -59,7 +23,7 @@ export const blogs: Collection = {
         },
         {
             id: 'posts',
-            path: 'blogs/posts',
+            path: 'websites/posts',
             name: 'Posts',
             properties: {
                 title: { dataType: 'string' },
@@ -69,7 +33,7 @@ export const blogs: Collection = {
             subcollections: [
                 {
                     id: 'comments',
-                    path: 'blogs/posts/comments',
+                    path: 'websites/posts/comments',
                     name: 'Comments',
                     properties: {
                         text: { dataType: 'string' },
@@ -78,7 +42,7 @@ export const blogs: Collection = {
                     subcollections: [
                         {
                             id: 'replies',
-                            path: 'blogs/posts/comments/replies',
+                            path: 'websites/posts/comments/replies',
                             name: 'Replies',
                             properties: {
                                 text: { dataType: 'string' },
@@ -92,6 +56,9 @@ export const blogs: Collection = {
         },
     ],
 };
+
+export const posts = websites.subcollections![1]!;
+export const comments = posts.subcollections![0]!;
 
 export const users: Collection = {
     id: 'users',
