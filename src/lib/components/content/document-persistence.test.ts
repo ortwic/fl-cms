@@ -55,7 +55,7 @@ describe('document view persists array changes', () => {
     beforeAll(stubDomApis);
 
     beforeEach(async () => {
-        const env = await setupTestEnvironment('fl-cms-test-persistence');
+        const env = await setupTestEnvironment('fl-cms-test-documents');
         if (!env) {
             throw new Error('Firestore emulator is not running, use `pnpm test:once`');
         }
