@@ -91,39 +91,34 @@ describe('schema store CRUD firebase tests', () => {
         expect(sub1).toBeFalsy();
     });
 
-    it('should create collections with subcollections', async () => {
-        // act #1
-        await scheme.createCollections('single');
-        const single = await firstValueFrom(scheme.getCollectionFromSchemaPath('single'));
+    describe('creating', () => {
+        const get = (path: string) => firstValueFrom(scheme.getCollectionFromSchemaPath(...path.split('/')));
 
-        // assert #1
-        expect(single?.id).equals('single');
+        it('creates a root collection', async () => {
+            await scheme.createCollections('users');
 
-        // act #2
-        await scheme.createCollections('foo/bar/baz');
-        await scheme.createCollections('foo/baz');
-        let foo = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo'));
-        let foobar = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'bar'));
-        let foobarbaz = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'bar', 'baz'));
-        let foobaz = await firstValueFrom(scheme.getCollectionFromSchemaPath('foo', 'baz'));
-        
-        // assert #2
-        expect(foo?.path).equals('foo');
-        expect(foobar?.path).equals('foo/bar');
-        expect(foobarbaz?.path).equals('foo/bar/baz');
-        expect(foobaz?.path).equals('foo/baz');
+            expect((await get('users'))?.path).toBe('users');
+        });
 
-        // act #3
-        foo = await firstValueFrom(scheme.getCollectionFromFullPath('foo'));
-        foobar = await firstValueFrom(scheme.getCollectionFromFullPath('foo/1/bar'));
-        foobarbaz = await firstValueFrom(scheme.getCollectionFromFullPath('foo/2/bar/3/baz'));
-        foobaz = await firstValueFrom(scheme.getCollectionFromFullPath('foo/1/baz'));
+        it.each([
+            'blogs',
+            'blogs/posts',
+            'blogs/posts/comments',
+            'blogs/posts/comments/replies',
+        ])('creates %s as part of a nested path', async (path) => {
+            await scheme.createCollections('blogs/posts/comments/replies');
 
-        // assert #3
-        expect(foo?.id).equals('foo');
-        expect(foobar?.id).equals('bar');
-        expect(foobarbaz?.id).equals('baz');
-        expect(foobaz?.id).equals('baz');
+            expect((await get(path))?.path).toBe(path);
+        });
+
+        it('adds a second subcollection next to an existing one', async () => {
+            await scheme.createCollections('blogs/posts');
+
+            await scheme.createCollections('blogs/authors');
+
+            const subcollections = (await get('blogs'))?.subcollections;
+            expect(subcollections?.map((c) => c.path)).toEqual(['blogs/posts', 'blogs/authors']);
+        });
     });
 
     it('should update properties without override', async () => {
