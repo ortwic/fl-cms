@@ -114,6 +114,9 @@ Items are grouped by area and sorted by priority, then effort, so the first item
 
 Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
+- #C9 | B | S | D — A field cannot be set to `null`: `omitUndefinedFields` (`document.service.ts`) also removes `null`,
+  so with `merge: true` the old value stays, without an error message. Intended: only `undefined` is omitted, `null`
+  is stored so that a field can be cleared. Applies to `setDocument` as well. Agree fix and test with the owner.
 - #C2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
   Solution open.
 - #C3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
