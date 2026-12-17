@@ -17,7 +17,7 @@ describe('schema store CRUD firebase tests', () => {
     let listener: Subscription;
 
     beforeEach(async () => {
-        testEnv = await setupTestEnvironment('fl-cms-test');
+        testEnv = await setupTestEnvironment('fl-cms-test-schema');
         if (testEnv) {
             const context = testEnv.unauthenticatedContext();
             const firestore = context.firestore() as unknown as Firestore;
