@@ -93,8 +93,13 @@ describe('auth state listener', () => {
 
     it('rejects a user without the configured role', async () => {
         selectConfig({ ...config, customEditRole: 'admin' });
+        const listener = authListener();
+        const admin = userWithClaims({ role: 'admin' });
+        await listener(admin);
+        expect(getCurrentValue(currentClientUser$)).toBe(admin);
+        while (messageStack.pop()) { /* "Logged in as" message */ }
 
-        await authListener()(userWithClaims({ role: 'guest' }));
+        await listener(userWithClaims({ role: 'guest' }));
 
         expect(getCurrentValue(currentClientUser$)).toBeNull();
         expect(getCurrentValue(messageStack.messages$)).toEqual([
