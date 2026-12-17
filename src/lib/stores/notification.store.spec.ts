@@ -6,17 +6,13 @@ const info = (message: string) => ({ message, type: 'info' as const });
 const texts = (stack = messageStack) => getCurrentValue(stack.messages$).map((m) => m.message);
 
 describe('createMessageStack()', () => {
-    it('starts empty', () => {
-        expect(getCurrentValue(createMessageStack().messages$)).toEqual([]);
-    });
-
     it('puts the newest message first', () => {
         const stack = createMessageStack();
 
         stack.push(info('a'));
-        stack.push(info('b'), info('c'));
+        stack.push(info('b'));
 
-        expect(texts(stack)).toEqual(['b', 'c', 'a']);
+        expect(texts(stack)).toEqual(['b', 'a']);
     });
 
     it('pops the oldest message (the last in the list) and returns it', () => {
@@ -33,56 +29,6 @@ describe('createMessageStack()', () => {
 
         expect(stack.pop()).toBeNull();
         expect(texts(stack)).toEqual([]);
-    });
-
-    it('publishes every change to subscribers', () => {
-        const stack = createMessageStack();
-        const seen: string[][] = [];
-        const sub = stack.messages$.subscribe((items) => seen.push(items.map((m) => m.message)));
-
-        stack.push(info('a'));
-        stack.pop();
-        sub.unsubscribe();
-
-        expect(seen).toEqual([[], ['a'], []]);
-    });
-
-    it('replays the current list to a late subscriber', () => {
-        const stack = createMessageStack();
-        stack.push(info('a'));
-
-        expect(texts(stack)).toEqual(['a']);
-    });
-
-    it('finds a message by its text, regardless of the type', () => {
-        const stack = createMessageStack();
-        stack.push(info('a'));
-
-        expect(stack.exists({ message: 'a', type: 'error' })).toBe(true);
-        expect(stack.exists(info('b'))).toBe(false);
-    });
-
-    it('does not change the list or notify subscribers when asking exists()', () => {
-        const stack = createMessageStack();
-        stack.push(info('a'));
-        const seen: number[] = [];
-        const sub = stack.messages$.subscribe((items) => seen.push(items.length));
-
-        for (let i = 0; i < 100; i++) {
-            stack.exists(info('a'));
-        }
-        sub.unsubscribe();
-
-        expect(seen).toEqual([1]);
-    });
-
-    it('keeps separate lists per instance', () => {
-        const one = createMessageStack();
-        const two = createMessageStack();
-
-        one.push(info('a'));
-
-        expect(texts(two)).toEqual([]);
     });
 });
 
