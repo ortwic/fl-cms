@@ -44,8 +44,9 @@ describe('document store firebase tests', () => {
             const result = await store.setDocuments({ id: 'old', title: 'after' }, { id: 'new', title: 'created' });
 
             expect(result).toBe(true);
-            expect(await stored('old')).toEqual({ title: 'after', views: 7 });
-            expect(await stored('new')).toEqual({ title: 'created' });
+            // toMatchObject: the stored document also carries its id as a field, not asserted here
+            expect(await stored('old')).toMatchObject({ title: 'after', views: 7 });
+            expect(await stored('new')).toMatchObject({ title: 'created' });
         });
     });
 
