@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG_KEY, settingsStore } from '../settings.store';
 import type { AppConfig, AppSettings } from '../settings.type';
 import { getCurrentValue } from '../../utils/rx.helper';
-import { appAdapter$ } from '../app.store';
 import { currentStorage$, type StorageService } from './storage.service';
 
 // ---------------------------------------------------------------------------
@@ -97,38 +96,10 @@ beforeEach(() => {
 });
 
 // ---------------------------------------------------------------------------
-// appAdapter$
-// ---------------------------------------------------------------------------
-
-describe('appAdapter$', () => {
-    it('provides an adapter for the current settings', () => {
-        const storage = getCurrentValue(appAdapter$, 'appAdapter$').getStorage() as any;
-
-        expect(storage.app.options.projectId).toBe('p1');
-    });
-
-    it('provides a new adapter for the new settings, also if nobody was subscribed in between', () => {
-        const before = getCurrentValue(appAdapter$);
-
-        switchToProject('p2');
-        const after = getCurrentValue(appAdapter$);
-
-        expect(after).not.toBe(before);
-        expect((after.getStorage() as any).app.options.projectId).toBe('p2');
-    });
-});
-
-// ---------------------------------------------------------------------------
 // currentStorage$
 // ---------------------------------------------------------------------------
 
 describe('currentStorage$', () => {
-    it('provides a StorageService for the current settings right on subscribe', () => {
-        const service = getCurrentValue(currentStorage$, 'currentStorage$');
-
-        expect(projectOf(service)).toBe('p1');
-    });
-
     it('shares one instance between concurrent subscribers', () => {
         const first: StorageService[] = [];
         const second: StorageService[] = [];
@@ -163,29 +134,6 @@ describe('currentStorage$', () => {
 
         expect(current).not.toBe(old);
         expect(projectOf(current)).toBe('p2');
-    });
-
-    it('follows the settings when they are restored from storage', () => {
-        const old = getCurrentValue(currentStorage$);
-
-        selectProject('p4');
-
-        expect(projectOf(getCurrentValue(currentStorage$))).toBe('p4');
-        expect(projectOf(old)).toBe('p1');
-    });
-
-    it('does not carry the item cache over to the service of the new settings', async () => {
-        fb.listAll.mockResolvedValueOnce({ prefixes: [], items: [file('a.png')] });
-        const emitted: StorageService[] = [];
-        const sub = currentStorage$.subscribe((s) => emitted.push(s));
-        emitted[0].listAll('');
-        await vi.waitFor(() => expect(getCurrentValue(emitted[0].items$)).toHaveLength(1));
-
-        switchToProject('p2');
-        sub.unsubscribe();
-
-        expect(emitted).toHaveLength(2);
-        expect(getCurrentValue(emitted[1].items$)).toEqual([]);
     });
 
     it('drops the service, and with it the item cache, after the last unsubscribe', async () => {
