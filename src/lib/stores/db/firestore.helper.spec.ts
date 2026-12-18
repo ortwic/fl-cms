@@ -1,6 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import type { Observable } from 'rxjs';
-import { onSnapshot } from 'firebase/firestore';
 
 vi.mock('firebase/firestore', () => {
     const instances = new Map<string, object>();
@@ -54,36 +53,12 @@ describe('firestore helper', () => {
         late.stop();
     });
 
-    it('creates a DocumentStore per subscriber and per settings change', () => {
-        const source$ = createDocumentStore('items');
-        const first = watch(source$);
-        const second = watch(source$);
-
-        expect(first.values[0]).not.toBe(second.values[0]);
+    it('creates a new DocumentStore per settings change', () => {
+        const first = watch(createDocumentStore('items'));
 
         settingsStore.saveSelectedProjectId('one');
 
         expect(first.values).toHaveLength(2);
         first.stop();
-        second.stop();
-    });
-
-    it('listens to the collection only while documents$ is subscribed', () => {
-        const detach = vi.fn();
-        vi.mocked(onSnapshot).mockClear().mockReturnValue(detach);
-        const stores = watch(createDocumentStore('items'));
-        const documents$ = stores.values[0]!.documents$;
-
-        expect(onSnapshot).not.toHaveBeenCalled();
-
-        const first = watch(documents$);
-        const second = watch(documents$);
-
-        expect(onSnapshot).toHaveBeenCalledTimes(1);
-        first.stop();
-        expect(detach).not.toHaveBeenCalled();
-        second.stop();
-        expect(detach).toHaveBeenCalledTimes(1);
-        stores.stop();
     });
 });

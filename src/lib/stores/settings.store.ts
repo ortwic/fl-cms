@@ -1,6 +1,7 @@
 import json from 'json5';
 import { BehaviorSubject } from 'rxjs';
 import { EMULATOR_HOSTNAME, getProjectKey } from '../utils/app.helper';
+import { showError } from './notification.store';
 import type { AppConfig, AppSettings } from './settings.type';
 
 export const CONFIG_KEY = 'firelighter-settings';
@@ -23,7 +24,13 @@ export function createSettingsStore() {
 
     function load(): AppSettings {
         const value = localStorage.getItem(CONFIG_KEY);
-        return value && json.parse<AppSettings>(value) || DefaultAppSettings;
+        try {
+            return value && json.parse<AppSettings>(value) || DefaultAppSettings;
+        } catch (error) {
+            const reason = error instanceof Error ? error.message : String(error);
+            showError(`The saved settings cannot be read, defaults are used: ${reason}`, 10);
+            return DefaultAppSettings;
+        }
     }
 
     function save(next: AppSettings): AppSettings {

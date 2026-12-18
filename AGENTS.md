@@ -41,6 +41,9 @@ Best practices:
   existing ones are only changed on request.
 - Data that a test creates itself uses other names than the seed data.
 - `*.test.ts` runs against the emulator, `*.spec.ts` without it.
+- Prefer local tests (`*.spec.ts`), they are faster. Use the emulator (`*.test.ts`) when the result depends on what
+  Firebase does with our call: merge, batches, queries and cursors, security rules. Mocks are for what our code does
+  with a given response or error.
 
 ### Sessions and tokens
 
@@ -128,6 +131,12 @@ Collections and properties. So far mainly the YAML editor, little else.
 
 - #D9 | B | S? | V — Index: removing a collection has no `catch` around `removeCollections`, so a failure may give no
   message. Not verified that `removeCollections` throws.
+- #D10 | B | S | F — `updateProperties` writes into the root collection when the same id appears on several levels
+  (e.g. `shops/products/shops`): `schema.service.ts` (`setProperties`) only compares `target.id` with the next path
+  segment, not the level. Found in the test review, not fixed there.
+- #D11 | B | M | D — `createCollections('shops/products')` followed by `createCollections('shops/products/reviews')`
+  duplicates `products` and `reviews` cannot be found: `deepmerge` (`schema.service.ts`) appends arrays, so
+  `subcollections` are not merged by id. Found in the test review, not fixed there.
 - #D6 | B | L | D — The order of the schema elements is not stable: the JSON is loaded from Firestore as it is and
   comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the order
   explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
@@ -160,6 +169,10 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
 - #C8 — Image selection after a failed save: the old image should be shown again (wanted behaviour). `ImageSelect`
   shows a new selection immediately on purpose and gets no feedback about the save. Whether it jumps back with the
   next realtime snapshot is not verified.
+- #C9 — `omitUndefinedFields` (`document.service.ts`) removes `null` as well as `undefined` before saving. So a field
+  cannot be set to `null` through `setDocument` or `setDocuments`: with `merge: true` the old value stays, without an
+  error message. Possibly intended, so it is left as it is. If it is ever changed, only `undefined` is omitted and the
+  recursion needs a `null` guard.
 
 ## Missing tests
 
