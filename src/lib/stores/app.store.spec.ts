@@ -33,7 +33,7 @@ vi.mock('firebase/firestore', () => ({
     getFirestore: vi.fn(),
 }));
 vi.mock('firebase/storage', () => ({
-    getStorage: vi.fn(),
+    getStorage: (app: unknown, bucket?: string) => ({ app, bucket }),
     connectStorageEmulator: vi.fn(),
 }));
 
@@ -93,12 +93,35 @@ describe('auth state listener', () => {
 
     it('rejects a user without the configured role', async () => {
         selectConfig({ ...config, customEditRole: 'admin' });
+        const listener = authListener();
+        const admin = userWithClaims({ role: 'admin' });
+        await listener(admin);
+        expect(getCurrentValue(currentClientUser$)).toBe(admin);
+        while (messageStack.pop()) { /* "Logged in as" message */ }
 
-        await authListener()(userWithClaims({ role: 'guest' }));
+        await listener(userWithClaims({ role: 'guest' }));
 
         expect(getCurrentValue(currentClientUser$)).toBeNull();
         expect(getCurrentValue(messageStack.messages$)).toEqual([
             expect.objectContaining({ type: 'error', message: expect.stringContaining('You are not an admin') }),
         ]);
+    });
+});
+
+describe('appAdapter$', () => {
+    it('provides an adapter for the current settings', () => {
+        const storage = getCurrentValue(appAdapter$, 'appAdapter$').getStorage() as any;
+
+        expect(storage.app.options.projectId).toBe('p1');
+    });
+
+    it('provides a new adapter for the new settings, also if nobody was subscribed in between', () => {
+        const before = getCurrentValue(appAdapter$);
+
+        settingsStore.saveFirebaseConfig({ ...config, projectId: 'p2' });
+        const after = getCurrentValue(appAdapter$);
+
+        expect(after).not.toBe(before);
+        expect((after.getStorage() as any).app.options.projectId).toBe('p2');
     });
 });

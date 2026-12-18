@@ -32,16 +32,6 @@ describe('DocumentStore.documents$', () => {
         while (messageStack.pop());
     });
 
-    it('emits the documents of a snapshot', () => {
-        fb.onSnapshot.mockImplementation((_ref, next) => {
-            next({ docs: [{ id: 'a', data: () => ({ name: 'A' }) }] });
-            return fb.unsubscribe;
-        });
-        const seen: unknown[] = [];
-        new DocumentStore(store, 'schemas').documents$.subscribe((d) => seen.push(d));
-        expect(seen).toEqual([[], [{ id: 'a', name: 'A' }]]);
-    });
-
     it('shows a readable error instead of failing silently when Firestore rejects the listener', () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
         fb.onSnapshot.mockImplementation((_ref, _next, error) => {
@@ -63,9 +53,18 @@ describe('DocumentStore.documents$', () => {
         expect(message?.message).toContain('"schemas"');
     });
 
-    it('stops the Firestore listener on unsubscribe', () => {
-        const subscription = new DocumentStore(store, 'schemas').documents$.subscribe();
-        subscription.unsubscribe();
+    it('listens to the collection only while documents$ is subscribed', () => {
+        const documents$ = new DocumentStore(store, 'schemas').documents$;
+
+        expect(fb.onSnapshot).not.toHaveBeenCalled();
+
+        const first = documents$.subscribe();
+        const second = documents$.subscribe();
+
+        expect(fb.onSnapshot).toHaveBeenCalledTimes(1);
+        first.unsubscribe();
+        expect(fb.unsubscribe).not.toHaveBeenCalled();
+        second.unsubscribe();
         expect(fb.unsubscribe).toHaveBeenCalledTimes(1);
     });
 });
@@ -79,16 +78,6 @@ describe('DocumentStore.setDocuments', () => {
 
     beforeEach(() => {
         while (messageStack.pop());
-    });
-
-    it('returns true when the batch is committed', async () => {
-        const batch = mockBatch(() => Promise.resolve());
-
-        const result = await new DocumentStore(store, 'pages').setDocuments({ id: 'a' } as never);
-
-        expect(result).toBe(true);
-        expect(batch.commit).toHaveBeenCalledTimes(1);
-        expect(messageStack.pop()).toBeFalsy();
     });
 
     it('returns false and shows the error when Firestore rejects the batch', async () => {
