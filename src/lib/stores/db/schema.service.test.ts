@@ -7,7 +7,7 @@ import type { Properties } from '../../packages/firecms_core/types/properties.si
 import { DocumentStore } from './document.service';
 import type { Collection } from '../../models/schema.type';
 import { comments, posts, websites } from '../../../tests/seed.data';
-import { firstValueFrom, type Subscription } from 'rxjs';
+import { filter, firstValueFrom, type Subscription } from 'rxjs';
 import { getCurrentValue } from '../../utils/rx.helper';
 
 describe('schema store CRUD firebase tests', () => {
@@ -67,7 +67,8 @@ describe('schema store CRUD firebase tests', () => {
     });
 
     it('should provide path, pathSegments and parent for all collections', async () => {
-        const collections = getCurrentValue(scheme.collections$);
+        // the listener has not delivered the seeded documents yet, the stream starts with an empty list
+        const collections = await firstValueFrom(scheme.collections$.pipe(filter((c) => c.length > 0)));
 
         expect(collections.map((c) => c.path)).toEqual([
             'websites',
