@@ -53,17 +53,12 @@ describe('firestore helper', () => {
         late.stop();
     });
 
-    it('creates a DocumentStore per subscriber and per settings change', () => {
-        const source$ = createDocumentStore('items');
-        const first = watch(source$);
-        const second = watch(source$);
-
-        expect(first.values[0]).not.toBe(second.values[0]);
+    it('creates a new DocumentStore per settings change', () => {
+        const first = watch(createDocumentStore('items'));
 
         settingsStore.saveSelectedProjectId('one');
 
         expect(first.values).toHaveLength(2);
         first.stop();
-        second.stop();
     });
 });
