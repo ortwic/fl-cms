@@ -99,7 +99,7 @@ export class SchemaStore {
         const setProperties = (node: Collection | undefined): void => {
             if (node) {
                 const id = segments.shift();
-                if (target.id === id) {
+                if (!segments.length && target.id === id) {
                     if (mergeProps) {
                         node.properties = { ...node.properties, ...target.properties };
                     } else {
