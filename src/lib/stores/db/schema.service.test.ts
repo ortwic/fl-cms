@@ -320,4 +320,25 @@ describe('schema store CRUD firebase tests', () => {
         const member = await firstValueFrom(scheme.getCollectionFromSchemaPath('teams', 'members', 'teams'));
         expect((<Properties>member?.properties)?.name?.dataType).equals('string');
     });
+
+    it('should keep a custom name of existing collections when adding a branch', async () => {
+        await scheme.createCollections('outlets/catalog');
+        const outlet = await firstValueFrom(scheme.getCollectionFromSchemaPath('outlets'));
+        await store.setDocument(
+            {
+                ...outlet!,
+                name: 'Online Outlet',
+                subcollections: outlet!.subcollections!.map((c) => ({ ...c, name: 'Product Catalog' }))
+            },
+            false
+        );
+
+        await scheme.createCollections('outlets/catalog/items');
+
+        const root = await firstValueFrom(scheme.getCollectionFromSchemaPath('outlets'));
+        const catalog = await firstValueFrom(scheme.getCollectionFromSchemaPath('outlets', 'catalog'));
+        expect(root?.name).equals('Online Outlet');
+        expect(catalog?.name).equals('Product Catalog');
+        expect(catalog?.subcollections?.map((c) => c.id)).toEqual(['items']);
+    });
 });
