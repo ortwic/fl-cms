@@ -87,7 +87,6 @@
     "svelte-i18n": "^4.0.0",
     "svelte-portal": "^2.2.1",
     "tabulator-tables": "^6.5.1",
-    "ts-deepmerge": "^7.0.3",
     "ts-json-schema-generator": "^2.4.0",
     "tslib": "^2.6.3",
     "turndown": "^7.2.4",
