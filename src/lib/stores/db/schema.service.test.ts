@@ -52,10 +52,52 @@ describe('schema store CRUD firebase tests', () => {
         expect(invalid).toBeFalsy();
     });
 
+    it('should return null from getCollectionAsync without a path', async () => {
+        expect(await scheme.getCollectionAsync()).toBeNull();
+    });
+
+    it('should return null from getCollectionFromFullPath without a path', async () => {
+        expect(await firstValueFrom(scheme.getCollectionFromFullPath(''))).toBeNull();
+    });
+
     it('should get node from collection or subcollection', async () => {
         expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'))).toEqual(websites);    
         expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts'))).toEqual(posts);    
         expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts', 'comments'))).toEqual(comments);    
+    });
+
+    it('should provide path, pathSegments and parent for all collections', async () => {
+        const collections = getCurrentValue(scheme.collections$);
+
+        expect(collections.map((c) => c.path)).toEqual([
+            'websites',
+            'websites/authors',
+            'websites/posts',
+            'websites/posts/comments',
+            'websites/posts/comments/replies',
+        ]);
+        expect(collections.map((c) => c.pathSegments)).toEqual([
+            ['websites'],
+            ['websites', 'authors'],
+            ['websites', 'posts'],
+            ['websites', 'posts', 'comments'],
+            ['websites', 'posts', 'comments', 'replies'],
+        ]);
+        expect(collections.map((c) => c.parent?.path)).toEqual([
+            undefined,
+            'websites',
+            'websites',
+            'websites/posts',
+            'websites/posts/comments',
+        ]);
+    });
+
+    it('should sort collections by path', async () => {
+        await scheme.createCollections('shops/products');
+
+        const collections = getCurrentValue(scheme.collections$);
+
+        expect(collections.map((c) => c.path).slice(0, 3)).toEqual(['shops', 'shops/products', 'websites']);
     });
 
     it('should remove initial collection and subcollections', async () => {
@@ -78,6 +120,25 @@ describe('schema store CRUD firebase tests', () => {
         // assert #2
         expect(website?.id).equals('websites');
         expect(post).toBeFalsy();
+    });
+
+    it('should remove a root collection', async () => {
+        await scheme.removeCollections('websites');
+
+        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'))).toBeFalsy();
+    });
+
+    it('should keep sibling subcollections when removing a subcollection', async () => {
+        await scheme.removeCollections('websites/posts');
+
+        const website = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'));
+        expect(website?.subcollections?.map((c) => c.id)).toEqual(['authors']);
+    });
+
+    it('should not change anything when removing an unknown subcollection', async () => {
+        await scheme.removeCollections('websites/unknown');
+
+        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'))).toEqual(websites);
     });
 
     it('should create collections with subcollections', async () => {
@@ -113,6 +174,16 @@ describe('schema store CRUD firebase tests', () => {
         expect(shopProduct?.id).equals('products');
         expect(shopProductReview?.id).equals('reviews');
         expect(shopReview?.id).equals('reviews');
+    });
+
+    it('should not duplicate an existing subcollection when adding a second branch', async () => {
+        await scheme.createCollections('shops/products/reviews');
+
+        await scheme.createCollections('shops/products/orders');
+
+        const shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        expect(shop?.subcollections?.map((c) => c.id)).toEqual(['products']);
+        expect(shop?.subcollections?.[0]?.subcollections?.map((c) => c.id)).toEqual(['reviews', 'orders']);
     });
 
     it('should update properties without override', async () => {
@@ -235,5 +306,17 @@ describe('schema store CRUD firebase tests', () => {
         expect((<Properties>shop?.properties).employees?.dataType).equals('number');
         expect((<Properties>product?.properties).openedAt?.dataType).equals('date');
         expect((<Properties>review?.properties).description?.dataType).equals('string');
+    });
+
+    it('should store properties in a subcollection with the same id as its root', async () => {
+        await scheme.createCollections('teams/members/teams');
+        const nested = getCurrentValue(scheme.collections$).find((c) => c.path === 'teams/members/teams');
+
+        await scheme.updateProperties({ ...nested!, properties: { name: { dataType: 'string' } } }, false);
+
+        const team = await firstValueFrom(scheme.getCollectionFromSchemaPath('teams'));
+        expect(team?.properties).toBeUndefined();
+        const member = await firstValueFrom(scheme.getCollectionFromSchemaPath('teams', 'members', 'teams'));
+        expect((<Properties>member?.properties)?.name?.dataType).equals('string');
     });
 });
