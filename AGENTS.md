@@ -51,8 +51,6 @@ Best practices:
 ### Sessions and tokens
 
 - A fresh checkout is expensive, so do not clone again without need. A session may cover several items.
-- Do not report how full the context is and do not suggest a new session for that reason, the app shows it. Context
-  figures from the agent are only guesses.
 - Ask before starting if an item is size L or will probably use very many tokens (large refactorings, many files).
 - Read selectively (grep, parts of files), not whole files and not unrelated code.
 - Guess effort estimates and ask if not sure.
@@ -132,10 +130,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-- #D6 | B | M? | D — UX: `SchemaStore` returns the properties sorted by `order`, but nothing writes `order`: without
-  it the properties keep the key sequence of Firestore (alphabetical), and moving lines in the YAML changes nothing.
-  Open: how `order` gets set. Rejected: assigning it from the line sequence on every edit, because it adds data
-  the owner did not write.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
 
