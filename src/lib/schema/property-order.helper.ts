@@ -1,26 +1,19 @@
-import { sortByOrder } from '../utils/content.helper';
+import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
+import { isBlockSetProperty, isMapProperty, sortByOrder } from '../utils/content.helper';
+import { isPlainObject } from '../utils/object.helper';
 
-type PropertyMap = Record<string, any>;
+type PropertyMap = Record<string, AnyProperty>;
 
-const isRecord = (value: unknown): value is PropertyMap =>
-    !!value && typeof value === 'object' && !Array.isArray(value);
-
-/** Applies `fn` to the property maps nested in a property (`properties`, `oneOf.properties`, `of`). */
-function mapNested(property: unknown, fn: (props: PropertyMap) => PropertyMap): unknown {
-    if (!isRecord(property)) {
-        return property;
+/** Applies `fn` to the property map nested in a property (map, block set or array of one of them). */
+function mapNested(property: AnyProperty, fn: (props: PropertyMap) => PropertyMap): AnyProperty {
+    if (isMapProperty(property) && property.properties) {
+        return { ...property, properties: fn(property.properties as PropertyMap) } as AnyProperty;
     }
-    const result = { ...property };
-    if (isRecord(property.properties)) {
-        result.properties = fn(property.properties);
+    if (isBlockSetProperty(property) && property.oneOf?.properties) {
+        return { ...property, oneOf: { ...property.oneOf, properties: fn(property.oneOf.properties as PropertyMap) } };
     }
-    if (isRecord(property.oneOf) && isRecord(property.oneOf.properties)) {
-        result.oneOf = { ...property.oneOf, properties: fn(property.oneOf.properties) };
-    }
-    if (isRecord(property.of)) {
-        result.of = mapNested(property.of, fn);
-    }
-    return result;
+    const item = (property as { of?: AnyProperty } | null)?.of;
+    return item && !Array.isArray(item) ? { ...property, of: mapNested(item, fn) } as AnyProperty : property;
 }
 
 /**
@@ -28,11 +21,12 @@ function mapNested(property: unknown, fn: (props: PropertyMap) => PropertyMap): 
  * Firestore does not keep the key order of maps, so the sequence has to be restored after loading.
  */
 export function sortPropertiesByOrder<T>(props: T): T {
-    if (!isRecord(props)) {
+    // the editor can hand over anything the YAML contains, e.g. nothing or a scalar
+    if (!isPlainObject(props)) {
         return props;
     }
     return Object.fromEntries(
-        sortByOrder(props).map(([key, prop]) => [key, mapNested(prop, sortPropertiesByOrder)]),
+        sortByOrder(props as PropertyMap).map(([key, prop]) => [key, mapNested(prop, sortPropertiesByOrder)]),
     ) as T;
 }
 
@@ -41,13 +35,13 @@ export function sortPropertiesByOrder<T>(props: T): T {
  * The sequence of the keys (e.g. the lines in the YAML editor) is the source of truth.
  */
 export function assignPropertyOrder<T>(props: T): T {
-    if (!isRecord(props)) {
+    if (!isPlainObject(props)) {
         return props;
     }
     return Object.fromEntries(
-        Object.entries(props).map(([key, prop], index) => {
+        Object.entries(props as PropertyMap).map(([key, prop], index) => {
             const nested = mapNested(prop, assignPropertyOrder);
-            return [key, isRecord(nested) ? { ...nested, order: index } : nested];
+            return [key, isPlainObject(nested) ? { ...nested, order: index } : nested];
         }),
     ) as T;
 }
