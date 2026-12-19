@@ -277,8 +277,8 @@ describe('schema store CRUD firebase tests', () => {
         // act #1
         await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
 
-        // assert #2
-        const shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        // assert #1
+        let shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
         expect(shop?.id).equals('shops', 'shops should still exist');
         expect(shop?.subcollections?.find(c => c.id === 'products')).toBeTruthy();
         expect((<Properties>shop?.properties).employees?.dataType).equals('number');
@@ -287,7 +287,8 @@ describe('schema store CRUD firebase tests', () => {
         await scheme.updateProperties({ ...productExt!, properties: { openedAt: { dataType: 'date' } } }, false);
         
         // assert #2
-        const product = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
+        shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        let product = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
         expect(product?.id).equals('products', 'products should still exist');
         expect(product?.subcollections?.find(c => c.id === 'reviews')).toBeTruthy();
         expect((<Properties>shop?.properties).employees?.dataType).equals('number');
@@ -302,6 +303,8 @@ describe('schema store CRUD firebase tests', () => {
         expect(docs.find(d => d.id === 'products')).toBeFalsy();
         expect(docs.find(d => d.id === 'reviews')).toBeFalsy();
 
+        shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        product = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
         const review = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products', 'reviews'));
         expect(review?.id).equals('reviews', 'reviews should still exist');
         expect((<Properties>shop?.properties).employees?.dataType).equals('number');
