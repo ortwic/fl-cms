@@ -1,9 +1,38 @@
-# Schema editor and schema store
+# Schema and schema editor
 
-Notes on how schema changes are stored and which questions are open for a property editor UI. Status: 2026-12-19.
-Statements marked _not verified_ come from reading the code or from memory and have not been run or tested.
+Notes on the schema model of Fl-CMS, how schema changes are stored and which questions are open for a property editor
+UI. Statements marked _not verified_ come from reading the code or from memory and have not been run or tested.
 
-## Current state
+## Based on FireCMS
+
+The schema model is based on [FireCMS](https://firecms.co/docs/collections/): collections with properties, and the
+property types described in the [FireCMS property docs](https://firecms.co/docs/properties/). The types were taken over
+from FireCMS and adapted, see `src/lib/packages/firecms_core/types/` (`properties.simple.ts` is the reference).
+
+Only a fraction of the FireCMS features is implemented. Advanced features such as validation are not supported yet,
+and the `geopoint` type is defined but not supported (comment in `properties.simple.ts`). Everything that is not
+defined in `properties.simple.ts` is not part of the Fl-CMS schema.
+
+### Differences to FireCMS
+
+Rule of thumb: where FireCMS puts a flag on an existing property, Fl-CMS prefers an explicit data type. Properties
+overloaded with flags are hard to read and to validate.
+
+| Fl-CMS                                | FireCMS                                                    |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `url` (`UrlProperty`), with `url: boolean \| PreviewType` and `email` | flags `url` and `email` of the `string` property |
+| `file` (`FileProperty`), with `storage` and `preview` | flag `storage` of the `string` property      |
+| `array` repeats one property type only (`of`) | `array` can also have `oneOf`                      |
+| `set` (`BlockSetProperty`), array of typed blocks with `oneOf` | `array` with `oneOf`                        |
+| `map` with `keyValue`, can define column definitions | `keyValue` without column definitions (_not verified_) |
+
+Only the first two rows were checked against the FireCMS docs
+([string property](https://firecms.co/docs/properties/config/string/)). The other rows are taken from the README of
+Fl-CMS and from the types. A short version of this list is in the data models section of the README.
+
+The code editor of the collection editor validates against `src/lib/schema/generated/property-claude-ai.schema.json`.
+
+## Storage
 
 - The schema lives in the Firestore it is used for, in the collection `__schema`. There is one document per root
   collection, subcollections are nested in the array `subcollections`, and every node has `properties`.
@@ -12,29 +41,23 @@ Statements marked _not verified_ come from reading the code or from memory and h
   `SchemaStore.updateProperties(item)`.
 - A UI that edits single properties (add, change, remove) does not exist yet. How far it will go is open.
 
-## Write paths of `SchemaStore`
+### Write paths of `SchemaStore`
 
-| Method                       | Preparation                                   | Write                                  |
-| ---------------------------- | --------------------------------------------- | -------------------------------------- |
-| `createCollections(path)`    | `mergeTree(existing, newDoc)`, matches subcollections by `id` | `setDocument(doc, true)`   |
-| `updateProperties(target)`   | replaces the properties of the node at `target.path` | `setDocument(root, false)`      |
-| `removeCollections(path)`    | removes the subcollection from the tree       | `setDocument(root, false)`, or delete the document for a root collection |
+| Method                     | Preparation                                                   | Write                                    |
+| -------------------------- | ------------------------------------------------------------- | ---------------------------------------- |
+| `createCollections(path)`  | `mergeTree(existing, newDoc)`, matches subcollections by `id` | `setDocument(doc, true)`                 |
+| `updateProperties(target)` | replaces the properties of the node at `target.path`          | `setDocument(root, false)`               |
+| `removeCollections(path)`  | removes the subcollection from the tree                       | `setDocument(root, false)`, or delete the document for a root collection |
 
 Every change on any level reads the whole root document, changes it in memory and writes it back. Properties and
 subcollections share one document, and `subcollections` is an array. Firestore cannot address single array elements
 by field path (_not verified_), so a granular write per node is not possible. The write is not a transaction.
 
-## Contract of `updateProperties`
+### Contract of `updateProperties`
 
 `updateProperties(target)` **replaces** the properties of the collection at `target.path` with `target.properties`.
 A property that is missing in `target.properties` is removed. The caller is responsible for passing the complete list,
 nothing in the service checks it.
-
-History: until `dea3601` the editor created its store with the option `merge: false`, and `updateProperties` replaced.
-That commit turned the option into the flags `mergeDoc` and `mergeProps` (default `true`). From then on properties
-removed in the editor stayed in the schema. The flags were removed again because the editor is the only caller and
-always sends the complete list. Tests: `schema.service.test.ts`, "should remove a property that is missing in the
-saved collection" and the neighbouring property tests.
 
 ## Open: UI for single properties
 
@@ -54,16 +77,3 @@ a key locally and pass the whole list.
 - (-) Without a transaction concurrent edits can still collide. A transaction was not looked into.
 
 Not decided. To be decided when the property UI is designed, in its own feature branch.
-
-## Known limitations and related items
-
-- `createCollections` resets the name of an existing node to its id when a branch is added (`AGENTS.md` #D12). The name
-  is not used anywhere yet. A test marked `it.fails` covers it.
-- `createCollections(path, mergeDoc)` has a parameter `mergeDoc` that is only ever `true`. With `false` the existing
-  tree would be replaced by the new branch alone. Candidate for removal, not done.
-- Schemas that already contain duplicated subcollections from before the `mergeTree` fix are not repaired.
-- The order of the schema elements is not stable (`AGENTS.md` #D6).
-- `CollectionEditor.svelte` writes into `item.properties` directly. Whether `item` is the same instance as in the store
-  cache was not checked.
-- There is no dedicated test for creating an existing path a second time. In the code it takes the same way as adding
-  a second branch (_not verified_ by a test).
