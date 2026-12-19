@@ -137,7 +137,6 @@ Collections and properties. So far mainly the YAML editor, little else.
   explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
-- #D7 | C | M? | F — Test: Schema configuration with subcollections nested deeper than two levels is not tested.
 
 ### Interop and users
 

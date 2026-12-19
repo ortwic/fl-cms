@@ -391,4 +391,13 @@ describe('schema store CRUD firebase tests', () => {
         await expect(scheme.updateProperties({ ...loungeExt!, path: '' })).rejects.toThrow('document has no path');
         await expect(scheme.updateProperties({ ...loungeExt!, path: '  ' })).rejects.toThrow('document has no path');
     });
+
+    it('should remove only the deepest collection of a nested path', async () => {
+        await scheme.removeCollections('websites/posts/comments/replies');
+
+        const comment = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts', 'comments'));
+        const reply = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts', 'comments', 'replies'));
+        expect(comment?.id).equals('comments', 'the parent should be kept');
+        expect(reply).toBeFalsy();
+    });
 });
