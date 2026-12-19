@@ -52,9 +52,9 @@
         
     async function appendInferredPropsFromData(documents: Entity[]) {
         const { buildEntityProperties } = await import('../../schema/inference.helper');
-        properties = { 
-            ...item.properties, 
-            ...await buildEntityProperties(documents) 
+        properties = {
+            ...item.properties,
+            ...await buildEntityProperties(documents)
         };
         item.properties = properties;
     }

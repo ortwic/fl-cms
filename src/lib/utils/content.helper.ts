@@ -65,6 +65,29 @@ export const isBlockSetProperty = (prop?: AnyProperty): prop is BlockSetProperty
 export const sortByOrder = (props: Record<string, AnyProperty>): [string, AnyProperty][] =>
     props && Object.entries(props).sort(([, a], [, b]) => (a.order ?? Infinity) - (b.order ?? Infinity)) || [];
 
+/**
+ * Returns a copy with every property map in the sequence of `order`, properties without `order` come last
+ * in their given sequence. Nothing is added: without `order` the properties stay as they are.
+ * Firestore does not keep the key order of maps, so the sequence has to be restored after loading.
+ */
+export function sortPropertiesByOrder<T>(props: T): T {
+    return Object.fromEntries(
+        sortByOrder(props as Record<string, AnyProperty>).map(([key, prop]) => [key, sortNestedProperties(prop)]),
+    ) as T;
+}
+
+/** Sorts the property map nested in a property (map, block set or array of one of them). */
+function sortNestedProperties(property: AnyProperty): AnyProperty {
+    if (isMapProperty(property) && property.properties) {
+        return { ...property, properties: sortPropertiesByOrder(property.properties) } as AnyProperty;
+    }
+    if (isBlockSetProperty(property) && property.oneOf?.properties) {
+        return { ...property, oneOf: { ...property.oneOf, properties: sortPropertiesByOrder(property.oneOf.properties) } };
+    }
+    const item = (property as { of?: AnyProperty } | null)?.of;
+    return item && !Array.isArray(item) ? { ...property, of: sortNestedProperties(item) } as AnyProperty : property;
+}
+
 export function arrayPropertyToMapProperty<T extends AnyProperty>(
     property: AnyProperty, 
     typeGuard?: (prop: AnyProperty) => prop is T

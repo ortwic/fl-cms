@@ -10,11 +10,11 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 - Work on a feature branch `develop/<topic>` created from `main`. A branch is a package of related items, not one branch
   per open item. The owner commits to it as well: fetch before working and never overwrite his commits. Never push to
   `main`. The owner squash merges the PR, the next package starts from `main` again.
-- Deliver either a commit or a patch in the chat, not both: patches are for large items or unfinished work where
-  commits would be noise. Do not deploy without asking.
-- Keep commits easy to review and avoid commit noise, usually one commit at a time. Use judgement whether to show the
-  diff before committing: typically yes for changes to logic, existing tests or anything with room for discussion,
-  not needed for small, obvious or already agreed changes.
+- Commit code changes to the feature branch and push them without waiting for approval: the owner reviews the commits
+  (often on his phone) and squash merges, so extra commits do no harm. Pushing also runs the emulator tests in the
+  GitHub Action. Ask first only for anything with room for discussion and for changes to existing tests (see "Tests").
+  A patch in the chat instead is for large items or unfinished work. Do not deploy without asking.
+- Keep commits easy to review: one topic per commit.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
 - Agree larger implementations with the owner before starting.
@@ -51,8 +51,6 @@ Best practices:
 ### Sessions and tokens
 
 - A fresh checkout is expensive, so do not clone again without need. A session may cover several items.
-- Do not report how full the context is and do not suggest a new session for that reason, the app shows it. Context
-  figures from the agent are only guesses.
 - Ask before starting if an item is size L or will probably use very many tokens (large refactorings, many files).
 - Read selectively (grep, parts of files), not whole files and not unrelated code.
 - Guess effort estimates and ask if not sure.
@@ -132,9 +130,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-- #D6 | B | L | D — The order of the schema elements is not stable: the JSON is loaded from Firestore as it is and
-  comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the order
-  explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
 
@@ -153,6 +148,10 @@ UI components, settings, notifications.
 - #S5 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
 - #S3 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
   it is not a bug; maybe reevaluate later.
+- #S14 | C | M? | D — DX: Be sparing with helpers. Many `*.helper.ts` files were added in recent sessions, but helpers
+  tend to become junk drawers without a clear owner, which makes it hard to know where logic lives. Open: where the
+  logic belongs instead (module of the data it works on, a service, a file named by its purpose) and what to do with
+  the existing helper files. Until decided: no new helper file without asking.
 
 - #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
   `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules under "Tests"?
