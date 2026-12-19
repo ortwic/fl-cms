@@ -39,6 +39,8 @@ Best practices:
   the style of the file.
 - A test does not depend on the order of the tests, on other tests or on their data. This applies to new tests,
   existing ones are only changed on request.
+- Compare arrays independent of their order (sort first, or `expect.arrayContaining` plus the length) so tests do not
+  become flaky. Exception: the order is what the test verifies (sorting, paging, appending).
 - Data that a test creates itself uses other names than the seed data.
 - `*.test.ts` runs against the emulator, `*.spec.ts` without it.
 - Prefer local tests (`*.spec.ts`), they are faster. Use the emulator (`*.test.ts`) when the result depends on what
