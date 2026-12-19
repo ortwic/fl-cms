@@ -345,4 +345,68 @@ describe('schema store CRUD firebase tests', () => {
         expect(catalog?.name).equals('Product Catalog');
         expect(catalog?.subcollections?.map((c) => c.id)).toEqual(['items']);
     });
+
+    it('should replace the definition of an existing property', async () => {
+        await scheme.createCollections('venues/halls');
+        const venueExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'venues');
+        const hallExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'venues/halls');
+        await scheme.updateProperties({ ...venueExt!, properties: { capacity: { dataType: 'number' } } }, false);
+        await scheme.updateProperties({ ...hallExt!, properties: { size: { dataType: 'number' }, label: { dataType: 'string' } } }, false);
+        let hall = await firstValueFrom(scheme.getCollectionFromSchemaPath('venues', 'halls'));
+
+        // act
+        await scheme.updateProperties({ ...hall!, properties: { size: { dataType: 'string' } } }, false);
+
+        // assert
+        const venue = await firstValueFrom(scheme.getCollectionFromSchemaPath('venues'));
+        hall = await firstValueFrom(scheme.getCollectionFromSchemaPath('venues', 'halls'));
+        expect((<Properties>hall?.properties).size?.dataType).equals('string', 'size should be changed');
+        expect((<Properties>hall?.properties).label?.dataType).equals('string', 'label should be kept');
+        expect((<Properties>venue?.properties).capacity?.dataType).equals('number', 'parent should be untouched');
+    });
+
+    it('should remove a property that is missing in the saved collection', async () => {
+        await scheme.createCollections('clubs/rooms');
+        const clubExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'clubs');
+        const roomExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'clubs/rooms');
+        await scheme.updateProperties({ ...clubExt!, properties: { capacity: { dataType: 'number' } } }, false);
+        await scheme.updateProperties({ ...roomExt!, properties: { size: { dataType: 'number' }, label: { dataType: 'string' } } }, false);
+        let room = await firstValueFrom(scheme.getCollectionFromSchemaPath('clubs', 'rooms'));
+
+        // act: same call as the collection editor makes when saving
+        await scheme.updateProperties({ ...room!, properties: { size: { dataType: 'number' } } }, false);
+
+        // assert
+        const club = await firstValueFrom(scheme.getCollectionFromSchemaPath('clubs'));
+        room = await firstValueFrom(scheme.getCollectionFromSchemaPath('clubs', 'rooms'));
+        expect((<Properties>room?.properties).size?.dataType).equals('number', 'size should be kept');
+        expect((<Properties>room?.properties).label).toBeUndefined();
+        expect((<Properties>club?.properties).capacity?.dataType).equals('number', 'parent should be untouched');
+    });
+
+    it('should replace all properties of a collection with mergeProps false', async () => {
+        await scheme.createCollections('galleries/exhibits');
+        const galleryExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'galleries');
+        const exhibitExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'galleries/exhibits');
+        await scheme.updateProperties({ ...galleryExt!, properties: { capacity: { dataType: 'number' } } }, false);
+        await scheme.updateProperties({ ...exhibitExt!, properties: { size: { dataType: 'number' }, label: { dataType: 'string' } } }, false);
+        let exhibit = await firstValueFrom(scheme.getCollectionFromSchemaPath('galleries', 'exhibits'));
+
+        // act
+        await scheme.updateProperties({ ...exhibit!, properties: { title: { dataType: 'string' } } }, false, false);
+
+        // assert
+        const gallery = await firstValueFrom(scheme.getCollectionFromSchemaPath('galleries'));
+        exhibit = await firstValueFrom(scheme.getCollectionFromSchemaPath('galleries', 'exhibits'));
+        expect(Object.keys(exhibit?.properties ?? {})).toEqual(['title']);
+        expect((<Properties>gallery?.properties).capacity?.dataType).equals('number', 'parent should be untouched');
+    });
+
+    it('should reject updating properties of a collection without path', async () => {
+        await scheme.createCollections('lounges');
+        const loungeExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'lounges');
+
+        await expect(scheme.updateProperties({ ...loungeExt!, path: '' }, false)).rejects.toThrow('document has no path');
+        await expect(scheme.updateProperties({ ...loungeExt!, path: '  ' }, false)).rejects.toThrow('document has no path');
+    });
 });
