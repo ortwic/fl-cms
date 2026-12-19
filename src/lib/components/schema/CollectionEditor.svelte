@@ -39,7 +39,7 @@
 
     async function saveCollection() {
         try {
-            await $schemaStore$.updateProperties(item, false);
+            await $schemaStore$.updateProperties(item);
             showInfo(`${item.path} saved`);
             dirty = false;
             if (window.history.length) {

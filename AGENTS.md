@@ -39,6 +39,9 @@ Best practices:
   the style of the file.
 - A test does not depend on the order of the tests, on other tests or on their data. This applies to new tests,
   existing ones are only changed on request.
+- Compare arrays independent of their order so tests do not become flaky: `expect(actual).to.have.members([...])`
+  (chai, same members and same length, `.deep.members` for objects and nested arrays). If a case needs more, write a
+  helper instead of sorting inline. Exception: the order is what the test verifies (sorting, paging, appending).
 - Data that a test creates itself uses other names than the seed data.
 - `*.test.ts` runs against the emulator, `*.spec.ts` without it.
 - Prefer local tests (`*.spec.ts`), they are faster. Use the emulator (`*.test.ts`) when the result depends on what
@@ -47,10 +50,10 @@ Best practices:
 
 ### Sessions and tokens
 
-- A fresh checkout is expensive. Work through one area (or a related part of it) per session (guess: 2-4 items of size
-  S or M, adjust with the owner's feedback). After each item tell the owner briefly how full the context is and whether a
-  new session makes sense.
-- Ask before starting if an item is size L or will probably use very many tokens.
+- A fresh checkout is expensive, so do not clone again without need. A session may cover several items.
+- Do not report how full the context is and do not suggest a new session for that reason, the app shows it. Context
+  figures from the agent are only guesses.
+- Ask before starting if an item is size L or will probably use very many tokens (large refactorings, many files).
 - Read selectively (grep, parts of files), not whole files and not unrelated code.
 - Guess effort estimates and ask if not sure.
 
@@ -129,18 +132,11 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-- #D9 | B | S? | V — Index: removing a collection has no `catch` around `removeCollections`, so a failure may give no
-  message. Not verified that `removeCollections` throws.
-- #D10 | B | S | F — `updateProperties` writes into the root collection when the same id appears on several levels
-  (e.g. `shops/products/shops`): `schema.service.ts` (`setProperties`) only compares `target.id` with the next path
-  segment, not the level. Found in the test review, not fixed there.
-- #D11 | B | M | D — `createCollections('shops/products')` followed by `createCollections('shops/products/reviews')`
-  duplicates `products` and `reviews` cannot be found: `deepmerge` (`schema.service.ts`) appends arrays, so
-  `subcollections` are not merged by id. Found in the test review, not fixed there.
 - #D6 | B | L | D — The order of the schema elements is not stable: the JSON is loaded from Firestore as it is and
   comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the order
   explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
-- #D7 | C | M? | F — Test: Schema configuration with subcollections nested deeper than two levels is not tested.
+- #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
+  name is not used anywhere yet. Covered by a test marked `it.fails`.
 
 ### Interop and users
 

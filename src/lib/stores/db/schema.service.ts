@@ -1,5 +1,4 @@
 import { firstValueFrom, map, of, shareReplay, Observable } from "rxjs";
-import { merge as deepmerge } from 'ts-deepmerge';
 import type { Collection } from "../../models/schema.type";
 import type { DocumentStore } from "./document.service";
 
@@ -87,12 +86,16 @@ export class SchemaStore {
             const segments = path.toLowerCase().split('/').filter(Boolean);
             const existing = await firstValueFrom(this.store.getDocument(segments[0]));
             const newDoc = createTree(segments, []);
-            const document = existing && mergeDoc ? deepmerge(existing, newDoc) : newDoc;
+            const document = existing && mergeDoc ? mergeTree(existing, newDoc) : newDoc;
             await this.store.setDocument(document, mergeDoc);
         }
     }
 
-    async updateProperties(target: Collection, mergeDoc: boolean, mergeProps = true): Promise<void> {
+    /**
+     * Replaces the properties of the collection at `target.path` with `target.properties`.
+     * Properties missing in `target.properties` are removed.
+     */
+    async updateProperties(target: Collection): Promise<void> {
         if (!target.path?.trim()) {
             throw new Error('document has no path');
         }
@@ -100,12 +103,8 @@ export class SchemaStore {
         const setProperties = (node: Collection | undefined): void => {
             if (node) {
                 const id = segments.shift();
-                if (target.id === id) {
-                    if (mergeProps) {
-                        node.properties = { ...node.properties, ...target.properties };
-                    } else {
-                        node.properties = target.properties;
-                    }
+                if (!segments.length && target.id === id) {
+                    node.properties = target.properties;
                 } else if (node.subcollections) {
                     const sub = node.subcollections.find(c => c.id === segments[0]);
                     setProperties(sub);
@@ -121,7 +120,7 @@ export class SchemaStore {
         const root = await firstValueFrom(this.getCollectionFromSchemaPath(segments[0]));
         if (root) {
             setProperties(root);
-            await this.store.setDocument(root, mergeDoc);
+            await this.store.setDocument(root, false);
         }
     }
 
@@ -151,4 +150,18 @@ export class SchemaStore {
             await this.store.removeDocuments(segments[0]);
         }
     }
+}
+
+// like deepmerge, but subcollections are matched by id instead of being appended
+function mergeTree(target: Collection, source: Collection): Collection {
+    const subcollections = [...(target.subcollections ?? [])];
+    for (const child of source.subcollections ?? []) {
+        const index = subcollections.findIndex((c) => c.id === child.id);
+        if (index > -1) {
+            subcollections[index] = mergeTree(subcollections[index], child);
+        } else {
+            subcollections.push(child);
+        }
+    }
+    return { ...target, ...source, subcollections };
 }

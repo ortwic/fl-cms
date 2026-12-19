@@ -7,7 +7,7 @@ import type { Properties } from '../../packages/firecms_core/types/properties.si
 import { DocumentStore } from './document.service';
 import type { Collection } from '../../models/schema.type';
 import { comments, posts, websites } from '../../../tests/seed.data';
-import { firstValueFrom, type Subscription } from 'rxjs';
+import { filter, firstValueFrom, type Subscription } from 'rxjs';
 import { getCurrentValue } from '../../utils/rx.helper';
 
 describe('schema store CRUD firebase tests', () => {
@@ -52,10 +52,53 @@ describe('schema store CRUD firebase tests', () => {
         expect(invalid).toBeFalsy();
     });
 
+    it('should return null from getCollectionAsync without a path', async () => {
+        expect(await scheme.getCollectionAsync()).toBeNull();
+    });
+
+    it('should return null from getCollectionFromFullPath without a path', async () => {
+        expect(await firstValueFrom(scheme.getCollectionFromFullPath(''))).toBeNull();
+    });
+
     it('should get node from collection or subcollection', async () => {
         expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'))).toEqual(websites);    
         expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts'))).toEqual(posts);    
         expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts', 'comments'))).toEqual(comments);    
+    });
+
+    it('should provide path, pathSegments and parent for all collections', async () => {
+        // the listener has not delivered the seeded documents yet, the stream starts with an empty list
+        const collections = await firstValueFrom(scheme.collections$.pipe(filter((c) => c.length > 0)));
+
+        expect(collections.map((c) => c.path)).toEqual([
+            'websites',
+            'websites/authors',
+            'websites/posts',
+            'websites/posts/comments',
+            'websites/posts/comments/replies',
+        ]);
+        expect(collections.map((c) => c.pathSegments)).toEqual([
+            ['websites'],
+            ['websites', 'authors'],
+            ['websites', 'posts'],
+            ['websites', 'posts', 'comments'],
+            ['websites', 'posts', 'comments', 'replies'],
+        ]);
+        expect(collections.map((c) => c.parent?.path)).toEqual([
+            undefined,
+            'websites',
+            'websites',
+            'websites/posts',
+            'websites/posts/comments',
+        ]);
+    });
+
+    it('should sort collections by path', async () => {
+        await scheme.createCollections('shops/products');
+
+        const collections = getCurrentValue(scheme.collections$);
+
+        expect(collections.map((c) => c.path).slice(0, 3)).toEqual(['shops', 'shops/products', 'websites']);
     });
 
     it('should remove initial collection and subcollections', async () => {
@@ -78,6 +121,25 @@ describe('schema store CRUD firebase tests', () => {
         // assert #2
         expect(website?.id).equals('websites');
         expect(post).toBeFalsy();
+    });
+
+    it('should remove a root collection', async () => {
+        await scheme.removeCollections('websites');
+
+        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'))).toBeFalsy();
+    });
+
+    it('should keep sibling subcollections when removing a subcollection', async () => {
+        await scheme.removeCollections('websites/posts');
+
+        const website = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'));
+        expect(website?.subcollections?.map((c) => c.id)).toEqual(['authors']);
+    });
+
+    it('should not change anything when removing an unknown subcollection', async () => {
+        await scheme.removeCollections('websites/unknown');
+
+        expect(await firstValueFrom(scheme.getCollectionFromSchemaPath('websites'))).toEqual(websites);
     });
 
     it('should create collections with subcollections', async () => {
@@ -115,12 +177,22 @@ describe('schema store CRUD firebase tests', () => {
         expect(shopReview?.id).equals('reviews');
     });
 
+    it('should not duplicate an existing subcollection when adding a second branch', async () => {
+        await scheme.createCollections('shops/products/reviews');
+
+        await scheme.createCollections('shops/products/orders');
+
+        const shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        expect(shop?.subcollections?.map((c) => c.id)).toEqual(['products']);
+        expect(shop?.subcollections?.[0]?.subcollections?.map((c) => c.id)).to.have.members(['reviews', 'orders']);
+    });
+
     it('should update properties without override', async () => {
         await scheme.createCollections('shops');
         const shopExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'shops');
         
         // act
-        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
+        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } });
         await scheme.createCollections('shops/products/reviews');
 
         // assert
@@ -140,7 +212,7 @@ describe('schema store CRUD firebase tests', () => {
         const shopExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'shops');
 
         // act #1
-        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
+        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } });
 
         // assert #1
         let shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
@@ -149,7 +221,7 @@ describe('schema store CRUD firebase tests', () => {
         expect((<Properties>shop?.properties).employees?.dataType).equals('number');
 
         // act #2
-        await scheme.updateProperties({ ...shop!, properties: { openedAt: { dataType: 'date' } } }, false);
+        await scheme.updateProperties({ ...shop!, properties: { ...shop!.properties, openedAt: { dataType: 'date' } } });
         
         // assert #2
         shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
@@ -166,8 +238,8 @@ describe('schema store CRUD firebase tests', () => {
         let productExt = collections.find((c) => c.path === 'shops/products');
 
         // act #1
-        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
-        await scheme.updateProperties({ ...productExt!, properties: { openedAt: { dataType: 'date' } } }, false);
+        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } });
+        await scheme.updateProperties({ ...productExt!, properties: { openedAt: { dataType: 'date' } } });
         
         // assert #1
         let shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
@@ -182,8 +254,8 @@ describe('schema store CRUD firebase tests', () => {
         productExt = collections.find((c) => c.path === 'shops/products');
 
         // act #2
-        await scheme.updateProperties({ ...shopExt!, properties: { description: { dataType: 'string' } } }, false);
-        await scheme.updateProperties({ ...productExt!, properties: { description: { dataType: 'string' } } }, false);
+        await scheme.updateProperties({ ...shopExt!, properties: { ...shop!.properties, description: { dataType: 'string' } } });
+        await scheme.updateProperties({ ...productExt!, properties: { ...product!.properties, description: { dataType: 'string' } } });
         
         // assert #2
         shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
@@ -203,26 +275,27 @@ describe('schema store CRUD firebase tests', () => {
         const reviewExt = collections.find((c) => c.path === 'shops/products/reviews');
 
         // act #1
-        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } }, false);
+        await scheme.updateProperties({ ...shopExt!, properties: { employees: { dataType: 'number' } } });
 
-        // assert #2
-        const shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        // assert #1
+        let shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
         expect(shop?.id).equals('shops', 'shops should still exist');
         expect(shop?.subcollections?.find(c => c.id === 'products')).toBeTruthy();
         expect((<Properties>shop?.properties).employees?.dataType).equals('number');
 
         // act #2
-        await scheme.updateProperties({ ...productExt!, properties: { openedAt: { dataType: 'date' } } }, false);
+        await scheme.updateProperties({ ...productExt!, properties: { openedAt: { dataType: 'date' } } });
         
         // assert #2
-        const product = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
+        shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        let product = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
         expect(product?.id).equals('products', 'products should still exist');
         expect(product?.subcollections?.find(c => c.id === 'reviews')).toBeTruthy();
         expect((<Properties>shop?.properties).employees?.dataType).equals('number');
         expect((<Properties>product?.properties).openedAt?.dataType).equals('date');
 
         // act #3
-        await scheme.updateProperties({ ...reviewExt!, properties: { description: { dataType: 'string' } } }, false);
+        await scheme.updateProperties({ ...reviewExt!, properties: { description: { dataType: 'string' } } });
         
         // assert #3
         const docs = getCurrentValue(store.documents$);
@@ -230,10 +303,101 @@ describe('schema store CRUD firebase tests', () => {
         expect(docs.find(d => d.id === 'products')).toBeFalsy();
         expect(docs.find(d => d.id === 'reviews')).toBeFalsy();
 
+        shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
+        product = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products'));
         const review = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops', 'products', 'reviews'));
         expect(review?.id).equals('reviews', 'reviews should still exist');
         expect((<Properties>shop?.properties).employees?.dataType).equals('number');
         expect((<Properties>product?.properties).openedAt?.dataType).equals('date');
         expect((<Properties>review?.properties).description?.dataType).equals('string');
+    });
+
+    it('should store properties in a subcollection with the same id as its root', async () => {
+        await scheme.createCollections('teams/members/teams');
+        const nested = getCurrentValue(scheme.collections$).find((c) => c.path === 'teams/members/teams');
+
+        await scheme.updateProperties({ ...nested!, properties: { name: { dataType: 'string' } } });
+
+        const team = await firstValueFrom(scheme.getCollectionFromSchemaPath('teams'));
+        expect(team?.properties).toBeUndefined();
+        const member = await firstValueFrom(scheme.getCollectionFromSchemaPath('teams', 'members', 'teams'));
+        expect((<Properties>member?.properties)?.name?.dataType).equals('string');
+    });
+
+    // known bug #D12: the name of an existing node is reset to its id, remove `fails` once fixed
+    it.fails('should keep a custom name of existing collections when adding a branch', async () => {
+        await scheme.createCollections('outlets/catalog');
+        const outlet = await firstValueFrom(scheme.getCollectionFromSchemaPath('outlets'));
+        await store.setDocument(
+            {
+                ...outlet!,
+                name: 'Online Outlet',
+                subcollections: outlet!.subcollections!.map((c) => ({ ...c, name: 'Product Catalog' }))
+            },
+            false
+        );
+
+        await scheme.createCollections('outlets/catalog/items');
+
+        const root = await firstValueFrom(scheme.getCollectionFromSchemaPath('outlets'));
+        const catalog = await firstValueFrom(scheme.getCollectionFromSchemaPath('outlets', 'catalog'));
+        expect(root?.name).equals('Online Outlet');
+        expect(catalog?.name).equals('Product Catalog');
+        expect(catalog?.subcollections?.map((c) => c.id)).toEqual(['items']);
+    });
+
+    it('should replace the definition of an existing property', async () => {
+        await scheme.createCollections('venues/halls');
+        const venueExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'venues');
+        const hallExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'venues/halls');
+        await scheme.updateProperties({ ...venueExt!, properties: { capacity: { dataType: 'number' } } });
+        await scheme.updateProperties({ ...hallExt!, properties: { size: { dataType: 'number' }, label: { dataType: 'string' } } });
+        let hall = await firstValueFrom(scheme.getCollectionFromSchemaPath('venues', 'halls'));
+
+        // act
+        await scheme.updateProperties({ ...hall!, properties: { ...hall!.properties, size: { dataType: 'string' } } });
+
+        // assert
+        const venue = await firstValueFrom(scheme.getCollectionFromSchemaPath('venues'));
+        hall = await firstValueFrom(scheme.getCollectionFromSchemaPath('venues', 'halls'));
+        expect((<Properties>hall?.properties).size?.dataType).equals('string', 'size should be changed');
+        expect((<Properties>hall?.properties).label?.dataType).equals('string', 'label should be kept');
+        expect((<Properties>venue?.properties).capacity?.dataType).equals('number', 'parent should be untouched');
+    });
+
+    it('should remove a property that is missing in the saved collection', async () => {
+        await scheme.createCollections('clubs/rooms');
+        const clubExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'clubs');
+        const roomExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'clubs/rooms');
+        await scheme.updateProperties({ ...clubExt!, properties: { capacity: { dataType: 'number' } } });
+        await scheme.updateProperties({ ...roomExt!, properties: { size: { dataType: 'number' }, label: { dataType: 'string' } } });
+        let room = await firstValueFrom(scheme.getCollectionFromSchemaPath('clubs', 'rooms'));
+
+        // act: same call as the collection editor makes when saving
+        await scheme.updateProperties({ ...room!, properties: { size: { dataType: 'number' } } });
+
+        // assert
+        const club = await firstValueFrom(scheme.getCollectionFromSchemaPath('clubs'));
+        room = await firstValueFrom(scheme.getCollectionFromSchemaPath('clubs', 'rooms'));
+        expect((<Properties>room?.properties).size?.dataType).equals('number', 'size should be kept');
+        expect((<Properties>room?.properties).label).toBeUndefined();
+        expect((<Properties>club?.properties).capacity?.dataType).equals('number', 'parent should be untouched');
+    });
+
+    it('should reject updating properties of a collection without path', async () => {
+        await scheme.createCollections('lounges');
+        const loungeExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'lounges');
+
+        await expect(scheme.updateProperties({ ...loungeExt!, path: '' })).rejects.toThrow('document has no path');
+        await expect(scheme.updateProperties({ ...loungeExt!, path: '  ' })).rejects.toThrow('document has no path');
+    });
+
+    it('should remove only the deepest collection of a nested path', async () => {
+        await scheme.removeCollections('websites/posts/comments/replies');
+
+        const comment = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts', 'comments'));
+        const reply = await firstValueFrom(scheme.getCollectionFromSchemaPath('websites', 'posts', 'comments', 'replies'));
+        expect(comment?.id).equals('comments', 'the parent should be kept');
+        expect(reply).toBeFalsy();
     });
 });
