@@ -132,7 +132,7 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-- #D6 | B | M? | D — UX: The schema editor shows the properties sorted by `order`, but nothing writes `order`: without
+- #D6 | B | M? | D — UX: `SchemaStore` returns the properties sorted by `order`, but nothing writes `order`: without
   it the properties keep the key sequence of Firestore (alphabetical), and moving lines in the YAML changes nothing.
   Open: how `order` gets set. Rejected: assigning it from the line sequence on every edit, because it adds data
   the owner did not write.

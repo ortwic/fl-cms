@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { arrayToRecord, arrayToNestedRecord, objectToIterableArray } from './content.helper';
+import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
+import { arrayToRecord, arrayToNestedRecord, objectToIterableArray, sortPropertiesByOrder } from './content.helper';
 
 describe('arrayToRecord', () => {
     it('should convert array to simple key-value record', () => {
@@ -231,5 +232,56 @@ describe('objectToIterableArray', () => {
             
             expect(result).toEqual(original);
         });
+    });
+});
+
+const prop = (order?: number) => ({ dataType: 'string', ...(order === undefined ? {} : { order }) }) as AnyProperty;
+const keysOf = (props: unknown) => Object.keys(props as object);
+
+describe('sortPropertiesByOrder()', () => {
+    it('sorts by order and puts properties without order last', () => {
+        const props = { zeta: prop(), alpha: prop(2), mu: prop(0), beta: prop(1) };
+
+        expect(keysOf(sortPropertiesByOrder(props))).toEqual(['mu', 'beta', 'alpha', 'zeta']);
+    });
+
+    it('sorts the properties of nested maps', () => {
+        const props = {
+            box: { dataType: 'map', order: 0, properties: { second: prop(1), first: prop(0) } },
+        } as Record<string, AnyProperty>;
+
+        const sorted = sortPropertiesByOrder(props);
+
+        expect(keysOf((sorted.box as any).properties)).toEqual(['first', 'second']);
+    });
+
+    it('sorts the properties of block sets and of arrays of maps', () => {
+        const props = {
+            blocks: { dataType: 'set', oneOf: { properties: { b2: prop(1), b1: prop(0) } } },
+            rows: { dataType: 'array', of: { dataType: 'map', properties: { r2: prop(1), r1: prop(0) } } },
+        } as Record<string, AnyProperty>;
+
+        const sorted = sortPropertiesByOrder(props) as any;
+
+        expect(keysOf(sorted.blocks.oneOf.properties)).toEqual(['b1', 'b2']);
+        expect(keysOf(sorted.rows.of.properties)).toEqual(['r1', 'r2']);
+    });
+
+    it('adds no order to properties that have none', () => {
+        const props = { b: prop(), a: prop() };
+
+        expect(sortPropertiesByOrder(props)).toEqual({ b: prop(), a: prop() });
+    });
+
+    it('does not change the given object', () => {
+        const props = { b: prop(1), a: prop(0) };
+
+        sortPropertiesByOrder(props);
+
+        expect(keysOf(props)).toEqual(['b', 'a']);
+    });
+
+    it.each([undefined, null, 'scalar', 3, ['list']])('returns %j as it is', (value) => {
+        expect(sortPropertiesByOrder(value)).toEqual(value);
     });
 });

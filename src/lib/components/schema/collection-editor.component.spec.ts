@@ -47,12 +47,6 @@ describe('CollectionEditor', () => {
     });
     beforeEach(() => updateProperties.mockClear());
 
-    it('shows the properties in the sequence of their order, not as Firestore returns them', async () => {
-        await renderEditor(gallery({ caption: text(2), id: text(0), url: text(1) }));
-
-        expect(shownKeys()).toEqual(['id', 'url', 'caption']);
-    });
-
     it('saves properties without order as they are, nothing is added', async () => {
         await renderEditor(gallery({ caption: text(), id: text(), url: text() }));
 

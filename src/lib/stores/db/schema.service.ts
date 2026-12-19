@@ -1,5 +1,6 @@
 import { firstValueFrom, map, of, shareReplay, Observable } from "rxjs";
 import type { Collection } from "../../models/schema.type";
+import { sortPropertiesByOrder } from "../../utils/content.helper";
 import type { DocumentStore } from "./document.service";
 
 export class SchemaStore {
@@ -28,7 +29,8 @@ export class SchemaStore {
 
         const model = documents
             .flatMap(c => extend(c))
-            .toSorted((a, b) => a.path.localeCompare(b.path));
+            .toSorted((a, b) => a.path.localeCompare(b.path))
+            .map(withSortedProperties);
         return model;
     }
 
@@ -67,7 +69,7 @@ export class SchemaStore {
 
         return this.store.getDocument(schemaPathSegments.shift())
             // pass copy of array, otherwise oberservable would fire multiple times
-            .pipe(map(d => lastNode(d, [...schemaPathSegments])));
+            .pipe(map(d => withSortedProperties(lastNode(d, [...schemaPathSegments]))));
     }
 
     async createCollections(path: string, mergeDoc = true): Promise<void> {
@@ -150,6 +152,11 @@ export class SchemaStore {
             await this.store.removeDocuments(segments[0]);
         }
     }
+}
+
+// Firestore does not keep the key order of maps: restore the sequence of the properties from their `order`
+function withSortedProperties<T extends Collection | null>(collection: T): T {
+    return collection?.properties ? { ...collection, properties: sortPropertiesByOrder(collection.properties) } : collection;
 }
 
 // like deepmerge, but subcollections are matched by id instead of being appended

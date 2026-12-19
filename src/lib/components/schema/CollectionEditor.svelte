@@ -4,7 +4,6 @@
     import { push } from '@keenmate/svelte-spa-router';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
-    import { sortPropertiesByOrder } from '../../schema/property-order.helper';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
     import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
@@ -28,7 +27,7 @@
 
     let dirty = $state(false);
     // raw: handed over to CodeMirror and Firebase, which must not get proxies
-    let properties = $state.raw(untrack(() => sortPropertiesByOrder(item.properties || {})));
+    let properties = $state.raw(untrack(() => item.properties || {}));
     let templateMenu = $state<PopupMenu>();
     let validationMessages = $state.raw<string[]>([]);
 
@@ -54,14 +53,14 @@
     async function appendInferredPropsFromData(documents: Entity[]) {
         const { buildEntityProperties } = await import('../../schema/inference.helper');
         properties = {
-            ...sortPropertiesByOrder(item.properties),
+            ...item.properties,
             ...await buildEntityProperties(documents)
         };
         item.properties = properties;
     }
 
     function loadTemplate(key: string) {
-        properties = sortPropertiesByOrder(templates[key].properties);
+        properties = templates[key].properties;
         item.properties = properties;
         dirty = true;
     }

@@ -17,6 +17,14 @@ export const templates: Record<string, EntityCollection> = {
                     required: true,
                 },
             },
+            title: {
+                order: 1,
+                validation: {
+                    required: true,
+                },
+                dataType: 'string',
+                name: 'Title',
+            },
             image: {
                 order: 2,
                 dataType: 'file',
@@ -29,14 +37,6 @@ export const templates: Record<string, EntityCollection> = {
                     storagePath: 'images/blog',
                 },
                 preview: 'image',
-            },
-            title: {
-                order: 1,
-                validation: {
-                    required: true,
-                },
-                dataType: 'string',
-                name: 'Title',
             },
             excerpt: {
                 order: 3,
@@ -192,18 +192,18 @@ export const templates: Record<string, EntityCollection> = {
                     required: true,
                 },
             },
-            order: {
-                order: 2,
-                dataType: 'number',
-                name: 'Order',
-                validation: {
-                    required: true,
-                },
-            },
             title: {
                 order: 1,
                 dataType: 'string',
                 name: 'Title',
+                validation: {
+                    required: true,
+                },
+            },
+            order: {
+                order: 2,
+                dataType: 'number',
+                name: 'Order',
                 validation: {
                     required: true,
                 },
