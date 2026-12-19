@@ -280,8 +280,4 @@ describe('sortPropertiesByOrder()', () => {
 
         expect(keysOf(props)).toEqual(['b', 'a']);
     });
-
-    it.each([undefined, null, 'scalar', 3, ['list']])('returns %j as it is', (value) => {
-        expect(sortPropertiesByOrder(value)).toEqual(value);
-    });
 });

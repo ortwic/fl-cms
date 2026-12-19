@@ -1,7 +1,6 @@
 import type { Collection } from "../models/schema.type";
 import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty, CMSType } from "../packages/firecms_core/types/properties.simple";
 import type { SectionType } from "../models/content.type";
-import { isPlainObject } from "./object.helper";
 
 export function createDefault<T extends Record<string, unknown>>(collection: Pick<Collection, 'properties'> | null) {
     const obj: Record<string, unknown> = { };
@@ -72,10 +71,6 @@ export const sortByOrder = (props: Record<string, AnyProperty>): [string, AnyPro
  * Firestore does not keep the key order of maps, so the sequence has to be restored after loading.
  */
 export function sortPropertiesByOrder<T>(props: T): T {
-    // the editor can hand over anything the YAML contains, e.g. nothing or a scalar
-    if (!isPlainObject(props)) {
-        return props;
-    }
     return Object.fromEntries(
         sortByOrder(props as Record<string, AnyProperty>).map(([key, prop]) => [key, sortNestedProperties(prop)]),
     ) as T;
