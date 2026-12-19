@@ -66,6 +66,6 @@ describe('CollectionEditor', () => {
         await fireEvent.click(screen.getByTitle('From templates'));
         await fireEvent.click(await screen.findByText('list'));
 
-        expect(shownKeys()).toEqual(['id', 'title', 'order', 'description']);
+        expect(shownKeys()).toEqual(['id', 'order', 'title', 'description']);
     });
 });
