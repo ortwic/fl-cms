@@ -57,7 +57,11 @@
             message += `\n\nWARNING! This collections will be removed too:\n${subs}`;
         }
         if (confirm(message)) {
-            return $schemaStore$?.removeCollections(item.path);
+            try {
+                return await $schemaStore$?.removeCollections(item.path);
+            } catch (ex: any) {
+                showError(ex.message);
+            }
         }
     }
 </script>

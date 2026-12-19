@@ -132,8 +132,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-- #D9 | B | S? | V — Index: removing a collection has no `catch` around `removeCollections`, so a failure may give no
-  message. Not verified that `removeCollections` throws.
 - #D6 | B | L | D — The order of the schema elements is not stable: the JSON is loaded from Firestore as it is and
   comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the order
   explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
