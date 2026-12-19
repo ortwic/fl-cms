@@ -68,10 +68,7 @@ describe('schema store CRUD firebase tests', () => {
 
     it('should provide path, pathSegments and parent for all collections', async () => {
         // the listener has not delivered the seeded documents yet, the stream starts with an empty list
-        // sorted by path: the order of the stream is not what this test is about
-        const collections = [...(await firstValueFrom(scheme.collections$.pipe(filter((c) => c.length > 0))))].sort(
-            (a, b) => a.path.localeCompare(b.path)
-        );
+        const collections = await firstValueFrom(scheme.collections$.pipe(filter((c) => c.length > 0)));
 
         expect(collections.map((c) => c.path)).toEqual([
             'websites',
@@ -187,7 +184,7 @@ describe('schema store CRUD firebase tests', () => {
 
         const shop = await firstValueFrom(scheme.getCollectionFromSchemaPath('shops'));
         expect(shop?.subcollections?.map((c) => c.id)).toEqual(['products']);
-        expect(shop?.subcollections?.[0]?.subcollections?.map((c) => c.id).sort()).toEqual(['orders', 'reviews']);
+        expect(shop?.subcollections?.[0]?.subcollections?.map((c) => c.id)).to.have.members(['reviews', 'orders']);
     });
 
     it('should update properties without override', async () => {
