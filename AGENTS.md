@@ -131,12 +131,6 @@ Collections and properties. So far mainly the YAML editor, little else.
 
 - #D9 | B | S? | V — Index: removing a collection has no `catch` around `removeCollections`, so a failure may give no
   message. Not verified that `removeCollections` throws.
-- #D10 | B | S | F — `updateProperties` writes into the root collection when the same id appears on several levels
-  (e.g. `shops/products/shops`): `schema.service.ts` (`setProperties`) only compares `target.id` with the next path
-  segment, not the level. Found in the test review, not fixed there.
-- #D11 | B | M | D — `createCollections('shops/products')` followed by `createCollections('shops/products/reviews')`
-  duplicates `products` and `reviews` cannot be found: `deepmerge` (`schema.service.ts`) appends arrays, so
-  `subcollections` are not merged by id. Found in the test review, not fixed there.
 - #D6 | B | L | D — The order of the schema elements is not stable: the JSON is loaded from Firestore as it is and
   comes back in a different order each time. Firestore guarantees no order for map fields. Idea: store the order
   explicitly (FireCMS has `propertiesOrder`, check its docs). Needs a migration of existing schemas.
