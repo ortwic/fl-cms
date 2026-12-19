@@ -154,6 +154,10 @@ UI components, settings, notifications.
 - #S5 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
 - #S3 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
   it is not a bug; maybe reevaluate later.
+- #S14 | C | M? | D — DX: Be sparing with helpers. Many `*.helper.ts` files were added in recent sessions, but helpers
+  tend to become junk drawers without a clear owner, which makes it hard to know where logic lives. Open: where the
+  logic belongs instead (module of the data it works on, a service, a file named by its purpose) and what to do with
+  the existing helper files. Until decided: no new helper file without asking.
 
 - #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
   `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules under "Tests"?
