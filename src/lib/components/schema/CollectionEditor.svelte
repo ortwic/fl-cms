@@ -4,7 +4,7 @@
     import { push } from '@keenmate/svelte-spa-router';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
-    import { assignPropertyOrder, sortPropertiesByOrder } from '../../schema/property-order.helper';
+    import { sortPropertiesByOrder } from '../../schema/property-order.helper';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
     import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
@@ -53,10 +53,10 @@
         
     async function appendInferredPropsFromData(documents: Entity[]) {
         const { buildEntityProperties } = await import('../../schema/inference.helper');
-        properties = assignPropertyOrder({
+        properties = {
             ...sortPropertiesByOrder(item.properties),
             ...await buildEntityProperties(documents)
-        });
+        };
         item.properties = properties;
     }
 
@@ -67,8 +67,7 @@
     }
 
     function setProperties<T>(props: T) {
-        // the sequence of the lines in the editor is the order
-        item.properties = assignPropertyOrder(props as Properties);
+        item.properties = props as Properties;
         validationMessages = [];
         dirty = true;
     }

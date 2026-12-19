@@ -53,7 +53,7 @@ describe('CollectionEditor', () => {
         expect(shownKeys()).toEqual(['id', 'url', 'caption']);
     });
 
-    it('saves the sequence of the lines as order', async () => {
+    it('saves properties without order as they are, nothing is added', async () => {
         await renderEditor(gallery({ caption: text(), id: text(), url: text() }));
 
         const view = editorView();
@@ -63,8 +63,7 @@ describe('CollectionEditor', () => {
         await fireEvent.click(screen.getByTitle('Save properties'));
 
         await waitFor(() => expect(updateProperties).toHaveBeenCalledTimes(1));
-        const saved = updateProperties.mock.calls[0][0].properties as Record<string, { order: number }>;
-        expect(Object.entries(saved).map(([key, { order }]) => [key, order])).toEqual([['url', 0], ['id', 1], ['caption', 2]]);
+        expect(updateProperties.mock.calls[0][0].properties).toEqual({ url: text(), id: text(), caption: text() });
     });
 
     it('shows a loaded template in the sequence of its order', async () => {
