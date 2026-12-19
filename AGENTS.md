@@ -47,10 +47,10 @@ Best practices:
 
 ### Sessions and tokens
 
-- A fresh checkout is expensive. Work through one area (or a related part of it) per session (guess: 2-4 items of size
-  S or M, adjust with the owner's feedback). After each item tell the owner briefly how full the context is and whether a
-  new session makes sense.
-- Ask before starting if an item is size L or will probably use very many tokens.
+- A fresh checkout is expensive, so do not clone again without need. A session may cover several items.
+- Do not report how full the context is and do not suggest a new session for that reason, the app shows it. Context
+  figures from the agent are only guesses.
+- Ask before starting if an item is size L or will probably use very many tokens (large refactorings, many files).
 - Read selectively (grep, parts of files), not whole files and not unrelated code.
 - Guess effort estimates and ask if not sure.
 
