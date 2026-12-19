@@ -61,7 +61,7 @@
     }
 
     function loadTemplate(key: string) {
-        properties = assignPropertyOrder(templates[key].properties);
+        properties = sortPropertiesByOrder(templates[key].properties);
         item.properties = properties;
         dirty = true;
     }
