@@ -91,7 +91,11 @@ export class SchemaStore {
         }
     }
 
-    async updateProperties(target: Collection, mergeDoc: boolean, mergeProps = true): Promise<void> {
+    /**
+     * Replaces the properties of the collection at `target.path` with `target.properties`.
+     * Properties missing in `target.properties` are removed.
+     */
+    async updateProperties(target: Collection): Promise<void> {
         if (!target.path?.trim()) {
             throw new Error('document has no path');
         }
@@ -100,11 +104,7 @@ export class SchemaStore {
             if (node) {
                 const id = segments.shift();
                 if (!segments.length && target.id === id) {
-                    if (mergeProps) {
-                        node.properties = { ...node.properties, ...target.properties };
-                    } else {
-                        node.properties = target.properties;
-                    }
+                    node.properties = target.properties;
                 } else if (node.subcollections) {
                     const sub = node.subcollections.find(c => c.id === segments[0]);
                     setProperties(sub);
@@ -120,7 +120,7 @@ export class SchemaStore {
         const root = await firstValueFrom(this.getCollectionFromSchemaPath(segments[0]));
         if (root) {
             setProperties(root);
-            await this.store.setDocument(root, mergeDoc);
+            await this.store.setDocument(root, false);
         }
     }
 
