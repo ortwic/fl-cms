@@ -139,16 +139,7 @@ Work with [collections](./docs/images/fl-cms_list.png), [documents](./docs/image
 
 ### 4. Data models
 
-Fl-CMS uses mostly the same datamodels as those defined in the [FireCMS API](https://firecms.co/docs/collections/). There are some differences though.
-
-* Most advanced features (like validation) are not supported yet
-* The StringProperty was segregated into 
-  * UrlProperty `url` and 
-  * FileProberty `file` containing the storage config
-* The ArrayProperty can be from one type only
-  * The ArrayProperty with oneOf properties is a BlockSetProperty of `set` now
-* The KeyValue-Type (MapProperty) can define an array of column definitions
-* Check out `properties.simple.ts` from the sources for more details
+See [docs/schema-editor.md](docs/schema-editor.md) for the data models and how they differ from FireCMS.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
