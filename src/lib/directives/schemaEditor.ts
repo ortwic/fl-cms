@@ -35,6 +35,8 @@ export type TargetLevel = {
 export interface EditorHandle {
     /** Level at the cursor (root, `map.properties`, `set.oneOf.properties`), `undefined` if the YAML has no usable structure. */
     getTargetLevel(): TargetLevel | undefined;
+    /** Current text of the editor, which is ahead of `onChanged` by the debounce. */
+    getText(): string;
     /** Replaces `range` (default: the selection) with `text` in one undo step and puts the cursor on its first character. */
     insert(text: string, range?: TextRange): void;
 }
@@ -186,7 +188,9 @@ export function codemirror<T>(
 
             const indent = owner ? indentOf(owner.from) + '  ' : '';
             if (mapping && !mapping.getChild('Pair')) {
-                return { path, indent, range: { from: mapping.from, to: mapping.to }, empty: true };
+                // include the blanks before `{}` so no trailing blank is left behind the key
+                const blanks = /[ \t]*$/.exec(doc.sliceString(doc.lineAt(mapping.from).from, mapping.from))![0].length;
+                return { path, indent, range: { from: mapping.from - blanks, to: mapping.to }, empty: true };
             }
             if (!mapping && !owner && !root?.firstChild) {
                 return { path, indent, range: { from: doc.length, to: doc.length }, empty: true };
@@ -215,7 +219,7 @@ export function codemirror<T>(
         editor.focus();
     }
 
-    onReady?.({ getTargetLevel, insert });
+    onReady?.({ getTargetLevel, getText: () => editor.state.doc.toString(), insert });
 
     return {
         update({ value, theme }: Pick<EditorParams<T>, 'value' | 'theme'>) {
