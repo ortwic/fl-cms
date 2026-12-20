@@ -93,11 +93,15 @@ FireCMS pages used (retrieved 2026-12-20): [string](https://firecms.co/docs/prop
 
 `array`, `map` and `set` are created as an empty shell only:
 
-| Type    | Written by the dialog                                         |
-| ------- | ------------------------------------------------------------- |
-| `map`   | `properties: {}`                                              |
-| `set`   | `oneOf.properties: {}`, optional `typeField` and `valueField` |
-| `array` | `of` with one simple type chosen in the dialog                |
+| Type    | Written by the dialog                                                          |
+| ------- | ------------------------------------------------------------------------------ |
+| `map`   | `properties:` (key without value)                                              |
+| `set`   | `oneOf:` with `properties:` below, optional `typeField` and `valueField`       |
+| `array` | `of` with one simple type chosen in the dialog                                 |
+
+The syntax follows YAML first (decision of 2026-12-20): no `{}` as a leftover of the JSON editor, neither for an empty
+collection (the editor shows an empty document) nor for the empty shell of a container. _Not verified:_ whether the
+editor schema accepts a key without value for `properties`, check it with step 3.
 
 Children are added afterwards: put the cursor into the container and use `+` again, the target level follows from the
 cursor. An array of maps is written as YAML until the dialog supports it.
@@ -114,15 +118,17 @@ Few larger files, see "Naming and file layout" in `AGENTS.md`.
 
 - `CollectionEditor.svelte`: `+` button and type menu, opens the dialog.
 - `components/schema/PropertyDialog.svelte`: dialog (description, fields, buttons). Split only if it gets too big.
-- Data table of the types and fields (description, fields, defaults) as a `.ts` file named after what it provides.
-- Snippet creation and target level detection as a factory function, no loose top-level functions. One file, or two if
-  it grows. Not created before the file location is confirmed (`#S14`).
+- `schema/property-snippets.ts`: data table of the types (`propertyTypes`: description and fields) and the factory
+  `createPropertySnippets` (read siblings, initial values, key check, text and range to insert). Location agreed
+  2026-12-20, it sits beside `predefined-collections.ts`. The target level detection stays in `schemaEditor.ts`, as it
+  works on the editor's syntax tree.
 - `directives/schemaEditor.ts` and `CodeEditor.svelte`: the `codemirror` action gets a callback (`onReady`, prop
-  `onready` of `CodeEditor`) that hands out a small interface `EditorHandle` (`getTargetLevel`, `insert`). This is an
-  extension, not a refactoring, no behaviour changes. The target level detection lives in `schemaEditor.ts` for now
-  (no new file before `#S14`).
+  `onready` of `CodeEditor`) that hands out a small interface `EditorHandle` (`getTargetLevel`, `getText`, `insert`). This is
+  an extension, not a refactoring, no behaviour changes.
 
-Tests: none planned yet. A `*.spec.ts` for the snippet creation is a proposal and needs the owner's OK first.
+Tests: `schema/property-snippets.spec.ts` (data table and snippet creation) and
+`components/schema/property-dialog.component.spec.ts` (dialog through `CollectionEditor` with the real editor). About
+70% coverage of the new code is enough (owner, 2026-12-20), no need for 100%.
 
 ## Later (not in this branch)
 
@@ -138,7 +144,13 @@ Tests: none planned yet. A `*.spec.ts` for the snippet creation is a proposal an
       level around if a mapping cannot be appended to. `EditorHandle.insert(text, range?)` replaces a range (default the
       selection) in one undo step and puts the cursor on the first character. Checked with a throwaway probe test
       (root, `set.oneOf.properties`, nested `map.properties`, `{}`, empty value, empty document, non-empty flow
-      mapping), not kept. Not yet used by the UI (comes with 1b).
-- [ ] 1b: `+` button, type menu and dialog for `string`, `number`, `boolean`, `date`, `url` on the root level
+      mapping), not kept. Used by the dialog since 1b.
+- [x] 1b: `+` button, type menu and dialog for `string`, `number`, `boolean`, `date`, `url`. Fields: `name`, `order`,
+      `description`, `defaultValue` (not for `date`), the fields of the type and `readOnly`, `editable`,
+      `columnWidth`, `hideFromCollection`; flags are a choice default/yes/no, so `editable: false` can be written.
+      `enumValues` follows in step 3. Because the target level comes from the cursor, nested levels already work
+      for the five types (covered by `property-dialog.component.spec.ts`), so step 2 is mostly done: what remains is
+      checking it by hand in the browser. Local specs 254 green, `pnpm check` and `vite build` ok, emulator tests not
+      run. Not checked in a real browser.
 - [ ] 2: Target level from the cursor for `map.properties` and `set.oneOf.properties`
 - [ ] 3: Container types `map`, `set`, `array`, `enumValues`, and `file` and `reference` (needs the regenerated schema)
