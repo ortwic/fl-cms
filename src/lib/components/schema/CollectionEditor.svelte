@@ -1,9 +1,11 @@
 <script lang="ts">
-    import { untrack, type Snippet } from 'svelte';
+    import { untrack, type ComponentProps, type Snippet } from 'svelte';
     import { switchMap } from 'rxjs';
     import { push } from '@keenmate/svelte-spa-router';
+    import type { EditorHandle } from '../../directives/schemaEditor';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
+    import { createPropertySnippets, propertyTypes, type SnippetDataType } from '../../schema/property-snippets';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
     import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
@@ -13,7 +15,8 @@
     import Toolbar from '../ui/Toolbar.svelte';
     import CodeEditor from '../ui/CodeEditor.svelte';
     import Breadcrumb from '../ui/Breadcrumb.svelte';
-    
+    import PropertyDialog from './PropertyDialog.svelte';
+
     // TODO this auto generated schema is yet too complex for codemirror-json-schema lib to interpret!
     // import schema from '../../schema/generated/property-record.schema.json';
     import schema from '../../schema/generated/property-claude-ai.schema.json';
@@ -29,6 +32,11 @@
     // raw: handed over to CodeMirror and Firebase, which must not get proxies
     let properties = $state.raw(untrack(() => item.properties || {}));
     let templateMenu = $state<PopupMenu>();
+    let typeMenu = $state<PopupMenu>();
+    // raw: the handle belongs to CodeMirror
+    let editor = $state.raw<EditorHandle>();
+    let newProperty = $state.raw<ComponentProps<typeof PropertyDialog>>();
+    const snippets = createPropertySnippets();
     let validationMessages = $state.raw<string[]>([]);
 
     const disabled = $derived(!$currentClientUser$);
@@ -65,6 +73,24 @@
         dirty = true;
     }
 
+    function openPropertyDialog(dataType: SnippetDataType) {
+        const level = editor?.getTargetLevel();
+        const siblings = level && snippets.readSiblings(editor!.getText(), level.path);
+        if (!level || !siblings) {
+            showError('The YAML has errors, fix them before adding a property');
+            return;
+        }
+        newProperty = { dataType, level, siblings };
+    }
+
+    function addProperty(key: string, values: Record<string, string>) {
+        if (editor && newProperty) {
+            const { text, range } = snippets.createInsert(newProperty.level, key, newProperty.dataType, values);
+            editor.insert(text, range);
+        }
+        newProperty = undefined;
+    }
+
     function setProperties<T>(props: T) {
         item.properties = props as Properties;
         validationMessages = [];
@@ -76,6 +102,9 @@
     <Toolbar showNav={true}>
         <button disabled={disabled || !dirty} title="Save properties" class="icon clear" onclick={saveCollection}>
             <i class="bx bx-save hl"></i>
+        </button>
+        <button title="Add property" class="icon clear" disabled={!editor} onclick={(ev) => typeMenu?.showPopupMenu(ev)}>
+            <i class="bx bx-plus hl"></i>
         </button>
         <button title="From templates" class="icon clear" onclick={(ev) => templateMenu?.showPopupMenu(ev)}>
             <i class="bx bxs-box"></i>
@@ -94,8 +123,9 @@
 
 <div class="input">
     <CodeEditor value={properties} {schema}
-        onchanged={(detail) => setProperties(detail)} 
-        onerror={(detail) => validationMessages = [detail]} />
+        onchanged={(detail) => setProperties(detail)}
+        onerror={(detail) => validationMessages = [detail]}
+        onready={(handle) => editor = handle} />
 </div>
 
 <div class="validation">
@@ -104,6 +134,21 @@
         <textarea readonly>{validationMessages.join('\n')}</textarea>
     </Expand>
 </div>
+
+{#if newProperty}
+    <PropertyDialog {...newProperty} onconfirm={addProperty} onclose={() => newProperty = undefined} />
+{/if}
+
+<PopupMenu bind:this={typeMenu}>
+    <div class="small popup-menu y-flex">
+        <div class="center emphasis" style="margin:.4em .8em">&mdash; Add property &mdash;</div>
+        {#each Object.keys(propertyTypes) as dataType}
+            <button class="btn" onclick={() => openPropertyDialog(dataType as SnippetDataType)}>
+                <span class="emphasis"> {dataType}</span>
+            </button>
+        {/each}
+    </div>
+</PopupMenu>
 
 <PopupMenu bind:this={templateMenu}>
     <div class="small popup-menu y-flex">
