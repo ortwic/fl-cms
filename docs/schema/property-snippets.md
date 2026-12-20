@@ -12,9 +12,10 @@ the editor. There is no second view and no second state.
 
 Not part of this branch:
 
-- Regenerating or adjusting `property-claude-ai.schema.json` (own task, little effort). The editor validates against it, so the types `file`,
-  `reference` and `geopoint` are reported as errors until it is regenerated. Step 1 uses only types that are in its
-  `dataType` enum.
+- Regenerating `property-claude-ai.schema.json` (own task, little effort). The editor validates against it. Only
+  adjusted as far as the dialog needs it (2026-12-20): `file` and `reference` in the `dataType` enum, `path`, `url` as
+  boolean or preview type (the dialog writes `url: image`), and `properties` may be empty (`properties:`). `geopoint` is
+  still reported as an error.
 - Better autocomplete (IntelliSense) in the editor.
 - Editing existing properties (the dialog may be reused for it later, so names must not say "add").
 
@@ -59,6 +60,11 @@ to the mapping of:
 - All relevant fields of a type are part of the dialog, also the ones the app does not use yet (decision of
   2026-12-20, may be revisited).
 - First version: keep it simple, improvements later.
+- Layout like `SelectCollection`: the `Modal` stands in `CollectionEditor.svelte`, `PropertyDialog.svelte` is only the
+  content (a `Toolbar` title, then the form). Inputs sit in a responsive grid (one column on a phone, up to three on a
+  desktop, long texts span two) instead of full-width fields. Booleans are checkboxes: a `flag` field writes its key
+  only if it differs from the app's default (`editable` starts checked and writes `editable: false` when unchecked).
+- Lists (`acceptedFiles`, `previewProperties`) are comma separated, `enumValues` is one `id` or `id: label` per line.
 
 ### Type descriptions
 
@@ -116,8 +122,9 @@ a later, separate task and not decided, so removing a field from the dialog late
 
 Few larger files, see "Naming and file layout" in `AGENTS.md`.
 
-- `CollectionEditor.svelte`: `+` button and type menu, opens the dialog.
-- `components/schema/PropertyDialog.svelte`: dialog (description, fields, buttons). Split only if it gets too big.
+- `CollectionEditor.svelte`: `+` button and type menu, the `Modal` and the insertion into the editor.
+- `components/schema/PropertyDialog.svelte`: content of the dialog (description, fields, buttons). Split only if it
+  gets too big.
 - `schema/property-snippets.ts`: data table of the types (`propertyTypes`: description and fields) and the factory
   `createPropertySnippets` (read siblings, initial values, key check, text and range to insert). Location agreed
   2026-12-20, it sits beside `predefined-collections.ts`. The target level detection stays in `schemaEditor.ts`, as it
@@ -147,10 +154,16 @@ Tests: `schema/property-snippets.spec.ts` (data table and snippet creation) and
       mapping), not kept. Used by the dialog since 1b.
 - [x] 1b: `+` button, type menu and dialog for `string`, `number`, `boolean`, `date`, `url`. Fields: `name`, `order`,
       `description`, `defaultValue` (not for `date`), the fields of the type and `readOnly`, `editable`,
-      `columnWidth`, `hideFromCollection`; flags are a choice default/yes/no, so `editable: false` can be written.
-      `enumValues` follows in step 3. Because the target level comes from the cursor, nested levels already work
-      for the five types (covered by `property-dialog.component.spec.ts`), so step 2 is mostly done: what remains is
-      checking it by hand in the browser. Local specs 254 green, `pnpm check` and `vite build` ok, emulator tests not
+      `columnWidth`, `hideFromCollection`. Because the target level comes from the cursor, nested levels already work
+      (covered by `property-dialog.component.spec.ts`), so step 2 is mostly done: what remains is checking it by hand
+      in the browser.
+- [x] 1c (review of 2026-12-20): modal in `CollectionEditor.svelte`, `PropertyDialog.svelte` only content, responsive
+      grid layout, checkboxes for booleans. All types are offered now: also `file`, `reference`, `array`, `map`, `set`
+      and `enumValues` for `string`, so most of step 3 is done. The first version had a bug: `url: image` and an empty
+      `properties:` are not valid for the editor schema, which is fixed in the schema (see "Not part of this branch").
+      Every snippet of every type, filled and minimal, passes the real editor linter (throwaway probe, not kept, the
+      component spec mocks the linter). Local specs 268 green, `pnpm check` and `vite build` ok, emulator tests not
       run. Not checked in a real browser.
 - [ ] 2: Target level from the cursor for `map.properties` and `set.oneOf.properties`
-- [ ] 3: Container types `map`, `set`, `array`, `enumValues`, and `file` and `reference` (needs the regenerated schema)
+- [ ] 3: Remaining: an array of maps or sets is still written as YAML, `previewProperties` of a map, `propertiesOrder`
+      and `validation` have no field. Schema regeneration (see above) is open.
