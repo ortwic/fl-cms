@@ -57,9 +57,15 @@ export function codemirror<T>(
     const themeCompartment = new Compartment();
     const themeExtension = (theme: EditorParams<T>['theme']) => (theme === 'dark' ? oneDark : []);
     
+    // An empty object is shown as an empty document: `yaml.dump({})` would give `{}`, a leftover of the JSON editor.
+    const isEmptyObject = (obj: unknown) =>
+        !!obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).length === 0;
+    const dump = (obj: T) => (isEmptyObject(obj) ? '' : yaml.dump(obj));
+
     const handleChange = debounce((state: EditorState) => {
         try {
-            value = yaml.load(state.doc.toString()) as T;
+            const text = state.doc.toString();
+            value = (text.trim() ? yaml.load(text) : {}) as T;
             onChanged(value);
         } catch (error: any) {
             onError(error.message);
@@ -67,7 +73,7 @@ export function codemirror<T>(
     }, debounceInMs || 500);
 
     const state = EditorState.create({
-        doc: yaml.dump(value),
+        doc: dump(value),
         extensions: [
             basicSetup,
             keymap.of([indentWithTab, { key: 'Shift-Tab', preventDefault: true, run: indentLess }]),
@@ -115,7 +121,7 @@ export function codemirror<T>(
                 changes: {
                     from: 0,
                     to: editor.state.doc.length,
-                    insert: yaml.dump(value),
+                    insert: dump(value),
                 },
             });
         }
