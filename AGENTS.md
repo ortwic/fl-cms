@@ -66,6 +66,24 @@ Best practices:
 - The UI does not modify stored data itself, it shows what comes back from the store.
 - A failure shows an error message in the UI (`showError`), it never fails silently.
 
+### Naming and file layout
+
+Roughly follow the [Angular style guide](https://angular.dev/style-guide). Deviations: the project structure stays
+as it is (folders by type: `components/`, `stores/`, `utils/`, no reorganisation by feature), and few larger files
+are preferred over many small ones.
+
+- Name a file after what it provides, not after who uses it or what kind of thing it is. No `utils`, `helpers`,
+  `common`, `misc`, and no caller in the name (a file with schema functions is not `content.helper.ts`).
+- One concept per file means one cohesive area, not one function. A file with a single function or constant joins
+  the file of its area. Before creating a file, check whether one fits already.
+- Gaps of the framework (small general functions it does not offer, e.g. `preventDefault`) are collected in one file
+  per area they extend (DOM events, strings, RxJS), not one file each.
+- A name is clear to a new reader: no ambiguous abbreviations. Functions and handlers are named for what they do
+  (`saveEntry`), not for the event that triggers them (`handleClick`).
+- Files in kebab-case, components in PascalCase (`CollectionEditor.svelte`), tests next to the file with the same
+  name (`<name>.spec.ts`, `<name>.test.ts`).
+- Existing names that break these rules are renamed under #S14, not on the side.
+
 ## Design decisions
 
 - The schema (`__schema`) lives in the Firestore it is used for, as its own central collection, never somewhere
@@ -151,7 +169,10 @@ UI components, settings, notifications.
 - #S14 | C | M? | D — DX: Be sparing with helpers. Many `*.helper.ts` files were added in recent sessions, but helpers
   tend to become junk drawers without a clear owner, which makes it hard to know where logic lives. Open: where the
   logic belongs instead (module of the data it works on, a service, a file named by its purpose) and what to do with
-  the existing helper files. Until decided: no new helper file without asking.
+  the existing helper files and how to rename them (see "Naming and file layout"). Examples: `utils/content.helper.ts`
+  holds schema property functions (type checks, order, defaults, block sets) and key-value row conversions, its name
+  says who uses it, not what it provides. Tiny files to merge: `event.helper.ts`, `id.helper.ts`, `app.helper.ts`,
+  `inference.helper.ts`, `string.helper.ts`. Until decided: no new helper file without asking.
 
 - #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
   `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules under "Tests"?
