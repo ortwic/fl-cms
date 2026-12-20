@@ -1,0 +1,199 @@
+<script lang="ts">
+    import { untrack } from 'svelte';
+    import type { TargetLevel } from '../../directives/schemaEditor';
+    import type { PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
+    import {
+        createPropertySnippets,
+        propertyTypes,
+        type SnippetDataType,
+        type SnippetField,
+    } from '../../schema/property-snippets';
+    import { preventDefault } from '../../utils/event.helper';
+    import Expand from '../ui/Expand.svelte';
+    import Toolbar from '../ui/Toolbar.svelte';
+
+    interface Props {
+        dataType: SnippetDataType;
+        level: TargetLevel;
+        /** Properties that exist on the target level already. */
+        siblings: PropertyRecord;
+        onconfirm?: (key: string, values: Record<string, string>) => void;
+        onclose?: () => void;
+    }
+
+    let { dataType, level, siblings, onconfirm, onclose }: Props = $props();
+
+    const snippets = createPropertySnippets();
+    const type = $derived(propertyTypes[dataType]);
+    const fieldsOf = (group: 'general' | 'specific' | 'advanced', flags: boolean) =>
+        type.fields.filter((field) => snippets.groupOf(field) === group && (field.kind === 'flag') === flags);
+
+    // fields that hold more text than a short value get two columns
+    const wide = (field: SnippetField) => field.kind === 'values' || field.kind === 'longtext';
+
+    let key = $state('');
+    let values = $state<Record<string, string>>(untrack(() => snippets.initialValues(dataType, siblings)));
+
+    const keyError = $derived(snippets.checkKey(key, siblings));
+
+    function confirm() {
+        if (!keyError) {
+            onconfirm?.(key, values);
+        }
+    }
+</script>
+
+{#snippet control(field: SnippetField)}
+<div class="field" class:wide={wide(field)}>
+    <label for="property-{field.key}">{field.label}{field.required ? ' *' : ''}</label>
+    {#if field.kind === 'choice'}
+    <select id="property-{field.key}" value={values[field.key] ?? ''}
+        onchange={(ev) => (values[field.key] = ev.currentTarget.value)}>
+        {#each field.options ?? [] as option}
+        <option value={option.value === undefined ? '' : String(option.value)}>{option.label}</option>
+        {/each}
+    </select>
+    {:else if field.kind === 'values' || field.kind === 'longtext'}
+    <!-- no bind:value: the form values are plain text -->
+    <textarea id="property-{field.key}" rows={field.kind === 'values' ? 4 : 3} placeholder={field.placeholder}
+        value={values[field.key] ?? ''}
+        oninput={(ev) => (values[field.key] = ev.currentTarget.value)}></textarea>
+    {:else}
+    <!-- no bind:value: on type="number" it hands out numbers, the form values are plain text -->
+    <input id="property-{field.key}" type={field.kind === 'number' ? 'number' : 'text'}
+        placeholder={field.placeholder} required={field.required}
+        value={values[field.key] ?? ''}
+        oninput={(ev) => (values[field.key] = ev.currentTarget.value)} />
+    {/if}
+</div>
+{/snippet}
+
+{#snippet checkbox(field: SnippetField)}
+<span class="no-wrap">
+    <input type="checkbox" id="property-{field.key}" checked={snippets.isChecked(field, values)}
+        onchange={(ev) => (values[field.key] = String(ev.currentTarget.checked))} />
+    <label for="property-{field.key}">{field.label}</label>
+</span>
+{/snippet}
+
+<Toolbar>
+    {#snippet title()}
+    <span class="no-wrap">New property: {dataType}</span>
+    {/snippet}
+</Toolbar>
+
+<form onsubmit={preventDefault(confirm)}>
+    <p class="description">{type.description}</p>
+    {#if type.note}
+    <p class="info small">{type.note}</p>
+    {/if}
+    <p class="small">Adds to: <span class="emphasis">{snippets.describeTarget(level)}</span></p>
+
+    <Expand>
+        {#snippet header()}
+        <span class="emphasis no-wrap center">General</span>
+        {/snippet}
+        <div class="fields">
+            <div class="field">
+                <label for="property-key">Key *</label>
+                <input id="property-key" type="text" bind:value={key} required />
+                {#if key && keyError}
+                <span class="error small">{keyError}</span>
+                {/if}
+            </div>
+            {#each fieldsOf('general', false) as field (field.key)}
+            {@render control(field)}
+            {/each}
+        </div>
+    </Expand>
+
+    <!-- only the complex types have settings of their own -->
+    {#if fieldsOf('specific', false).length}
+    <Expand>
+        {#snippet header()}
+        <span class="emphasis no-wrap center">Specific</span>
+        {/snippet}
+        <div class="fields">
+            {#each fieldsOf('specific', false) as field (field.key)}
+            {@render control(field)}
+            {/each}
+        </div>
+    </Expand>
+    {/if}
+
+    <Expand open={false}>
+        {#snippet header()}
+        <span class="emphasis no-wrap center">Advanced</span>
+        {/snippet}
+        <div class="fields">
+            {#each fieldsOf('advanced', false) as field (field.key)}
+            {@render control(field)}
+            {/each}
+        </div>
+        <div class="flags">
+            {#each fieldsOf('advanced', true) as field (field.key)}
+            {@render checkbox(field)}
+            {/each}
+        </div>
+    </Expand>
+
+    <div class="buttons x-flex">
+        <button type="button" class="btn" onclick={() => onclose?.()}>Cancel</button>
+        <button type="submit" class="btn" disabled={!!keyError}>Add</button>
+    </div>
+</form>
+
+<style>
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        padding: 0 0.4rem;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    /* the columns follow the width of the dialog, so a phone gets one and a desktop up to three */
+    .fields,
+    .flags {
+        container-type: inline-size;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+        gap: 0.6rem 1rem;
+        padding: 0.6rem 0.4rem;
+    }
+
+    .flags {
+        gap: 0.4rem 1rem;
+    }
+
+    @container (min-width: 24rem) {
+        .wide {
+            grid-column: span 2;
+        }
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        min-width: 0;
+    }
+
+    .field > :is(input, select, textarea) {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .error {
+        color: var(--color-hl);
+    }
+
+    .buttons {
+        justify-content: flex-end;
+        gap: 0.6rem;
+        margin-top: 0.8rem;
+    }
+</style>

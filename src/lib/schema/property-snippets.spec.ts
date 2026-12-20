@@ -80,6 +80,35 @@ describe('createPropertySnippets', () => {
         });
     });
 
+    describe('groupOf', () => {
+        const field = (type: SnippetDataType, key: string) => propertyTypes[type].fields.find((f) => f.key === key)!;
+
+        it('puts checkboxes, column width and description under advanced', () => {
+            expect(snippets.groupOf(field('string', 'multiline'))).toBe('advanced');
+            expect(snippets.groupOf(field('string', 'columnWidth'))).toBe('advanced');
+            expect(snippets.groupOf(field('string', 'description'))).toBe('advanced');
+        });
+
+        it('keeps name, order and the other inputs of the simple types under general', () => {
+            expect(snippets.groupOf(field('string', 'name'))).toBe('general');
+            expect(snippets.groupOf(field('string', 'enumValues'))).toBe('general');
+            expect(snippets.groupOf(field('date', 'mode'))).toBe('general');
+        });
+
+        it('puts the settings of the complex types under specific', () => {
+            expect(snippets.groupOf(field('file', 'storage.storagePath'))).toBe('specific');
+            expect(snippets.groupOf(field('array', 'of.dataType'))).toBe('specific');
+        });
+
+        it('has specific fields only for the complex types', () => {
+            const withSpecific = (Object.keys(propertyTypes) as SnippetDataType[]).filter((dataType) =>
+                propertyTypes[dataType].fields.some((f) => snippets.groupOf(f) === 'specific'),
+            );
+
+            expect(withSpecific).to.have.members(['file', 'reference', 'array', 'set']);
+        });
+    });
+
     describe('isChecked', () => {
         const editable = propertyTypes.string.fields.find((field) => field.key === 'editable')!;
         const readOnly = propertyTypes.string.fields.find((field) => field.key === 'readOnly')!;

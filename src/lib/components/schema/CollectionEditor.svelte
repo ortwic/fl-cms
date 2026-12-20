@@ -16,7 +16,7 @@
     import CodeEditor from '../ui/CodeEditor.svelte';
     import Breadcrumb from '../ui/Breadcrumb.svelte';
     import Modal from '../ui/Modal.svelte';
-    import PropertyDialog from './PropertyDialog.svelte';
+    import PropertyEditor from './PropertyEditor.svelte';
 
     // TODO this auto generated schema is yet too complex for codemirror-json-schema lib to interpret!
     // import schema from '../../schema/generated/property-record.schema.json';
@@ -36,7 +36,7 @@
     let typeMenu = $state<PopupMenu>();
     // raw: the handle belongs to CodeMirror
     let editor = $state.raw<EditorHandle>();
-    let newProperty = $state.raw<ComponentProps<typeof PropertyDialog>>();
+    let newProperty = $state.raw<ComponentProps<typeof PropertyEditor>>();
     const snippets = createPropertySnippets();
     let validationMessages = $state.raw<string[]>([]);
 
@@ -74,7 +74,7 @@
         dirty = true;
     }
 
-    function openPropertyDialog(dataType: SnippetDataType) {
+    function openPropertyEditor(dataType: SnippetDataType) {
         const level = editor?.getTargetLevel();
         const siblings = level && snippets.readSiblings(editor!.getText(), level.path);
         if (!level || !siblings) {
@@ -138,7 +138,7 @@
 
 <Modal open={!!newProperty} width="min(40rem, 92vw)" onclose={() => newProperty = undefined}>
     {#if newProperty}
-    <PropertyDialog {...newProperty} onconfirm={addProperty} onclose={() => newProperty = undefined} />
+    <PropertyEditor {...newProperty} onconfirm={addProperty} onclose={() => newProperty = undefined} />
     {/if}
 </Modal>
 
@@ -146,7 +146,7 @@
     <div class="small popup-menu y-flex">
         <div class="center emphasis" style="margin:.4em .8em">&mdash; Add property &mdash;</div>
         {#each Object.keys(propertyTypes) as dataType}
-            <button class="btn" onclick={() => openPropertyDialog(dataType as SnippetDataType)}>
+            <button class="btn" onclick={() => openPropertyEditor(dataType as SnippetDataType)}>
                 <span class="emphasis"> {dataType}</span>
             </button>
         {/each}

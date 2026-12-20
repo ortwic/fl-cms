@@ -27,14 +27,20 @@ export type SnippetField = {
      * - `flag`: checkbox, written only if it differs from `checked`
      * - `list`: comma separated values, written as a list
      * - `values`: one `id` or `id: label` per line, written as `enumValues`
+     * - `longtext`: like `text`, but a text area
      */
-    kind: 'text' | 'number' | 'choice' | 'flag' | 'list' | 'values';
+    kind: 'text' | 'longtext' | 'number' | 'choice' | 'flag' | 'list' | 'values';
     /** Only for `choice`. `value: undefined` writes nothing. */
     options?: Choice[];
     required?: boolean;
     /** Only for `flag`: state of the checkbox if the user does not touch it, the app's default. Default `false`. */
     checked?: boolean;
     placeholder?: string;
+    /**
+     * Section of the form. Default: `general`, but `advanced` for checkboxes. `specific` is for the settings of the
+     * complex types and is only shown if a type has some.
+     */
+    group?: 'general' | 'specific' | 'advanced';
 };
 
 export type SnippetType = {
@@ -50,11 +56,12 @@ export type SnippetType = {
 const leadingFields: SnippetField[] = [
     { key: 'name', label: 'Name', kind: 'text' },
     { key: 'order', label: 'Order', kind: 'number' },
-    { key: 'description', label: 'Description', kind: 'text' },
+    // hardly used by the app, so it is out of the way
+    { key: 'description', label: 'Description', kind: 'longtext', group: 'advanced' },
 ];
 
 const trailingFields: SnippetField[] = [
-    { key: 'columnWidth', label: 'Column width (px)', kind: 'number' },
+    { key: 'columnWidth', label: 'Column width (px)', kind: 'number', group: 'advanced' },
     { key: 'readOnly', label: 'Read only', kind: 'flag' },
     { key: 'editable', label: 'Editable', kind: 'flag', checked: true },
     { key: 'hideFromCollection', label: 'Hide from table', kind: 'flag' },
@@ -149,14 +156,15 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
             'A file in Cloud Storage, chosen in the media browser. Stores its path, or its download URL if "Store URL" is set.',
         fields: [
             ...leadingFields,
-            { key: 'storage.storagePath', label: 'Storage path', kind: 'text', required: true, placeholder: 'e.g. images' },
-            { key: 'storage.fileName', label: 'File name', kind: 'text', placeholder: 'e.g. {file}' },
-            { key: 'storage.acceptedFiles', label: 'Accepted files', kind: 'list', placeholder: 'e.g. image/*, application/pdf' },
-            { key: 'storage.maxSize', label: 'Maximum size (bytes)', kind: 'number' },
+            { key: 'storage.storagePath', label: 'Storage path', kind: 'text', required: true, placeholder: 'e.g. images', group: 'specific' },
+            { key: 'storage.fileName', label: 'File name', kind: 'text', placeholder: 'e.g. {file}', group: 'specific' },
+            { key: 'storage.acceptedFiles', label: 'Accepted files', kind: 'list', placeholder: 'e.g. image/*, application/pdf', group: 'specific' },
+            { key: 'storage.maxSize', label: 'Maximum size (bytes)', kind: 'number', group: 'specific' },
             {
                 key: 'preview',
                 label: 'Preview',
                 kind: 'choice',
+                group: 'specific',
                 options: [
                     { label: 'none', value: undefined },
                     { label: 'image', value: 'image' },
@@ -173,8 +181,8 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
         description: 'A link to a document of another collection.',
         fields: [
             ...leadingFields,
-            { key: 'path', label: 'Collection path', kind: 'text', placeholder: 'e.g. authors' },
-            { key: 'previewProperties', label: 'Preview properties', kind: 'list', placeholder: 'e.g. name, avatar' },
+            { key: 'path', label: 'Collection path', kind: 'text', placeholder: 'e.g. authors', group: 'specific' },
+            { key: 'previewProperties', label: 'Preview properties', kind: 'list', placeholder: 'e.g. name, avatar', group: 'specific' },
             ...trailingFields,
         ],
     },
@@ -183,7 +191,7 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
         note: 'Only the item type is written. Further settings of the items are edited in the code.',
         fields: [
             ...leadingFields,
-            { key: 'of.dataType', label: 'Item type', kind: 'choice', options: simpleTypes },
+            { key: 'of.dataType', label: 'Item type', kind: 'choice', options: simpleTypes, group: 'specific' },
             expanded,
             ...trailingFields,
         ],
@@ -208,8 +216,8 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
         note: containerNote,
         fields: [
             ...leadingFields,
-            { key: 'oneOf.typeField', label: 'Name of the type field', kind: 'text', placeholder: 'type' },
-            { key: 'oneOf.valueField', label: 'Name of the value field', kind: 'text', placeholder: 'value' },
+            { key: 'oneOf.typeField', label: 'Name of the type field', kind: 'text', placeholder: 'type', group: 'specific' },
+            { key: 'oneOf.valueField', label: 'Name of the value field', kind: 'text', placeholder: 'value', group: 'specific' },
             expanded,
             ...trailingFields,
         ],
@@ -294,6 +302,11 @@ export function createPropertySnippets() {
         return values;
     }
 
+    /** Section of the form a field belongs to. */
+    function groupOf(field: SnippetField) {
+        return field.group ?? (field.kind === 'flag' ? 'advanced' : 'general');
+    }
+
     /** State of the checkbox of a `flag` field. */
     function isChecked(field: SnippetField, values: Record<string, string>) {
         const raw = values[field.key];
@@ -347,5 +360,5 @@ export function createPropertySnippets() {
         return { text: onRoot ? lines : `\n${lines}`, range: level.range };
     }
 
-    return { readSiblings, initialValues, isChecked, checkKey, describeTarget, createInsert };
+    return { readSiblings, initialValues, groupOf, isChecked, checkKey, describeTarget, createInsert };
 }

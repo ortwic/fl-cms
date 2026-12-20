@@ -113,6 +113,20 @@ describe('Adding a property through the dialog', () => {
         expect(editorValue().seo).toEqual({ dataType: 'map', properties: { metaTitle: { dataType: 'string' } } });
     });
 
+    it('shows the specific section only for complex types and keeps the advanced one collapsed', async () => {
+        await renderEditor({});
+
+        await openDialog('string');
+        expect(screen.queryByText('Specific')).toBeNull();
+        expect(screen.getByText('Advanced').closest('[aria-expanded]')!.getAttribute('aria-expanded')).toBe('false');
+        expect(screen.getByText('General').closest('[aria-expanded]')!.getAttribute('aria-expanded')).toBe('true');
+        await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        await openDialog('file');
+        expect(screen.getByText('Specific')).toBeTruthy();
+        expect(screen.getByLabelText('Storage path *')).toBeTruthy();
+    });
+
     it('starts an empty collection without braces', async () => {
         await renderEditor({});
         expect(editorText()).toBe('');
