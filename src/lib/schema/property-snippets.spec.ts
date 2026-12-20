@@ -73,8 +73,22 @@ describe('createPropertySnippets', () => {
             expect(snippets.initialValues('string', { a: { dataType: 'string' } } as any)).not.toHaveProperty('order');
         });
 
-        it('preselects `link` for url, whose `url` field is required', () => {
+        it('preselects the first option of a choice that has no "nothing" option', () => {
             expect(snippets.initialValues('url', {}).url).toBe('true');
+            expect(snippets.initialValues('array', {})['of.dataType']).toBe('string');
+            expect(snippets.initialValues('date', {})).not.toHaveProperty('mode');
+        });
+    });
+
+    describe('isChecked', () => {
+        const editable = propertyTypes.string.fields.find((field) => field.key === 'editable')!;
+        const readOnly = propertyTypes.string.fields.find((field) => field.key === 'readOnly')!;
+
+        it('starts with the default of the app and follows the form value', () => {
+            expect(snippets.isChecked(editable, {})).toBe(true);
+            expect(snippets.isChecked(readOnly, {})).toBe(false);
+            expect(snippets.isChecked(editable, { editable: 'false' })).toBe(false);
+            expect(snippets.isChecked(readOnly, { readOnly: 'true' })).toBe(true);
         });
     });
 
@@ -160,17 +174,69 @@ describe('createPropertySnippets', () => {
             expect(text).toBe('\ntitle:\n  dataType: string\n  name: Title\n  order: 3');
         });
 
-        it('converts numbers, flags and choices to their YAML types', () => {
+        it('converts numbers, checkboxes and choices to their YAML types', () => {
             const { text } = snippets.createInsert(level(), 'link', 'url', {
                 url: 'true',
-                email: 'false',
+                email: 'true',
                 readOnly: 'true',
+                editable: 'false',
                 columnWidth: '120',
             });
 
             expect(yaml.load(text)).toEqual({
-                link: { dataType: 'url', url: true, email: false, readOnly: true, columnWidth: 120 },
+                link: { dataType: 'url', url: true, email: true, readOnly: true, editable: false, columnWidth: 120 },
             });
+        });
+
+        it('writes a checkbox only if it differs from the default of the app', () => {
+            const untouched = snippets.createInsert(level(), 'a', 'string', {});
+            const sameAsDefault = snippets.createInsert(level(), 'a', 'string', { readOnly: 'false', editable: 'true' });
+
+            expect(untouched.text).toBe('\na:\n  dataType: string');
+            expect(sameAsDefault.text).toBe(untouched.text);
+        });
+
+        it('writes a list from comma separated values and leaves it out if empty', () => {
+            const { text } = snippets.createInsert(level(), 'cover', 'file', {
+                'storage.storagePath': 'images',
+                'storage.acceptedFiles': ' image/*, application/pdf ,',
+            });
+            const empty = snippets.createInsert(level(), 'cover', 'file', { 'storage.storagePath': 'images', 'storage.acceptedFiles': ' , ' });
+
+            expect((yaml.load(text) as any).cover.storage).toEqual({
+                storagePath: 'images',
+                acceptedFiles: ['image/*', 'application/pdf'],
+            });
+            expect((yaml.load(empty.text) as any).cover.storage).toEqual({ storagePath: 'images' });
+        });
+
+        it('writes enumValues from one entry per line, the label defaults to the id', () => {
+            const { text } = snippets.createInsert(level(), 'state', 'string', {
+                enumValues: 'draft: In progress\n\n  published  \n',
+            });
+
+            expect((yaml.load(text) as any).state.enumValues).toEqual([
+                { id: 'draft', label: 'In progress' },
+                { id: 'published', label: 'published' },
+            ]);
+        });
+
+        it('writes nested values below their parent', () => {
+            const { text } = snippets.createInsert(level(), 'tags', 'array', { 'of.dataType': 'string', expanded: 'false' });
+
+            expect(yaml.load(text)).toEqual({ tags: { dataType: 'array', of: { dataType: 'string' }, expanded: false } });
+        });
+
+        it('creates a map as an empty block after its fields, without `null` or a trailing blank', () => {
+            const { text } = snippets.createInsert(level({ indent: '  ' }), 'seo', 'map', { name: 'SEO' });
+
+            expect(text).toBe('\n  seo:\n    dataType: map\n    name: SEO\n    properties:');
+        });
+
+        it('creates a set with `oneOf.properties` as an empty block below its settings', () => {
+            const { text } = snippets.createInsert(level(), 'body', 'set', { 'oneOf.typeField': 'kind' });
+
+            expect(text).toBe('\nbody:\n  dataType: set\n  oneOf:\n    typeField: kind\n    properties:');
         });
 
         it('keeps a string choice as string', () => {

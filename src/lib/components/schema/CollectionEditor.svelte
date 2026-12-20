@@ -15,6 +15,7 @@
     import Toolbar from '../ui/Toolbar.svelte';
     import CodeEditor from '../ui/CodeEditor.svelte';
     import Breadcrumb from '../ui/Breadcrumb.svelte';
+    import Modal from '../ui/Modal.svelte';
     import PropertyDialog from './PropertyDialog.svelte';
 
     // TODO this auto generated schema is yet too complex for codemirror-json-schema lib to interpret!
@@ -135,9 +136,11 @@
     </Expand>
 </div>
 
-{#if newProperty}
+<Modal open={!!newProperty} width="min(40rem, 92vw)" onclose={() => newProperty = undefined}>
+    {#if newProperty}
     <PropertyDialog {...newProperty} onconfirm={addProperty} onclose={() => newProperty = undefined} />
-{/if}
+    {/if}
+</Modal>
 
 <PopupMenu bind:this={typeMenu}>
     <div class="small popup-menu y-flex">

@@ -39,7 +39,7 @@ async function renderEditor(properties: Record<string, unknown>) {
 async function openDialog(dataType: string) {
     await fireEvent.click(screen.getByTitle('Add property'));
     await fireEvent.click(await screen.findByRole('button', { name: dataType }));
-    await screen.findByLabelText('Key');
+    await screen.findByLabelText('Key *');
 }
 
 const confirmed = async () => fireEvent.click(screen.getByRole('button', { name: 'Add' }));
@@ -56,7 +56,7 @@ describe('Adding a property through the dialog', () => {
 
         await openDialog('number');
         expect((screen.getByLabelText('Order') as HTMLInputElement).value).toBe('2');
-        await fireEvent.input(screen.getByLabelText('Key'), { target: { value: 'price' } });
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'price' } });
         await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Price' } });
         await confirmed();
 
@@ -73,7 +73,7 @@ describe('Adding a property through the dialog', () => {
 
         await openDialog('boolean');
         expect(screen.getByText('body.oneOf.properties')).toBeTruthy();
-        await fireEvent.input(screen.getByLabelText('Key'), { target: { value: 'flag' } });
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'flag' } });
         await confirmed();
 
         expect(editorValue().body.oneOf.properties).toEqual({
@@ -83,12 +83,42 @@ describe('Adding a property through the dialog', () => {
         expect(editorValue()).not.toHaveProperty('flag');
     });
 
+    it('writes a checked checkbox and leaves unchanged ones out', async () => {
+        await renderEditor({});
+
+        await openDialog('string');
+        expect((screen.getByLabelText('Editable') as HTMLInputElement).checked).toBe(true);
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'title' } });
+        await fireEvent.click(screen.getByLabelText('Multiline'));
+        await confirmed();
+
+        expect(editorText()).toBe('title:\n  dataType: string\n  multiline: true');
+    });
+
+    it('creates a map and then adds into it with the cursor', async () => {
+        await renderEditor({ title: { dataType: 'string' } });
+
+        await openDialog('map');
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'seo' } });
+        await confirmed();
+        expect(editorText()).toMatch(/seo:\n {2}dataType: map\n {2}properties:\n?$/);
+
+        // the cursor is on the new key: move it behind the empty `properties:`
+        editorView().dispatch({ selection: { anchor: editorText().lastIndexOf('properties:') + 'properties:'.length } });
+        await openDialog('string');
+        expect(screen.getByText('seo.properties')).toBeTruthy();
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'metaTitle' } });
+        await confirmed();
+
+        expect(editorValue().seo).toEqual({ dataType: 'map', properties: { metaTitle: { dataType: 'string' } } });
+    });
+
     it('starts an empty collection without braces', async () => {
         await renderEditor({});
         expect(editorText()).toBe('');
 
         await openDialog('string');
-        await fireEvent.input(screen.getByLabelText('Key'), { target: { value: 'title' } });
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'title' } });
         await confirmed();
 
         expect(editorText()).toBe('title:\n  dataType: string');
@@ -98,7 +128,7 @@ describe('Adding a property through the dialog', () => {
         await renderEditor({ title: { dataType: 'string' } });
 
         await openDialog('string');
-        await fireEvent.input(screen.getByLabelText('Key'), { target: { value: 'title' } });
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'title' } });
 
         expect(await screen.findByText(/exists already/)).toBeTruthy();
         expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add' }).disabled).toBe(true);
@@ -112,6 +142,6 @@ describe('Adding a property through the dialog', () => {
         await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         expect(editorText()).toBe(before);
-        await waitFor(() => expect(screen.queryByLabelText('Key')).toBeNull());
+        await waitFor(() => expect(screen.queryByLabelText('Key *')).toBeNull());
     });
 });

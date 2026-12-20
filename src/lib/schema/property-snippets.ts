@@ -2,30 +2,50 @@ import yaml from 'js-yaml';
 import type { PropertyRecord } from '../packages/firecms_core/types/properties.simple';
 import type { TargetLevel } from '../directives/schemaEditor';
 
-/** Data types the dialog can create. More follow with the container types (see docs/schema/property-snippets.md). */
-export type SnippetDataType = 'string' | 'number' | 'boolean' | 'date' | 'url';
+/** Data types the dialog can create (`geopoint` is not supported by the app, see `properties.simple.ts`). */
+export type SnippetDataType =
+    | 'string'
+    | 'number'
+    | 'boolean'
+    | 'date'
+    | 'url'
+    | 'file'
+    | 'reference'
+    | 'array'
+    | 'map'
+    | 'set';
 
 type Choice = { label: string; value: string | boolean | undefined };
 
 export type SnippetField = {
+    /** Key in the property. A dot writes a nested value, e.g. `storage.storagePath`. */
     key: string;
     label: string;
-    kind: 'text' | 'number' | 'choice';
+    /**
+     * - `text`, `number`: one input
+     * - `choice`: one of `options`
+     * - `flag`: checkbox, written only if it differs from `checked`
+     * - `list`: comma separated values, written as a list
+     * - `values`: one `id` or `id: label` per line, written as `enumValues`
+     */
+    kind: 'text' | 'number' | 'choice' | 'flag' | 'list' | 'values';
     /** Only for `choice`. `value: undefined` writes nothing. */
     options?: Choice[];
+    required?: boolean;
+    /** Only for `flag`: state of the checkbox if the user does not touch it, the app's default. Default `false`. */
+    checked?: boolean;
+    placeholder?: string;
 };
 
 export type SnippetType = {
     /** General description of the data type, shown in the dialog. */
     description: string;
+    /** How it goes on after the property is added. */
+    note?: string;
     fields: SnippetField[];
+    /** Empty containers that are written after the fields, so their content follows below. */
+    shell?: Record<string, null>;
 };
-
-const flag: Choice[] = [
-    { label: 'default', value: undefined },
-    { label: 'yes', value: true },
-    { label: 'no', value: false },
-];
 
 const leadingFields: SnippetField[] = [
     { key: 'name', label: 'Name', kind: 'text' },
@@ -34,13 +54,21 @@ const leadingFields: SnippetField[] = [
 ];
 
 const trailingFields: SnippetField[] = [
-    { key: 'readOnly', label: 'Read only', kind: 'choice', options: flag },
-    { key: 'editable', label: 'Editable', kind: 'choice', options: flag },
     { key: 'columnWidth', label: 'Column width (px)', kind: 'number' },
-    { key: 'hideFromCollection', label: 'Hide from table', kind: 'choice', options: flag },
+    { key: 'readOnly', label: 'Read only', kind: 'flag' },
+    { key: 'editable', label: 'Editable', kind: 'flag', checked: true },
+    { key: 'hideFromCollection', label: 'Hide from table', kind: 'flag' },
 ];
 
-const clearable: SnippetField = { key: 'clearable', label: 'Clearable', kind: 'choice', options: flag };
+const clearable: SnippetField = { key: 'clearable', label: 'Clearable', kind: 'flag' };
+const expanded: SnippetField = { key: 'expanded', label: 'Initially expanded', kind: 'flag', checked: true };
+
+const simpleTypes: Choice[] = (['string', 'number', 'boolean', 'date', 'url'] as const).map((value) => ({
+    label: value,
+    value,
+}));
+
+const containerNote = 'It is created empty. Put the cursor into it and use + to add its properties.';
 
 /** Fields of the data types, see `properties.simple.ts`. Removing a field from the dialog is removing its line here. */
 export const propertyTypes: Record<SnippetDataType, SnippetType> = {
@@ -50,38 +78,21 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
         fields: [
             ...leadingFields,
             { key: 'defaultValue', label: 'Default value', kind: 'text' },
-            { key: 'multiline', label: 'Multiline', kind: 'choice', options: flag },
-            { key: 'markdown', label: 'Markdown', kind: 'choice', options: flag },
-            { key: 'previewAsTag', label: 'Show as tag', kind: 'choice', options: flag },
+            { key: 'enumValues', label: 'Choice of values', kind: 'values', placeholder: 'One per line: id or id: label' },
+            { key: 'multiline', label: 'Multiline', kind: 'flag' },
+            { key: 'markdown', label: 'Markdown', kind: 'flag' },
+            { key: 'previewAsTag', label: 'Show as tag', kind: 'flag' },
             clearable,
             ...trailingFields,
         ],
     },
     number: {
         description: 'A number.',
-        fields: [
-            ...leadingFields,
-            { key: 'defaultValue', label: 'Default value', kind: 'number' },
-            clearable,
-            ...trailingFields,
-        ],
+        fields: [...leadingFields, { key: 'defaultValue', label: 'Default value', kind: 'number' }, clearable, ...trailingFields],
     },
     boolean: {
         description: 'A yes/no value, shown as a toggle switch.',
-        fields: [
-            ...leadingFields,
-            {
-                key: 'defaultValue',
-                label: 'Default value',
-                kind: 'choice',
-                options: [
-                    { label: 'none', value: undefined },
-                    { label: 'yes', value: true },
-                    { label: 'no', value: false },
-                ],
-            },
-            ...trailingFields,
-        ],
+        fields: [...leadingFields, { key: 'defaultValue', label: 'On by default', kind: 'flag' }, ...trailingFields],
     },
     date: {
         description:
@@ -113,8 +124,7 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
         ],
     },
     url: {
-        description:
-            'A web address, stored as text. Shown as a link, or as a preview of an image, video or audio.',
+        description: 'A web address, stored as text. Shown as a link, or as a preview of an image, video or audio.',
         fields: [
             ...leadingFields,
             { key: 'defaultValue', label: 'Default value', kind: 'text' },
@@ -130,29 +140,123 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
                     { label: 'file', value: 'file' },
                 ],
             },
-            { key: 'email', label: 'Email address', kind: 'choice', options: flag },
+            { key: 'email', label: 'Email address', kind: 'flag' },
             ...trailingFields,
         ],
+    },
+    file: {
+        description:
+            'A file in Cloud Storage, chosen in the media browser. Stores its path, or its download URL if "Store URL" is set.',
+        fields: [
+            ...leadingFields,
+            { key: 'storage.storagePath', label: 'Storage path', kind: 'text', required: true, placeholder: 'e.g. images' },
+            { key: 'storage.fileName', label: 'File name', kind: 'text', placeholder: 'e.g. {file}' },
+            { key: 'storage.acceptedFiles', label: 'Accepted files', kind: 'list', placeholder: 'e.g. image/*, application/pdf' },
+            { key: 'storage.maxSize', label: 'Maximum size (bytes)', kind: 'number' },
+            {
+                key: 'preview',
+                label: 'Preview',
+                kind: 'choice',
+                options: [
+                    { label: 'none', value: undefined },
+                    { label: 'image', value: 'image' },
+                    { label: 'video', value: 'video' },
+                    { label: 'audio', value: 'audio' },
+                    { label: 'file', value: 'file' },
+                ],
+            },
+            { key: 'storage.storeUrl', label: 'Store URL', kind: 'flag' },
+            ...trailingFields,
+        ],
+    },
+    reference: {
+        description: 'A link to a document of another collection.',
+        fields: [
+            ...leadingFields,
+            { key: 'path', label: 'Collection path', kind: 'text', placeholder: 'e.g. authors' },
+            { key: 'previewProperties', label: 'Preview properties', kind: 'list', placeholder: 'e.g. name, avatar' },
+            ...trailingFields,
+        ],
+    },
+    array: {
+        description: 'A list of values that all have the same type. For different types in one list use set.',
+        note: 'Only the item type is written. Further settings of the items are edited in the code.',
+        fields: [
+            ...leadingFields,
+            { key: 'of.dataType', label: 'Item type', kind: 'choice', options: simpleTypes },
+            expanded,
+            ...trailingFields,
+        ],
+    },
+    map: {
+        description:
+            'A nested object with its own properties, or a free key-value table with arbitrary keys (key value).',
+        note: containerNote,
+        fields: [
+            ...leadingFields,
+            { key: 'keyValue', label: 'Key value table', kind: 'flag' },
+            { key: 'spreadChildren', label: 'Children as columns', kind: 'flag' },
+            { key: 'pickOnlySomeKeys', label: 'Pick only some keys', kind: 'flag' },
+            expanded,
+            ...trailingFields,
+        ],
+        shell: { properties: null },
+    },
+    set: {
+        description:
+            'A list of typed blocks. Every entry has a type and a value, so different kinds of content can be mixed in any order, e.g. text and images in a blog post.',
+        note: containerNote,
+        fields: [
+            ...leadingFields,
+            { key: 'oneOf.typeField', label: 'Name of the type field', kind: 'text', placeholder: 'type' },
+            { key: 'oneOf.valueField', label: 'Name of the value field', kind: 'text', placeholder: 'value' },
+            expanded,
+            ...trailingFields,
+        ],
+        shell: { 'oneOf.properties': null },
     },
 };
 
 /** Creates the YAML text of a new property and finds out where it goes. */
 export function createPropertySnippets() {
     const rawOf = (value: Choice['value']) => (value === undefined ? '' : String(value));
+    const defaultChecked = (field: SnippetField) => field.checked ?? false;
 
-    const parseValue = (field: SnippetField, raw: string) => {
-        const text = raw.trim();
-        if (!text) {
-            return undefined;
+    const parseValue = (field: SnippetField, raw: string | undefined) => {
+        const text = (raw ?? '').trim();
+        switch (field.kind) {
+            case 'flag': {
+                const checked = raw === undefined ? defaultChecked(field) : raw === 'true';
+                return checked === defaultChecked(field) ? undefined : checked;
+            }
+            case 'number': {
+                const number = text ? Number(text) : NaN;
+                return Number.isFinite(number) ? number : undefined;
+            }
+            case 'choice':
+                return text ? field.options?.find((option) => rawOf(option.value) === text)?.value : undefined;
+            case 'list': {
+                const items = text.split(/[,\n]/).map((item) => item.trim()).filter(Boolean);
+                return items.length ? items : undefined;
+            }
+            case 'values': {
+                const entries = text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+                    const colon = line.indexOf(':');
+                    const id = (colon < 0 ? line : line.slice(0, colon)).trim();
+                    return { id, label: (colon < 0 ? '' : line.slice(colon + 1).trim()) || id };
+                });
+                return entries.length ? entries : undefined;
+            }
+            default:
+                return text || undefined;
         }
-        if (field.kind === 'number') {
-            const number = Number(text);
-            return Number.isFinite(number) ? number : undefined;
-        }
-        if (field.kind === 'choice') {
-            return field.options?.find((option) => rawOf(option.value) === text)?.value;
-        }
-        return text;
+    };
+
+    const assign = (target: Record<string, any>, path: string, value: unknown) => {
+        const keys = path.split('.');
+        const last = keys.pop()!;
+        const parent = keys.reduce((node, key) => (node[key] ??= {}), target);
+        parent[last] = value;
     };
 
     /** Properties of the mapping at `path` in the YAML `text`, `undefined` if the text is not valid YAML. */
@@ -172,7 +276,7 @@ export function createPropertySnippets() {
         return typeof node === 'object' && !Array.isArray(node) ? (node as PropertyRecord) : undefined;
     }
 
-    /** Values the form starts with (raw form input, so all strings): the next `order` and the required choices. */
+    /** Values the form starts with (raw form input, so all strings): the next `order` and the first required choice. */
     function initialValues(dataType: SnippetDataType, siblings: PropertyRecord) {
         const orders = Object.values(siblings)
             .map((property) => property?.order)
@@ -181,10 +285,19 @@ export function createPropertySnippets() {
         if (orders.length) {
             values.order = String(Math.max(...orders) + 1);
         }
-        if (dataType === 'url') {
-            values.url = 'true';
+        for (const field of propertyTypes[dataType].fields) {
+            const options = field.kind === 'choice' ? field.options : undefined;
+            if (options?.length && options.every((option) => option.value !== undefined)) {
+                values[field.key] = rawOf(options[0].value);
+            }
         }
         return values;
+    }
+
+    /** State of the checkbox of a `flag` field. */
+    function isChecked(field: SnippetField, values: Record<string, string>) {
+        const raw = values[field.key];
+        return raw === undefined ? defaultChecked(field) : raw === 'true';
     }
 
     /** Error message for a key that cannot be used, `undefined` if it is fine. */
@@ -211,16 +324,21 @@ export function createPropertySnippets() {
         dataType: SnippetDataType,
         values: Record<string, string>,
     ) {
+        const type = propertyTypes[dataType];
         const property: Record<string, unknown> = { dataType };
-        for (const field of propertyTypes[dataType].fields) {
-            const value = parseValue(field, values[field.key] ?? '');
+        for (const field of type.fields) {
+            const value = parseValue(field, values[field.key]);
             if (value !== undefined) {
-                property[field.key] = value;
+                assign(property, field.key, value);
             }
         }
+        for (const [path, value] of Object.entries(type.shell ?? {})) {
+            assign(property, path, value);
+        }
         const lines = yaml
-            .dump({ [key.trim()]: property }, { lineWidth: -1 })
+            .dump({ [key.trim()]: property }, { lineWidth: -1, styles: { '!!null': 'empty' } })
             .trimEnd()
+            .replace(/:[ \t]+$/gm, ':') // `key: ` for an empty value
             .split('\n')
             .map((line) => level.indent + line)
             .join('\n');
@@ -229,5 +347,5 @@ export function createPropertySnippets() {
         return { text: onRoot ? lines : `\n${lines}`, range: level.range };
     }
 
-    return { readSiblings, initialValues, checkKey, describeTarget, createInsert };
+    return { readSiblings, initialValues, isChecked, checkKey, describeTarget, createInsert };
 }
