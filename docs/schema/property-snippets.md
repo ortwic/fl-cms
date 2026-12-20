@@ -60,9 +60,12 @@ to the mapping of:
 - All relevant fields of a type are part of the dialog, also the ones the app does not use yet (decision of
   2026-12-20, may be revisited).
 - First version: keep it simple, improvements later.
-- Layout like `SelectCollection`: the `Modal` stands in `CollectionEditor.svelte`, `PropertyDialog.svelte` is only the
+- Layout like `SelectCollection`: the `Modal` stands in `CollectionEditor.svelte`, `PropertyEditor.svelte` is only the
   content (a `Toolbar` title, then the form). Inputs sit in a responsive grid (one column on a phone, up to three on a
-  desktop, long texts span two) instead of full-width fields. Booleans are checkboxes: a `flag` field writes its key
+  desktop, long texts span two) instead of full-width fields. The form is grouped with `Expand`: _General_ (key, name,
+  order and the main inputs of the simple types), _Specific_ (settings of the complex types, only shown if the type has
+  some) and _Advanced_ (all checkboxes, column width and the description as text area, collapsed). The section of a
+  field is `group` in the data table, checkboxes default to advanced. Booleans are checkboxes: a `flag` field writes its key
   only if it differs from the app's default (`editable` starts checked and writes `editable: false` when unchecked).
 - Lists (`acceptedFiles`, `previewProperties`) are comma separated, `enumValues` is one `id` or `id: label` per line.
 
@@ -123,7 +126,7 @@ a later, separate task and not decided, so removing a field from the dialog late
 Few larger files, see "Naming and file layout" in `AGENTS.md`.
 
 - `CollectionEditor.svelte`: `+` button and type menu, the `Modal` and the insertion into the editor.
-- `components/schema/PropertyDialog.svelte`: content of the dialog (description, fields, buttons). Split only if it
+- `components/schema/PropertyEditor.svelte`: content of the dialog (description, fields, buttons). Split only if it
   gets too big.
 - `schema/property-snippets.ts`: data table of the types (`propertyTypes`: description and fields) and the factory
   `createPropertySnippets` (read siblings, initial values, key check, text and range to insert). Location agreed
@@ -134,7 +137,7 @@ Few larger files, see "Naming and file layout" in `AGENTS.md`.
   an extension, not a refactoring, no behaviour changes.
 
 Tests: `schema/property-snippets.spec.ts` (data table and snippet creation) and
-`components/schema/property-dialog.component.spec.ts` (dialog through `CollectionEditor` with the real editor). About
+`components/schema/property-editor.component.spec.ts` (dialog through `CollectionEditor` with the real editor). About
 70% coverage of the new code is enough (owner, 2026-12-20), no need for 100%.
 
 ## Later (not in this branch)
@@ -155,15 +158,18 @@ Tests: `schema/property-snippets.spec.ts` (data table and snippet creation) and
 - [x] 1b: `+` button, type menu and dialog for `string`, `number`, `boolean`, `date`, `url`. Fields: `name`, `order`,
       `description`, `defaultValue` (not for `date`), the fields of the type and `readOnly`, `editable`,
       `columnWidth`, `hideFromCollection`. Because the target level comes from the cursor, nested levels already work
-      (covered by `property-dialog.component.spec.ts`), so step 2 is mostly done: what remains is checking it by hand
+      (covered by `property-editor.component.spec.ts`), so step 2 is mostly done: what remains is checking it by hand
       in the browser.
-- [x] 1c (review of 2026-12-20): modal in `CollectionEditor.svelte`, `PropertyDialog.svelte` only content, responsive
+- [x] 1c (review of 2026-12-20): modal in `CollectionEditor.svelte`, `PropertyEditor.svelte` only content, responsive
       grid layout, checkboxes for booleans. All types are offered now: also `file`, `reference`, `array`, `map`, `set`
       and `enumValues` for `string`, so most of step 3 is done. The first version had a bug: `url: image` and an empty
       `properties:` are not valid for the editor schema, which is fixed in the schema (see "Not part of this branch").
       Every snippet of every type, filled and minimal, passes the real editor linter (throwaway probe, not kept, the
       component spec mocks the linter). Local specs 268 green, `pnpm check` and `vite build` ok, emulator tests not
       run. Not checked in a real browser.
+- [x] 1d (review of 2026-12-20): `PropertyDialog.svelte` renamed to `PropertyEditor.svelte` (it may edit existing
+      properties later), form grouped into General, Specific and Advanced with `Expand`. The booleans stay two-state
+      checkboxes for now, a tri-state control (unset, yes, no) is a possible later improvement.
 - [ ] 2: Target level from the cursor for `map.properties` and `set.oneOf.properties`
 - [ ] 3: Remaining: an array of maps or sets is still written as YAML, `previewProperties` of a map, `propertiesOrder`
       and `validation` have no field. Schema regeneration (see above) is open.
