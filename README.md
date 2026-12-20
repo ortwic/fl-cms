@@ -139,7 +139,7 @@ Work with [collections](./docs/images/fl-cms_list.png), [documents](./docs/image
 
 ### 4. Data models
 
-Fl-CMS uses mostly the same datamodels as those defined in the [FireCMS API](https://firecms.co/docs/collections/). There are some differences though, see [docs/schema-editor.md](docs/schema-editor.md).
+Fl-CMS uses mostly the same datamodels as those defined in the [FireCMS API](https://firecms.co/docs/collections/). There are some differences though, see [docs/schema/schema-editor.md](docs/schema/schema-editor.md).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

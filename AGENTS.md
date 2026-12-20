@@ -148,8 +148,13 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
+- #D13 | B | L | D — UX: Add properties through a dialog (`+` button, type menu) that inserts a YAML snippet into the
+  code editor at the level of the cursor. Concept and status: `docs/schema/property-snippets.md`, branch
+  `develop/property-snippets`.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
+- #D14 | C | M? | E — UX: Inline buttons or IntelliSense-like popup menus in the code editor to add a property where
+  the cursor is. Builds on the level detection of #D13, do it after.
 
 ### Interop and users
 
