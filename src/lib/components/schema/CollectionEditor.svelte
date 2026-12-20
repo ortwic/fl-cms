@@ -105,7 +105,11 @@
             <i class="bx bx-save hl"></i>
         </button>
         <button title="Add property" class="icon clear" disabled={!editor} onclick={(ev) => typeMenu?.showPopupMenu(ev)}>
-            <i class="bx bx-plus hl"></i>
+            <i class="bx bx-plus"></i>
+        </button>
+        <!-- Add edit mode for existing properties where remove button is within the dialog -->
+        <button title="Edit property" class="icon clear" disabled={!editor} onclick={(ev) => typeMenu?.showPopupMenu(ev)}>
+            <i class="bx bx-pencil"></i>
         </button>
         <button title="From templates" class="icon clear" onclick={(ev) => templateMenu?.showPopupMenu(ev)}>
             <i class="bx bxs-box"></i>

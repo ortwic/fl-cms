@@ -327,7 +327,7 @@ export function createPropertySnippets() {
 
     /** Where the property is added, e.g. `content.oneOf.properties`. */
     function describeTarget(level: TargetLevel) {
-        return level.path.length ? level.path.join('.') : 'collection';
+        return level.path.length ? level.path.join('.') : '';
     }
 
     /** Text and range for `EditorHandle.insert`. Empty form values are left out. */

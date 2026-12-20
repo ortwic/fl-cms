@@ -78,16 +78,13 @@
 
 <Toolbar>
     {#snippet title()}
-    <span class="no-wrap">New property: {dataType}</span>
+    <!-- TODO do not show property labels in path but identifier only -->
+    <span class="no-wrap">New {[...level.path, dataType].filter(Boolean).join(' > ')}</span>
     {/snippet}
 </Toolbar>
 
 <form onsubmit={preventDefault(confirm)}>
     <p class="description">{type.description}</p>
-    {#if type.note}
-    <p class="info small">{type.note}</p>
-    {/if}
-    <p class="small">Adds to: <span class="emphasis">{snippets.describeTarget(level)}</span></p>
 
     <Expand>
         {#snippet header()}
@@ -108,11 +105,15 @@
     </Expand>
 
     <!-- only the complex types have settings of their own -->
-    {#if fieldsOf('specific', false).length}
+    {#if fieldsOf('specific', false).length || type.note}
     <Expand>
         {#snippet header()}
         <span class="emphasis no-wrap center">Specific</span>
         {/snippet}
+        {#if type.note}
+        <p class="info small">{type.note}</p>
+        {/if}
+        <!-- TODO show multiline and markdown here for string type -->
         <div class="fields">
             {#each fieldsOf('specific', false) as field (field.key)}
             {@render control(field)}
