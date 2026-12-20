@@ -7,7 +7,7 @@
     "properties": {
       "dataType": {
         "type": "string",
-        "enum": ["string", "number", "boolean", "date", "array", "map", "set", "url"]
+        "enum": ["string", "number", "boolean", "date", "array", "map", "set", "url", "file", "reference"]
       },
       "name": { "type": "string" },
       "order": { "type": "number" },
@@ -27,7 +27,10 @@
       "pickOnlySomeKeys": { "type": "boolean" },
       "spreadChildren": { "type": "boolean" },
       "keyValue": { "type": "boolean" },
-      "url": { "type": "boolean" },
+      "url": {
+        "anyOf": [{ "type": "boolean" }, { "type": "string", "enum": ["image", "video", "audio", "file"] }]
+      },
+      "path": { "type": "string" },
       "email": { "type": "boolean" },
       "storeUrl": { "type": "boolean" },
       "preview": {
@@ -68,7 +71,7 @@
         "type": "object"
       },
       "properties": {
-        "type": "object"
+        "type": ["object", "null"]
       },
       "propertiesOrder": {
         "type": "array",
@@ -93,7 +96,7 @@
         "properties": {
           "typeField": { "type": "string" },
           "valueField": { "type": "string" },
-          "properties": { "type": "object" }
+          "properties": { "type": ["object", "null"] }
         }
       }
     }
