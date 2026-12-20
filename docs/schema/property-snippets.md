@@ -22,7 +22,8 @@ Not part of this branch:
 
 1. A highlighted `+` button in the toolbar of `CollectionEditor.svelte` (beside the template button) opens a menu of
    all data types, the same `PopupMenu` as the template menu.
-2. The chosen type opens the dialog. The type is preselected and can be changed in the dialog.
+2. The chosen type opens the dialog. The type is fixed there and cannot be changed in the dialog, to keep it simple.
+   Changing a type later is done in the code editor.
 3. The dialog shows a general description of the data type, the form for its fields and the target path
    ("Adds to: content.oneOf.properties").
 4. Confirm: the snippet is inserted into the editor and the cursor moves to the new entry. The existing pipeline
@@ -51,15 +52,42 @@ to the mapping of:
 
 ## Dialog
 
-- One general description per data type: what it is for and what it changes. Not one per field. It matters most for the
-  nested types `array`, `map` and `set`. Sources: `properties.simple.ts` (JSDoc), the table of differences in
-  `schema-editor.md` (for `url`, `file`, `array`, `set`, `map`) and the FireCMS docs. Texts for `string`, `number`,
-  `boolean`, `date` and `reference` still have to be checked against the FireCMS docs.
+- One general description per data type, shown in the dialog: what it is for and what it changes. Not one per field. It
+  matters most for the nested types `array`, `map` and `set`. The texts are listed below.
 - Fields come from `properties.simple.ts` and are described in a data table (`dataType` to description and fields), not
   in one component per type. Own components only where a field is more than one input, e.g. `enumValues`.
 - All relevant fields of a type are part of the dialog, also the ones the app does not use yet (decision of
   2026-12-20, may be revisited).
 - First version: keep it simple, improvements later.
+
+### Type descriptions
+
+Texts for the dialog, in the words of Fl-CMS, derived from the sources named in the last column. They go into the data
+table of the types as they are. `geopoint` is not offered (defined but not supported, see `properties.simple.ts`).
+
+| Type        | Description in the dialog                                                                                   | Source |
+| ----------- | ----------------------------------------------------------------------------------------------------------- | ------ |
+| `string`    | Text. Single line or multi-line, optionally with a markdown editor, or a fixed choice from a list of values. | FireCMS string: "the most versatile field type" (text fields, dropdowns, markdown). In Fl-CMS, links and files are own types. |
+| `number`    | A number.                                                                                                   | FireCMS number. Its `enumValues` are not evaluated by the app, so they are not mentioned (see `property-fields.md`). |
+| `boolean`   | A yes/no value, shown as a toggle switch.                                                                   | FireCMS boolean: "rendered as toggle switches". |
+| `date`      | A date, or a date with time. It can be set automatically when the entry is created or updated, e.g. for created and updated timestamps. | FireCMS date: `mode`, `autoValue`. |
+| `url`       | A web address, stored as text. Shown as a link, or as a preview of an image, video or audio.                | `UrlProperty` in `properties.simple.ts`, difference table in `schema-editor.md`, `url` flag of the FireCMS string. |
+| `file`      | A file in Cloud Storage, chosen in the media browser. Stores its path, or its download URL if `storeUrl` is set. | `FileProperty` and `StorageConfig` in `properties.simple.ts`, difference table in `schema-editor.md`. |
+| `array`     | A list of values that all have the same type. For different types in one list use `set`.                    | `ArrayProperty` in `properties.simple.ts` ("repeats a property of exactly one type"), FireCMS array. |
+| `map`       | A nested object with its own properties, or a free key-value table with arbitrary keys (`keyValue`).        | FireCMS map: "child properties as at the entity level", `keyValue`. |
+| `set`       | A list of typed blocks. Every entry has a type and a value, so different kinds of content can be mixed in any order, e.g. text and images in a blog post. | `BlockSetProperty` in `properties.simple.ts` ("array of typed objects"), FireCMS array `oneOf`. |
+| `reference` | A link to a document of another collection (`path`).                                                        | FireCMS reference (meta description). Whether the app supports it was not checked. |
+
+For `array`, `map` and `set` the dialog also tells how it goes on: the container is created empty, its content is added
+with `+` while the cursor is inside it.
+
+FireCMS pages used (retrieved 2026-12-20): [string](https://firecms.co/docs/properties/config/string/),
+[number](https://firecms.co/docs/properties/config/number/),
+[boolean](https://firecms.co/docs/properties/config/boolean/),
+[date](https://firecms.co/docs/properties/config/date/),
+[array](https://firecms.co/docs/properties/config/array/),
+[map](https://firecms.co/docs/properties/config/map/),
+[reference](https://firecms.co/docs/properties/config/reference/).
 
 ### Nested types
 
