@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
     import type { Extension } from '@codemirror/state';
-    import { codemirror } from '../../directives/schemaEditor';
+    import { codemirror, type EditorHandle } from '../../directives/schemaEditor';
     import { colorScheme } from '../../stores/media.store';
 
     const anyJsonSchema = {
@@ -21,6 +21,7 @@
         schema?: {};
         onchanged?: (value: T) => void;
         onerror?: (error: string) => void;
+        onready?: (editor: EditorHandle) => void;
     }
 
     let {
@@ -30,6 +31,7 @@
         schema = anyJsonSchema,
         onchanged,
         onerror,
+        onready,
     }: Props = $props();
 
     function onChanged(value: T) {
@@ -38,6 +40,10 @@
 
     function onError(error: string) {
         onerror?.(error);
+    }
+
+    function onReady(editor: EditorHandle) {
+        onready?.(editor);
     }
 </script>
 
@@ -50,5 +56,6 @@
         debounceInMs,
         onChanged,
         onError,
+        onReady,
     }}
 ></div>
