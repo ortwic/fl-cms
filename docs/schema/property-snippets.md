@@ -117,9 +117,10 @@ Few larger files, see "Naming and file layout" in `AGENTS.md`.
 - Data table of the types and fields (description, fields, defaults) as a `.ts` file named after what it provides.
 - Snippet creation and target level detection as a factory function, no loose top-level functions. One file, or two if
   it grows. Not created before the file location is confirmed (`#S14`).
-- `directives/schemaEditor.ts` and `CodeEditor.svelte`: the `codemirror` action gets a callback that hands out a small
-  interface (`insertAtCursor`, target level at the cursor). This is an extension, not a refactoring, no behaviour
-  changes.
+- `directives/schemaEditor.ts` and `CodeEditor.svelte`: the `codemirror` action gets a callback (`onReady`, prop
+  `onready` of `CodeEditor`) that hands out a small interface `EditorHandle` (`getTargetLevel`, `insert`). This is an
+  extension, not a refactoring, no behaviour changes. The target level detection lives in `schemaEditor.ts` for now
+  (no new file before `#S14`).
 
 Tests: none planned yet. A `*.spec.ts` for the snippet creation is a proposal and needs the owner's OK first.
 
@@ -132,7 +133,12 @@ Tests: none planned yet. A `*.spec.ts` for the snippet creation is a proposal an
 
 ## Status
 
-- [ ] 1a: Editor interface (`insertAtCursor`, target level) in the `codemirror` action and `CodeEditor.svelte`
+- [x] 1a: Editor interface in the `codemirror` action and `CodeEditor.svelte`. `EditorHandle.getTargetLevel()` returns
+      path, indent, insert range and `empty` (`{}`, key without value, empty document) for the cursor, falls back to the
+      level around if a mapping cannot be appended to. `EditorHandle.insert(text, range?)` replaces a range (default the
+      selection) in one undo step and puts the cursor on the first character. Checked with a throwaway probe test
+      (root, `set.oneOf.properties`, nested `map.properties`, `{}`, empty value, empty document, non-empty flow
+      mapping), not kept. Not yet used by the UI (comes with 1b).
 - [ ] 1b: `+` button, type menu and dialog for `string`, `number`, `boolean`, `date`, `url` on the root level
 - [ ] 2: Target level from the cursor for `map.properties` and `set.oneOf.properties`
 - [ ] 3: Container types `map`, `set`, `array`, `enumValues`, and `file` and `reference` (needs the regenerated schema)
