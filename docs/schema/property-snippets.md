@@ -12,7 +12,7 @@ the editor. There is no second view and no second state.
 
 Not part of this branch:
 
-- Regenerating `property-claude-ai.schema.json` (own task). The editor validates against it, so the types `file`,
+- Regenerating or adjusting `property-claude-ai.schema.json` (own task, little effort). The editor validates against it, so the types `file`,
   `reference` and `geopoint` are reported as errors until it is regenerated. Step 1 uses only types that are in its
   `dataType` enum.
 - Better autocomplete (IntelliSense) in the editor.
@@ -74,18 +74,11 @@ to the mapping of:
 Children are added afterwards: put the cursor into the container and use `+` again, the target level follows from the
 cursor. An array of maps is written as YAML until the dialog supports it.
 
-### Open: which field affects what
+### Which field affects what
 
-Not every field of the types has the same effect: some change the definition (what a value may be, e.g. `enumValues`,
-`storage`), some how a value is edited (`readOnly`, `multiline`, `markdown`), some only how the collection is displayed
-(`columnWidth`, `hideFromCollection`). FireCMS does not make this visible. Grouping the fields in the dialog by this
-is an idea, not decided, and needs the effect of every field verified first.
-
-A first look with `grep` over the app code (without `firecms_core`, templates and tests): no reference was found for
-`hideFromCollection`, `previewAsTag`, `pickOnlySomeKeys`, `spreadChildren`, `previewProperties`, `longDescription`,
-`propertyConfig`, `uniqueInArray`, `requiredMessage`, `acceptedFiles`, `maxSize`, `metadata`, `typeField` and
-`valueField`. A reference found does not prove an effect, and no reference does not prove there is none (_not
-verified_).
+Which fields of the types the app evaluates at all, and which not, is listed in
+[property-fields.md](property-fields.md). The dialog shows all relevant fields of a type for now. Thinning the schema is
+a later, separate task and not decided, so removing a field from the dialog later is one line in its data table.
 
 ## Files (planned)
 
