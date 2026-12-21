@@ -13,7 +13,7 @@ function button(icon: string, label: string, onclick: (event: MouseEvent) => voi
     element.type = 'button';
     element.className = 'cm-property-button';
     element.setAttribute('aria-label', label);
-    element.innerHTML = `<i class="bx ${icon}"></i>`;
+    element.innerHTML = `<i class="bx ${icon} small"></i>`;
     element.addEventListener('click', onclick);
     return element;
 }
@@ -59,11 +59,11 @@ class AddWidget extends WidgetType {
     }
 
     toDOM() {
+        // TODO indent to correct level
         const element = document.createElement('div');
         element.className = 'cm-property-add';
         element.dataset.level = this.path.join('.');
         const add = button('bx-plus', 'Add property', (event) => this.handlers.onAdd(this.path, event));
-        add.append(' Add property');
         element.append(add);
         return element;
     }
@@ -93,6 +93,7 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
     return Decoration.set(decorations, true);
 }
 
+// TODO should be more obvious that this is the only export and this is kind of a builder or element creator
 export function propertyWidgets(handlers: PropertyWidgetHandlers) {
     // block widgets must come from a state field, not from a view plugin
     const field = StateField.define<DecorationSet>({
