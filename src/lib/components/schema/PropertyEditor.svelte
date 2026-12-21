@@ -17,11 +17,15 @@
         level: TargetLevel;
         /** Properties that exist on the target level already. */
         siblings: PropertyRecord;
+        /** Edits an existing property instead of adding one: its key and the form values it has now. */
+        existing?: { key: string; values: Record<string, string> };
         onconfirm?: (key: string, values: Record<string, string>) => void;
+        /** Only offered when editing. */
+        onremove?: () => void;
         onclose?: () => void;
     }
 
-    let { dataType, level, siblings, onconfirm, onclose }: Props = $props();
+    let { dataType, level, siblings, existing, onconfirm, onremove, onclose }: Props = $props();
 
     const snippets = createPropertySnippets();
     const type = $derived(propertyTypes[dataType]);
@@ -31,13 +35,19 @@
                 snippets.groupOf(field) === group && (field.kind === 'flag') === flags && snippets.isShown(field, values),
         );
     // the levels above the new property, so it is clear where it goes: `New content > seo > string`
-    const heading = $derived(`New ${[...snippets.describeTarget(level), dataType].join(' > ')}`);
+    const heading = $derived(
+        existing
+            ? `Edit ${[...snippets.describeTarget(level), existing.key].join(' > ')}`
+            : `New ${[...snippets.describeTarget(level), dataType].join(' > ')}`,
+    );
 
     // fields that hold more text than a short value get two columns
     const wide = (field: SnippetField) => field.kind === 'values' || field.kind === 'longtext';
 
-    let key = $state('');
-    let values = $state<Record<string, string>>(untrack(() => snippets.initialValues(dataType, siblings)));
+    let key = $state(untrack(() => existing?.key ?? ''));
+    let values = $state<Record<string, string>>(
+        untrack(() => existing?.values ?? snippets.initialValues(dataType, siblings)),
+    );
 
     const keyError = $derived(snippets.checkKey(key, siblings));
 
@@ -147,8 +157,11 @@
     </Expand>
 
     <div class="buttons x-flex">
+        {#if existing}
+        <button type="button" class="btn" onclick={() => onremove?.()}>Remove</button>
+        {/if}
         <button type="button" class="btn" onclick={() => onclose?.()}>Cancel</button>
-        <button type="submit" class="btn" disabled={!!keyError}>Add</button>
+        <button type="submit" class="btn" disabled={!!keyError}>{existing ? 'Save' : 'Add'}</button>
     </div>
 </form>
 

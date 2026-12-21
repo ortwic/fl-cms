@@ -292,6 +292,29 @@ export function createPropertySnippets() {
         parent[last] = value;
     };
 
+    const getAt = (source: Record<string, any>, path: string) =>
+        path.split('.').reduce<any>((node, key) => (node && typeof node === 'object' ? node[key] : undefined), source);
+
+    /** Removes the value at `path` and the objects that become empty by it. */
+    const unassign = (target: Record<string, any>, path: string) => {
+        const keys = path.split('.');
+        const chain = [target];
+        for (const key of keys.slice(0, -1)) {
+            const next = chain[chain.length - 1]?.[key];
+            if (!next || typeof next !== 'object') {
+                return;
+            }
+            chain.push(next);
+        }
+        delete chain[chain.length - 1][keys[keys.length - 1]];
+        for (let i = chain.length - 1; i > 0; i--) {
+            if (Object.keys(chain[i]).length) {
+                break;
+            }
+            delete chain[i - 1][keys[i - 1]];
+        }
+    };
+
     /** Properties of the mapping at `path` in the YAML `text`, `undefined` if the text is not valid YAML. */
     function readSiblings(text: string, path: string[]): PropertyRecord | undefined {
         let node: unknown;
@@ -368,15 +391,20 @@ export function createPropertySnippets() {
         return names;
     }
 
-    /** Text and range for `EditorHandle.insert`. Empty form values are left out. */
-    function createInsert(
-        level: TargetLevel,
-        key: string,
-        dataType: SnippetDataType,
-        values: Record<string, string>,
-    ) {
+    const dumpEntry = (key: string, property: Record<string, unknown>) =>
+        yaml
+            .dump({ [key.trim()]: property }, { lineWidth: -1, styles: { '!!null': 'empty' } })
+            .trimEnd()
+            .replace(/:[ \t]+$/gm, ':') // `key: ` for an empty value
+            .split('\n');
+
+    /** Writes the form values over `property`, the fields of the type first removed. Everything else stays. */
+    function applyValues(property: Record<string, any>, dataType: SnippetDataType, values: Record<string, string>) {
         const type = propertyTypes[dataType];
-        const property: Record<string, unknown> = { dataType, ...type.fixed };
+        Object.assign(property, { dataType }, type.fixed);
+        for (const field of type.fields) {
+            unassign(property, field.key);
+        }
         for (const field of type.fields.filter((field) => isShown(field, values))) {
             const value = parseValue(field, values[field.key]);
             if (value !== undefined) {
@@ -384,15 +412,21 @@ export function createPropertySnippets() {
             }
         }
         for (const { path, when } of type.shell ?? []) {
-            if (!when || (values[when.key] ?? '') === when.value) {
+            if ((!when || (values[when.key] ?? '') === when.value) && getAt(property, path) === undefined) {
                 assign(property, path, null);
             }
         }
-        const lines = yaml
-            .dump({ [key.trim()]: property }, { lineWidth: -1, styles: { '!!null': 'empty' } })
-            .trimEnd()
-            .replace(/:[ \t]+$/gm, ':') // `key: ` for an empty value
-            .split('\n')
+        return property;
+    }
+
+    /** Text and range for `EditorHandle.insert`. Empty form values are left out. */
+    function createInsert(
+        level: TargetLevel,
+        key: string,
+        dataType: SnippetDataType,
+        values: Record<string, string>,
+    ) {
+        const lines = dumpEntry(key, applyValues({}, dataType, values))
             .map((line) => level.indent + line)
             .join('\n');
 
@@ -400,5 +434,59 @@ export function createPropertySnippets() {
         return { text: onRoot ? lines : `\n${lines}`, range: level.range };
     }
 
-    return { readSiblings, initialValues, isShown, groupOf, isChecked, checkKey, describeTarget, createInsert };
+    /** The data type the dialog offers for an existing property, `undefined` if it has none. */
+    function detectType(property: unknown): SnippetDataType | undefined {
+        const { dataType, keyValue } = (property ?? {}) as Record<string, unknown>;
+        if (dataType === 'map' && keyValue === true) {
+            return 'table';
+        }
+        return typeof dataType === 'string' && Object.hasOwn(propertyTypes, dataType) ? (dataType as SnippetDataType) : undefined;
+    }
+
+    /** Form values of an existing property, the reverse of what `createInsert` writes. */
+    function toFormValues(dataType: SnippetDataType, property: Record<string, any>) {
+        const values: Record<string, string> = {};
+        for (const field of propertyTypes[dataType].fields) {
+            const value = getAt(property, field.key);
+            if (value === undefined || value === null) {
+                continue;
+            }
+            switch (field.kind) {
+                case 'list':
+                    values[field.key] = Array.isArray(value) ? value.join(', ') : String(value);
+                    break;
+                case 'values':
+                    values[field.key] = Array.isArray(value)
+                        ? value
+                              .map((entry) => (entry?.label && entry.label !== entry.id ? `${entry.id}: ${entry.label}` : entry?.id))
+                              .filter(Boolean)
+                              .join('\n')
+                        : '';
+                    break;
+                default:
+                    values[field.key] = String(value);
+            }
+        }
+        return values;
+    }
+
+    /**
+     * Text for the range of an existing entry (`PropertyEntry.range`). Settings the form has no field for, like the
+     * child properties, stay as they are. Comments inside the entry are lost.
+     */
+    function createUpdate(
+        level: TargetLevel,
+        oldKey: string,
+        newKey: string,
+        dataType: SnippetDataType,
+        values: Record<string, string>,
+        property: Record<string, any>,
+    ) {
+        const updated = applyValues(structuredClone(property), dataType, values);
+        return dumpEntry(newKey || oldKey, updated)
+            .map((line, index) => (index ? level.indent + line : line))
+            .join('\n');
+    }
+
+    return { readSiblings, initialValues, isShown, groupOf, isChecked, checkKey, describeTarget, createInsert, detectType, toFormValues, createUpdate };
 }

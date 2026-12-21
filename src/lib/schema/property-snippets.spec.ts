@@ -356,4 +356,58 @@ describe('createPropertySnippets', () => {
             expect(yaml.load(text)).toEqual({ 'my key: 1': { dataType: 'string', description: 'yes: maybe # no' } });
         });
     });
+
+    describe('editing an existing property', () => {
+        it('detects the type the dialog offers, a map with keyValue counts as table', () => {
+            expect(snippets.detectType({ dataType: 'string' })).toBe('string');
+            expect(snippets.detectType({ dataType: 'map', keyValue: true })).toBe('table');
+            expect(snippets.detectType({ dataType: 'map', keyValue: ['a'] })).toBe('map');
+            expect(snippets.detectType({ dataType: 'unknown' })).toBeUndefined();
+            expect(snippets.detectType(null)).toBeUndefined();
+        });
+
+        it('turns a property back into form values', () => {
+            const values = snippets.toFormValues('string', {
+                dataType: 'string',
+                name: 'Title',
+                order: 2,
+                multiline: true,
+                enumValues: [{ id: 'a', label: 'a' }, { id: 'b', label: 'Bee' }],
+            });
+
+            expect(values).toMatchObject({ name: 'Title', order: '2', multiline: 'true', enumValues: 'a\nb: Bee' });
+        });
+
+        it('gives the same property back when the form is not touched', () => {
+            const property = { dataType: 'string', name: 'Title', order: 2, multiline: true, columnWidth: 200 };
+            const values = snippets.toFormValues('string', property);
+
+            const text = snippets.createUpdate(level(), 'title', 'title', 'string', values, property);
+
+            expect(yaml.load(text)).toEqual({ title: property });
+        });
+
+        it('keeps settings without a field and the child properties', () => {
+            const property = { dataType: 'map', name: 'Old', validation: { required: true }, properties: { a: { dataType: 'string' } } };
+
+            const text = snippets.createUpdate(level(), 'seo', 'seo', 'map', { name: 'New' }, property);
+
+            expect(yaml.load(text)).toEqual({ seo: { ...property, name: 'New' } });
+        });
+
+        it('changes a nested value and keeps the others of the object', () => {
+            const property = { dataType: 'file', storage: { storagePath: 'images', acceptedFiles: ['image/*'] } };
+            const values = snippets.toFormValues('file', property);
+
+            const text = snippets.createUpdate(level(), 'cover', 'cover', 'file', { ...values, 'storage.storagePath': 'x' }, property);
+
+            expect((yaml.load(text) as any).cover.storage.storagePath).toBe('x');
+        });
+
+        it('renames and indents all lines but the first', () => {
+            const text = snippets.createUpdate(level({ indent: '  ' }), 'a', 'b', 'string', {}, { dataType: 'string', name: 'x' });
+
+            expect(text).toBe('b:\n    dataType: string');
+        });
+    });
 });

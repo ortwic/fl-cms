@@ -2,7 +2,8 @@
     import { untrack, type ComponentProps, type Snippet } from 'svelte';
     import { switchMap } from 'rxjs';
     import { push } from '@keenmate/svelte-spa-router';
-    import type { EditorHandle } from '../../directives/schemaEditor';
+    import yaml from 'js-yaml';
+    import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schemaEditor';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
     import { createPropertySnippets, propertyTypes, type SnippetDataType } from '../../schema/property-snippets';
@@ -36,7 +37,10 @@
     let typeMenu = $state<PopupMenu>();
     // raw: the handle belongs to CodeMirror
     let editor = $state.raw<EditorHandle>();
-    let newProperty = $state.raw<ComponentProps<typeof PropertyEditor>>();
+    // the level the add bar that opened the type menu belongs to
+    let menuLevel: TargetLevel | undefined;
+    // a new property (no `entry`) or an existing one that is edited
+    let newProperty = $state.raw<ComponentProps<typeof PropertyEditor> & { entry?: PropertyEntry; property?: Record<string, any> }>();
     const snippets = createPropertySnippets();
     let validationMessages = $state.raw<string[]>([]);
 
@@ -74,20 +78,68 @@
         dirty = true;
     }
 
+    const yamlError = 'The YAML has errors, fix them before editing properties';
+
+    function openTypeMenu(path: string[], event: MouseEvent) {
+        menuLevel = editor?.getLevel(path);
+        if (menuLevel) {
+            typeMenu?.showPopupMenu(event);
+        } else {
+            showError(yamlError);
+        }
+    }
+
     function openPropertyEditor(dataType: SnippetDataType) {
-        const level = editor?.getTargetLevel();
-        const siblings = level && snippets.readSiblings(editor!.getText(), level.path);
-        if (!level || !siblings) {
-            showError('The YAML has errors, fix them before adding a property');
+        const siblings = menuLevel && snippets.readSiblings(editor!.getText(), menuLevel.path);
+        if (!menuLevel || !siblings) {
+            showError(yamlError);
             return;
         }
-        newProperty = { dataType, level, siblings };
+        newProperty = { dataType, level: menuLevel, siblings };
+    }
+
+    function openPropertyEditorFor(path: string[], key: string) {
+        const entry = editor?.getEntry(path, key);
+        let property: Record<string, any> | undefined;
+        try {
+            property = entry && (yaml.load(entry.text) as Record<string, any>)?.[key];
+        } catch {
+            property = undefined;
+        }
+        const dataType = snippets.detectType(property);
+        const { [key]: _, ...siblings } = entry ? (snippets.readSiblings(editor!.getText(), path) ?? {}) : {};
+        if (!entry || !property || !snippets.readSiblings(editor!.getText(), path)) {
+            showError(yamlError);
+        } else if (!dataType) {
+            showError(`The data type of '${key}' cannot be edited in the dialog, use the code`);
+        } else {
+            newProperty = {
+                dataType,
+                level: entry.level,
+                siblings,
+                existing: { key, values: snippets.toFormValues(dataType, property) },
+                entry,
+                property,
+            };
+        }
     }
 
     function addProperty(key: string, values: Record<string, string>) {
         if (editor && newProperty) {
-            const { text, range } = snippets.createInsert(newProperty.level, key, newProperty.dataType, values);
-            editor.insert(text, range);
+            const { entry, property, level, dataType } = newProperty;
+            if (entry && property) {
+                editor.insert(snippets.createUpdate(level, entry.key, key.trim(), dataType, values, property), entry.range);
+            } else {
+                const { text, range } = snippets.createInsert(level, key, dataType, values);
+                editor.insert(text, range);
+            }
+        }
+        newProperty = undefined;
+    }
+
+    function removeProperty() {
+        if (editor && newProperty?.entry) {
+            editor.insert('', newProperty.entry.removeRange);
         }
         newProperty = undefined;
     }
@@ -103,13 +155,6 @@
     <Toolbar showNav={true}>
         <button disabled={disabled || !dirty} title="Save properties" class="icon clear" onclick={saveCollection}>
             <i class="bx bx-save hl"></i>
-        </button>
-        <button title="Add property" class="icon clear" disabled={!editor} onclick={(ev) => typeMenu?.showPopupMenu(ev)}>
-            <i class="bx bx-plus"></i>
-        </button>
-        <!-- Add edit mode for existing properties where remove button is within the dialog -->
-        <button title="Edit property" class="icon clear" disabled={!editor} onclick={(ev) => typeMenu?.showPopupMenu(ev)}>
-            <i class="bx bx-pencil"></i>
         </button>
         <button title="From templates" class="icon clear" onclick={(ev) => templateMenu?.showPopupMenu(ev)}>
             <i class="bx bxs-box"></i>
@@ -130,7 +175,8 @@
     <CodeEditor value={properties} {schema}
         onchanged={(detail) => setProperties(detail)}
         onerror={(detail) => validationMessages = [detail]}
-        onready={(handle) => editor = handle} />
+        onready={(handle) => editor = handle}
+        widgets={{ onAdd: openTypeMenu, onEdit: openPropertyEditorFor }} />
 </div>
 
 <div class="validation">
@@ -142,7 +188,9 @@
 
 <Modal open={!!newProperty} width="min(40rem, 92vw)" onclose={() => newProperty = undefined}>
     {#if newProperty}
-    <PropertyEditor {...newProperty} onconfirm={addProperty} onclose={() => newProperty = undefined} />
+    <PropertyEditor dataType={newProperty.dataType} level={newProperty.level} siblings={newProperty.siblings}
+        existing={newProperty.existing} onconfirm={addProperty} onremove={removeProperty}
+        onclose={() => newProperty = undefined} />
     {/if}
 </Modal>
 

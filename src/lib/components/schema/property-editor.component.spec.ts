@@ -36,9 +36,25 @@ async function renderEditor(properties: Record<string, unknown>) {
     await waitFor(() => expect(document.querySelector('.cm-editor')).toBeTruthy());
 }
 
-async function openDialog(dataType: string) {
-    await fireEvent.click(screen.getByTitle('Add property'));
+/** Clicks the add bar of the level (dotted path, empty for the root) and chooses the type. */
+async function openDialog(dataType: string, level = '') {
+    const bar = await waitFor(() => {
+        const element = document.querySelector<HTMLElement>(`.cm-property-add[data-level="${level}"] button`);
+        expect(element).toBeTruthy();
+        return element!;
+    });
+    await fireEvent.click(bar);
     await fireEvent.click(await screen.findByRole('button', { name: dataType }));
+    await screen.findByLabelText('Key *');
+}
+
+async function openEdit(propertyPath: string) {
+    const button = await waitFor(() => {
+        const element = document.querySelector<HTMLElement>(`[data-edit="${propertyPath}"]`);
+        expect(element).toBeTruthy();
+        return element!;
+    });
+    await fireEvent.click(button);
     await screen.findByLabelText('Key *');
 }
 
@@ -64,14 +80,12 @@ describe('Adding a property through the dialog', () => {
         await waitFor(() => expect(screen.getByTitle<HTMLButtonElement>('Save properties').disabled).toBe(false));
     });
 
-    it('adds to the level of the cursor', async () => {
+    it('adds to the level of the add bar', async () => {
         await renderEditor({
             body: { dataType: 'set', oneOf: { properties: { text: { dataType: 'string' } } } },
         });
-        const view = editorView();
-        view.dispatch({ selection: { anchor: editorText().indexOf('dataType: string') + 3 } });
 
-        await openDialog('boolean');
+        await openDialog('boolean', 'body.oneOf.properties');
         expect(screen.getByText('New body > boolean')).toBeTruthy();
         await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'flag' } });
         await confirmed();
@@ -95,7 +109,7 @@ describe('Adding a property through the dialog', () => {
         expect(editorText()).toBe('title:\n  dataType: string\n  multiline: true');
     });
 
-    it('creates a map and then adds into it with the cursor', async () => {
+    it('creates a map and then adds into it with its add bar', async () => {
         await renderEditor({ title: { dataType: 'string' } });
 
         await openDialog('map');
@@ -103,9 +117,7 @@ describe('Adding a property through the dialog', () => {
         await confirmed();
         expect(editorText()).toMatch(/seo:\n {2}dataType: map\n {2}properties:\n?$/);
 
-        // the cursor is on the new key: move it behind the empty `properties:`
-        editorView().dispatch({ selection: { anchor: editorText().lastIndexOf('properties:') + 'properties:'.length } });
-        await openDialog('string');
+        await openDialog('string', 'seo.properties');
         expect(screen.getByText('New seo > string')).toBeTruthy();
         await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'metaTitle' } });
         await confirmed();
@@ -133,8 +145,7 @@ describe('Adding a property through the dialog', () => {
         await confirmed();
         expect(editorValue().links).toEqual({ dataType: 'array', of: { dataType: 'map', properties: null } });
 
-        editorView().dispatch({ selection: { anchor: editorText().lastIndexOf('properties:') + 'properties:'.length } });
-        await openDialog('url');
+        await openDialog('url', 'links.of.properties');
         expect(screen.getByText('New links > url')).toBeTruthy();
         await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'target' } });
         await confirmed();
@@ -191,5 +202,77 @@ describe('Adding a property through the dialog', () => {
 
         expect(editorText()).toBe(before);
         await waitFor(() => expect(screen.queryByLabelText('Key *')).toBeNull());
+    });
+
+    it('edits an existing property, keeps its children and the other settings', async () => {
+        await renderEditor({
+            seo: { dataType: 'map', order: 3, validation: { required: true }, properties: { metaTitle: { dataType: 'string' } } },
+        });
+
+        await openEdit('seo');
+        expect(screen.getByText('Edit seo')).toBeTruthy();
+        expect((screen.getByLabelText('Key *') as HTMLInputElement).value).toBe('seo');
+        expect((screen.getByLabelText('Order') as HTMLInputElement).value).toBe('3');
+        await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'SEO' } });
+        await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect(editorValue()).toEqual({
+            seo: {
+                dataType: 'map',
+                name: 'SEO',
+                order: 3,
+                validation: { required: true },
+                properties: { metaTitle: { dataType: 'string' } },
+            },
+        });
+    });
+
+    it('edits a nested property and can rename it', async () => {
+        await renderEditor({
+            seo: { dataType: 'map', properties: { metaTitle: { dataType: 'string', multiline: true }, other: { dataType: 'string' } } },
+        });
+
+        await openEdit('seo.properties.metaTitle');
+        expect(screen.getByText('Edit seo > metaTitle')).toBeTruthy();
+        expect((screen.getByLabelText('Multiline') as HTMLInputElement).checked).toBe(true);
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'other' } });
+        expect(await screen.findByText(/exists already/)).toBeTruthy();
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'title' } });
+        await fireEvent.click(screen.getByLabelText('Multiline'));
+        await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect(editorValue().seo.properties).toEqual({ title: { dataType: 'string' }, other: { dataType: 'string' } });
+    });
+
+    it('removes a property from the dialog', async () => {
+        await renderEditor({ title: { dataType: 'string' }, price: { dataType: 'number' }, tag: { dataType: 'string' } });
+
+        await openEdit('price');
+        await fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+        expect(editorText()).toBe('title:\n  dataType: string\ntag:\n  dataType: string\n');
+    });
+
+    it('removes the only property and leaves an empty document', async () => {
+        await renderEditor({ title: { dataType: 'string' } });
+
+        await openEdit('title');
+        await fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+        expect(editorText().trim()).toBe('');
+        expect(document.querySelector('.cm-property-add[data-level=""]')).toBeTruthy();
+    });
+
+    it('offers an add bar below every level, also an empty one', async () => {
+        await renderEditor({});
+        const view = editorView();
+        view.dispatch({
+            changes: { from: 0, to: 0, insert: 'seo:\n  dataType: map\n  properties:\nbody:\n  dataType: set\n  oneOf:\n    properties:\n      a:\n        dataType: string' },
+        });
+
+        await waitFor(() => {
+            const levels = [...document.querySelectorAll<HTMLElement>('.cm-property-add')].map((el) => el.dataset.level);
+            expect(levels).toEqual(['seo.properties', 'body.oneOf.properties', '']);
+        });
     });
 });
