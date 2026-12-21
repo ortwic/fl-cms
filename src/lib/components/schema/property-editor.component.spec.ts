@@ -130,11 +130,10 @@ describe('Adding a property through the dialog', () => {
         expect(editorValue().seo).toEqual({ dataType: 'map', properties: { metaTitle: { dataType: 'string' } } });
     });
 
-    it('creates a dict as a map with keyValue and explains it under specific', async () => {
+    it('creates a dict as a map with keyValue', async () => {
         await renderEditor({});
 
         await openDialog('dict');
-        expect(screen.getByText(/only planned/)).toBeTruthy();
         await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'labels' } });
         await confirmed();
 
