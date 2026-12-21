@@ -10,14 +10,18 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 - Work on a feature branch `develop/<topic>` created from `main`. A branch is a package of related items, not one branch
   per open item. The owner commits to it as well: fetch before working and never overwrite his commits. Never push to
   `main`. The owner squash merges the PR, the next package starts from `main` again.
-- Commit code changes to the feature branch and push them without waiting for approval: the owner reviews the commits
-  (often on his phone) and squash merges, so extra commits do no harm. Pushing also runs the emulator tests in the
-  GitHub Action. Ask first only for anything with room for discussion and for changes to existing tests (see "Tests").
-  A patch in the chat instead is for large items or unfinished work. Do not deploy without asking.
+- Commits go to the feature branch and are pushed right away (the owner reviews them, often on his phone, and squash
+  merges). Pushing also runs the emulator tests in the GitHub Action. Do not deploy without asking.
+- **Before every commit that changes logic, ask the owner and wait for his OK.** Logic is behaviour, data flow,
+  function signatures, UI behaviour and the YAML or data that is written. Say what is planned and why, in a few
+  lines. Without asking: docs, comments, renames, moving code, extracting types, formatting, and fixing a check that
+  your own commit broke.
+- **After every commit, stop and report:** what was done, what the next step is. Then wait. Do not chain commits.
 - Keep commits easy to review: one topic per commit.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
-- Agree larger implementations with the owner before starting.
+- Larger items (effort L, large refactorings): agree the plan with the owner first, then work in small steps by the
+  rules above. A patch in the chat instead of a commit is for unfinished work.
 
 ### Tests
 
@@ -51,7 +55,7 @@ Best practices:
 ### Sessions and tokens
 
 - A fresh checkout is expensive, so do not clone again without need. A session may cover several items.
-- Ask before starting if an item is size L or will probably use very many tokens (large refactorings, many files).
+- Ask before starting if an item will probably use very many tokens (many files, long test runs).
 - Read selectively (grep, parts of files), not whole files and not unrelated code.
 - Guess effort estimates and ask if not sure.
 
