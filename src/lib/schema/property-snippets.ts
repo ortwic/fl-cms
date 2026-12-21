@@ -211,6 +211,100 @@ export const typeGroups: { label: string; types: SnippetDataType[] }[] = [
 export const switchableTypes = (dataType: SnippetDataType) =>
     typeGroups.find((group) => group.types.includes(dataType))?.types ?? [dataType];
 
+/** YAML lines of one property entry. */
+const dumpEntry = (key: string, property: Record<string, unknown>) =>
+    yaml
+        .dump({ [key.trim()]: property }, { lineWidth: -1, styles: { '!!null': 'empty' } })
+        .trimEnd()
+        .replace(/:[ \t]+$/gm, ':') // `key: ` for an empty value
+        .split('\n');
+
+/** Text and range for `EditorHandle.insert`. */
+function insertLines(level: TargetLevel, lines: string[]) {
+    const text = lines.map((line) => level.indent + line).join('\n');
+    const onRoot = level.empty && !level.path.length;
+    return { text: onRoot ? text : `\n${text}`, range: level.range };
+}
+
+/** Text for the range of an existing entry, the first line starts at the key already. */
+const updateLines = (level: TargetLevel, lines: string[]) =>
+    lines.map((line, index) => (index ? level.indent + line : line)).join('\n');
+
+/**
+ * Removes what the dialog leaves empty (`''`, `undefined`, `NaN`, `[]`), also in nested settings like `storage`.
+ * An object that becomes empty is removed, too. `null` stays (an empty `properties:`), and so do the child properties,
+ * they are not touched.
+ */
+export function prune<T extends Record<string, any>>(node: T): T {
+    for (const [key, value] of Object.entries(node)) {
+        if (key === 'properties') {
+            continue;
+        }
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+            prune(value);
+            if (!Object.keys(value).length) {
+                delete (node as Record<string, any>)[key];
+            }
+        } else if (value === '' || value === undefined || Number.isNaN(value) || (Array.isArray(value) && !value.length)) {
+            delete (node as Record<string, any>)[key];
+        }
+    }
+    return node;
+}
+
+/**
+ * A new property of the data type. The keys are created in the order they are written to YAML, the empty ones are
+ * removed by `prune`. A setting that is not there has its default, so a flag is never written for its default.
+ */
+export function newProperty(dataType: SnippetDataType, siblings: PropertyRecord): Record<string, any> {
+    const orders = Object.values(siblings)
+        .map((property) => property?.order)
+        .filter((order): order is number => typeof order === 'number');
+    const order = orders.length ? Math.max(...orders) + 1 : undefined;
+    const head = { name: '', order, description: '' };
+    const tail = { columnWidth: NaN, readOnly: undefined, editable: undefined, hideFromCollection: undefined };
+
+    switch (dataType) {
+        case 'string':
+            return { dataType, ...head, defaultValue: '', enumValues: [], multiline: undefined, markdown: undefined, previewAsTag: undefined, clearable: undefined, ...tail };
+        case 'number':
+            return { dataType, ...head, defaultValue: NaN, clearable: undefined, ...tail };
+        case 'boolean':
+            return { dataType, ...head, defaultValue: undefined, ...tail };
+        case 'date':
+            return { dataType, ...head, mode: undefined, autoValue: undefined, clearable: undefined, ...tail };
+        case 'url':
+            return { dataType, ...head, defaultValue: '', url: true, email: undefined, ...tail };
+        case 'file':
+            return {
+                dataType,
+                ...head,
+                storage: { storagePath: '', fileName: '', acceptedFiles: [], maxSize: NaN, storeUrl: undefined },
+                preview: undefined,
+                ...tail,
+            };
+        case 'reference':
+            return { dataType, ...head, path: '', previewProperties: [], ...tail };
+        case 'array':
+            // the item is added like a child of a map, see `of`
+            return { dataType, ...head, of: null, expanded: undefined, ...tail };
+        case 'map':
+            return { dataType, ...head, spreadChildren: undefined, pickOnlySomeKeys: undefined, expanded: undefined, ...tail, properties: null };
+        case 'dict':
+            return { dataType: 'map', ...head, keyValue: true, expanded: undefined, ...tail };
+        case 'set':
+            return { dataType, ...head, expanded: undefined, ...tail, oneOf: { typeField: '', valueField: '', properties: null } };
+    }
+}
+
+/** Text and range for `EditorHandle.insert` of a new property. */
+export const createEntryInsert = (level: TargetLevel, key: string, property: Record<string, any>) =>
+    insertLines(level, dumpEntry(key, prune(structuredClone(property))));
+
+/** Text for the range of an existing entry (`PropertyEntry.range`), `property` is the edited copy of it. */
+export const createEntryUpdate = (level: TargetLevel, key: string, property: Record<string, any>) =>
+    updateLines(level, dumpEntry(key, prune(structuredClone(property))));
+
 /** Creates the YAML text of a new property and finds out where it goes. */
 export function createPropertySnippets() {
     const rawOf = (value: SnippetChoice['value']) => (value === undefined ? '' : String(value));
@@ -352,13 +446,6 @@ export function createPropertySnippets() {
         return names;
     }
 
-    const dumpEntry = (key: string, property: Record<string, unknown>) =>
-        yaml
-            .dump({ [key.trim()]: property }, { lineWidth: -1, styles: { '!!null': 'empty' } })
-            .trimEnd()
-            .replace(/:[ \t]+$/gm, ':') // `key: ` for an empty value
-            .split('\n');
-
     /**
      * Writes the form values over `property`. The fields of the type (and of `previous`, if the data type was changed)
      * are removed first, everything else stays.
@@ -395,12 +482,7 @@ export function createPropertySnippets() {
         dataType: SnippetDataType,
         values: Record<string, string>,
     ) {
-        const lines = dumpEntry(key, applyValues({}, dataType, values))
-            .map((line) => level.indent + line)
-            .join('\n');
-
-        const onRoot = level.empty && !level.path.length;
-        return { text: onRoot ? lines : `\n${lines}`, range: level.range };
+        return insertLines(level, dumpEntry(key, applyValues({}, dataType, values)));
     }
 
     /** Form values after the data type was changed: what both types have in common stays, the rest starts fresh. */
@@ -466,9 +548,7 @@ export function createPropertySnippets() {
         previous: SnippetDataType = dataType,
     ) {
         const updated = applyValues(structuredClone(property), dataType, values, previous);
-        return dumpEntry(newKey || oldKey, updated)
-            .map((line, index) => (index ? level.indent + line : line))
-            .join('\n');
+        return updateLines(level, dumpEntry(newKey || oldKey, updated));
     }
 
     return { readSiblings, initialValues, isShown, groupOf, isChecked, checkKey, describeTarget, createInsert, detectType, toFormValues, switchType, createUpdate };
