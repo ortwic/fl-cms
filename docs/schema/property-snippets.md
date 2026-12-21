@@ -26,7 +26,8 @@ Not part of this branch:
 2. The chosen type opens the dialog. The type is fixed there and cannot be changed in the dialog, to keep it simple.
    Changing a type later is done in the code editor.
 3. The dialog shows a general description of the data type, the form for its fields and the target path
-   ("Adds to: content.oneOf.properties").
+   (a breadcrumb in the title, e.g. "New content > seo > string"; nothing is added for the root, only property
+   identifiers are shown, not structural keys like `properties`).
 4. Confirm: the snippet is inserted into the editor and the cursor moves to the new entry. The existing pipeline
    (debounce, `yaml.load`, `onchanged`) does the rest.
 
@@ -39,7 +40,8 @@ to the mapping of:
 - `map.properties`
 - `set.oneOf.properties`
 
-`array.of` is a single property, not a list, so nothing is added there.
+`array.of` is a single property, not a list. Its own `properties` (map item) or `oneOf.properties` (set item) are
+targets too, the level walk descends through `of`.
 
 ## Insertion
 
@@ -63,8 +65,8 @@ to the mapping of:
 - Layout like `SelectCollection`: the `Modal` stands in `CollectionEditor.svelte`, `PropertyEditor.svelte` is only the
   content (a `Toolbar` title, then the form). Inputs sit in a responsive grid (one column on a phone, up to three on a
   desktop, long texts span two) instead of full-width fields. The form is grouped with `Expand`: _General_ (key, name,
-  order and the main inputs of the simple types), _Specific_ (settings of the complex types, only shown if the type has
-  some) and _Advanced_ (all checkboxes, column width and the description as text area, collapsed). The section of a
+  order and the main inputs of the simple types), _Specific_ (hint of the type, multiline and markdown of string, settings of the complex types, only shown if the type
+  has some) and _Advanced_ (all checkboxes, column width and the description as text area, collapsed). The section of a
   field is `group` in the data table, checkboxes default to advanced. Booleans are checkboxes: a `flag` field writes its key
   only if it differs from the app's default (`editable` starts checked and writes `editable: false` when unchecked).
 - Lists (`acceptedFiles`, `previewProperties`) are comma separated, `enumValues` is one `id` or `id: label` per line.
@@ -84,6 +86,7 @@ table of the types as they are. `geopoint` is not offered (defined but not suppo
 | `file`      | A file in Cloud Storage, chosen in the media browser. Stores its path, or its download URL if `storeUrl` is set. | `FileProperty` and `StorageConfig` in `properties.simple.ts`, difference table in `schema-editor.md`. |
 | `array`     | A list of values that all have the same type. For different types in one list use `set`.                    | `ArrayProperty` in `properties.simple.ts` ("repeats a property of exactly one type"), FireCMS array. |
 | `map`       | A nested object with its own properties, or a free key-value table with arbitrary keys (`keyValue`).        | FireCMS map: "child properties as at the entity level", `keyValue`. |
+| `table`     | Key-value pairs with arbitrary keys. Written as a `map` with `keyValue: true`, a separate data type is only planned. | `keyValue` of `PropertyMap.svelte`. |
 | `set`       | A list of typed blocks. Every entry has a type and a value, so different kinds of content can be mixed in any order, e.g. text and images in a blog post. | `BlockSetProperty` in `properties.simple.ts` ("array of typed objects"), FireCMS array `oneOf`. |
 | `reference` | A link to a document of another collection (`path`).                                                        | FireCMS reference (meta description). Whether the app supports it was not checked. |
 
@@ -106,14 +109,15 @@ FireCMS pages used (retrieved 2026-12-20): [string](https://firecms.co/docs/prop
 | ------- | ------------------------------------------------------------------------------ |
 | `map`   | `properties:` (key without value)                                              |
 | `set`   | `oneOf:` with `properties:` below, optional `typeField` and `valueField`       |
-| `array` | `of` with one simple type chosen in the dialog                                 |
+| `array` | `of` with the item type chosen in the dialog (any type except array), plus `storage.storagePath` for files, `properties:` or `oneOf:` for map or set items |
+| `table` | `map` with `keyValue: true`                                                    |
 
 The syntax follows YAML first (decision of 2026-12-20): no `{}` as a leftover of the JSON editor, neither for an empty
 collection (the editor shows an empty document) nor for the empty shell of a container. _Not verified:_ whether the
 editor schema accepts a key without value for `properties`, check it with step 3.
 
 Children are added afterwards: put the cursor into the container and use `+` again, the target level follows from the
-cursor. An array of maps is written as YAML until the dialog supports it.
+cursor. For an array of maps or sets, put the cursor into the item and use `+`.
 
 ### Which field affects what
 
@@ -170,6 +174,9 @@ Tests: `schema/property-snippets.spec.ts` (data table and snippet creation) and
 - [x] 1d (review of 2026-12-20): `PropertyDialog.svelte` renamed to `PropertyEditor.svelte` (it may edit existing
       properties later), form grouped into General, Specific and Advanced with `Expand`. The booleans stay two-state
       checkboxes for now, a tri-state control (unset, yes, no) is a possible later improvement.
+- [x] 1e (review of 2026-12-21): new `table` type, breadcrumb title, array items of every type, nested adding through
+      `of`, multiline and markdown of string under Specific. Local specs 286 green, check and build ok, emulator tests
+      not run, not checked in a real browser.
 - [ ] 2: Target level from the cursor for `map.properties` and `set.oneOf.properties`
-- [ ] 3: Remaining: an array of maps or sets is still written as YAML, `previewProperties` of a map, `propertiesOrder`
+- [ ] 3: Remaining: `previewProperties` of a map, `propertiesOrder`
       and `validation` have no field. Schema regeneration (see above) is open.
