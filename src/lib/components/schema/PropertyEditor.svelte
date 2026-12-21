@@ -2,13 +2,8 @@
     import { untrack } from 'svelte';
     import type { TargetLevel } from '../../directives/schema-editor.type';
     import type { PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
-    import {
-        createPropertySnippets,
-        propertyTypes,
-        switchableTypes,
-        type SnippetDataType,
-        type SnippetField,
-    } from '../../schema/property-snippets';
+    import { createPropertySnippets, propertyTypes, switchableTypes } from '../../schema/property-snippets';
+    import type { SnippetDataType, SnippetField } from '../../schema/property-snippets.type';
     import { preventDefault } from '../../utils/event.helper';
     import Expand from '../ui/Expand.svelte';
     import Toolbar from '../ui/Toolbar.svelte';

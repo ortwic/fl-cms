@@ -6,7 +6,8 @@
     import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schema-editor.type';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
-    import { createPropertySnippets, typeGroups, type SnippetDataType } from '../../schema/property-snippets';
+    import { createPropertySnippets, typeGroups } from '../../schema/property-snippets';
+    import type { SnippetDataType } from '../../schema/property-snippets.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
     import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
