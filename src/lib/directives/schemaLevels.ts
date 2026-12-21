@@ -123,20 +123,6 @@ export function findEntry(state: EditorState, path: string[], key: string): Prop
     return { key, level, text: doc.sliceString(range.from, range.to), range, removeRange };
 }
 
-/** Keys of all entries around `position`, outermost first. */
-export function entryPathAt(state: EditorState, position: number) {
-    const tree = syntaxTreeOf(state);
-    const entryPath: string[] = [];
-    for (let node: SyntaxNode | null = tree?.resolveInner(position, -1) ?? null; node; node = node.parent) {
-        const key = node.name === 'Pair' ? keyOf(state, node) : undefined;
-        if (key !== undefined) {
-            entryPath.unshift(key);
-        }
-    }
-    return entryPath;
-}
-
-
 /** A level with its entries, for the buttons inside the editor. */
 export type LevelInfo = {
     path: string[];

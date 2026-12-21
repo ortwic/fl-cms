@@ -11,7 +11,7 @@ import { oneDark } from '@codemirror/theme-one-dark';
 import { highlightActiveLine, hoverTooltip, keymap } from '@codemirror/view';
 import type { ActionReturn } from 'svelte/action';
 import { debounce } from '../utils/input.helper';
-import { entryPathAt, findEntry, findLevel, type PropertyEntry, type PropertyWidgetHandlers, type TargetLevel, type TextRange } from './schemaLevels';
+import { findEntry, findLevel, type PropertyEntry, type PropertyWidgetHandlers, type TargetLevel, type TextRange } from './schemaLevels';
 import { propertyWidgets } from './schemaWidgets';
 
 export type { PropertyEntry, PropertyWidgetHandlers, TargetLevel } from './schemaLevels';
@@ -20,8 +20,6 @@ export type { PropertyEntry, PropertyWidgetHandlers, TargetLevel } from './schem
 
 /** Small interface of the editor for dialogs that insert YAML text. */
 export interface EditorHandle {
-    /** Level at the cursor (root, `map.properties`, `set.oneOf.properties`, or those of an array item below `of`), `undefined` if the YAML has no usable structure. */
-    getTargetLevel(): TargetLevel | undefined;
     /** The level at `path`, `undefined` if the YAML has no such level or cannot take a new entry. */
     getLevel(path: string[]): TargetLevel | undefined;
     /** The entry `key` of the level at `path`. */
@@ -123,40 +121,6 @@ export function codemirror<T>(
         }
     }
 
-    function getTargetLevel(): TargetLevel | undefined {
-        const entryPath = entryPathAt(editor.state, editor.state.selection.main.head);
-
-        // follow the schema structure: property -> properties (map) or property -> oneOf -> properties (set), and
-        // property -> of -> (the same) for the item of an array. Everything else (`dataType`, ...) holds no property
-        // level, the cursor then counts for the level around it.
-        const levels: string[][] = [[]];
-        for (let i = 0; i < entryPath.length; ) {
-            const prefix = [...levels[levels.length - 1], entryPath[i]];
-            let next = i + 1;
-            while (entryPath[next] === 'of') {
-                prefix.push('of');
-                next++;
-            }
-            if (entryPath[next] === 'properties') {
-                levels.push([...prefix, 'properties']);
-                i = next + 1;
-            } else if (entryPath[next] === 'oneOf' && entryPath[next + 1] === 'properties') {
-                levels.push([...prefix, 'oneOf', 'properties']);
-                i = next + 2;
-            } else {
-                break;
-            }
-        }
-
-        for (let i = levels.length - 1; i >= 0; i--) {
-            const target = findLevel(editor.state, levels[i]);
-            if (target) {
-                return target;
-            }
-        }
-        return undefined;
-    }
-
     function insert(text: string, range: TextRange = editor.state.selection.main) {
         editor.dispatch({
             changes: { from: range.from, to: range.to, insert: text },
@@ -167,7 +131,6 @@ export function codemirror<T>(
     }
 
     onReady?.({
-        getTargetLevel,
         getLevel: (path) => findLevel(editor.state, path),
         getEntry: (path, key) => findEntry(editor.state, path, key),
         getText: () => editor.state.doc.toString(),

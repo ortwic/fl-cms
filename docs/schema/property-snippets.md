@@ -33,10 +33,10 @@ Not part of this branch:
 
 ## Target level
 
-The level comes from the cursor position, taken from the syntax tree of `@codemirror/lang-yaml`. A property may be added
-to the mapping of:
+The level comes from the add bar that was clicked (`EditorHandle.getLevel(path)`), found in the syntax tree of
+`@codemirror/lang-yaml`. A property may be added to the mapping of:
 
-- the collection (root, also when the cursor is outside any entry)
+- the collection (root)
 - `map.properties`
 - `set.oneOf.properties`
 
@@ -134,10 +134,10 @@ Few larger files, see "Naming and file layout" in `AGENTS.md`.
   gets too big.
 - `schema/property-snippets.ts`: data table of the types (`propertyTypes`: description and fields) and the factory
   `createPropertySnippets` (read siblings, initial values, key check, text and range to insert). Location agreed
-  2026-12-20, it sits beside `predefined-collections.ts`. The target level detection stays in `schemaEditor.ts`, as it
+  2026-12-20, it sits beside `predefined-collections.ts`. The level lookup stays in `directives/schemaLevels.ts`, as it
   works on the editor's syntax tree.
 - `directives/schemaEditor.ts` and `CodeEditor.svelte`: the `codemirror` action gets a callback (`onReady`, prop
-  `onready` of `CodeEditor`) that hands out a small interface `EditorHandle` (`getTargetLevel`, `getText`, `insert`). This is
+  `onready` of `CodeEditor`) that hands out a small interface `EditorHandle` (`getLevel`, `getEntry`, `getText`, `insert`). This is
   an extension, not a refactoring, no behaviour changes.
 
 Tests: `schema/property-snippets.spec.ts` (data table and snippet creation) and
@@ -182,8 +182,8 @@ Notes from the docs:
 - The docs do not say explicitly that buttons in tooltips work, they only mention controls for the `end` option of
   `hoverTooltip`. The editor already uses `hoverTooltip` for the schema hints.
 
-Idea: the widgets use the same level detection as the toolbar button (`EditorHandle.getTargetLevel()`), but take the
-level from the widget that was clicked, not from the cursor. Editing replaces the text range of the entry
+Idea: the widgets take the level from the widget that was clicked, not from the cursor (the cursor detection
+`getTargetLevel` belonged to the toolbar button and was removed with it). Editing replaces the text range of the entry
 (`EditorHandle.insert(text, range)` can replace a range): the dialog fills its form from the parsed entry and writes the
 new snippet over the old range. Comments inside that entry are lost.
 
@@ -200,8 +200,8 @@ Sources: [Decoration example](https://codemirror.net/examples/decoration/),
 
 ## Status
 
-- [x] 1a: Editor interface in the `codemirror` action and `CodeEditor.svelte`. `EditorHandle.getTargetLevel()` returns
-      path, indent, insert range and `empty` (`{}`, key without value, empty document) for the cursor, falls back to the
+- [x] 1a: Editor interface in the `codemirror` action and `CodeEditor.svelte`. `EditorHandle.getTargetLevel()` (removed after 1f, the
+      level now comes from the clicked widget) returned path, indent, insert range and `empty` (`{}`, key without value, empty document) for the cursor, falls back to the
       level around if a mapping cannot be appended to. `EditorHandle.insert(text, range?)` replaces a range (default the
       selection) in one undo step and puts the cursor on the first character. Checked with a throwaway probe test
       (root, `set.oneOf.properties`, nested `map.properties`, `{}`, empty value, empty document, non-empty flow
@@ -234,6 +234,6 @@ Sources: [Decoration example](https://codemirror.net/examples/decoration/),
       The item (`of`) of an array has its own edit button and opens the same dialog without key, so every setting
       and every type of the item (except array, which the app does not allow) is reachable. Local specs 311 green,
       check and build ok, not checked in a real browser, emulator tests not run.
-- [ ] 2: Target level from the cursor for `map.properties` and `set.oneOf.properties`
+- [ ] 2: Target level from the add bar for `map.properties` and `set.oneOf.properties`
 - [ ] 3: Remaining: `previewProperties` of a map, `propertiesOrder`
       and `validation` have no field. Schema regeneration (see above) is open.
