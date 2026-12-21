@@ -140,14 +140,11 @@
     </Expand>
 
     <!-- only the complex types have settings and hints of their own -->
-    {#if type.note || fieldsOf('specific', false).length || fieldsOf('specific', true).length}
+    {#if fieldsOf('specific', false).length || fieldsOf('specific', true).length}
     <Expand>
         {#snippet header()}
         <span class="emphasis no-wrap center">Specific</span>
         {/snippet}
-        {#if type.note}
-        <p class="info small note">{type.note}</p>
-        {/if}
         <div class="fields">
             {#each fieldsOf('specific', false) as field (field.key)}
             {@render control(field)}

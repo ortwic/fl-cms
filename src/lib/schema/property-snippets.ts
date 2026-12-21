@@ -49,8 +49,6 @@ export type SnippetField = {
 export type SnippetType = {
     /** General description of the data type, shown in the dialog. */
     description: string;
-    /** How it goes on after the property is added. */
-    note?: string;
     fields: SnippetField[];
     /** Written if the fields do not set it, for a type that is another type with a setting (`dict` is a `map`). */
     fixed?: Record<string, unknown>;
@@ -79,8 +77,6 @@ const expanded: SnippetField = { key: 'expanded', label: 'Initially expanded', k
 const itemTypes: Choice[] = (['string', 'number', 'boolean', 'date', 'url', 'file', 'reference', 'map', 'set'] as const).map(
     (value) => ({ label: value, value }),
 );
-
-const containerNote = 'It is created empty. Put the cursor into it and use + to add its properties.';
 
 /** Fields of the data types, see `properties.simple.ts`. Removing a field from the dialog is removing its line here. */
 export const propertyTypes: Record<SnippetDataType, SnippetType> = {
@@ -193,8 +189,6 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
     },
     array: {
         description: 'A list of values that all have the same type. For different types in one list use set.',
-        note:
-            'Only the item type is written. Click the edit button next to `of` for the other settings of the item. A map or set item gets its properties through its add bar.',
         fields: [
             ...leadingFields,
             { key: 'of.dataType', label: 'Item type', kind: 'choice', options: itemTypes, group: 'specific' },
@@ -217,7 +211,6 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
     },
     map: {
         description: 'A nested object with its own, fixed properties. For arbitrary keys use dict.',
-        note: containerNote,
         fields: [
             ...leadingFields,
             { key: 'spreadChildren', label: 'Children as columns', kind: 'flag' },
@@ -229,8 +222,6 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
     },
     dict: {
         description: 'Key-value pairs with arbitrary keys, shown as a table. Unlike a map, it has no fixed properties.',
-        note:
-            'Written as a map with keyValue, which the app already shows as a table. A separate data type for it is only planned. Without column names, each key has one value, with column names it has one value per column.',
         fields: [
             ...leadingFields,
             { key: 'keyValue', label: 'Column names', kind: 'list', placeholder: 'Comma separated, empty for one value per key', group: 'specific' },
@@ -242,7 +233,6 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
     set: {
         description:
             'A list of typed blocks. Every entry has a type and a value, so different kinds of content can be mixed in any order, e.g. text and images in a blog post.',
-        note: containerNote,
         fields: [
             ...leadingFields,
             { key: 'oneOf.typeField', label: 'Name of the type field', kind: 'text', placeholder: 'type', group: 'specific' },
