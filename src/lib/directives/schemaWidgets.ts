@@ -50,19 +50,21 @@ class EditWidget extends WidgetType {
 class AddWidget extends WidgetType {
     constructor(
         private readonly path: string[],
+        private readonly indent: string,
         private readonly handlers: PropertyWidgetHandlers,
     ) {
         super();
     }
 
     eq(other: AddWidget) {
-        return other.path.join('\0') === this.path.join('\0');
+        return other.indent === this.indent && other.path.join('\0') === this.path.join('\0');
     }
 
     toDOM() {
-        // TODO indent to correct level
         const element = document.createElement('div');
         element.className = 'cm-property-add';
+        // the left padding of a line (6px) plus the indentation of the level, in the width of a character
+        element.style.paddingLeft = `calc(6px + ${this.indent.length}ch)`;
         element.dataset.level = this.path.join('.');
         const add = button('bx-plus', 'Add property', (event) => this.handlers.onAdd(this.path, event));
         element.append(add);
@@ -82,11 +84,11 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
     const { levels, items } = found;
     const decorations: Range<Decoration>[] = [];
     // bars of nested levels that end at the same place stay in front of the bars of the levels around them
-    for (const { path, entries, addAt } of levels) {
+    for (const { path, indent, entries, addAt } of levels) {
         for (const { key, lineEnd } of entries) {
             decorations.push(Decoration.widget({ widget: new EditWidget(path, key, handlers), side: 1 }).range(lineEnd));
         }
-        decorations.push(Decoration.widget({ widget: new AddWidget(path, handlers), side: 1000 - path.length, block: true }).range(addAt));
+        decorations.push(Decoration.widget({ widget: new AddWidget(path, indent, handlers), side: 1000 - path.length, block: true }).range(addAt));
     }
     for (const { path, lineEnd } of items) {
         decorations.push(Decoration.widget({ widget: new EditWidget(path, undefined, handlers), side: 1 }).range(lineEnd));

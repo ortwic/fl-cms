@@ -39,6 +39,8 @@ export type PropertyEntry = {
 /** A level with its entries, for the buttons inside the editor. */
 export type LevelInfo = {
     path: string[];
+    /** Indentation of the entries on this level (also of an empty one). */
+    indent: string;
     entries: { key: string; /** end of the first line of the entry */ lineEnd: number }[];
     /** End of the last line of the level, where the add bar goes. */
     addAt: number;

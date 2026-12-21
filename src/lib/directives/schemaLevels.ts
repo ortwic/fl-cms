@@ -13,6 +13,11 @@ export function keyOf(state: EditorState, pair: SyntaxNode) {
 
 export const syntaxTreeOf = (state: EditorState): SyntaxTree | null => ensureSyntaxTree(state, state.doc.length, 200);
 
+/** The indentation of the line at `position`. */
+function indentAt(doc: EditorState['doc'], position: number) {
+    return /^\s*/.exec(doc.lineAt(position).text)![0];
+}
+
 /** The mapping at `path` (see `TargetLevel.path`), `undefined` if the YAML has no such level or cannot take a new entry. */
 export function findLevel(state: EditorState, path: string[]): TargetLevel | undefined {
     const { doc } = state;
@@ -20,7 +25,6 @@ export function findLevel(state: EditorState, path: string[]): TargetLevel | und
     if (!tree) {
         return undefined;
     }
-    const indentOf = (position: number) => /^\s*/.exec(doc.lineAt(position).text)![0];
 
     const root = tree.topNode.getChild('Document');
     let mapping = root ? mappingOf(root) : null;
@@ -37,10 +41,10 @@ export function findLevel(state: EditorState, path: string[]): TargetLevel | und
 
     if (mapping?.name === 'BlockMapping') {
         const pairs = mapping.getChildren('Pair');
-        return { path, indent: indentOf(pairs[0].from), range: { from: pairs[pairs.length - 1].to, to: pairs[pairs.length - 1].to }, empty: false };
+        return { path, indent: indentAt(doc, pairs[0].from), range: { from: pairs[pairs.length - 1].to, to: pairs[pairs.length - 1].to }, empty: false };
     }
 
-    const indent = owner ? indentOf(owner.from) + '  ' : '';
+    const indent = owner ? indentAt(doc, owner.from) + '  ' : '';
     if (mapping && !mapping.getChild('Pair')) {
         // include the blanks before `{}` so no trailing blank is left behind the key
         const blanks = /[ \t]*$/.exec(doc.sliceString(doc.lineAt(mapping.from).from, mapping.from))![0].length;
@@ -95,7 +99,7 @@ export function listLevels(state: EditorState): { levels: LevelInfo[]; items: It
     const root = tree.topNode.getChild('Document');
     if (!root?.firstChild) {
         // an empty document has no content node at all
-        return doc.toString().trim() ? undefined : { levels: [{ path: [], entries: [], addAt: doc.length }], items };
+        return doc.toString().trim() ? undefined : { levels: [{ path: [], indent: '', entries: [], addAt: doc.length }], items };
     }
     const lineEnd = (position: number) => doc.lineAt(position).to;
 
@@ -103,13 +107,14 @@ export function listLevels(state: EditorState): { levels: LevelInfo[]; items: It
     const walkLevel = (value: SyntaxNode | null, holder: SyntaxNode | null, path: string[]) => {
         if (value?.name !== 'BlockMapping') {
             if (!value && holder?.lastChild?.name === ':') {
-                levels.push({ path, entries: [], addAt: lineEnd(holder.to) });
+                levels.push({ path, indent: indentAt(doc, holder.from) + '  ', entries: [], addAt: lineEnd(holder.to) });
             }
             return;
         }
         const pairs = value.getChildren('Pair');
         levels.push({
             path,
+            indent: indentAt(doc, pairs[0].from),
             entries: pairs.map((pair) => ({ key: keyOf(state, pair) ?? '', lineEnd: lineEnd(pair.from) })),
             addAt: lineEnd(pairs[pairs.length - 1].to),
         });
