@@ -227,10 +227,6 @@
         box-sizing: border-box;
     }
 
-    .note {
-        margin: 0.6rem 0.4rem 0;
-    }
-
     .error {
         color: var(--color-hl);
     }
