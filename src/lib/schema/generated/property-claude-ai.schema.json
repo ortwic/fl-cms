@@ -26,7 +26,9 @@
       "previewAsTag": { "type": "boolean" },
       "pickOnlySomeKeys": { "type": "boolean" },
       "spreadChildren": { "type": "boolean" },
-      "keyValue": { "type": "boolean" },
+      "keyValue": {
+        "anyOf": [{ "type": "boolean" }, { "type": "array", "items": { "type": "string" } }]
+      },
       "url": {
         "anyOf": [{ "type": "boolean" }, { "type": "string", "enum": ["image", "video", "audio", "file"] }]
       },

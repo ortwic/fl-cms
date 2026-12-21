@@ -5,6 +5,7 @@
     import {
         createPropertySnippets,
         propertyTypes,
+        switchableTypes,
         type SnippetDataType,
         type SnippetField,
     } from '../../schema/property-snippets';
@@ -13,21 +14,24 @@
     import Toolbar from '../ui/Toolbar.svelte';
 
     interface Props {
+        /** The data type to start with. Types of the same group can be switched in the dialog (`switchableTypes`). */
         dataType: SnippetDataType;
         level: TargetLevel;
         /** Properties that exist on the target level already. */
         siblings: PropertyRecord;
         /** Edits an existing property instead of adding one: its key and the form values it has now. */
         existing?: { key: string; values: Record<string, string> };
-        onconfirm?: (key: string, values: Record<string, string>) => void;
+        onconfirm?: (key: string, values: Record<string, string>, dataType: SnippetDataType) => void;
         /** Only offered when editing. */
         onremove?: () => void;
         onclose?: () => void;
     }
 
-    let { dataType, level, siblings, existing, onconfirm, onremove, onclose }: Props = $props();
+    let { dataType: initialType, level, siblings, existing, onconfirm, onremove, onclose }: Props = $props();
 
     const snippets = createPropertySnippets();
+    let dataType = $state(untrack(() => initialType));
+    const choices = untrack(() => switchableTypes(initialType));
     const type = $derived(propertyTypes[dataType]);
     const fieldsOf = (group: 'general' | 'specific' | 'advanced', flags: boolean) =>
         type.fields.filter(
@@ -46,14 +50,19 @@
 
     let key = $state(untrack(() => existing?.key ?? ''));
     let values = $state<Record<string, string>>(
-        untrack(() => existing?.values ?? snippets.initialValues(dataType, siblings)),
+        untrack(() => existing?.values ?? snippets.initialValues(initialType, siblings)),
     );
 
     const keyError = $derived(snippets.checkKey(key, siblings));
 
+    function changeType(newType: SnippetDataType) {
+        values = snippets.switchType(values, dataType, newType, siblings);
+        dataType = newType;
+    }
+
     function confirm() {
         if (!keyError) {
-            onconfirm?.(key, values);
+            onconfirm?.(key, values, dataType);
         }
     }
 </script>
@@ -105,6 +114,16 @@
         <span class="emphasis no-wrap center">General</span>
         {/snippet}
         <div class="fields">
+            {#if choices.length > 1}
+            <div class="field">
+                <label for="property-type">Data type</label>
+                <select id="property-type" value={dataType} onchange={(ev) => changeType(ev.currentTarget.value as SnippetDataType)}>
+                    {#each choices as choice}
+                    <option value={choice}>{choice}</option>
+                    {/each}
+                </select>
+            </div>
+            {/if}
             <div class="field">
                 <label for="property-key">Key *</label>
                 <input id="property-key" type="text" bind:value={key} required />

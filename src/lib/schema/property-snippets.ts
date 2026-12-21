@@ -13,7 +13,7 @@ export type SnippetDataType =
     | 'reference'
     | 'array'
     | 'map'
-    | 'table'
+    | 'dict'
     | 'set';
 
 type Choice = { label: string; value: string | boolean | undefined };
@@ -52,7 +52,7 @@ export type SnippetType = {
     /** How it goes on after the property is added. */
     note?: string;
     fields: SnippetField[];
-    /** Written before the fields, for a type that is another type with a setting (`table` is a `map`). */
+    /** Written if the fields do not set it, for a type that is another type with a setting (`dict` is a `map`). */
     fixed?: Record<string, unknown>;
     /** Empty containers that are written after the fields, so their content follows below. */
     shell?: { path: string; when?: SnippetField['when'] }[];
@@ -75,7 +75,7 @@ const trailingFields: SnippetField[] = [
 const clearable: SnippetField = { key: 'clearable', label: 'Clearable', kind: 'flag' };
 const expanded: SnippetField = { key: 'expanded', label: 'Initially expanded', kind: 'flag', checked: true };
 
-/** Everything but `array` (an array cannot hold an array) and `table` (a `map`). */
+/** Everything but `array` (an array cannot hold an array) and `dict` (a `map`). */
 const itemTypes: Choice[] = (['string', 'number', 'boolean', 'date', 'url', 'file', 'reference', 'map', 'set'] as const).map(
     (value) => ({ label: value, value }),
 );
@@ -216,8 +216,7 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
         ],
     },
     map: {
-        description:
-            'A nested object with its own properties, or a free key-value table with arbitrary keys (key value).',
+        description: 'A nested object with its own, fixed properties. For arbitrary keys use dict.',
         note: containerNote,
         fields: [
             ...leadingFields,
@@ -228,11 +227,16 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
         ],
         shell: [{ path: 'properties' }],
     },
-    table: {
-        description: 'A table of key-value pairs with arbitrary keys. Unlike a map, it has no fixed properties.',
+    dict: {
+        description: 'Key-value pairs with arbitrary keys, shown as a table. Unlike a map, it has no fixed properties.',
         note:
-            'Written as a map with keyValue set to true, which the app already shows as a table. A separate data type for it is only planned.',
-        fields: [...leadingFields, expanded, ...trailingFields],
+            'Written as a map with keyValue, which the app already shows as a table. A separate data type for it is only planned. Without column names, each key has one value, with column names it has one value per column.',
+        fields: [
+            ...leadingFields,
+            { key: 'keyValue', label: 'Column names', kind: 'list', placeholder: 'Comma separated, empty for one value per key', group: 'specific' },
+            expanded,
+            ...trailingFields,
+        ],
         fixed: { dataType: 'map', keyValue: true },
     },
     set: {
@@ -249,6 +253,23 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
         shell: [{ path: 'oneOf.properties' }],
     },
 };
+
+/**
+ * What the type menu offers. A group with several types is one entry, the dialog then has a select for the data type.
+ * Only types without child properties belong into such a group, a switch would have to move or drop the children.
+ */
+export const typeGroups: { label: string; types: SnippetDataType[] }[] = [
+    { label: 'string', types: ['string'] }, // has `enumValues`, too complex to be switched
+    { label: 'simple', types: ['number', 'boolean', 'date', 'url', 'file', 'reference'] },
+    { label: 'array', types: ['array'] },
+    { label: 'map', types: ['map'] },
+    { label: 'dict', types: ['dict'] },
+    { label: 'set', types: ['set'] },
+];
+
+/** The data types the dialog may switch between for a property of `dataType` (only itself for most). */
+export const switchableTypes = (dataType: SnippetDataType) =>
+    typeGroups.find((group) => group.types.includes(dataType))?.types ?? [dataType];
 
 /** Creates the YAML text of a new property and finds out where it goes. */
 export function createPropertySnippets() {
@@ -398,13 +419,21 @@ export function createPropertySnippets() {
             .replace(/:[ \t]+$/gm, ':') // `key: ` for an empty value
             .split('\n');
 
-    /** Writes the form values over `property`, the fields of the type first removed. Everything else stays. */
-    function applyValues(property: Record<string, any>, dataType: SnippetDataType, values: Record<string, string>) {
+    /**
+     * Writes the form values over `property`. The fields of the type (and of `previous`, if the data type was changed)
+     * are removed first, everything else stays.
+     */
+    function applyValues(
+        property: Record<string, any>,
+        dataType: SnippetDataType,
+        values: Record<string, string>,
+        previous?: SnippetDataType,
+    ) {
         const type = propertyTypes[dataType];
-        Object.assign(property, { dataType }, type.fixed);
-        for (const field of type.fields) {
+        for (const field of [...(previous ? propertyTypes[previous].fields : []), ...type.fields]) {
             unassign(property, field.key);
         }
+        Object.assign(property, { dataType, ...type.fixed });
         for (const field of type.fields.filter((field) => isShown(field, values))) {
             const value = parseValue(field, values[field.key]);
             if (value !== undefined) {
@@ -434,11 +463,21 @@ export function createPropertySnippets() {
         return { text: onRoot ? lines : `\n${lines}`, range: level.range };
     }
 
+    /** Form values after the data type was changed: what both types have in common stays, the rest starts fresh. */
+    function switchType(values: Record<string, string>, from: SnippetDataType, to: SnippetDataType, siblings: PropertyRecord) {
+        const kept = propertyTypes[to].fields.filter((field) => {
+            const before = propertyTypes[from].fields.find((other) => other.key === field.key);
+            return before?.kind === field.kind && field.kind !== 'choice' && values[field.key] !== undefined;
+        });
+        return { ...initialValues(to, siblings), ...Object.fromEntries(kept.map((field) => [field.key, values[field.key]])) };
+    }
+
     /** The data type the dialog offers for an existing property, `undefined` if it has none. */
     function detectType(property: unknown): SnippetDataType | undefined {
         const { dataType, keyValue } = (property ?? {}) as Record<string, unknown>;
-        if (dataType === 'map' && keyValue === true) {
-            return 'table';
+        // `keyValue` is true or the list of column names
+        if (dataType === 'map' && (keyValue === true || Array.isArray(keyValue))) {
+            return 'dict';
         }
         return typeof dataType === 'string' && Object.hasOwn(propertyTypes, dataType) ? (dataType as SnippetDataType) : undefined;
     }
@@ -453,7 +492,10 @@ export function createPropertySnippets() {
             }
             switch (field.kind) {
                 case 'list':
-                    values[field.key] = Array.isArray(value) ? value.join(', ') : String(value);
+                    // a list field can hold `true` (see `fixed`), which has no text
+                    if (Array.isArray(value)) {
+                        values[field.key] = value.join(', ');
+                    }
                     break;
                 case 'values':
                     values[field.key] = Array.isArray(value)
@@ -481,12 +523,13 @@ export function createPropertySnippets() {
         dataType: SnippetDataType,
         values: Record<string, string>,
         property: Record<string, any>,
+        previous: SnippetDataType = dataType,
     ) {
-        const updated = applyValues(structuredClone(property), dataType, values);
+        const updated = applyValues(structuredClone(property), dataType, values, previous);
         return dumpEntry(newKey || oldKey, updated)
             .map((line, index) => (index ? level.indent + line : line))
             .join('\n');
     }
 
-    return { readSiblings, initialValues, isShown, groupOf, isChecked, checkKey, describeTarget, createInsert, detectType, toFormValues, createUpdate };
+    return { readSiblings, initialValues, isShown, groupOf, isChecked, checkKey, describeTarget, createInsert, detectType, toFormValues, switchType, createUpdate };
 }

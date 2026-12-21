@@ -4,6 +4,7 @@ import { EditorView } from '@codemirror/view';
 import yaml from 'js-yaml';
 import { stubDomApis } from '../../../tests/dom.stubs';
 import { renderRune } from '../../../tests/render';
+import { typeGroups } from '../../schema/property-snippets';
 
 // the lib cannot be loaded by vitest (extensionless imports), lint, hover and completion are not under test
 vi.mock('codemirror-json-schema', () => ({ handleRefresh: () => false, stateExtensions: () => [] }));
@@ -44,8 +45,12 @@ async function openDialog(dataType: string, level = '') {
         return element!;
     });
     await fireEvent.click(bar);
-    await fireEvent.click(await screen.findByRole('button', { name: dataType }));
+    const group = typeGroups.find((candidate) => candidate.types.includes(dataType as any))!;
+    await fireEvent.click(await screen.findByRole('button', { name: group.label }));
     await screen.findByLabelText('Key *');
+    if (group.types.length > 1) {
+        await fireEvent.change(screen.getByLabelText('Data type'), { target: { value: dataType } });
+    }
 }
 
 async function openEdit(propertyPath: string) {
@@ -125,10 +130,10 @@ describe('Adding a property through the dialog', () => {
         expect(editorValue().seo).toEqual({ dataType: 'map', properties: { metaTitle: { dataType: 'string' } } });
     });
 
-    it('creates a table as a map with keyValue and explains it under specific', async () => {
+    it('creates a dict as a map with keyValue and explains it under specific', async () => {
         await renderEditor({});
 
-        await openDialog('table');
+        await openDialog('dict');
         expect(screen.getByText(/only planned/)).toBeTruthy();
         await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'labels' } });
         await confirmed();
@@ -274,5 +279,56 @@ describe('Adding a property through the dialog', () => {
             const levels = [...document.querySelectorAll<HTMLElement>('.cm-property-add')].map((el) => el.dataset.level);
             expect(levels).toEqual(['seo.properties', 'body.oneOf.properties', '']);
         });
+    });
+
+    it('offers the simple types as one menu entry and writes the one chosen in the dialog', async () => {
+        await renderEditor({});
+
+        await openDialog('date');
+        expect((screen.getByLabelText('Data type') as HTMLSelectElement).value).toBe('date');
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'published' } });
+        await confirmed();
+
+        expect(editorValue().published.dataType).toBe('date');
+    });
+
+    it('has no type select for string and the containers', async () => {
+        await renderEditor({});
+
+        await openDialog('string');
+        expect(screen.queryByLabelText('Data type')).toBeNull();
+    });
+
+    it('writes the column names of a dict', async () => {
+        await renderEditor({});
+
+        await openDialog('dict');
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'labels' } });
+        await fireEvent.input(screen.getByLabelText('Column names'), { target: { value: 'de, en' } });
+        await confirmed();
+
+        expect(editorValue().labels).toEqual({ dataType: 'map', keyValue: ['de', 'en'] });
+    });
+
+    it('changes the type of an existing simple property', async () => {
+        await renderEditor({ size: { dataType: 'number', name: 'Size', order: 1 } });
+
+        await openEdit('size');
+        await fireEvent.change(screen.getByLabelText('Data type'), { target: { value: 'boolean' } });
+        expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Size');
+        await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect(editorValue().size).toEqual({ dataType: 'boolean', name: 'Size', order: 1 });
+    });
+
+    it('edits a dict with column names', async () => {
+        await renderEditor({ labels: { dataType: 'map', keyValue: ['de'] } });
+
+        await openEdit('labels');
+        expect((screen.getByLabelText('Column names') as HTMLInputElement).value).toBe('de');
+        await fireEvent.input(screen.getByLabelText('Column names'), { target: { value: 'de, en' } });
+        await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect(editorValue().labels.keyValue).toEqual(['de', 'en']);
     });
 });

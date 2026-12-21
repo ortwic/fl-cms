@@ -6,7 +6,7 @@
     import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schemaEditor';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
-    import { createPropertySnippets, propertyTypes, type SnippetDataType } from '../../schema/property-snippets';
+    import { createPropertySnippets, typeGroups, type SnippetDataType } from '../../schema/property-snippets';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
     import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
@@ -124,11 +124,12 @@
         }
     }
 
-    function addProperty(key: string, values: Record<string, string>) {
+    function addProperty(key: string, values: Record<string, string>, dataType: SnippetDataType) {
         if (editor && newProperty) {
-            const { entry, property, level, dataType } = newProperty;
+            const { entry, property, level } = newProperty;
             if (entry && property) {
-                editor.insert(snippets.createUpdate(level, entry.key, key.trim(), dataType, values, property), entry.range);
+                const text = snippets.createUpdate(level, entry.key, key.trim(), dataType, values, property, newProperty.dataType);
+                editor.insert(text, entry.range);
             } else {
                 const { text, range } = snippets.createInsert(level, key, dataType, values);
                 editor.insert(text, range);
@@ -197,9 +198,9 @@
 <PopupMenu bind:this={typeMenu}>
     <div class="small popup-menu y-flex">
         <div class="center emphasis" style="margin:.4em .8em">&mdash; Add property &mdash;</div>
-        {#each Object.keys(propertyTypes) as dataType}
-            <button class="btn" onclick={() => openPropertyEditor(dataType as SnippetDataType)}>
-                <span class="emphasis"> {dataType}</span>
+        {#each typeGroups as group}
+            <button class="btn" onclick={() => openPropertyEditor(group.types[0])}>
+                <span class="emphasis"> {group.label}</span>
             </button>
         {/each}
     </div>

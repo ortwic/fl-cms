@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import yaml from 'js-yaml';
 import type { TargetLevel } from '../directives/schemaEditor';
-import { createPropertySnippets, propertyTypes, type SnippetDataType } from './property-snippets';
+import { createPropertySnippets, propertyTypes, switchableTypes, typeGroups, type SnippetDataType } from './property-snippets';
 
 const snippets = createPropertySnippets();
 
@@ -134,7 +134,7 @@ describe('createPropertySnippets', () => {
                 propertyTypes[dataType].fields.some((f) => snippets.groupOf(f) === 'specific'),
             );
 
-            expect(withSpecific).to.have.members(['string', 'file', 'reference', 'array', 'set']);
+            expect(withSpecific).to.have.members(['string', 'file', 'reference', 'array', 'dict', 'set']);
         });
     });
 
@@ -300,10 +300,16 @@ describe('createPropertySnippets', () => {
             expect(text).toBe('\n  seo:\n    dataType: map\n    name: SEO\n    properties:');
         });
 
-        it('creates a table as a map with `keyValue`, without properties', () => {
-            const { text } = snippets.createInsert(level(), 'labels', 'table', { name: 'Labels', expanded: 'false' });
+        it('creates a dict as a map with `keyValue`, without properties', () => {
+            const { text } = snippets.createInsert(level(), 'labels', 'dict', { name: 'Labels', expanded: 'false' });
 
             expect(text).toBe('\nlabels:\n  dataType: map\n  keyValue: true\n  name: Labels\n  expanded: false');
+        });
+
+        it('writes the column names of a dict as `keyValue` list', () => {
+            const { text } = snippets.createInsert(level(), 'labels', 'dict', { keyValue: 'de, en' });
+
+            expect(yaml.load(text)).toEqual({ labels: { dataType: 'map', keyValue: ['de', 'en'] } });
         });
 
         it('creates an array of maps with an empty `of.properties`', () => {
@@ -358,10 +364,11 @@ describe('createPropertySnippets', () => {
     });
 
     describe('editing an existing property', () => {
-        it('detects the type the dialog offers, a map with keyValue counts as table', () => {
+        it('detects the type the dialog offers, a map with keyValue counts as dict', () => {
             expect(snippets.detectType({ dataType: 'string' })).toBe('string');
-            expect(snippets.detectType({ dataType: 'map', keyValue: true })).toBe('table');
-            expect(snippets.detectType({ dataType: 'map', keyValue: ['a'] })).toBe('map');
+            expect(snippets.detectType({ dataType: 'map', keyValue: true })).toBe('dict');
+            expect(snippets.detectType({ dataType: 'map', keyValue: ['a'] })).toBe('dict');
+            expect(snippets.detectType({ dataType: 'map', keyValue: false })).toBe('map');
             expect(snippets.detectType({ dataType: 'unknown' })).toBeUndefined();
             expect(snippets.detectType(null)).toBeUndefined();
         });
@@ -408,6 +415,56 @@ describe('createPropertySnippets', () => {
             const text = snippets.createUpdate(level({ indent: '  ' }), 'a', 'b', 'string', {}, { dataType: 'string', name: 'x' });
 
             expect(text).toBe('b:\n    dataType: string');
+        });
+    });
+
+    describe('type groups of the menu', () => {
+        it('lists every data type exactly once', () => {
+            const listed = typeGroups.flatMap((group) => group.types);
+
+            expect(listed.sort()).toEqual(Object.keys(propertyTypes).sort());
+        });
+
+        it('groups only types without child properties and keeps string and the containers on their own', () => {
+            for (const group of typeGroups.filter((group) => group.types.length > 1)) {
+                for (const dataType of group.types) {
+                    expect(propertyTypes[dataType].shell, dataType).toBeUndefined();
+                }
+            }
+            expect(switchableTypes('string')).toEqual(['string']);
+            expect(switchableTypes('map')).toEqual(['map']);
+            expect(switchableTypes('number')).toContain('date');
+        });
+    });
+
+    describe('changing the data type', () => {
+        it('keeps what both types have in common and starts the rest fresh', () => {
+            const values = snippets.switchType({ name: 'Size', order: '3', defaultValue: '5', readOnly: 'true' }, 'number', 'url', {});
+
+            expect(values).toMatchObject({ name: 'Size', order: '3', readOnly: 'true' });
+            expect(values).not.toHaveProperty('defaultValue');
+        });
+
+        it('removes the settings of the old type from an existing property', () => {
+            const property = { dataType: 'file', name: 'Cover', storage: { storagePath: 'images', storeUrl: true } };
+
+            const text = snippets.createUpdate(level(), 'cover', 'cover', 'number', { name: 'Cover' }, property, 'file');
+
+            expect(yaml.load(text)).toEqual({ cover: { dataType: 'number', name: 'Cover' } });
+        });
+
+        it('reads a dict with column names back into the form', () => {
+            const property = { dataType: 'map', keyValue: ['de', 'en'] };
+
+            expect(snippets.detectType(property)).toBe('dict');
+            expect(snippets.toFormValues('dict', property)).toEqual({ keyValue: 'de, en' });
+            expect(snippets.toFormValues('dict', { dataType: 'map', keyValue: true })).toEqual({});
+        });
+
+        it('keeps `keyValue: true` for a dict without column names', () => {
+            const text = snippets.createUpdate(level(), 'l', 'l', 'dict', { keyValue: '' }, { dataType: 'map', keyValue: ['de'] });
+
+            expect(yaml.load(text)).toEqual({ l: { dataType: 'map', keyValue: true } });
         });
     });
 });
