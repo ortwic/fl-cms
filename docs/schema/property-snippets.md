@@ -146,10 +146,49 @@ Tests: `schema/property-snippets.spec.ts` (data table and snippet creation) and
 
 ## Later (not in this branch)
 
-- Inline buttons or IntelliSense-like popup menus in the code editor to add a property at the place where the cursor is.
-  To be evaluated, builds on the target level detection of this branch (`#D14` in `AGENTS.md`).
-- Edit an existing property with the same dialog.
+- Buttons inside the code editor (`#D14` in `AGENTS.md`): an edit button per existing property and a "+ add property"
+  bar below the last entry of each level, see "Buttons inside the editor" below. Edit an existing property with the
+  same dialog.
 - Form view as a second view (K4 in `ROADMAP.md`), if it is wanted at all.
+
+## Buttons inside the editor
+
+Researched 2026-12-21 from the CodeMirror docs only, nothing prototyped. It is possible with CodeMirror 6:
+
+| Mechanism | What it is | Fits |
+| --- | --- | --- |
+| Inline widget (`Decoration.widget`, `WidgetType.toDOM()`) | any DOM element at a text position | edit button at the end of the key line of a property |
+| Block widget (`Decoration.widget` with `block: true`) | a line of its own between text lines | "+ add property" bar below the last entry of a level |
+| Gutter marker (`gutter()`, `GutterMarker`, `domEventHandlers`) | clickable marker in the margin | alternative for edit, does not touch the text |
+| Tooltip (`showTooltip`, `hoverTooltip`) | popup with DOM at a position | context menu at the cursor |
+
+Notes from the docs:
+
+- The editor ignores events inside a widget by default (`ignoreEvent()`). The docs example handles clicks in a
+  `mousedown` handler of the plugin and maps the target to a position with `view.posAtDOM()`. A listener on the button
+  itself in `toDOM()` should work as well, to be verified in a prototype.
+- Block widgets change the vertical layout, so they must be provided directly: a `StateField` with
+  `provide: EditorView.decorations.from(field)`, not through a `ViewPlugin`. The set is rebuilt on every document change.
+- Gutter clicks work with `domEventHandlers` (`mousedown`). "Add below" is hard to express there, a marker belongs to an
+  existing line.
+- The docs do not say explicitly that buttons in tooltips work, they only mention controls for the `end` option of
+  `hoverTooltip`. The editor already uses `hoverTooltip` for the schema hints.
+
+Idea: the widgets use the same level detection as the toolbar button (`EditorHandle.getTargetLevel()`), but take the
+level from the widget that was clicked, not from the cursor. Editing replaces the text range of the entry
+(`EditorHandle.insert(text, range)` can replace a range): the dialog fills its form from the parsed entry and writes the
+new snippet over the old range. Comments inside that entry are lost.
+
+Open points:
+
+- How robust the syntax tree of `@codemirror/lang-yaml` is while typing, when the YAML is invalid for a moment. The
+  widgets must not jump or vanish.
+- Whether the syntax tree is complete for the whole document, not only the visible part, for larger schemas (not
+  verified).
+- Order of work: "+ add below" first, because it does not need the editing of an entry.
+
+Sources: [Decoration example](https://codemirror.net/examples/decoration/),
+[Gutter example](https://codemirror.net/examples/gutter/), [Tooltip example](https://codemirror.net/examples/tooltip/).
 
 ## Status
 
