@@ -153,9 +153,8 @@ Collections and properties. So far mainly the YAML editor, little else.
   `develop/property-snippets`.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
-- #D14 | C | M? | E — UX: Buttons inside the code editor: edit a property, and add one below the last entry of a
-  level (CodeMirror widgets, see `docs/schema/property-snippets.md`, "Buttons inside the editor"). Builds on the level
-  detection of #D13, do it after.
+- #D14 | C | M | E — UX: Buttons inside the code editor (done on `develop/property-snippets`, see `docs/schema/property-snippets.md`,
+  "Buttons inside the editor"). Open: check in a browser.
 
 ### Interop and users
 

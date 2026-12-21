@@ -146,14 +146,22 @@ Tests: `schema/property-snippets.spec.ts` (data table and snippet creation) and
 
 ## Later (not in this branch)
 
-- Buttons inside the code editor (`#D14` in `AGENTS.md`): an edit button per existing property and a "+ add property"
-  bar below the last entry of each level, see "Buttons inside the editor" below. Edit an existing property with the
-  same dialog.
 - Form view as a second view (K4 in `ROADMAP.md`), if it is wanted at all.
 
 ## Buttons inside the editor
 
-Researched 2026-12-21 from the CodeMirror docs only, nothing prototyped. It is possible with CodeMirror 6:
+Implemented 2026-12-21 (step 1f, `#D14`), the toolbar buttons are gone. Decision of the owner: widgets, no tooltip.
+Inline widget `EditWidget` (pencil at the end of the key line of every property) and block widget `AddWidget` ("Add
+property" bar below the last entry of every level, also below an empty `properties:` and in an empty document), both in
+`directives/schemaWidgets.ts`, provided by a `StateField`. The levels and entries come from `directives/schemaLevels.ts`
+(`listLevels`, `findLevel`, `findEntry`), the same code as the cursor detection. A click hands over the level and key,
+the cursor does not matter: `EditorHandle.getLevel/getEntry`. Edit: `PropertyEditor` with `existing`, the type is fixed
+(a map with `keyValue: true` is a `table`), the key can be renamed, settings without a field and the child properties
+stay (`createUpdate`), comments inside the entry are lost. Remove button in the dialog deletes the entry with its line
+break. Not covered: a level written as `properties: null` or as flow mapping has no bar, types the dialog does not know
+cannot be edited (error message). The text below is the research that led to this.
+
+Researched from the CodeMirror docs only. It is possible with CodeMirror 6:
 
 | Mechanism | What it is | Fits |
 | --- | --- | --- |
@@ -216,6 +224,9 @@ Sources: [Decoration example](https://codemirror.net/examples/decoration/),
 - [x] 1e (review of 2026-12-21): new `table` type, breadcrumb title, array items of every type, nested adding through
       `of`, multiline and markdown of string under Specific. Local specs 286 green, check and build ok, emulator tests
       not run, not checked in a real browser.
+- [x] 1f (`#D14`): edit buttons and add bars inside the editor, edit mode and remove in `PropertyEditor`, toolbar buttons
+      removed. Local specs 297 green, check and build ok. Not checked in a real browser (look of the buttons, clicks
+      with a real mouse), emulator tests not run.
 - [ ] 2: Target level from the cursor for `map.properties` and `set.oneOf.properties`
 - [ ] 3: Remaining: `previewProperties` of a map, `propertiesOrder`
       and `validation` have no field. Schema regeneration (see above) is open.
