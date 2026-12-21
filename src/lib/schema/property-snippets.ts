@@ -194,7 +194,7 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
     array: {
         description: 'A list of values that all have the same type. For different types in one list use set.',
         note:
-            'Only the item type is written. Further settings of the item are edited in the code. For a map or set item, put the cursor into it and use + to add its properties.',
+            'Only the item type is written. Click the edit button next to `of` for the other settings of the item. A map or set item gets its properties through its add bar.',
         fields: [
             ...leadingFields,
             { key: 'of.dataType', label: 'Item type', kind: 'choice', options: itemTypes, group: 'specific' },
@@ -259,8 +259,11 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
  * Only types without child properties belong into such a group, a switch would have to move or drop the children.
  */
 export const typeGroups: { label: string; types: SnippetDataType[] }[] = [
+    { label: 'basic', types: ['number', 'boolean', 'date'] },
     { label: 'string', types: ['string'] }, // has `enumValues`, too complex to be switched
-    { label: 'simple', types: ['number', 'boolean', 'date', 'url', 'file', 'reference'] },
+    { label: 'url', types: ['url'] },
+    { label: 'file', types: ['file'] },
+    { label: 'reference', types: ['reference'] },
     { label: 'array', types: ['array'] },
     { label: 'map', types: ['map'] },
     { label: 'dict', types: ['dict'] },

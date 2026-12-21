@@ -20,7 +20,7 @@
         /** Properties that exist on the target level already. */
         siblings: PropertyRecord;
         /** Edits an existing property instead of adding one: its key and the form values it has now. */
-        existing?: { key: string; values: Record<string, string> };
+        existing?: { key: string; values: Record<string, string>; /** The key cannot be changed, as for the item of an array. */ keyFixed?: boolean };
         onconfirm?: (key: string, values: Record<string, string>, dataType: SnippetDataType) => void;
         /** Only offered when editing. */
         onremove?: () => void;
@@ -124,6 +124,7 @@
                 </select>
             </div>
             {/if}
+            {#if !existing?.keyFixed}
             <div class="field">
                 <label for="property-key">Key *</label>
                 <input id="property-key" type="text" bind:value={key} required />
@@ -131,6 +132,7 @@
                 <span class="error small">{keyError}</span>
                 {/if}
             </div>
+            {/if}
             {#each fieldsOf('general', false) as field (field.key)}
             {@render control(field)}
             {/each}
@@ -176,7 +178,7 @@
     </Expand>
 
     <div class="buttons x-flex">
-        {#if existing}
+        {#if existing && !existing.keyFixed}
         <button type="button" class="btn" onclick={() => onremove?.()}>Remove</button>
         {/if}
         <button type="button" class="btn" onclick={() => onclose?.()}>Cancel</button>

@@ -425,6 +425,10 @@ describe('createPropertySnippets', () => {
             expect(listed.sort()).toEqual(Object.keys(propertyTypes).sort());
         });
 
+        it('starts with the basic types, before string', () => {
+            expect(typeGroups.map((group) => group.label).slice(0, 2)).toEqual(['basic', 'string']);
+        });
+
         it('groups only types without child properties and keeps string and the containers on their own', () => {
             for (const group of typeGroups.filter((group) => group.types.length > 1)) {
                 for (const dataType of group.types) {
@@ -433,7 +437,8 @@ describe('createPropertySnippets', () => {
             }
             expect(switchableTypes('string')).toEqual(['string']);
             expect(switchableTypes('map')).toEqual(['map']);
-            expect(switchableTypes('number')).toContain('date');
+            expect(switchableTypes('number')).toEqual(['number', 'boolean', 'date']);
+            expect(switchableTypes('file')).toEqual(['file']);
         });
     });
 

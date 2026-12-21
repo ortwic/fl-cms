@@ -41,6 +41,8 @@ export type PropertyWidgetHandlers = {
     onAdd(path: string[], event: MouseEvent): void;
     /** The edit button of the property `key` on the level at `path` was clicked. */
     onEdit(path: string[], key: string): void;
+    /** The edit button of the item (`of`) of the array at `path` was clicked. */
+    onEditItem(path: string[]): void;
 };
 
 type Tree = NonNullable<ReturnType<typeof ensureSyntaxTree>>;
@@ -143,19 +145,26 @@ export type LevelInfo = {
     addAt: number;
 };
 
-/** All levels that take property entries, with block syntax only (they are the ones a new entry can be appended to). */
-export function listLevels(state: EditorState): LevelInfo[] | undefined {
+/** The `of` entry of an array: a property like the entries of a level, but alone and without its own key. */
+export type ItemInfo = { path: string[]; lineEnd: number };
+
+/**
+ * All levels that take property entries, with block syntax only (they are the ones a new entry can be appended to),
+ * and the items of the arrays.
+ */
+export function listLevels(state: EditorState): { levels: LevelInfo[]; items: ItemInfo[] } | undefined {
     const { doc } = state;
     const tree = syntaxTreeOf(state);
     if (!tree) {
         return undefined;
     }
+    const levels: LevelInfo[] = [];
+    const items: ItemInfo[] = [];
     const root = tree.topNode.getChild('Document');
     if (!root?.firstChild) {
         // an empty document has no content node at all
-        return doc.toString().trim() ? undefined : [{ path: [], entries: [], addAt: doc.length }];
+        return doc.toString().trim() ? undefined : { levels: [{ path: [], entries: [], addAt: doc.length }], items };
     }
-    const levels: LevelInfo[] = [];
     const lineEnd = (position: number) => doc.lineAt(position).to;
 
     // `holder` is the entry that has `properties:` or `oneOf:` below; `value` the mapping of the level, if any
@@ -193,6 +202,7 @@ export function listLevels(state: EditorState): LevelInfo[] | undefined {
                     break;
                 }
                 case 'of':
+                    items.push({ path, lineEnd: lineEnd(pair.from) });
                     walkProperty(pair, [...path, 'of']);
                     break;
             }
@@ -200,5 +210,5 @@ export function listLevels(state: EditorState): LevelInfo[] | undefined {
     };
 
     walkLevel(mappingOf(root), null, []);
-    return levels;
+    return { levels, items };
 }

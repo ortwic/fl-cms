@@ -21,7 +21,8 @@ function button(icon: string, label: string, onclick: (event: MouseEvent) => voi
 class EditWidget extends WidgetType {
     constructor(
         private readonly path: string[],
-        private readonly key: string,
+        /** `undefined` for the item of an array */
+        private readonly key: string | undefined,
         private readonly handlers: PropertyWidgetHandlers,
     ) {
         super();
@@ -32,8 +33,10 @@ class EditWidget extends WidgetType {
     }
 
     toDOM() {
-        const element = button('bx-pencil', 'Edit property', () => this.handlers.onEdit(this.path, this.key));
-        element.dataset.edit = [...this.path, this.key].join('.');
+        const element = button('bx-pencil', 'Edit property', () =>
+            this.key === undefined ? this.handlers.onEditItem(this.path) : this.handlers.onEdit(this.path, this.key),
+        );
+        element.dataset.edit = [...this.path, this.key ?? 'of'].join('.');
         return element;
     }
 
@@ -71,10 +74,11 @@ class AddWidget extends WidgetType {
 }
 
 function build(state: EditorState, handlers: PropertyWidgetHandlers): DecorationSet | undefined {
-    const levels = listLevels(state);
-    if (!levels) {
+    const found = listLevels(state);
+    if (!found) {
         return undefined;
     }
+    const { levels, items } = found;
     const decorations: Range<Decoration>[] = [];
     // bars of nested levels that end at the same place stay in front of the bars of the levels around them
     for (const { path, entries, addAt } of levels) {
@@ -82,6 +86,9 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
             decorations.push(Decoration.widget({ widget: new EditWidget(path, key, handlers), side: 1 }).range(lineEnd));
         }
         decorations.push(Decoration.widget({ widget: new AddWidget(path, handlers), side: 1000 - path.length, block: true }).range(addAt));
+    }
+    for (const { path, lineEnd } of items) {
+        decorations.push(Decoration.widget({ widget: new EditWidget(path, undefined, handlers), side: 1 }).range(lineEnd));
     }
     return Decoration.set(decorations, true);
 }

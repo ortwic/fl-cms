@@ -98,30 +98,35 @@
         newProperty = { dataType, level: menuLevel, siblings };
     }
 
-    function openPropertyEditorFor(path: string[], key: string) {
+    /** Opens the dialog for the entry `key` of the level at `path`, or for the item (`of`) of the array at `path`. */
+    function openPropertyEditorFor(path: string[], key: string, isItem = false) {
         const entry = editor?.getEntry(path, key);
+        const all = editor && snippets.readSiblings(editor.getText(), path);
         let property: Record<string, any> | undefined;
         try {
             property = entry && (yaml.load(entry.text) as Record<string, any>)?.[key];
         } catch {
             property = undefined;
         }
-        const dataType = snippets.detectType(property);
-        const { [key]: _, ...siblings } = entry ? (snippets.readSiblings(editor!.getText(), path) ?? {}) : {};
-        if (!entry || !property || !snippets.readSiblings(editor!.getText(), path)) {
+        if (!entry || !all || !property) {
             showError(yamlError);
-        } else if (!dataType) {
-            showError(`The data type of '${key}' cannot be edited in the dialog, use the code`);
-        } else {
-            newProperty = {
-                dataType,
-                level: entry.level,
-                siblings,
-                existing: { key, values: snippets.toFormValues(dataType, property) },
-                entry,
-                property,
-            };
+            return;
         }
+        const dataType = snippets.detectType(property);
+        if (!dataType) {
+            showError(`The data type of '${key}' cannot be edited in the dialog, use the code`);
+            return;
+        }
+        // the item has no siblings to clash with, the other settings of the array are no properties
+        const { [key]: _, ...siblings } = isItem ? {} : all;
+        newProperty = {
+            dataType,
+            level: entry.level,
+            siblings,
+            existing: { key, values: snippets.toFormValues(dataType, property), keyFixed: isItem },
+            entry,
+            property,
+        };
     }
 
     function addProperty(key: string, values: Record<string, string>, dataType: SnippetDataType) {
@@ -177,7 +182,7 @@
         onchanged={(detail) => setProperties(detail)}
         onerror={(detail) => validationMessages = [detail]}
         onready={(handle) => editor = handle}
-        widgets={{ onAdd: openTypeMenu, onEdit: openPropertyEditorFor }} />
+        widgets={{ onAdd: openTypeMenu, onEdit: openPropertyEditorFor, onEditItem: (path) => openPropertyEditorFor(path, 'of', true) }} />
 </div>
 
 <div class="validation">

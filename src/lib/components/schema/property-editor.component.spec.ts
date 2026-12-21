@@ -281,7 +281,7 @@ describe('Adding a property through the dialog', () => {
         });
     });
 
-    it('offers the simple types as one menu entry and writes the one chosen in the dialog', async () => {
+    it('offers number, boolean and date as one menu entry and writes the one chosen in the dialog', async () => {
         await renderEditor({});
 
         await openDialog('date');
@@ -330,5 +330,25 @@ describe('Adding a property through the dialog', () => {
         await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
         expect(editorValue().labels.keyValue).toEqual(['de', 'en']);
+    });
+
+    it('edits the item of an array with the full dialog, without a key', async () => {
+        await renderEditor({ links: { dataType: 'array', name: 'Links', of: { dataType: 'string', name: 'Link' } } });
+
+        const button = await waitFor(() => {
+            const element = document.querySelector<HTMLElement>('[data-edit="links.of"]');
+            expect(element).toBeTruthy();
+            return element!;
+        });
+        await fireEvent.click(button);
+        await screen.findByLabelText('Name');
+        expect(screen.queryByLabelText('Key *')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+        expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Link');
+        await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'URL' } });
+        await fireEvent.click(screen.getByLabelText('Multiline'));
+        await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect(editorValue().links).toEqual({ dataType: 'array', name: 'Links', of: { dataType: 'string', name: 'URL', multiline: true } });
     });
 });
