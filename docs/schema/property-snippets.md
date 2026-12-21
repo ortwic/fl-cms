@@ -228,10 +228,12 @@ Sources: [Decoration example](https://codemirror.net/examples/decoration/),
       removed. Local specs 297 green, check and build ok. Not checked in a real browser (look of the buttons, clicks
       with a real mouse), emulator tests not run.
 - [x] 1g (review of 2026-12-21): `table` renamed to `dict`, `keyValue` may be a list of column names (field and editor
-      schema), the type menu groups the types (`typeGroups`): `string`, `simple` (number, boolean, date, url, file,
-      reference; data type chosen in the dialog, also changeable when editing), `array`, `map`, `dict`, `set`. Only
-      types without child properties may be grouped, `string` stays alone because of `enumValues`. Local specs 309
-      green, check and build ok, not checked in a real browser, emulator tests not run.
+      schema), the type menu groups the types (`typeGroups`): `basic` (number, boolean, date; data type chosen in
+      the dialog, also changeable when editing) first, then `string`, `url`, `file`, `reference`, `array`, `map`,
+      `dict`, `set`. Only types without child properties may be grouped, `string` stays alone because of `enumValues`.
+      The item (`of`) of an array has its own edit button and opens the same dialog without key, so every setting
+      and every type of the item (except array, which the app does not allow) is reachable. Local specs 311 green,
+      check and build ok, not checked in a real browser, emulator tests not run.
 - [ ] 2: Target level from the cursor for `map.properties` and `set.oneOf.properties`
 - [ ] 3: Remaining: `previewProperties` of a map, `propertiesOrder`
       and `validation` have no field. Schema regeneration (see above) is open.
