@@ -1,6 +1,7 @@
 import { type EditorState, StateField, type Range } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
-import { listLevels, type PropertyWidgetHandlers } from './schemaLevels';
+import type { PropertyWidgetHandlers } from './schema-editor.type';
+import { listLevels } from './schemaLevels';
 
 /**
  * Buttons inside the YAML editor of a collection schema: an edit button at the end of the key line of every property

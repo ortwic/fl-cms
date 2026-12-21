@@ -1,6 +1,6 @@
 import yaml from 'js-yaml';
 import type { PropertyRecord } from '../packages/firecms_core/types/properties.simple';
-import type { TargetLevel } from '../directives/schemaEditor';
+import type { TargetLevel } from '../directives/schema-editor.type';
 
 /** Data types the dialog can create (`geopoint` is not supported by the app, see `properties.simple.ts`). */
 export type SnippetDataType =

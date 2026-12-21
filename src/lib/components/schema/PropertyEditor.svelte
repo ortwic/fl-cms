@@ -1,6 +1,6 @@
 <script lang="ts">
     import { untrack } from 'svelte';
-    import type { TargetLevel } from '../../directives/schemaEditor';
+    import type { TargetLevel } from '../../directives/schema-editor.type';
     import type { PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
     import {
         createPropertySnippets,

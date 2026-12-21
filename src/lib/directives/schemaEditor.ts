@@ -6,42 +6,14 @@ import { autocompletion, CompletionContext } from '@codemirror/autocomplete';
 import { indentLess, indentWithTab } from '@codemirror/commands';
 import { yaml as yamlSupport } from '@codemirror/lang-yaml';
 import { linter } from '@codemirror/lint';
-import { Compartment, EditorState, type Extension } from '@codemirror/state';
+import { Compartment, EditorState } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { highlightActiveLine, hoverTooltip, keymap } from '@codemirror/view';
 import type { ActionReturn } from 'svelte/action';
 import { debounce } from '../utils/input.helper';
-import { findEntry, findLevel, type PropertyEntry, type PropertyWidgetHandlers, type TargetLevel, type TextRange } from './schemaLevels';
+import type { EditorParams, TextRange } from './schema-editor.type';
+import { findEntry, findLevel } from './schemaLevels';
 import { propertyWidgets } from './schemaWidgets';
-
-export type { PropertyEntry, PropertyWidgetHandlers, TargetLevel } from './schemaLevels';
-
-
-
-/** Small interface of the editor for dialogs that insert YAML text. */
-export interface EditorHandle {
-    /** The level at `path`, `undefined` if the YAML has no such level or cannot take a new entry. */
-    getLevel(path: string[]): TargetLevel | undefined;
-    /** The entry `key` of the level at `path`. */
-    getEntry(path: string[], key: string): PropertyEntry | undefined;
-    /** Current text of the editor, which is ahead of `onChanged` by the debounce. */
-    getText(): string;
-    /** Replaces `range` (default: the selection) with `text` in one undo step and puts the cursor on its first character. */
-    insert(text: string, range?: TextRange): void;
-}
-
-type EditorParams<T> = {
-    value: T;
-    theme: 'dark' | 'light';
-    schema: {};
-    extensions: Extension[];
-    debounceInMs?: number;
-    onChanged(value: T): void;
-    onError(error: string): void;
-    onReady?(editor: EditorHandle): void;
-    /** Edit and add buttons inside the editor, none if left out. */
-    widgets?: PropertyWidgetHandlers;
-};
 
 export function codemirror<T>(
     parent: HTMLElement,
@@ -49,7 +21,7 @@ export function codemirror<T>(
 ): ActionReturn<Pick<EditorParams<T>, 'value' | 'theme'>> {
     const themeCompartment = new Compartment();
     const themeExtension = (theme: EditorParams<T>['theme']) => (theme === 'dark' ? oneDark : []);
-    
+
     // An empty object is shown as an empty document: `yaml.dump({})` would give `{}`, a leftover of the JSON editor.
     const isEmptyObject = (obj: unknown) =>
         !!obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).length === 0;

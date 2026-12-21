@@ -1,51 +1,8 @@
 import { ensureSyntaxTree } from '@codemirror/language';
 import type { EditorState } from '@codemirror/state';
+import type { ItemInfo, LevelInfo, PropertyEntry, SyntaxNode, SyntaxTree, TargetLevel } from './schema-editor.type';
 
-export type SyntaxNode = ReturnType<NonNullable<ReturnType<typeof ensureSyntaxTree>>['resolveInner']>;
-export type TextRange = { from: number; to: number };
-
-/*
- * Where things are in the YAML syntax tree of a collection schema: the levels that take property entries
- * (`properties`, `oneOf.properties`, below `of`) and the entries on them.
- */
-
-/** The mapping of the YAML document that receives a new property at the cursor. */
-export type TargetLevel = {
-    /** Keys from the collection root to the mapping, e.g. `['content', 'oneOf', 'properties']`. Empty for the root. */
-    path: string[];
-    /** Indentation of the entries on this level. */
-    indent: string;
-    /** Where a new entry goes: the end of the last entry, or the part to replace if `empty`. */
-    range: TextRange;
-    /**
-     * No block entries yet: `{}`, a key without value or an empty document. `range` then covers the `{}` (or is the
-     * insertion point) and the text must build the block itself, starting with a line break unless on the root.
-     */
-    empty: boolean;
-};
-
-/** One property entry of a level, e.g. `title:` with everything below it. */
-export type PropertyEntry = {
-    key: string;
-    level: TargetLevel;
-    /** Source text of the entry, the first line without indentation. */
-    text: string;
-    range: TextRange;
-    /** `range` plus the line break before it, to delete the entry. */
-    removeRange: TextRange;
-};
-
-/** Handlers of the buttons inside the editor (see `schemaWidgets.ts`). */
-export type PropertyWidgetHandlers = {
-    /** The add bar of the level at `path` was clicked. */
-    onAdd(path: string[], event: MouseEvent): void;
-    /** The edit button of the property `key` on the level at `path` was clicked. */
-    onEdit(path: string[], key: string): void;
-    /** The edit button of the item (`of`) of the array at `path` was clicked. */
-    onEditItem(path: string[]): void;
-};
-
-type Tree = NonNullable<ReturnType<typeof ensureSyntaxTree>>;
+/** Where things are in the YAML syntax tree of a collection schema: the levels that take property entries and the entries on them. */
 
 export const mappingOf = (parent: SyntaxNode) => parent.getChild('BlockMapping') ?? parent.getChild('FlowMapping');
 
@@ -54,7 +11,7 @@ export function keyOf(state: EditorState, pair: SyntaxNode) {
     return key ? state.doc.sliceString(key.from, key.to).replace(/^(['"])(.*)\1$/, '$2') : undefined;
 }
 
-export const syntaxTreeOf = (state: EditorState): Tree | null => ensureSyntaxTree(state, state.doc.length, 200);
+export const syntaxTreeOf = (state: EditorState): SyntaxTree | null => ensureSyntaxTree(state, state.doc.length, 200);
 
 /** The mapping at `path` (see `TargetLevel.path`), `undefined` if the YAML has no such level or cannot take a new entry. */
 export function findLevel(state: EditorState, path: string[]): TargetLevel | undefined {
@@ -122,17 +79,6 @@ export function findEntry(state: EditorState, path: string[], key: string): Prop
     const removeRange = lineStart > 0 ? { from: lineStart - 1, to: pair.to } : { from: 0, to: Math.min(pair.to + 1, doc.length) };
     return { key, level, text: doc.sliceString(range.from, range.to), range, removeRange };
 }
-
-/** A level with its entries, for the buttons inside the editor. */
-export type LevelInfo = {
-    path: string[];
-    entries: { key: string; /** end of the first line of the entry */ lineEnd: number }[];
-    /** End of the last line of the level, where the add bar goes. */
-    addAt: number;
-};
-
-/** The `of` entry of an array: a property like the entries of a level, but alone and without its own key. */
-export type ItemInfo = { path: string[]; lineEnd: number };
 
 /**
  * All levels that take property entries, with block syntax only (they are the ones a new entry can be appended to),

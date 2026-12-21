@@ -1,6 +1,7 @@
 <script lang="ts" generics="T">
     import type { Extension } from '@codemirror/state';
-    import { codemirror, type EditorHandle, type PropertyWidgetHandlers } from '../../directives/schemaEditor';
+    import type { EditorHandle, PropertyWidgetHandlers } from '../../directives/schema-editor.type';
+    import { codemirror } from '../../directives/schemaEditor';
     import { colorScheme } from '../../stores/media.store';
 
     const anyJsonSchema = {

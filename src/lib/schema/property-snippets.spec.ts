@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import yaml from 'js-yaml';
-import type { TargetLevel } from '../directives/schemaEditor';
+import type { TargetLevel } from '../directives/schema-editor.type';
 import { createPropertySnippets, propertyTypes, switchableTypes, typeGroups, type SnippetDataType } from './property-snippets';
 
 const snippets = createPropertySnippets();
