@@ -1,6 +1,5 @@
 <script lang="ts">
     import { untrack } from 'svelte';
-    import type { TargetLevel } from '../../directives/schema-editor.type';
     import type { PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
     import { createPropertySnippets, propertyTypes, switchableTypes } from '../../schema/property-snippets';
     import type { SnippetDataType, SnippetField } from '../../schema/property-snippets.type';
@@ -11,7 +10,8 @@
     interface Props {
         /** The data type to start with. Types of the same group can be switched in the dialog (`switchableTypes`). */
         dataType: SnippetDataType;
-        level: TargetLevel;
+        /** Names of the properties above the level the property goes to, shown in the heading. */
+        breadcrumb: string[];
         /** Properties that exist on the target level already. */
         siblings: PropertyRecord;
         /** Edits an existing property instead of adding one: its key and the form values it has now. */
@@ -22,7 +22,7 @@
         onclose?: () => void;
     }
 
-    let { dataType: initialType, level, siblings, existing, onsave, onremove, onclose }: Props = $props();
+    let { dataType: initialType, breadcrumb, siblings, existing, onsave, onremove, onclose }: Props = $props();
 
     const snippets = createPropertySnippets();
     let dataType = $state(untrack(() => initialType));
@@ -34,11 +34,7 @@
                 snippets.groupOf(field) === group && (field.kind === 'flag') === flags && snippets.isShown(field, values),
         );
     // the levels above the new property, so it is clear where it goes: `New content > seo > string`
-    const heading = $derived(
-        existing
-            ? `Edit ${[...snippets.describeTarget(level), existing.key].join(' > ')}`
-            : `New ${[...snippets.describeTarget(level), dataType].join(' > ')}`,
-    );
+    const heading = $derived(`${existing ? 'Edit' : 'New'} ${[...breadcrumb, existing?.key ?? dataType].join(' > ')}`);
 
     // fields that hold more text than a short value get two columns
     const wide = (field: SnippetField) => field.kind === 'values' || field.kind === 'longtext';

@@ -41,7 +41,14 @@
     // the level the add bar that opened the type menu belongs to
     let typeMenuLevel: TargetLevel | undefined;
     // a new property (no `entry`) or an existing one that is edited
-    let propertyDialog = $state.raw<ComponentProps<typeof PropertyEditor> & { entry?: PropertyEntry; property?: Record<string, any> }>();
+    // what the dialog shows (`dataType`, `siblings`, `existing`) plus where its result goes
+    let propertyDialog = $state.raw<
+        Pick<ComponentProps<typeof PropertyEditor>, 'dataType' | 'siblings' | 'existing'> & {
+            level: TargetLevel;
+            entry?: PropertyEntry;
+            property?: Record<string, any>;
+        }
+    >();
     const snippets = createPropertySnippets();
     let validationMessages = $state.raw<string[]>([]);
 
@@ -195,7 +202,7 @@
 
 <Modal open={!!propertyDialog} width="min(40rem, 92vw)" onclose={() => propertyDialog = undefined}>
     {#if propertyDialog}
-    <PropertyEditor dataType={propertyDialog.dataType} level={propertyDialog.level} siblings={propertyDialog.siblings}
+    <PropertyEditor dataType={propertyDialog.dataType} breadcrumb={snippets.describeTarget(propertyDialog.level)} siblings={propertyDialog.siblings}
         existing={propertyDialog.existing} onsave={saveProperty} onremove={removeProperty}
         onclose={() => propertyDialog = undefined} />
     {/if}
