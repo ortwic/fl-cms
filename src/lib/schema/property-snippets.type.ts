@@ -14,7 +14,7 @@ export type SnippetDataType =
     | 'dict'
     | 'set';
 
-export type Choice = { label: string; value: string | boolean | undefined };
+export type SnippetChoice = { label: string; value: string | boolean | undefined };
 
 export type SnippetField = {
     /** Key in the property. A dot writes a nested value, e.g. `storage.storagePath`. */
@@ -30,7 +30,7 @@ export type SnippetField = {
      */
     kind: 'text' | 'longtext' | 'number' | 'choice' | 'flag' | 'list' | 'values';
     /** Only for `choice`. `value: undefined` writes nothing. */
-    options?: Choice[];
+    options?: SnippetChoice[];
     required?: boolean;
     /** Only for `flag`: state of the checkbox if the user does not touch it, the app's default. Default `false`. */
     checked?: boolean;

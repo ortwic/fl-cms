@@ -1,7 +1,7 @@
 import yaml from 'js-yaml';
 import type { PropertyRecord } from '../packages/firecms_core/types/properties.simple';
 import type { TargetLevel } from '../directives/schema-editor.type';
-import type { Choice, SnippetDataType, SnippetField, SnippetType } from './property-snippets.type';
+import type { SnippetChoice, SnippetDataType, SnippetField, SnippetType } from './property-snippets.type';
 
 const leadingFields: SnippetField[] = [
     { key: 'name', label: 'Name', kind: 'text' },
@@ -21,7 +21,7 @@ const clearable: SnippetField = { key: 'clearable', label: 'Clearable', kind: 'f
 const expanded: SnippetField = { key: 'expanded', label: 'Initially expanded', kind: 'flag', checked: true };
 
 /** Everything but `array` (an array cannot hold an array) and `dict` (a `map`). */
-const itemTypes: Choice[] = (['string', 'number', 'boolean', 'date', 'url', 'file', 'reference', 'map', 'set'] as const).map(
+const itemTypes: SnippetChoice[] = (['string', 'number', 'boolean', 'date', 'url', 'file', 'reference', 'map', 'set'] as const).map(
     (value) => ({ label: value, value }),
 );
 
@@ -213,7 +213,7 @@ export const switchableTypes = (dataType: SnippetDataType) =>
 
 /** Creates the YAML text of a new property and finds out where it goes. */
 export function createPropertySnippets() {
-    const rawOf = (value: Choice['value']) => (value === undefined ? '' : String(value));
+    const rawOf = (value: SnippetChoice['value']) => (value === undefined ? '' : String(value));
     const defaultChecked = (field: SnippetField) => field.checked ?? false;
 
     const parseValue = (field: SnippetField, raw: string | undefined) => {
