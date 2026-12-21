@@ -86,7 +86,7 @@ table of the types as they are. `geopoint` is not offered (defined but not suppo
 | `file`      | A file in Cloud Storage, chosen in the media browser. Stores its path, or its download URL if `storeUrl` is set. | `FileProperty` and `StorageConfig` in `properties.simple.ts`, difference table in `schema-editor.md`. |
 | `array`     | A list of values that all have the same type. For different types in one list use `set`.                    | `ArrayProperty` in `properties.simple.ts` ("repeats a property of exactly one type"), FireCMS array. |
 | `map`       | A nested object with its own properties, or a free key-value table with arbitrary keys (`keyValue`).        | FireCMS map: "child properties as at the entity level", `keyValue`. |
-| `table`     | Key-value pairs with arbitrary keys. Written as a `map` with `keyValue: true`, a separate data type is only planned. | `keyValue` of `PropertyMap.svelte`. |
+| `dict`      | Key-value pairs with arbitrary keys. Written as a `map` with `keyValue`: `true`, or a list of column names. A separate data type is only planned. | `keyValue` of `PropertyMap.svelte` and `DynamicMap.svelte`. |
 | `set`       | A list of typed blocks. Every entry has a type and a value, so different kinds of content can be mixed in any order, e.g. text and images in a blog post. | `BlockSetProperty` in `properties.simple.ts` ("array of typed objects"), FireCMS array `oneOf`. |
 | `reference` | A link to a document of another collection (`path`).                                                        | FireCMS reference (meta description). Whether the app supports it was not checked. |
 
@@ -110,7 +110,7 @@ FireCMS pages used (retrieved 2026-12-20): [string](https://firecms.co/docs/prop
 | `map`   | `properties:` (key without value)                                              |
 | `set`   | `oneOf:` with `properties:` below, optional `typeField` and `valueField`       |
 | `array` | `of` with the item type chosen in the dialog (any type except array), plus `storage.storagePath` for files, `properties:` or `oneOf:` for map or set items |
-| `table` | `map` with `keyValue: true`                                                    |
+| `dict`  | `map` with `keyValue: true`, or the list of column names (field "Column names") |
 
 The syntax follows YAML first (decision of 2026-12-20): no `{}` as a leftover of the JSON editor, neither for an empty
 collection (the editor shows an empty document) nor for the empty shell of a container. _Not verified:_ whether the
@@ -156,7 +156,7 @@ property" bar below the last entry of every level, also below an empty `properti
 `directives/schemaWidgets.ts`, provided by a `StateField`. The levels and entries come from `directives/schemaLevels.ts`
 (`listLevels`, `findLevel`, `findEntry`), the same code as the cursor detection. A click hands over the level and key,
 the cursor does not matter: `EditorHandle.getLevel/getEntry`. Edit: `PropertyEditor` with `existing`, the type is fixed
-(a map with `keyValue: true` is a `table`), the key can be renamed, settings without a field and the child properties
+(a map with `keyValue` true or a column list is a `dict`), the key can be renamed, settings without a field and the child properties
 stay (`createUpdate`), comments inside the entry are lost. Remove button in the dialog deletes the entry with its line
 break. Not covered: a level written as `properties: null` or as flow mapping has no bar, types the dialog does not know
 cannot be edited (error message). The text below is the research that led to this.
@@ -221,12 +221,17 @@ Sources: [Decoration example](https://codemirror.net/examples/decoration/),
 - [x] 1d (review of 2026-12-20): `PropertyDialog.svelte` renamed to `PropertyEditor.svelte` (it may edit existing
       properties later), form grouped into General, Specific and Advanced with `Expand`. The booleans stay two-state
       checkboxes for now, a tri-state control (unset, yes, no) is a possible later improvement.
-- [x] 1e (review of 2026-12-21): new `table` type, breadcrumb title, array items of every type, nested adding through
+- [x] 1e (review of 2026-12-21): new `dict` type (first called `table`), breadcrumb title, array items of every type, nested adding through
       `of`, multiline and markdown of string under Specific. Local specs 286 green, check and build ok, emulator tests
       not run, not checked in a real browser.
 - [x] 1f (`#D14`): edit buttons and add bars inside the editor, edit mode and remove in `PropertyEditor`, toolbar buttons
       removed. Local specs 297 green, check and build ok. Not checked in a real browser (look of the buttons, clicks
       with a real mouse), emulator tests not run.
+- [x] 1g (review of 2026-12-21): `table` renamed to `dict`, `keyValue` may be a list of column names (field and editor
+      schema), the type menu groups the types (`typeGroups`): `string`, `simple` (number, boolean, date, url, file,
+      reference; data type chosen in the dialog, also changeable when editing), `array`, `map`, `dict`, `set`. Only
+      types without child properties may be grouped, `string` stays alone because of `enumValues`. Local specs 309
+      green, check and build ok, not checked in a real browser, emulator tests not run.
 - [ ] 2: Target level from the cursor for `map.properties` and `set.oneOf.properties`
 - [ ] 3: Remaining: `previewProperties` of a map, `propertiesOrder`
       and `validation` have no field. Schema regeneration (see above) is open.
