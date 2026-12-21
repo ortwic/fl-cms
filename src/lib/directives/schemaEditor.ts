@@ -33,7 +33,7 @@ export type TargetLevel = {
 
 /** Small interface of the editor for dialogs that insert YAML text. */
 export interface EditorHandle {
-    /** Level at the cursor (root, `map.properties`, `set.oneOf.properties`), `undefined` if the YAML has no usable structure. */
+    /** Level at the cursor (root, `map.properties`, `set.oneOf.properties`, or those of an array item below `of`), `undefined` if the YAML has no usable structure. */
     getTargetLevel(): TargetLevel | undefined;
     /** Current text of the editor, which is ahead of `onChanged` by the debounce. */
     getText(): string;
@@ -152,17 +152,23 @@ export function codemirror<T>(
             }
         }
 
-        // follow the schema structure: property -> properties (map) or property -> oneOf -> properties (set).
-        // Everything else (`of`, `dataType`, ...) holds no property level, the cursor then counts for the level around it.
+        // follow the schema structure: property -> properties (map) or property -> oneOf -> properties (set), and
+        // property -> of -> (the same) for the item of an array. Everything else (`dataType`, ...) holds no property
+        // level, the cursor then counts for the level around it.
         const levels: string[][] = [[]];
         for (let i = 0; i < entryPath.length; ) {
-            const level = levels[levels.length - 1];
-            if (entryPath[i + 1] === 'properties') {
-                levels.push([...level, entryPath[i], 'properties']);
-                i += 2;
-            } else if (entryPath[i + 1] === 'oneOf' && entryPath[i + 2] === 'properties') {
-                levels.push([...level, entryPath[i], 'oneOf', 'properties']);
-                i += 3;
+            const prefix = [...levels[levels.length - 1], entryPath[i]];
+            let next = i + 1;
+            while (entryPath[next] === 'of') {
+                prefix.push('of');
+                next++;
+            }
+            if (entryPath[next] === 'properties') {
+                levels.push([...prefix, 'properties']);
+                i = next + 1;
+            } else if (entryPath[next] === 'oneOf' && entryPath[next + 1] === 'properties') {
+                levels.push([...prefix, 'oneOf', 'properties']);
+                i = next + 2;
             } else {
                 break;
             }

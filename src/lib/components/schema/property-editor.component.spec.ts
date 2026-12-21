@@ -72,7 +72,7 @@ describe('Adding a property through the dialog', () => {
         view.dispatch({ selection: { anchor: editorText().indexOf('dataType: string') + 3 } });
 
         await openDialog('boolean');
-        expect(screen.getByText('body.oneOf.properties')).toBeTruthy();
+        expect(screen.getByText('New body > boolean')).toBeTruthy();
         await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'flag' } });
         await confirmed();
 
@@ -106,20 +106,54 @@ describe('Adding a property through the dialog', () => {
         // the cursor is on the new key: move it behind the empty `properties:`
         editorView().dispatch({ selection: { anchor: editorText().lastIndexOf('properties:') + 'properties:'.length } });
         await openDialog('string');
-        expect(screen.getByText('seo.properties')).toBeTruthy();
+        expect(screen.getByText('New seo > string')).toBeTruthy();
         await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'metaTitle' } });
         await confirmed();
 
         expect(editorValue().seo).toEqual({ dataType: 'map', properties: { metaTitle: { dataType: 'string' } } });
     });
 
+    it('creates a table as a map with keyValue and explains it under specific', async () => {
+        await renderEditor({});
+
+        await openDialog('table');
+        expect(screen.getByText(/only planned/)).toBeTruthy();
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'labels' } });
+        await confirmed();
+
+        expect(editorText()).toBe('labels:\n  dataType: map\n  keyValue: true');
+    });
+
+    it('adds into the map of an array item', async () => {
+        await renderEditor({});
+
+        await openDialog('array');
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'links' } });
+        await fireEvent.change(screen.getByLabelText('Item type'), { target: { value: 'map' } });
+        await confirmed();
+        expect(editorValue().links).toEqual({ dataType: 'array', of: { dataType: 'map', properties: null } });
+
+        editorView().dispatch({ selection: { anchor: editorText().lastIndexOf('properties:') + 'properties:'.length } });
+        await openDialog('url');
+        expect(screen.getByText('New links > url')).toBeTruthy();
+        await fireEvent.input(screen.getByLabelText('Key *'), { target: { value: 'target' } });
+        await confirmed();
+
+        expect(editorValue().links.of.properties).toEqual({ target: { dataType: 'url', url: true } });
+    });
+
     it('shows the specific section only for complex types and keeps the advanced one collapsed', async () => {
         await renderEditor({});
 
-        await openDialog('string');
+        await openDialog('number');
         expect(screen.queryByText('Specific')).toBeNull();
         expect(screen.getByText('Advanced').closest('[aria-expanded]')!.getAttribute('aria-expanded')).toBe('false');
         expect(screen.getByText('General').closest('[aria-expanded]')!.getAttribute('aria-expanded')).toBe('true');
+        await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        await openDialog('string');
+        expect(screen.getByText('Specific')).toBeTruthy();
+        expect(screen.getByLabelText('Multiline')).toBeTruthy();
         await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         await openDialog('file');

@@ -13,6 +13,7 @@ export type SnippetDataType =
     | 'reference'
     | 'array'
     | 'map'
+    | 'table'
     | 'set';
 
 type Choice = { label: string; value: string | boolean | undefined };
@@ -36,6 +37,8 @@ export type SnippetField = {
     /** Only for `flag`: state of the checkbox if the user does not touch it, the app's default. Default `false`. */
     checked?: boolean;
     placeholder?: string;
+    /** Shown (and written) only while another field of the form has this value. */
+    when?: { key: string; value: string };
     /**
      * Section of the form. Default: `general`, but `advanced` for checkboxes. `specific` is for the settings of the
      * complex types and is only shown if a type has some.
@@ -49,8 +52,10 @@ export type SnippetType = {
     /** How it goes on after the property is added. */
     note?: string;
     fields: SnippetField[];
+    /** Written before the fields, for a type that is another type with a setting (`table` is a `map`). */
+    fixed?: Record<string, unknown>;
     /** Empty containers that are written after the fields, so their content follows below. */
-    shell?: Record<string, null>;
+    shell?: { path: string; when?: SnippetField['when'] }[];
 };
 
 const leadingFields: SnippetField[] = [
@@ -70,10 +75,10 @@ const trailingFields: SnippetField[] = [
 const clearable: SnippetField = { key: 'clearable', label: 'Clearable', kind: 'flag' };
 const expanded: SnippetField = { key: 'expanded', label: 'Initially expanded', kind: 'flag', checked: true };
 
-const simpleTypes: Choice[] = (['string', 'number', 'boolean', 'date', 'url'] as const).map((value) => ({
-    label: value,
-    value,
-}));
+/** Everything but `array` (an array cannot hold an array) and `table` (a `map`). */
+const itemTypes: Choice[] = (['string', 'number', 'boolean', 'date', 'url', 'file', 'reference', 'map', 'set'] as const).map(
+    (value) => ({ label: value, value }),
+);
 
 const containerNote = 'It is created empty. Put the cursor into it and use + to add its properties.';
 
@@ -86,8 +91,8 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
             ...leadingFields,
             { key: 'defaultValue', label: 'Default value', kind: 'text' },
             { key: 'enumValues', label: 'Choice of values', kind: 'values', placeholder: 'One per line: id or id: label' },
-            { key: 'multiline', label: 'Multiline', kind: 'flag' },
-            { key: 'markdown', label: 'Markdown', kind: 'flag' },
+            { key: 'multiline', label: 'Multiline', kind: 'flag', group: 'specific' },
+            { key: 'markdown', label: 'Markdown', kind: 'flag', group: 'specific' },
             { key: 'previewAsTag', label: 'Show as tag', kind: 'flag' },
             clearable,
             ...trailingFields,
@@ -188,12 +193,26 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
     },
     array: {
         description: 'A list of values that all have the same type. For different types in one list use set.',
-        note: 'Only the item type is written. Further settings of the items are edited in the code.',
+        note:
+            'Only the item type is written. Further settings of the item are edited in the code. For a map or set item, put the cursor into it and use + to add its properties.',
         fields: [
             ...leadingFields,
-            { key: 'of.dataType', label: 'Item type', kind: 'choice', options: simpleTypes, group: 'specific' },
+            { key: 'of.dataType', label: 'Item type', kind: 'choice', options: itemTypes, group: 'specific' },
+            {
+                key: 'of.storage.storagePath',
+                label: 'Storage path of the files',
+                kind: 'text',
+                required: true,
+                placeholder: 'e.g. images',
+                group: 'specific',
+                when: { key: 'of.dataType', value: 'file' },
+            },
             expanded,
             ...trailingFields,
+        ],
+        shell: [
+            { path: 'of.properties', when: { key: 'of.dataType', value: 'map' } },
+            { path: 'of.oneOf.properties', when: { key: 'of.dataType', value: 'set' } },
         ],
     },
     map: {
@@ -202,13 +221,19 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
         note: containerNote,
         fields: [
             ...leadingFields,
-            { key: 'keyValue', label: 'Key value table', kind: 'flag' },
             { key: 'spreadChildren', label: 'Children as columns', kind: 'flag' },
             { key: 'pickOnlySomeKeys', label: 'Pick only some keys', kind: 'flag' },
             expanded,
             ...trailingFields,
         ],
-        shell: { properties: null },
+        shell: [{ path: 'properties' }],
+    },
+    table: {
+        description: 'A table of key-value pairs with arbitrary keys. Unlike a map, it has no fixed properties.',
+        note:
+            'Written as a map with keyValue set to true, which the app already shows as a table. A separate data type for it is only planned.',
+        fields: [...leadingFields, expanded, ...trailingFields],
+        fixed: { dataType: 'map', keyValue: true },
     },
     set: {
         description:
@@ -221,7 +246,7 @@ export const propertyTypes: Record<SnippetDataType, SnippetType> = {
             expanded,
             ...trailingFields,
         ],
-        shell: { 'oneOf.properties': null },
+        shell: [{ path: 'oneOf.properties' }],
     },
 };
 
@@ -302,6 +327,11 @@ export function createPropertySnippets() {
         return values;
     }
 
+    /** False for a field that depends on another field with a different value. */
+    function isShown(field: SnippetField, values: Record<string, string>) {
+        return !field.when || (values[field.when.key] ?? '') === field.when.value;
+    }
+
     /** Section of the form a field belongs to. */
     function groupOf(field: SnippetField) {
         return field.group ?? (field.kind === 'flag' ? 'advanced' : 'general');
@@ -325,9 +355,17 @@ export function createPropertySnippets() {
         return undefined;
     }
 
-    /** Where the property is added, e.g. `content.oneOf.properties`. */
+    /** Names of the properties from the collection down to the level, e.g. `['content', 'seo']`, empty for the root. */
     function describeTarget(level: TargetLevel) {
-        return level.path.length ? level.path.join('.') : '';
+        const names: string[] = [];
+        for (let i = 0; i < level.path.length; ) {
+            names.push(level.path[i++]);
+            while (level.path[i] === 'of') {
+                i++;
+            }
+            i += level.path[i] === 'oneOf' ? 2 : level.path[i] === 'properties' ? 1 : 0;
+        }
+        return names;
     }
 
     /** Text and range for `EditorHandle.insert`. Empty form values are left out. */
@@ -338,15 +376,17 @@ export function createPropertySnippets() {
         values: Record<string, string>,
     ) {
         const type = propertyTypes[dataType];
-        const property: Record<string, unknown> = { dataType };
-        for (const field of type.fields) {
+        const property: Record<string, unknown> = { dataType, ...type.fixed };
+        for (const field of type.fields.filter((field) => isShown(field, values))) {
             const value = parseValue(field, values[field.key]);
             if (value !== undefined) {
                 assign(property, field.key, value);
             }
         }
-        for (const [path, value] of Object.entries(type.shell ?? {})) {
-            assign(property, path, value);
+        for (const { path, when } of type.shell ?? []) {
+            if (!when || (values[when.key] ?? '') === when.value) {
+                assign(property, path, null);
+            }
         }
         const lines = yaml
             .dump({ [key.trim()]: property }, { lineWidth: -1, styles: { '!!null': 'empty' } })
@@ -360,5 +400,5 @@ export function createPropertySnippets() {
         return { text: onRoot ? lines : `\n${lines}`, range: level.range };
     }
 
-    return { readSiblings, initialValues, groupOf, isChecked, checkKey, describeTarget, createInsert };
+    return { readSiblings, initialValues, isShown, groupOf, isChecked, checkKey, describeTarget, createInsert };
 }

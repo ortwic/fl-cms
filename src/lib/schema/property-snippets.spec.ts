@@ -26,6 +26,16 @@ describe('propertyTypes', () => {
         expect(new Set(keys).size).toBe(keys.length);
     });
 
+    it('lets a conditional field depend on a field of the same type', () => {
+        const invalid = Object.values(propertyTypes).flatMap((type) =>
+            [...type.fields, ...(type.shell ?? [])]
+                .filter((entry) => entry.when)
+                .filter((entry) => !type.fields.some((field) => field.key === entry.when!.key)),
+        );
+
+        expect(invalid).toEqual([]);
+    });
+
     it('offers `choice` fields only with options', () => {
         const invalid = Object.values(propertyTypes)
             .flatMap((type) => type.fields)
@@ -80,11 +90,25 @@ describe('createPropertySnippets', () => {
         });
     });
 
+    describe('isShown', () => {
+        const storagePath = propertyTypes.array.fields.find((field) => field.key === 'of.storage.storagePath')!;
+        const name = propertyTypes.array.fields.find((field) => field.key === 'name')!;
+
+        it('shows a conditional field only while its condition holds', () => {
+            expect(snippets.isShown(storagePath, { 'of.dataType': 'file' })).toBe(true);
+            expect(snippets.isShown(storagePath, { 'of.dataType': 'map' })).toBe(false);
+            expect(snippets.isShown(storagePath, {})).toBe(false);
+        });
+
+        it('always shows a field without a condition', () => {
+            expect(snippets.isShown(name, {})).toBe(true);
+        });
+    });
+
     describe('groupOf', () => {
         const field = (type: SnippetDataType, key: string) => propertyTypes[type].fields.find((f) => f.key === key)!;
 
         it('puts checkboxes, column width and description under advanced', () => {
-            expect(snippets.groupOf(field('string', 'multiline'))).toBe('advanced');
             expect(snippets.groupOf(field('string', 'columnWidth'))).toBe('advanced');
             expect(snippets.groupOf(field('string', 'description'))).toBe('advanced');
         });
@@ -95,17 +119,22 @@ describe('createPropertySnippets', () => {
             expect(snippets.groupOf(field('date', 'mode'))).toBe('general');
         });
 
+        it('puts multiline and markdown of the string type under specific', () => {
+            expect(snippets.groupOf(field('string', 'multiline'))).toBe('specific');
+            expect(snippets.groupOf(field('string', 'markdown'))).toBe('specific');
+        });
+
         it('puts the settings of the complex types under specific', () => {
             expect(snippets.groupOf(field('file', 'storage.storagePath'))).toBe('specific');
             expect(snippets.groupOf(field('array', 'of.dataType'))).toBe('specific');
         });
 
-        it('has specific fields only for the complex types', () => {
+        it('has specific fields only for string and the complex types', () => {
             const withSpecific = (Object.keys(propertyTypes) as SnippetDataType[]).filter((dataType) =>
                 propertyTypes[dataType].fields.some((f) => snippets.groupOf(f) === 'specific'),
             );
 
-            expect(withSpecific).to.have.members(['file', 'reference', 'array', 'set']);
+            expect(withSpecific).to.have.members(['string', 'file', 'reference', 'array', 'set']);
         });
     });
 
@@ -139,9 +168,18 @@ describe('createPropertySnippets', () => {
     });
 
     describe('describeTarget', () => {
-        it('names the collection for the root and the dotted path otherwise', () => {
-            expect(snippets.describeTarget(level())).toBe('collection');
-            expect(snippets.describeTarget(level({ path: ['content', 'oneOf', 'properties'] }))).toBe('content.oneOf.properties');
+        it('has no names for the root', () => {
+            expect(snippets.describeTarget(level())).toEqual([]);
+        });
+
+        it('names the properties above the level and leaves out the structure between them', () => {
+            expect(snippets.describeTarget(level({ path: ['seo', 'properties'] }))).toEqual(['seo']);
+            expect(snippets.describeTarget(level({ path: ['body', 'oneOf', 'properties', 'quote', 'properties'] }))).toEqual(['body', 'quote']);
+            expect(snippets.describeTarget(level({ path: ['items', 'of', 'properties'] }))).toEqual(['items']);
+        });
+
+        it('treats a property that is named like the structure as a name', () => {
+            expect(snippets.describeTarget(level({ path: ['of', 'properties', 'properties', 'properties'] }))).toEqual(['of', 'properties']);
         });
     });
 
@@ -260,6 +298,32 @@ describe('createPropertySnippets', () => {
             const { text } = snippets.createInsert(level({ indent: '  ' }), 'seo', 'map', { name: 'SEO' });
 
             expect(text).toBe('\n  seo:\n    dataType: map\n    name: SEO\n    properties:');
+        });
+
+        it('creates a table as a map with `keyValue`, without properties', () => {
+            const { text } = snippets.createInsert(level(), 'labels', 'table', { name: 'Labels', expanded: 'false' });
+
+            expect(text).toBe('\nlabels:\n  dataType: map\n  keyValue: true\n  name: Labels\n  expanded: false');
+        });
+
+        it('creates an array of maps with an empty `of.properties`', () => {
+            const { text } = snippets.createInsert(level(), 'links', 'array', { 'of.dataType': 'map' });
+
+            expect(text).toBe('\nlinks:\n  dataType: array\n  of:\n    dataType: map\n    properties:');
+        });
+
+        it('creates an array of sets with an empty `of.oneOf.properties`', () => {
+            const { text } = snippets.createInsert(level(), 'rows', 'array', { 'of.dataType': 'set' });
+
+            expect(text).toBe('\nrows:\n  dataType: array\n  of:\n    dataType: set\n    oneOf:\n      properties:');
+        });
+
+        it('writes the storage path only for an array of files', () => {
+            const files = snippets.createInsert(level(), 'gallery', 'array', { 'of.dataType': 'file', 'of.storage.storagePath': 'images' });
+            const texts = snippets.createInsert(level(), 'tags', 'array', { 'of.dataType': 'string', 'of.storage.storagePath': 'images' });
+
+            expect((yaml.load(files.text) as any).gallery.of).toEqual({ dataType: 'file', storage: { storagePath: 'images' } });
+            expect((yaml.load(texts.text) as any).tags.of).toEqual({ dataType: 'string' });
         });
 
         it('creates a set with `oneOf.properties` as an empty block below its settings', () => {

@@ -26,7 +26,12 @@
     const snippets = createPropertySnippets();
     const type = $derived(propertyTypes[dataType]);
     const fieldsOf = (group: 'general' | 'specific' | 'advanced', flags: boolean) =>
-        type.fields.filter((field) => snippets.groupOf(field) === group && (field.kind === 'flag') === flags);
+        type.fields.filter(
+            (field) =>
+                snippets.groupOf(field) === group && (field.kind === 'flag') === flags && snippets.isShown(field, values),
+        );
+    // the levels above the new property, so it is clear where it goes: `New content > seo > string`
+    const heading = $derived(`New ${[...snippets.describeTarget(level), dataType].join(' > ')}`);
 
     // fields that hold more text than a short value get two columns
     const wide = (field: SnippetField) => field.kind === 'values' || field.kind === 'longtext';
@@ -78,8 +83,7 @@
 
 <Toolbar>
     {#snippet title()}
-    <!-- TODO do not show property labels in path but identifier only -->
-    <span class="no-wrap">New {[...level.path, dataType].filter(Boolean).join(' > ')}</span>
+    <span class="no-wrap">{heading}</span>
     {/snippet}
 </Toolbar>
 
@@ -104,19 +108,23 @@
         </div>
     </Expand>
 
-    <!-- only the complex types have settings of their own -->
-    {#if fieldsOf('specific', false).length || type.note}
+    <!-- only the complex types have settings and hints of their own -->
+    {#if type.note || fieldsOf('specific', false).length || fieldsOf('specific', true).length}
     <Expand>
         {#snippet header()}
         <span class="emphasis no-wrap center">Specific</span>
         {/snippet}
         {#if type.note}
-        <p class="info small">{type.note}</p>
+        <p class="info small note">{type.note}</p>
         {/if}
-        <!-- TODO show multiline and markdown here for string type -->
         <div class="fields">
             {#each fieldsOf('specific', false) as field (field.key)}
             {@render control(field)}
+            {/each}
+        </div>
+        <div class="flags">
+            {#each fieldsOf('specific', true) as field (field.key)}
+            {@render checkbox(field)}
             {/each}
         </div>
     </Expand>
@@ -186,6 +194,10 @@
     .field > :is(input, select, textarea) {
         width: 100%;
         box-sizing: border-box;
+    }
+
+    .note {
+        margin: 0.6rem 0.4rem 0;
     }
 
     .error {
