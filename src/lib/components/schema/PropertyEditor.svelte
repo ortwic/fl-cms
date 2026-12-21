@@ -16,13 +16,13 @@
         siblings: PropertyRecord;
         /** Edits an existing property instead of adding one: its key and the form values it has now. */
         existing?: { key: string; values: Record<string, string>; /** The key cannot be changed, as for the item of an array. */ keyFixed?: boolean };
-        onconfirm?: (key: string, values: Record<string, string>, dataType: SnippetDataType) => void;
+        onsave?: (key: string, values: Record<string, string>, dataType: SnippetDataType) => void;
         /** Only offered when editing. */
         onremove?: () => void;
         onclose?: () => void;
     }
 
-    let { dataType: initialType, level, siblings, existing, onconfirm, onremove, onclose }: Props = $props();
+    let { dataType: initialType, level, siblings, existing, onsave, onremove, onclose }: Props = $props();
 
     const snippets = createPropertySnippets();
     let dataType = $state(untrack(() => initialType));
@@ -55,9 +55,9 @@
         dataType = newType;
     }
 
-    function confirm() {
+    function submit() {
         if (!keyError) {
-            onconfirm?.(key, values, dataType);
+            onsave?.(key, values, dataType);
         }
     }
 </script>
@@ -101,7 +101,7 @@
     {/snippet}
 </Toolbar>
 
-<form onsubmit={preventDefault(confirm)}>
+<form onsubmit={preventDefault(submit)}>
     <p class="description">{type.description}</p>
 
     <Expand>

@@ -39,9 +39,9 @@
     // raw: the handle belongs to CodeMirror
     let editor = $state.raw<EditorHandle>();
     // the level the add bar that opened the type menu belongs to
-    let menuLevel: TargetLevel | undefined;
+    let typeMenuLevel: TargetLevel | undefined;
     // a new property (no `entry`) or an existing one that is edited
-    let newProperty = $state.raw<ComponentProps<typeof PropertyEditor> & { entry?: PropertyEntry; property?: Record<string, any> }>();
+    let propertyDialog = $state.raw<ComponentProps<typeof PropertyEditor> & { entry?: PropertyEntry; property?: Record<string, any> }>();
     const snippets = createPropertySnippets();
     let validationMessages = $state.raw<string[]>([]);
 
@@ -82,25 +82,25 @@
     const yamlError = 'The YAML has errors, fix them before editing properties';
 
     function openTypeMenu(path: string[], event: MouseEvent) {
-        menuLevel = editor?.getLevel(path);
-        if (menuLevel) {
+        typeMenuLevel = editor?.getLevel(path);
+        if (typeMenuLevel) {
             typeMenu?.showPopupMenu(event);
         } else {
             showError(yamlError);
         }
     }
 
-    function openPropertyEditor(dataType: SnippetDataType) {
-        const siblings = menuLevel && snippets.readSiblings(editor!.getText(), menuLevel.path);
-        if (!menuLevel || !siblings) {
+    function openNewPropertyDialog(dataType: SnippetDataType) {
+        const siblings = typeMenuLevel && snippets.readSiblings(editor!.getText(), typeMenuLevel.path);
+        if (!typeMenuLevel || !siblings) {
             showError(yamlError);
             return;
         }
-        newProperty = { dataType, level: menuLevel, siblings };
+        propertyDialog = { dataType, level: typeMenuLevel, siblings };
     }
 
     /** Opens the dialog for the entry `key` of the level at `path`, or for the item (`of`) of the array at `path`. */
-    function openPropertyEditorFor(path: string[], key: string, isItem = false) {
+    function openEditPropertyDialog(path: string[], key: string, isItem = false) {
         const entry = editor?.getEntry(path, key);
         const all = editor && snippets.readSiblings(editor.getText(), path);
         let property: Record<string, any> | undefined;
@@ -120,7 +120,7 @@
         }
         // the item has no siblings to clash with, the other settings of the array are no properties
         const { [key]: _, ...siblings } = isItem ? {} : all;
-        newProperty = {
+        propertyDialog = {
             dataType,
             level: entry.level,
             siblings,
@@ -130,25 +130,25 @@
         };
     }
 
-    function addProperty(key: string, values: Record<string, string>, dataType: SnippetDataType) {
-        if (editor && newProperty) {
-            const { entry, property, level } = newProperty;
+    function saveProperty(key: string, values: Record<string, string>, dataType: SnippetDataType) {
+        if (editor && propertyDialog) {
+            const { entry, property, level } = propertyDialog;
             if (entry && property) {
-                const text = snippets.createUpdate(level, entry.key, key.trim(), dataType, values, property, newProperty.dataType);
+                const text = snippets.createUpdate(level, entry.key, key.trim(), dataType, values, property, propertyDialog.dataType);
                 editor.insert(text, entry.range);
             } else {
                 const { text, range } = snippets.createInsert(level, key, dataType, values);
                 editor.insert(text, range);
             }
         }
-        newProperty = undefined;
+        propertyDialog = undefined;
     }
 
     function removeProperty() {
-        if (editor && newProperty?.entry) {
-            editor.insert('', newProperty.entry.removeRange);
+        if (editor && propertyDialog?.entry) {
+            editor.insert('', propertyDialog.entry.removeRange);
         }
-        newProperty = undefined;
+        propertyDialog = undefined;
     }
 
     function setProperties<T>(props: T) {
@@ -183,7 +183,7 @@
         onchanged={(detail) => setProperties(detail)}
         onerror={(detail) => validationMessages = [detail]}
         onready={(handle) => editor = handle}
-        widgets={{ onAdd: openTypeMenu, onEdit: openPropertyEditorFor, onEditItem: (path) => openPropertyEditorFor(path, 'of', true) }} />
+        widgets={{ onAdd: openTypeMenu, onEdit: openEditPropertyDialog, onEditItem: (path) => openEditPropertyDialog(path, 'of', true) }} />
 </div>
 
 <div class="validation">
@@ -193,11 +193,11 @@
     </Expand>
 </div>
 
-<Modal open={!!newProperty} width="min(40rem, 92vw)" onclose={() => newProperty = undefined}>
-    {#if newProperty}
-    <PropertyEditor dataType={newProperty.dataType} level={newProperty.level} siblings={newProperty.siblings}
-        existing={newProperty.existing} onconfirm={addProperty} onremove={removeProperty}
-        onclose={() => newProperty = undefined} />
+<Modal open={!!propertyDialog} width="min(40rem, 92vw)" onclose={() => propertyDialog = undefined}>
+    {#if propertyDialog}
+    <PropertyEditor dataType={propertyDialog.dataType} level={propertyDialog.level} siblings={propertyDialog.siblings}
+        existing={propertyDialog.existing} onsave={saveProperty} onremove={removeProperty}
+        onclose={() => propertyDialog = undefined} />
     {/if}
 </Modal>
 
@@ -205,7 +205,7 @@
     <div class="small popup-menu y-flex">
         <div class="center emphasis" style="margin:.4em .8em">&mdash; Add property &mdash;</div>
         {#each typeGroups as group}
-            <button class="btn" onclick={() => openPropertyEditor(group.types[0])}>
+            <button class="btn" onclick={() => openNewPropertyDialog(group.types[0])}>
                 <span class="emphasis"> {group.label}</span>
             </button>
         {/each}
