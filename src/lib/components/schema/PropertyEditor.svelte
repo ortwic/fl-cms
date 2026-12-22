@@ -20,15 +20,15 @@
         siblings: PropertyRecord;
         /** Edits an existing property instead of adding one: its key and its settings as they are now. */
         existing?: { key: string; property: Record<string, any> };
-        /** The item of an array (`of`): it has no key of its own and cannot be removed. */
-        isItem?: boolean;
+        /** No key field, for a property that has no key of its own. */
+        hideKey?: boolean;
         onsave?: (key: string, property: Record<string, any>) => void;
-        /** Only offered when editing. */
+        /** The Remove button is only offered if this is set. */
         onremove?: () => void;
         onclose?: () => void;
     }
 
-    let { dataType: initialType, breadcrumb, siblings, existing, isItem = false, onsave, onremove, onclose }: Props = $props();
+    let { dataType: initialType, breadcrumb, siblings, existing, hideKey = false, onsave, onremove, onclose }: Props = $props();
 
     const descriptions: Record<SnippetDataType, string> = {
         string: 'Text. Single line or multi-line, optionally with a markdown editor, or a fixed choice from a list of values.',
@@ -61,7 +61,7 @@
 
     // the levels above the new property, so it is clear where it goes: `New content > seo > string`
     const heading = $derived(`${existing ? 'Edit' : 'New'} ${[...breadcrumb, existing?.key ?? dataType].join(' > ')}`);
-    const keyError = $derived(isItem ? undefined : snippets.checkKey(key, siblings));
+    const keyError = $derived(hideKey ? undefined : snippets.checkKey(key, siblings));
     const storageError = $derived(dataType === 'file' && !property.storage?.storagePath?.trim());
     const hasSpecific = $derived(['string', 'file', 'reference', 'dict', 'set'].includes(dataType));
 
@@ -155,7 +155,7 @@
                 </select>
             </div>
             {/if}
-            {#if !isItem}
+            {#if !hideKey}
             <div class="field">
                 <label for="property-key">Key *</label>
                 <input id="property-key" type="text" bind:value={key} required />
@@ -265,7 +265,7 @@
     <span class="error small">The storage path is required</span>
     {/if}
     <div class="buttons x-flex">
-        {#if existing && !isItem}
+        {#if onremove}
         <button type="button" class="btn" onclick={() => onremove?.()}>Remove</button>
         {/if}
         <button type="button" class="btn" onclick={() => onclose?.()}>Cancel</button>

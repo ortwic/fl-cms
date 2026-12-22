@@ -43,8 +43,10 @@
     // a new property (no `entry`) or an existing one that is edited
     // what the dialog shows (`dataType`, `siblings`, `existing`) plus where its result goes
     let propertyDialog = $state.raw<
-        Pick<ComponentProps<typeof PropertyEditor>, 'dataType' | 'siblings' | 'existing' | 'isItem'> & {
+        Pick<ComponentProps<typeof PropertyEditor>, 'dataType' | 'siblings' | 'existing'> & {
             level: TargetLevel;
+            /** The item of an array, it has no key of its own and is not removed. */
+            isItem?: boolean;
             entry?: PropertyEntry;
         }
     >();
@@ -201,7 +203,8 @@
 <Modal open={!!propertyDialog} width="min(40rem, 92vw)" onclose={() => propertyDialog = undefined}>
     {#if propertyDialog}
     <PropertyEditor dataType={propertyDialog.dataType} breadcrumb={snippets.describeTarget(propertyDialog.level)} siblings={propertyDialog.siblings}
-        existing={propertyDialog.existing} isItem={propertyDialog.isItem} onsave={saveProperty} onremove={removeProperty}
+        existing={propertyDialog.existing} hideKey={propertyDialog.isItem} onsave={saveProperty}
+        onremove={propertyDialog.existing && !propertyDialog.isItem ? removeProperty : undefined}
         onclose={() => propertyDialog = undefined} />
     {/if}
 </Modal>
