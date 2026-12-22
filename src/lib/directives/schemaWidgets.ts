@@ -114,14 +114,20 @@ export function propertyWidgets(handlers: PropertyWidgetHandlers) {
     });
 
     const theme = EditorView.baseTheme({
+        // they should not look like buttons: no box, no outline, small and faint until the mouse is over them
         '.cm-property-button': {
             cursor: 'pointer',
             border: 'none',
             background: 'none',
             color: 'inherit',
-            opacity: '0.5',
-            padding: '0 0.4em',
+            opacity: '0.35',
+            padding: '0',
+            margin: '0',
+            fontSize: '0.8em',
+            lineHeight: 'inherit',
+            outline: 'none',
         },
+        '.cm-property-button:focus, .cm-property-button:focus-visible': { outline: 'none' },
         '.cm-property-button:hover': { opacity: '1' },
         '.cm-property-add': { padding: '0.1em 0' },
     });
