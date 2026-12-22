@@ -77,7 +77,7 @@
                 <div class="actions">
                     <a role="button" class="icon clear" href="#/config/{item.path}" title="config {item.path}"
                         use:link={`/config/${item.path}`}>
-                        <i class="bx bx-edit"></i>
+                        <i class="bx bx-wrench"></i>
                     </a>
                     <button {disabled} class="clear" title="delete {item.path}" 
                         onclick={preventDefault(() => remove(item))}>
