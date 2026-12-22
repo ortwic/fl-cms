@@ -14,7 +14,7 @@ function button(icon: string, label: string, onclick: (event: MouseEvent) => voi
     element.type = 'button';
     element.className = 'cm-property-button';
     element.setAttribute('aria-label', label);
-    element.innerHTML = `<i class="bx ${icon} small"></i>`;
+    element.innerHTML = `<i class="bx ${icon} small"></i> ${label}`;
     element.addEventListener('click', onclick);
     return element;
 }
@@ -34,7 +34,7 @@ class EditWidget extends WidgetType {
     }
 
     toDOM() {
-        const element = button('bx-pencil', 'Edit property', () =>
+        const element = button('bx-pencil', 'Edit', () =>
             this.key === undefined ? this.handlers.onEditItem(this.path) : this.handlers.onEdit(this.path, this.key),
         );
         element.dataset.edit = [...this.path, this.key ?? 'of'].join('.');
@@ -68,7 +68,7 @@ class AddWidget extends WidgetType {
         // the left padding of a line (6px) plus the indentation of the level, in the width of a character
         element.style.paddingLeft = `calc(6px + ${this.indent.length}ch)`;
         element.dataset.level = this.path.join('.');
-        const add = button('bx-plus', 'Add property', (event) => this.handlers.onAdd(this.path, event, this.afterKey));
+        const add = button('bx-plus', 'Add', (event) => this.handlers.onAdd(this.path, event, this.afterKey));
         element.append(add);
         return element;
     }
