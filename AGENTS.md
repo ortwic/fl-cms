@@ -10,13 +10,12 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 - Work on a feature branch `develop/<topic>` created from `main`. A branch is a package of related items, not one branch
   per open item. The owner commits to it as well: fetch before working and never overwrite his commits. Never push to
   `main`. The owner squash merges the PR, the next package starts from `main` again.
-- Commits go to the feature branch and are pushed right away (the owner reviews them, often on his phone, and squash
-  merges). Pushing also runs the emulator tests in the GitHub Action. Do not deploy without asking.
-- **Before every commit that changes logic, ask the owner and wait for his OK.** Logic is behaviour, data flow,
-  function signatures, UI behaviour and the YAML or data that is written. Say what is planned and why, in a few
-  lines. Without asking: docs, comments, renames, moving code, extracting types, formatting, and fixing a check that
-  your own commit broke.
-- **After every commit, stop and report:** what was done, what the next step is. Then wait. Do not chain commits.
+- Commits go to the feature branch and are made and pushed without asking first: the owner reviews them (often on
+  his phone) and squash merges. Pushing also runs the emulator tests in the GitHub Action. Do not deploy without
+  asking.
+- **Several steps (a plan with more than one commit): after every commit, stop and report** what was done and what
+  the next step is, then wait for the owner before the next one. Do not chain commits. A single small change is
+  committed and pushed without stopping.
 - Keep commits easy to review: one topic per commit.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
