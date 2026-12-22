@@ -60,8 +60,8 @@ export type EditorLevels = { levels: LevelInfo[]; items: ItemInfo[] };
 
 /** Handlers of the buttons inside the editor (see `schemaWidgets.ts`). */
 export type PropertyWidgetHandlers = {
-    /** An add bar of the level at `path` was clicked: the one behind the entry `afterKey`, or the one of an empty level. */
-    onAdd(path: string[], event: MouseEvent, afterKey?: string): void;
+    /** An add bar of the level at `path` was clicked. */
+    onAdd(path: string[], event: MouseEvent): void;
     /** The edit button of the property `key` on the level at `path` was clicked or null when member of an array. */
     onEdit(path: string[], key: string | null): void;
 };

@@ -66,7 +66,7 @@ class AddWidget extends WidgetType {
         element.className = 'cm-property-add';
         // the left padding of a line (6px) plus the indentation of the level, in the width of a character
         element.style.paddingLeft = `calc(6px + ${this.indent.length}ch)`;
-        const add = button('bx-plus', 'Add', (event) => this.handlers.onAdd(this.path, event, this.afterKey));
+        const add = button('bx-plus', 'Add', (event) => this.handlers.onAdd(this.path, event));
         element.append(add);
         return element;
     }
@@ -102,8 +102,7 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
     return Decoration.set(decorations, true);
 }
 
-// TODO should be more obvious that this is the only export and this is kind of a builder or element creator
-export function propertyWidgets(handlers: PropertyWidgetHandlers) {
+export function createPropertyWidgets(handlers: PropertyWidgetHandlers) {
     // block widgets must come from a state field, not from a view plugin
     const field = StateField.define<DecorationSet>({
         create: (state) => build(state, handlers) ?? Decoration.none,

@@ -13,7 +13,7 @@ import type { ActionReturn } from 'svelte/action';
 import { debounce } from '../utils/input.helper';
 import type { EditorParams, TextRange } from './schema-editor.type';
 import { findEntry, findLevel } from './schemaLevels';
-import { propertyWidgets } from './schemaWidgets';
+import { createPropertyWidgets } from './schemaWidgets';
 
 export function codemirror<T>(
     parent: HTMLElement,
@@ -65,7 +65,7 @@ export function codemirror<T>(
             EditorView.lineWrapping,
             EditorView.updateListener.of(({ state, docChanged }) => (docChanged ? handleChange(state) : null)),
             themeCompartment.of(themeExtension(theme)),
-            ...(widgets ? [propertyWidgets(widgets)] : []),
+            ...(widgets ? [createPropertyWidgets(widgets)] : []),
             ...extensions,
         ],
     });
