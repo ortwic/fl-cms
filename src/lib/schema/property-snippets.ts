@@ -142,11 +142,13 @@ export const parseValues = (text: string) =>
             return { id, label: (colon < 0 ? '' : line.slice(colon + 1).trim()) || id };
         });
 
-/** Text and range for `EditorHandle.insert` of a new property. Without `key` it is the item of an array: the settings go below `of:`. */
-export const createInsert = (level: TargetLevel, key: string | undefined, property: Record<string, any>) => {
-    const pruned = prune(structuredClone(property));
-    return insertLines(level, key === undefined ? dumpLines(pruned) : dumpEntry(key, pruned));
-};
+/** Text and range for `EditorHandle.insert` of a new property. */
+export const createInsert = (level: TargetLevel, key: string, property: Record<string, any>) =>
+    insertLines(level, dumpEntry(key, prune(structuredClone(property))));
+
+/** Like `createInsert` for the item of an array: its settings go below `of:` without a key. */
+export const createItemInsert = (level: TargetLevel, property: Record<string, any>) =>
+    insertLines(level, dumpLines(prune(structuredClone(property))));
 
 /** Text for the range of an existing entry (`PropertyEntry.range`), `property` is the edited copy of it. */
 export const createUpdate = (level: TargetLevel, key: string, property: Record<string, any>) =>

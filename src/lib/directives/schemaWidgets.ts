@@ -22,9 +22,8 @@ function button(icon: string, label: string, onclick: (event: MouseEvent) => voi
 class EditWidget extends WidgetType {
     constructor(
         private readonly path: string[],
-        /** `undefined` for the item of an array */
-        private readonly key: string | undefined,
-        private readonly handlers: PropertyWidgetHandlers,
+        private readonly key: string,
+        private readonly onclick: () => void,
     ) {
         super();
     }
@@ -34,7 +33,7 @@ class EditWidget extends WidgetType {
     }
 
     toDOM() {
-        const element = button('bx-pencil', 'Edit', () => this.handlers.onEdit(this.path, this.key));
+        const element = button('bx-pencil', 'Edit', this.onclick);
         element.style.paddingLeft = `6px`;
         return element;
     }
@@ -86,7 +85,7 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
     for (const { path, indent, entries, addAt } of levels) {
         const bar = (afterKey: string | undefined) => new AddWidget(path, indent, afterKey, handlers);
         for (const { key, lineEnd, endAt } of entries) {
-            decorations.push(Decoration.widget({ widget: new EditWidget(path, key, handlers), side: 1 }).range(lineEnd));
+            decorations.push(Decoration.widget({ widget: new EditWidget(path, key, () => handlers.onEdit(path, key)), side: 1 }).range(lineEnd));
             decorations.push(Decoration.widget({ widget: bar(key), side: 1000 - path.length, block: true }).range(endAt));
         }
         if (!entries.length) {
@@ -94,7 +93,7 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
         }
     }
     for (const { path, lineEnd } of items) {
-        decorations.push(Decoration.widget({ widget: new EditWidget(path, undefined, handlers), side: 1 }).range(lineEnd));
+        decorations.push(Decoration.widget({ widget: new EditWidget(path, 'of', () => handlers.onEditItem(path)), side: 1 }).range(lineEnd));
     }
     return Decoration.set(decorations, true);
 }

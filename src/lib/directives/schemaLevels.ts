@@ -81,7 +81,7 @@ export function findEntry(state: EditorState, path: string[], key: string): Prop
     // the line break before the entry goes with it, on the first line the one behind
     const lineStart = doc.lineAt(pair.from).from;
     const removeRange = lineStart > 0 ? { from: lineStart - 1, to: pair.to } : { from: 0, to: Math.min(pair.to + 1, doc.length) };
-    return { key, level, text: doc.sliceString(range.from, range.to), range, removeRange };
+    return { level, range, removeRange };
 }
 
 /**

@@ -2,11 +2,10 @@
     import { untrack, type Snippet } from 'svelte';
     import { switchMap } from 'rxjs';
     import { push } from '@keenmate/svelte-spa-router';
-    import yaml from 'js-yaml';
-    import type { EditorHandle, TargetLevel } from '../../directives/schema-editor.type';
+    import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schema-editor.type';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
-    import { createInsert, createUpdate, describeTarget, detectType, readSiblings, typeGroups } from '../../schema/property-snippets';
+    import { createInsert, createItemInsert, createUpdate, describeTarget, detectType, readSiblings, typeGroups } from '../../schema/property-snippets';
     import type { PropertyDialog, SnippetDataType } from '../../schema/property-snippets.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
@@ -40,7 +39,6 @@
     let editor = $state.raw<EditorHandle>();
     // the level the add bar that opened the type menu belongs to
     let typeMenuLevel = $state.raw<TargetLevel>();
-    // a new property (no `entry`) or an existing one that is edited
     let propertyDialog = $state.raw<PropertyDialog>();
     let validationMessages = $state.raw<string[]>([]);
 
@@ -93,26 +91,24 @@
     }
 
     function openNewPropertyDialog(dataType: SnippetDataType) {
-        const siblings = typeMenuLevel && readSiblings(editor!.getText(), typeMenuLevel.path);
-        if (!typeMenuLevel || !siblings) {
+        const level = typeMenuLevel;
+        const siblings = level && readSiblings(editor!.getText(), level.path);
+        if (!level || !siblings) {
             showError(yamlError);
             return;
         }
-        propertyDialog = { dataType, level: typeMenuLevel, siblings, isItem: typeMenuLevel.path.at(-1) === 'of' };
+        const dialog = { dataType, breadcrumb: describeTarget(level) };
+        propertyDialog = level.path.at(-1) === 'of'
+            ? { ...dialog, save: (_, property) => insertText(createItemInsert(level, property)) }
+            : { ...dialog, siblings, save: (key, property) => insertText(createInsert(level, key, property)) };
     }
 
-    /** Opens the dialog for the entry `key` of the level at `path`, or for the item (`of`) of the array at `path`. */
-    // TODO please avoid flags in signatures like isItem and use proper overloads with different implementations. Use smaller funcs to reuse logic
-    function openEditPropertyDialog(path: string[], key: string, isItem: boolean) {
+    /** What both edit dialogs need for the entry `key` of the mapping at `path`, shows an error if it cannot be edited. */
+    function readEditable(path: string[], key: string) {
         const entry = editor?.getEntry(path, key);
-        const all = editor && readSiblings(editor.getText(), path);
-        let property: Record<string, any> | undefined;
-        try {
-            property = entry && (yaml.load(entry.text) as Record<string, any>)?.[key];
-        } catch {
-            property = undefined;
-        }
-        if (!entry || !all || !property) {
+        const mapping = editor && readSiblings(editor.getText(), path);
+        const property = mapping?.[key] as Record<string, any> | undefined;
+        if (!entry || !mapping || !property) {
             showError(yamlError);
             return;
         }
@@ -121,35 +117,48 @@
             showError(`The data type of '${key}' cannot be edited in the dialog, use the code`);
             return;
         }
-        // the item has no siblings to clash with, the other settings of the array are no properties
-        const { [key]: _, ...siblings } = isItem ? {} : all;
-        propertyDialog = {
-            dataType,
-            level: entry.level,
-            siblings,
-            existing: { key, property },
-            isItem,
-            entry,
-        };
+        const dialog = { dataType, breadcrumb: describeTarget(entry.level), existing: { key, property } };
+        return { entry, mapping, dialog };
+    }
+
+    function openEditPropertyDialog(path: string[], key: string) {
+        const editable = readEditable(path, key);
+        if (editable) {
+            const { entry, mapping, dialog } = editable;
+            const { [key]: _, ...siblings } = mapping;
+            propertyDialog = {
+                ...dialog,
+                siblings,
+                save: (newKey, property) => replaceEntry(entry, newKey, property),
+                remove: () => editor?.insert('', entry.removeRange),
+            };
+        }
+    }
+
+    /** The item (`of`) of the array at `path`. */
+    function openEditItemDialog(path: string[]) {
+        const editable = readEditable(path, 'of');
+        if (editable) {
+            const { entry, dialog } = editable;
+            propertyDialog = { ...dialog, save: (_, property) => replaceEntry(entry, 'of', property) };
+        }
+    }
+
+    function insertText({ text, range }: ReturnType<typeof createInsert>) {
+        editor?.insert(text, range);
+    }
+
+    function replaceEntry(entry: PropertyEntry, key: string, property: Record<string, any>) {
+        editor?.insert(createUpdate(entry.level, key, property), entry.range);
     }
 
     function saveProperty(key: string, property: Record<string, any>) {
-        if (editor && propertyDialog) {
-            const { entry, level } = propertyDialog;
-            if (entry) {
-                editor.insert(createUpdate(level, key || entry.key, property), entry.range);
-            } else {
-                const { text, range } = createInsert(level, propertyDialog.isItem ? undefined : key, property);
-                editor.insert(text, range);
-            }
-        }
+        propertyDialog?.save(key, property);
         propertyDialog = undefined;
     }
 
     function removeProperty() {
-        if (editor && propertyDialog?.entry) {
-            editor.insert('', propertyDialog.entry.removeRange);
-        }
+        propertyDialog?.remove?.();
         propertyDialog = undefined;
     }
 
@@ -188,7 +197,8 @@
         onready={(handle) => editor = handle}
         widgets={{ 
             onAdd: openTypeMenu, 
-            onEdit: (path, key) => openEditPropertyDialog(path, key ?? 'of', !key),
+            onEdit: openEditPropertyDialog,
+            onEditItem: openEditItemDialog,
         }} />
 </div>
 
@@ -201,9 +211,9 @@
 
 <Modal open={!!propertyDialog} width="min(40rem, 92vw)" onclose={() => propertyDialog = undefined}>
     {#if propertyDialog}
-    <PropertyEditor dataType={propertyDialog.dataType} breadcrumb={describeTarget(propertyDialog.level)} siblings={propertyDialog.siblings}
-        existing={propertyDialog.existing} hideKey={propertyDialog.isItem} onsave={saveProperty}
-        onremove={propertyDialog.existing && !propertyDialog.isItem ? removeProperty : undefined}
+    <PropertyEditor dataType={propertyDialog.dataType} breadcrumb={propertyDialog.breadcrumb} siblings={propertyDialog.siblings}
+        existing={propertyDialog.existing} onsave={saveProperty}
+        onremove={propertyDialog.remove && removeProperty}
         onclose={() => propertyDialog = undefined} />
     {/if}
 </Modal>

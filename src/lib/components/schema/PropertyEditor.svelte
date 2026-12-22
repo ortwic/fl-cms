@@ -17,29 +17,27 @@
         dataType: SnippetDataType;
         /** Names of the properties above the level the property goes to, shown in the heading. */
         breadcrumb: string[];
-        /** Properties that exist on the target level already. */
-        siblings: PropertyRecord;
+        /** Properties that exist on the target level already. Without them there is no key field. */
+        siblings?: PropertyRecord;
         /** Edits an existing property instead of adding one: its key and its settings as they are now. */
         existing?: EditedProperty;
-        /** No key field, for a property that has no key of its own. */
-        hideKey?: boolean;
         onsave?: (key: string, property: Record<string, any>) => void;
         /** The Remove button is only offered if this is set. */
         onremove?: () => void;
         onclose?: () => void;
     }
 
-    let { dataType: initialType, breadcrumb, siblings, existing, hideKey = false, onsave, onremove, onclose }: Props = $props();
+    let { dataType: initialType, breadcrumb, siblings, existing, onsave, onremove, onclose }: Props = $props();
 
     const { descriptions, choices: options } = labels;
 
     let dataType = $state(untrack(() => initialType));
-    let property = $state(untrack(() => loadProperty(existing, initialType, siblings)));
+    let property = $state(untrack(() => loadProperty(existing, initialType, siblings ?? {})));
     let key = $state(untrack(() => existing?.key ?? ''));
 
     // the levels above the new property, so it is clear where it goes: `New content > seo > string`
     const heading = $derived(`${existing ? 'Edit' : 'New'} ${[...breadcrumb, existing?.key ?? dataType].join(' > ')}`);
-    const keyError = $derived(hideKey ? undefined : checkKey(key, siblings));
+    const keyError = $derived(siblings ? checkKey(key, siblings) : undefined);
     const storageError = $derived(dataType === 'file' && !property.storage?.storagePath?.trim());
     const hasSpecific = $derived(['string', 'file', 'reference', 'dict', 'set'].includes(dataType));
 
@@ -101,7 +99,7 @@
         <span class="emphasis no-wrap center">General</span>
         {/snippet}
         <div class="fields">
-            {#if !hideKey}
+            {#if siblings}
             <div class="field">
                 <label for="property-key">Key *</label>
                 <input id="property-key" type="text" bind:value={key} required />
