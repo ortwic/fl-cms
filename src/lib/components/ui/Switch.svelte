@@ -14,11 +14,11 @@
 
     let { value, options = [undefined, true, false], title = '', disabled = false, onchanged, children }: Props = $props();
 
-    // an empty box is not set, a check is set, the muted check is set to "off"
+    // like a checkbox with three states: checked, empty, and a dash for not set
     const icons = new Map([
         [true, 'bx-checkbox-checked'],
-        [false, 'bx-checkbox-checked'],
-        [undefined, 'bx-checkbox'],
+        [false, 'bx-checkbox'],
+        [undefined, 'bx-checkbox-minus'],
     ]);
 
     function toggle() {
@@ -30,7 +30,7 @@
 <button type="button" role="checkbox" class="clear switch" {title} {disabled}
     aria-checked={value === undefined ? 'mixed' : value}
     onclick={toggle}>
-    <i class="bx {icons.get(value)}" class:on={value === true} class:off={value === false}></i>
+    <i class="bx {icons.get(value)}" class:on={value === true}></i>
     {@render children?.()}
 </button>
 
@@ -45,9 +45,5 @@
 
     .on {
         color: var(--color-theme-2);
-    }
-
-    .off {
-        color: var(--color-text-disabled);
     }
 </style>
