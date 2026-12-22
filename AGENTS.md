@@ -151,6 +151,10 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
+- #D15 | B | M? | D — UX: Make the content area visible in the schema editor: the key `content` as a `set` is the
+  content area (`contentKey` in `content.service.ts`). The `+` menu offers "Content area", the editor shows the key as
+  reserved, and a `content` of another type is reported instead of failing silently. Decision and alternatives:
+  `docs/schema/content-area.md`.
 - #D13 | B | L | D — UX: Add properties through a dialog (`+` button, type menu) that inserts a YAML snippet into the
   code editor at the place of the clicked add bar. Concept: `docs/schema/property-snippets.md`, branch
   `develop/property-snippets`.
