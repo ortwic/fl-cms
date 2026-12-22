@@ -48,9 +48,9 @@ class AddWidget extends WidgetType {
     constructor(
         private readonly path: string[],
         private readonly indent: string,
-        /** The new property goes behind this entry, `undefined` for an empty level. */
-        private readonly afterKey: string | undefined,
         private readonly handlers: PropertyWidgetHandlers,
+        /** The new property goes behind this entry, `undefined` for an empty level. */
+        private readonly afterKey?: string,
     ) {
         super();
     }
@@ -81,19 +81,20 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
     }
     const { levels, items } = found;
     const decorations: Range<Decoration>[] = [];
-    // bars of nested levels that end at the same place stay in front of the bars of the levels around them
     for (const { path, indent, entries, addAt } of levels) {
-        const bar = (afterKey: string | undefined) => new AddWidget(path, indent, afterKey, handlers);
+        const addWidget = (parent?: string) => new AddWidget(path, indent, handlers, parent);
+        const editWidget = (key: string) => new EditWidget(path, key, () => handlers.onEdit(path, key));
         for (const { key, lineEnd, endAt } of entries) {
-            decorations.push(Decoration.widget({ widget: new EditWidget(path, key, () => handlers.onEdit(path, key)), side: 1 }).range(lineEnd));
-            decorations.push(Decoration.widget({ widget: bar(key), side: 1000 - path.length, block: true }).range(endAt));
+            decorations.push(Decoration.widget({ widget: editWidget(key), side: 1 }).range(lineEnd));
+            decorations.push(Decoration.widget({ widget: addWidget(key), side: 1000 - path.length, block: true }).range(endAt));
         }
         if (!entries.length) {
-            decorations.push(Decoration.widget({ widget: bar(undefined), side: 1000 - path.length, block: true }).range(addAt));
+            decorations.push(Decoration.widget({ widget: addWidget(), side: 1000 - path.length, block: true }).range(addAt));
         }
     }
     for (const { path, lineEnd } of items) {
-        decorations.push(Decoration.widget({ widget: new EditWidget(path, 'of', () => handlers.onEditItem(path)), side: 1 }).range(lineEnd));
+        // TODO magic string 'of' and widget factory should not now anything about this detail anyways. Maybe rethink widget build.
+        decorations.push(Decoration.widget({ widget: new EditWidget(path, 'of', () => handlers.onEdit(path, null)), side: 1 }).range(lineEnd));
     }
     return Decoration.set(decorations, true);
 }

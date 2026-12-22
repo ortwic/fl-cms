@@ -6,7 +6,7 @@
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
     import { createInsert, createItemInsert, createUpdate, describeTarget, detectType, readSiblings, typeGroups } from '../../schema/property-snippets';
-    import type { PropertyDialog, SnippetDataType } from '../../schema/property-snippets.type';
+    import type { PropertyDialog, SnippetDataType, TypeGroup } from '../../schema/property-snippets.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
     import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
@@ -42,6 +42,8 @@
     let propertyDialog = $state.raw<PropertyDialog>();
     let validationMessages = $state.raw<string[]>([]);
 
+    const ARRAY_KEY = 'of';
+    const withoutArray = (group: TypeGroup) => group.label !== 'array' || typeMenuLevel?.path.at(-1) !== ARRAY_KEY;
     const disabled = $derived(!$currentClientUser$);
 
     const schemaStore$ = createSchemaStore();
@@ -98,49 +100,43 @@
             return;
         }
         const dialog = { dataType, breadcrumb: describeTarget(level) };
-        propertyDialog = level.path.at(-1) === 'of'
+        propertyDialog = level.path.at(-1) === ARRAY_KEY
             ? { ...dialog, save: (_, property) => insertText(createItemInsert(level, property)) }
             : { ...dialog, siblings, save: (key, property) => insertText(createInsert(level, key, property)) };
     }
 
-    /** What both edit dialogs need for the entry `key` of the mapping at `path`, shows an error if it cannot be edited. */
-    function readEditable(path: string[], key: string) {
-        const entry = editor?.getEntry(path, key);
+    function openEditPropertyDialog(path: string[], key: string | null) {
+        const entry = editor?.getEntry(path, key ?? ARRAY_KEY);
         const mapping = editor && readSiblings(editor.getText(), path);
-        const property = mapping?.[key] as Record<string, any> | undefined;
+        const property = mapping?.[key ?? ARRAY_KEY] as Record<string, any> | undefined;
         if (!entry || !mapping || !property) {
             showError(yamlError);
             return;
         }
+
         const dataType = detectType(property);
         if (!dataType) {
             showError(`The data type of '${key}' cannot be edited in the dialog, use the code`);
             return;
         }
-        const dialog = { dataType, breadcrumb: describeTarget(entry.level), existing: { key, property } };
-        return { entry, mapping, dialog };
-    }
 
-    function openEditPropertyDialog(path: string[], key: string) {
-        const editable = readEditable(path, key);
-        if (editable) {
-            const { entry, mapping, dialog } = editable;
+        if (key === null) {
+            propertyDialog = { 
+                dataType, 
+                breadcrumb: describeTarget(entry.level), 
+                existing: { key: ARRAY_KEY, property },
+                save: (_, property) => replaceEntry(entry, ARRAY_KEY, property) 
+            };
+        } else {
             const { [key]: _, ...siblings } = mapping;
             propertyDialog = {
-                ...dialog,
+                dataType, 
+                breadcrumb: describeTarget(entry.level), 
+                existing: { key, property },
                 siblings,
                 save: (newKey, property) => replaceEntry(entry, newKey, property),
                 remove: () => editor?.insert('', entry.removeRange),
             };
-        }
-    }
-
-    /** The item (`of`) of the array at `path`. */
-    function openEditItemDialog(path: string[]) {
-        const editable = readEditable(path, 'of');
-        if (editable) {
-            const { entry, dialog } = editable;
-            propertyDialog = { ...dialog, save: (_, property) => replaceEntry(entry, 'of', property) };
         }
     }
 
@@ -198,7 +194,6 @@
         widgets={{ 
             onAdd: openTypeMenu, 
             onEdit: openEditPropertyDialog,
-            onEditItem: openEditItemDialog,
         }} />
 </div>
 
@@ -220,9 +215,8 @@
 
 <PopupMenu bind:this={typeMenu}>
     <div class="small popup-menu y-flex">
-        <div class="center emphasis" style="margin:.4em .8em">&mdash; {typeMenuLevel?.path.at(-1) === 'of' ? 'Item type' : 'Add property'} &mdash;</div>
-        <!-- an array cannot hold an array -->
-        {#each typeGroups.filter((group) => group.label !== 'array' || typeMenuLevel?.path.at(-1) !== 'of') as group}
+        <div class="center emphasis" style="margin:.4em .8em">&mdash; {typeMenuLevel?.path.at(-1) === ARRAY_KEY ? 'Item type' : 'Add property'} &mdash;</div>
+        {#each typeGroups.filter(withoutArray) as group}
             <button class="btn" onclick={() => openNewPropertyDialog(group.types[0])}>
                 <span class="emphasis"> {group.label}</span>
             </button>
