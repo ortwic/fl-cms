@@ -16,9 +16,9 @@
 
     // like a checkbox with three states: checked, empty, and a dash for not set
     const icons = new Map([
-        [true, 'bx-checkbox-checked'],
-        [false, 'bx-checkbox'],
-        [undefined, 'bx-checkbox-minus'],
+        [true, 'bx-check'],
+        [false, 'bx-check'],
+        [undefined, 'bx-minus'],
     ]);
 
     function toggle() {
@@ -30,7 +30,7 @@
 <button type="button" role="checkbox" class="clear switch" {title} {disabled}
     aria-checked={value === undefined ? 'mixed' : value}
     onclick={toggle}>
-    <i class="bx {icons.get(value)}" class:on={value === true}></i>
+    <i class="bx {icons.get(value)}" class:unchecked={value !== true}></i>
     {@render children?.()}
 </button>
 
@@ -43,7 +43,7 @@
         cursor: pointer;
     }
 
-    .on {
-        color: var(--color-theme-2);
+    i.unchecked {
+        color: var(--color-bg-0);
     }
 </style>
