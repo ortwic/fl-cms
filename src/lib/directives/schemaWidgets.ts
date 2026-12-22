@@ -1,7 +1,9 @@
 import { type EditorState, StateField, type Range } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
 import type { PropertyWidgetHandlers } from './schema-editor.type';
-import { listLevels } from './schemaLevels';
+import { ARRAY_KEY, listLevels } from './schemaLevels';
+
+const ADD_BAR_BASE_SIDE = 1000;
 
 /**
  * Buttons inside the YAML editor of a collection schema: an edit button at the end of the key line of every property
@@ -84,17 +86,18 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
     for (const { path, indent, entries, addAt } of levels) {
         const addWidget = (parent?: string) => new AddWidget(path, indent, handlers, parent);
         const editWidget = (key: string) => new EditWidget(path, key, () => handlers.onEdit(path, key));
+        const addBarSide = ADD_BAR_BASE_SIDE - path.length;
         for (const { key, lineEnd, endAt } of entries) {
             decorations.push(Decoration.widget({ widget: editWidget(key), side: 1 }).range(lineEnd));
-            decorations.push(Decoration.widget({ widget: addWidget(key), side: 1000 - path.length, block: true }).range(endAt));
+            decorations.push(Decoration.widget({ widget: addWidget(key), side: addBarSide, block: true }).range(endAt));
         }
         if (!entries.length) {
-            decorations.push(Decoration.widget({ widget: addWidget(), side: 1000 - path.length, block: true }).range(addAt));
+            decorations.push(Decoration.widget({ widget: addWidget(), side: addBarSide, block: true }).range(addAt));
         }
     }
     for (const { path, lineEnd } of items) {
-        // TODO magic string 'of' and widget factory should not now anything about this detail anyways. Maybe rethink widget build.
-        decorations.push(Decoration.widget({ widget: new EditWidget(path, 'of', () => handlers.onEdit(path, null)), side: 1 }).range(lineEnd));
+        // TODO widget factory should not know anything about this detail anyways. Maybe rethink widget build.
+        decorations.push(Decoration.widget({ widget: new EditWidget(path, ARRAY_KEY, () => handlers.onEdit(path, null)), side: 1 }).range(lineEnd));
     }
     return Decoration.set(decorations, true);
 }

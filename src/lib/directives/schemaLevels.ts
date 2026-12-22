@@ -4,6 +4,9 @@ import type { EditorLevels, ItemInfo, LevelInfo, PropertyEntry, SyntaxNode, Synt
 
 /** Where things are in the YAML syntax tree of a collection schema: the levels that take property entries and the entries on them. */
 
+/** Key below an array that holds the settings of its items. */
+export const ARRAY_KEY = 'of';
+
 export const mappingOf = (parent: SyntaxNode) => parent.getChild('BlockMapping') ?? parent.getChild('FlowMapping');
 
 export function keyOf(state: EditorState, pair: SyntaxNode) {
@@ -138,13 +141,13 @@ export function listLevels(state: EditorState): EditorLevels | undefined {
                     }
                     break;
                 }
-                case 'of':
+                case ARRAY_KEY:
                     if (mappingOf(pair)) {
                         items.push({ path, lineEnd: lineEnd(pair.from) });
-                        walkProperty(pair, [...path, 'of']);
+                        walkProperty(pair, [...path, ARRAY_KEY]);
                     } else {
                         // an empty `of:` still needs its type, it is an empty level like `properties:`
-                        walkLevel(null, pair, [...path, 'of']);
+                        walkLevel(null, pair, [...path, ARRAY_KEY]);
                     }
                     break;
             }

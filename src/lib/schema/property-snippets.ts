@@ -1,6 +1,7 @@
 import yaml from 'js-yaml';
 import type { EnumValues, PropertyRecord } from '../packages/firecms_core/types/properties.simple';
 import type { TargetLevel } from '../directives/schema-editor.type';
+import { ARRAY_KEY } from '../directives/schemaLevels';
 import type { EditedProperty, SnippetDataType, TypeGroup } from './property-snippets.type';
 
 /**
@@ -188,7 +189,7 @@ export function describeTarget(level: TargetLevel) {
     const names: string[] = [];
     for (let i = 0; i < level.path.length; ) {
         names.push(level.path[i++]);
-        while (level.path[i] === 'of') {
+        while (level.path[i] === ARRAY_KEY) {
             i++;
         }
         i += level.path[i] === 'oneOf' ? 2 : level.path[i] === 'properties' ? 1 : 0;
