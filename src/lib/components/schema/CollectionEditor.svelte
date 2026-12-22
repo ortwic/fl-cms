@@ -6,7 +6,7 @@
     import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schema-editor.type';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
-    import { createEntryInsert, createEntryUpdate, createPropertySnippets, typeGroups } from '../../schema/property-snippets';
+    import { createEntryInsert, createEntryUpdate, createPropertySnippets, newProperty, typeGroups } from '../../schema/property-snippets';
     import type { SnippetDataType } from '../../schema/property-snippets.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
@@ -40,6 +40,8 @@
     let editor = $state.raw<EditorHandle>();
     // the level the add bar that opened the type menu belongs to
     let typeMenuLevel: TargetLevel | undefined;
+    // the array whose empty item the type menu is for, `undefined` for a new property
+    let typeMenuItem = $state<string[]>();
     // a new property (no `entry`) or an existing one that is edited
     // what the dialog shows (`dataType`, `siblings`, `existing`) plus where its result goes
     let propertyDialog = $state.raw<
@@ -88,6 +90,7 @@
     const yamlError = 'The YAML has errors, fix them before editing properties';
 
     function openTypeMenu(path: string[], event: MouseEvent) {
+        typeMenuItem = undefined;
         typeMenuLevel = editor?.getLevel(path);
         if (typeMenuLevel) {
             typeMenu?.showPopupMenu(event);
@@ -96,7 +99,26 @@
         }
     }
 
+    function openItemTypeMenu(path: string[], event: MouseEvent) {
+        typeMenuItem = path;
+        typeMenu?.showPopupMenu(event);
+    }
+
+    /** The item (`of:`) of an array has its entry already, the dialog fills it. */
+    function openNewItemDialog(path: string[], dataType: SnippetDataType) {
+        const entry = editor?.getEntry(path, 'of');
+        if (!entry) {
+            showError(yamlError);
+            return;
+        }
+        propertyDialog = { dataType, level: entry.level, siblings: {}, existing: { key: 'of', property: newProperty(dataType, {}), keyFixed: true }, entry };
+    }
+
     function openNewPropertyDialog(dataType: SnippetDataType) {
+        if (typeMenuItem) {
+            openNewItemDialog(typeMenuItem, dataType);
+            return;
+        }
         const siblings = typeMenuLevel && snippets.readSiblings(editor!.getText(), typeMenuLevel.path);
         if (!typeMenuLevel || !siblings) {
             showError(yamlError);
@@ -187,7 +209,7 @@
         onchanged={(detail) => setProperties(detail)}
         onerror={(detail) => validationMessages = [detail]}
         onready={(handle) => editor = handle}
-        widgets={{ onAdd: openTypeMenu, onEdit: openEditPropertyDialog, onEditItem: (path) => openEditPropertyDialog(path, 'of', true) }} />
+        widgets={{ onAdd: openTypeMenu, onEdit: openEditPropertyDialog, onEditItem: (path) => openEditPropertyDialog(path, 'of', true), onAddItem: openItemTypeMenu }} />
 </div>
 
 <div class="validation">
@@ -207,8 +229,9 @@
 
 <PopupMenu bind:this={typeMenu}>
     <div class="small popup-menu y-flex">
-        <div class="center emphasis" style="margin:.4em .8em">&mdash; Add property &mdash;</div>
-        {#each typeGroups as group}
+        <div class="center emphasis" style="margin:.4em .8em">&mdash; {typeMenuItem ? 'Item type' : 'Add property'} &mdash;</div>
+        <!-- an array cannot hold an array -->
+        {#each typeGroups.filter((group) => !typeMenuItem || group.label !== 'array') as group}
             <button class="btn" onclick={() => openNewPropertyDialog(group.types[0])}>
                 <span class="emphasis"> {group.label}</span>
             </button>

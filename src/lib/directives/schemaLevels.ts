@@ -139,7 +139,12 @@ export function listLevels(state: EditorState): { levels: LevelInfo[]; items: It
                     break;
                 }
                 case 'of':
-                    items.push({ path, lineEnd: lineEnd(pair.from) });
+                    items.push({
+                        path,
+                        lineEnd: lineEnd(pair.from),
+                        empty: !mappingOf(pair) && pair.lastChild?.name === ':',
+                        indent: indentAt(doc, pair.from) + '  ',
+                    });
                     walkProperty(pair, [...path, 'of']);
                     break;
             }
