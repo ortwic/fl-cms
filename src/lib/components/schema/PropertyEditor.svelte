@@ -1,10 +1,10 @@
 <script lang="ts">
     import { untrack } from 'svelte';
     import type { PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
-    import { createPropertySnippets, propertyTypes, switchableTypes } from '../../schema/property-snippets';
-    import type { SnippetDataType, SnippetField } from '../../schema/property-snippets.type';
+    import { createPropertySnippets, newProperty, switchableTypes } from '../../schema/property-snippets';
+    import type { SnippetDataType } from '../../schema/property-snippets.type';
     import { preventDefault } from '../../utils/event.helper';
-    import Expand from '../ui/Expand.svelte';
+    import PropertyFields from './PropertyFields.svelte';
     import Toolbar from '../ui/Toolbar.svelte';
 
     interface Props {
@@ -14,9 +14,9 @@
         breadcrumb: string[];
         /** Properties that exist on the target level already. */
         siblings: PropertyRecord;
-        /** Edits an existing property instead of adding one: its key and the form values it has now. */
-        existing?: { key: string; values: Record<string, string>; /** The key cannot be changed, as for the item of an array. */ keyFixed?: boolean };
-        onsave?: (key: string, values: Record<string, string>, dataType: SnippetDataType) => void;
+        /** Edits an existing property instead of adding one: its key and its settings as they are now. */
+        existing?: { key: string; property: Record<string, any>; /** The key cannot be changed, as for the item of an array. */ keyFixed?: boolean };
+        onsave?: (key: string, property: Record<string, any>) => void;
         /** Only offered when editing. */
         onremove?: () => void;
         onclose?: () => void;
@@ -24,72 +24,49 @@
 
     let { dataType: initialType, breadcrumb, siblings, existing, onsave, onremove, onclose }: Props = $props();
 
+    /** Settings that stay when the data type is switched. */
+    const shared = ['name', 'order', 'description', 'columnWidth', 'readOnly', 'editable', 'hideFromCollection'];
+
     const snippets = createPropertySnippets();
     let dataType = $state(untrack(() => initialType));
     const choices = untrack(() => switchableTypes(initialType));
-    const type = $derived(propertyTypes[dataType]);
-    const fieldsOf = (group: 'general' | 'specific' | 'advanced', flags: boolean) =>
-        type.fields.filter(
-            (field) =>
-                snippets.groupOf(field) === group && (field.kind === 'flag') === flags && snippets.isShown(field, values),
-        );
+    // the form is the property itself, a copy of the existing one when editing
+    let property = $state(untrack(() => withShells(existing ? structuredClone(existing.property) : newProperty(initialType, siblings))));
+    let key = $state(untrack(() => existing?.key ?? ''));
+
     // the levels above the new property, so it is clear where it goes: `New content > seo > string`
     const heading = $derived(`${existing ? 'Edit' : 'New'} ${[...breadcrumb, existing?.key ?? dataType].join(' > ')}`);
-
-    // fields that hold more text than a short value get two columns
-    const wide = (field: SnippetField) => field.kind === 'values' || field.kind === 'longtext';
-
-    let key = $state(untrack(() => existing?.key ?? ''));
-    let values = $state<Record<string, string>>(
-        untrack(() => existing?.values ?? snippets.initialValues(initialType, siblings)),
-    );
-
     const keyError = $derived(snippets.checkKey(key, siblings));
+    const storageError = $derived(dataType === 'file' && !property.storage?.storagePath?.trim());
+
+    /** The objects the fields write into, an existing property may not have them. */
+    function withShells(value: Record<string, any>) {
+        if (initialType === 'file') {
+            value.storage ??= {};
+        }
+        if (initialType === 'set') {
+            value.oneOf ??= {};
+        }
+        return value;
+    }
 
     function changeType(newType: SnippetDataType) {
-        values = snippets.switchType(values, dataType, newType, siblings);
+        const fresh = newProperty(newType, siblings);
+        for (const name of shared) {
+            if (property[name] !== undefined) {
+                fresh[name] = property[name];
+            }
+        }
+        property = fresh;
         dataType = newType;
     }
 
     function submit() {
-        if (!keyError) {
-            onsave?.(key, values, dataType);
+        if (!keyError && !storageError) {
+            onsave?.(key.trim(), $state.snapshot(property));
         }
     }
 </script>
-
-{#snippet control(field: SnippetField)}
-<div class="field" class:wide={wide(field)}>
-    <label for="property-{field.key}">{field.label}{field.required ? ' *' : ''}</label>
-    {#if field.kind === 'choice'}
-    <select id="property-{field.key}" value={values[field.key] ?? ''}
-        onchange={(ev) => (values[field.key] = ev.currentTarget.value)}>
-        {#each field.options ?? [] as option}
-        <option value={option.value === undefined ? '' : String(option.value)}>{option.label}</option>
-        {/each}
-    </select>
-    {:else if field.kind === 'values' || field.kind === 'longtext'}
-    <!-- no bind:value: the form values are plain text -->
-    <textarea id="property-{field.key}" rows={field.kind === 'values' ? 4 : 3} placeholder={field.placeholder}
-        value={values[field.key] ?? ''}
-        oninput={(ev) => (values[field.key] = ev.currentTarget.value)}></textarea>
-    {:else}
-    <!-- no bind:value: on type="number" it hands out numbers, the form values are plain text -->
-    <input id="property-{field.key}" type={field.kind === 'number' ? 'number' : 'text'}
-        placeholder={field.placeholder} required={field.required}
-        value={values[field.key] ?? ''}
-        oninput={(ev) => (values[field.key] = ev.currentTarget.value)} />
-    {/if}
-</div>
-{/snippet}
-
-{#snippet checkbox(field: SnippetField)}
-<span class="no-wrap">
-    <input type="checkbox" id="property-{field.key}" checked={snippets.isChecked(field, values)}
-        onchange={(ev) => (values[field.key] = String(ev.currentTarget.checked))} />
-    <label for="property-{field.key}">{field.label}</label>
-</span>
-{/snippet}
 
 <Toolbar>
     {#snippet title()}
@@ -98,79 +75,39 @@
 </Toolbar>
 
 <form onsubmit={preventDefault(submit)}>
-    <p class="description">{type.description}</p>
-
-    <Expand>
-        {#snippet header()}
-        <span class="emphasis no-wrap center">General</span>
-        {/snippet}
-        <div class="fields">
-            {#if choices.length > 1}
-            <div class="field">
-                <label for="property-type">Data type</label>
-                <select id="property-type" value={dataType} onchange={(ev) => changeType(ev.currentTarget.value as SnippetDataType)}>
-                    {#each choices as choice}
-                    <option value={choice}>{choice}</option>
-                    {/each}
-                </select>
-            </div>
+    <div class="head">
+        {#if choices.length > 1}
+        <div class="field">
+            <label for="property-type">Data type</label>
+            <select id="property-type" value={dataType} onchange={(ev) => changeType(ev.currentTarget.value as SnippetDataType)}>
+                {#each choices as choice}
+                <option value={choice}>{choice}</option>
+                {/each}
+            </select>
+        </div>
+        {/if}
+        {#if !existing?.keyFixed}
+        <div class="field">
+            <label for="property-key">Key *</label>
+            <input id="property-key" type="text" bind:value={key} required />
+            {#if key && keyError}
+            <span class="error small">{keyError}</span>
             {/if}
-            {#if !existing?.keyFixed}
-            <div class="field">
-                <label for="property-key">Key *</label>
-                <input id="property-key" type="text" bind:value={key} required />
-                {#if key && keyError}
-                <span class="error small">{keyError}</span>
-                {/if}
-            </div>
-            {/if}
-            {#each fieldsOf('general', false) as field (field.key)}
-            {@render control(field)}
-            {/each}
         </div>
-    </Expand>
+        {/if}
+    </div>
 
-    <!-- only the complex types have settings and hints of their own -->
-    {#if fieldsOf('specific', false).length || fieldsOf('specific', true).length}
-    <Expand>
-        {#snippet header()}
-        <span class="emphasis no-wrap center">Specific</span>
-        {/snippet}
-        <div class="fields">
-            {#each fieldsOf('specific', false) as field (field.key)}
-            {@render control(field)}
-            {/each}
-        </div>
-        <div class="flags">
-            {#each fieldsOf('specific', true) as field (field.key)}
-            {@render checkbox(field)}
-            {/each}
-        </div>
-    </Expand>
+    <PropertyFields {dataType} {property} />
+
+    {#if storageError}
+    <span class="error small">The storage path is required</span>
     {/if}
-
-    <Expand open={false}>
-        {#snippet header()}
-        <span class="emphasis no-wrap center">Advanced</span>
-        {/snippet}
-        <div class="fields">
-            {#each fieldsOf('advanced', false) as field (field.key)}
-            {@render control(field)}
-            {/each}
-        </div>
-        <div class="flags">
-            {#each fieldsOf('advanced', true) as field (field.key)}
-            {@render checkbox(field)}
-            {/each}
-        </div>
-    </Expand>
-
     <div class="buttons x-flex">
         {#if existing && !existing.keyFixed}
         <button type="button" class="btn" onclick={() => onremove?.()}>Remove</button>
         {/if}
         <button type="button" class="btn" onclick={() => onclose?.()}>Cancel</button>
-        <button type="submit" class="btn" disabled={!!keyError}>{existing ? 'Save' : 'Add'}</button>
+        <button type="submit" class="btn" disabled={!!keyError || storageError}>{existing ? 'Save' : 'Add'}</button>
     </div>
 </form>
 
@@ -182,28 +119,11 @@
         padding: 0 0.4rem;
     }
 
-    p {
-        margin: 0;
-    }
-
-    /* the columns follow the width of the dialog, so a phone gets one and a desktop up to three */
-    .fields,
-    .flags {
-        container-type: inline-size;
+    .head {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
         gap: 0.6rem 1rem;
-        padding: 0.6rem 0.4rem;
-    }
-
-    .flags {
-        gap: 0.4rem 1rem;
-    }
-
-    @container (min-width: 24rem) {
-        .wide {
-            grid-column: span 2;
-        }
+        padding: 0.6rem 0.4rem 0;
     }
 
     .field {
@@ -213,7 +133,7 @@
         min-width: 0;
     }
 
-    .field > :is(input, select, textarea) {
+    .field > :is(input, select) {
         width: 100%;
         box-sizing: border-box;
     }

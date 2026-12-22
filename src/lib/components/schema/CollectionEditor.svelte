@@ -6,7 +6,7 @@
     import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schema-editor.type';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
-    import { createPropertySnippets, typeGroups } from '../../schema/property-snippets';
+    import { createEntryInsert, createEntryUpdate, createPropertySnippets, typeGroups } from '../../schema/property-snippets';
     import type { SnippetDataType } from '../../schema/property-snippets.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
@@ -46,7 +46,6 @@
         Pick<ComponentProps<typeof PropertyEditor>, 'dataType' | 'siblings' | 'existing'> & {
             level: TargetLevel;
             entry?: PropertyEntry;
-            property?: Record<string, any>;
         }
     >();
     const snippets = createPropertySnippets();
@@ -131,20 +130,18 @@
             dataType,
             level: entry.level,
             siblings,
-            existing: { key, values: snippets.toFormValues(dataType, property), keyFixed: isItem },
+            existing: { key, property, keyFixed: isItem },
             entry,
-            property,
         };
     }
 
-    function saveProperty(key: string, values: Record<string, string>, dataType: SnippetDataType) {
+    function saveProperty(key: string, property: Record<string, any>) {
         if (editor && propertyDialog) {
-            const { entry, property, level } = propertyDialog;
-            if (entry && property) {
-                const text = snippets.createUpdate(level, entry.key, key.trim(), dataType, values, property, propertyDialog.dataType);
-                editor.insert(text, entry.range);
+            const { entry, level } = propertyDialog;
+            if (entry) {
+                editor.insert(createEntryUpdate(level, key || entry.key, property), entry.range);
             } else {
-                const { text, range } = snippets.createInsert(level, key, dataType, values);
+                const { text, range } = createEntryInsert(level, key, property);
                 editor.insert(text, range);
             }
         }

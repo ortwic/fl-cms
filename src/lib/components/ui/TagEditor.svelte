@@ -50,10 +50,10 @@
         onblur={(ev) => update(ev, i)}>
         {value}
       </span>
-      <button title="Remove tag" class="remove" onclick={() => remove(value)}>×</button>
+      <button type="button" title="Remove tag" class="remove" onclick={() => remove(value)}>×</button>
     </span>
   {/each}
-  <button title="Add tag" class="icon clear" onclick={add}><i class="bx bx-plus"></i></button>
+  <button type="button" title="Add tag" class="icon clear" onclick={add}><i class="bx bx-plus"></i></button>
 </div>
 
 <style>

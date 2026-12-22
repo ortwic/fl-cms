@@ -262,13 +262,13 @@ export function newProperty(dataType: SnippetDataType, siblings: PropertyRecord)
         .filter((order): order is number => typeof order === 'number');
     const order = orders.length ? Math.max(...orders) + 1 : undefined;
     const head = { name: '', order, description: '' };
-    const tail = { columnWidth: NaN, readOnly: undefined, editable: undefined, hideFromCollection: undefined };
+    const tail = { columnWidth: undefined, readOnly: undefined, editable: undefined, hideFromCollection: undefined };
 
     switch (dataType) {
         case 'string':
             return { dataType, ...head, defaultValue: '', enumValues: [], multiline: undefined, markdown: undefined, previewAsTag: undefined, clearable: undefined, ...tail };
         case 'number':
-            return { dataType, ...head, defaultValue: NaN, clearable: undefined, ...tail };
+            return { dataType, ...head, defaultValue: undefined, clearable: undefined, ...tail };
         case 'boolean':
             return { dataType, ...head, defaultValue: undefined, ...tail };
         case 'date':
@@ -279,7 +279,7 @@ export function newProperty(dataType: SnippetDataType, siblings: PropertyRecord)
             return {
                 dataType,
                 ...head,
-                storage: { storagePath: '', fileName: '', acceptedFiles: [], maxSize: NaN, storeUrl: undefined },
+                storage: { storagePath: '', fileName: '', acceptedFiles: [], maxSize: undefined, storeUrl: undefined },
                 preview: undefined,
                 ...tail,
             };
@@ -296,6 +296,25 @@ export function newProperty(dataType: SnippetDataType, siblings: PropertyRecord)
             return { dataType, ...head, expanded: undefined, ...tail, oneOf: { typeField: '', valueField: '', properties: null } };
     }
 }
+
+/** The `enumValues` as the lines of the text field: `id` or `id: label`. */
+export const formatValues = (values: Array<{ id?: unknown; label?: unknown }> | undefined) =>
+    (Array.isArray(values) ? values : [])
+        .map((entry) => (entry?.label && entry.label !== entry.id ? `${entry.id}: ${entry.label}` : entry?.id))
+        .filter(Boolean)
+        .join('\n');
+
+/** The reverse of `formatValues`, an empty text gives an empty list (removed by `prune`). */
+export const parseValues = (text: string) =>
+    text
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+            const colon = line.indexOf(':');
+            const id = (colon < 0 ? line : line.slice(0, colon)).trim();
+            return { id, label: (colon < 0 ? '' : line.slice(colon + 1).trim()) || id };
+        });
 
 /** Text and range for `EditorHandle.insert` of a new property. */
 export const createEntryInsert = (level: TargetLevel, key: string, property: Record<string, any>) =>
