@@ -74,8 +74,8 @@ Nothing here is decided. Ideas and questions for a later clean-up:
 - The editor schema `property-claude-ai.schema.json` has to follow (remove keys by hand or regenerate), as its own task.
 - Existing schemas in Firestore that contain removed fields keep working, the app ignores them. The editor schema
   would report them as unknown until they are deleted in the editor.
-- The dialog of [property-snippets.md](property-snippets.md) gets its fields from a data table, so removing a field
-  later is one line there.
+- The dialog of [property-snippets.md](property-snippets.md) offers all relevant fields of a type, so a field that is
+  removed from the app has to be removed from the dialog, too.
 - Idea, also for this clean-up (then more a refactoring than a thinning): split the type `map`. The `keyValue` mode is
   very special (a key-value table with arbitrary keys, shown by `DynamicMap`), it has little in common with a map that
   has fixed child `properties`. It could become its own type, e.g. `table` or `dictionary`. This follows the rule of
