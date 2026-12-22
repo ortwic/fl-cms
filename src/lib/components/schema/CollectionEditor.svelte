@@ -102,7 +102,8 @@
     }
 
     /** Opens the dialog for the entry `key` of the level at `path`, or for the item (`of`) of the array at `path`. */
-    function openEditPropertyDialog(path: string[], key: string, isItem = false) {
+    // TODO please avoid flags in signatures like isItem and use proper overloads with different implementations. Use smaller funcs to reuse logic
+    function openEditPropertyDialog(path: string[], key: string, isItem: boolean) {
         const entry = editor?.getEntry(path, key);
         const all = editor && readSiblings(editor.getText(), path);
         let property: Record<string, any> | undefined;
@@ -187,8 +188,7 @@
         onready={(handle) => editor = handle}
         widgets={{ 
             onAdd: openTypeMenu, 
-            onEdit: openEditPropertyDialog, 
-            onEditItem: (path) => openEditPropertyDialog(path, 'of', true) 
+            onEdit: (path, key) => openEditPropertyDialog(path, key ?? 'of', !key),
         }} />
 </div>
 

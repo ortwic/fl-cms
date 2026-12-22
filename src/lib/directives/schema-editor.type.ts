@@ -66,9 +66,7 @@ export type PropertyWidgetHandlers = {
     /** An add bar of the level at `path` was clicked: the one behind the entry `afterKey`, or the one of an empty level. */
     onAdd(path: string[], event: MouseEvent, afterKey?: string): void;
     /** The edit button of the property `key` on the level at `path` was clicked. */
-    onEdit(path: string[], key: string): void;
-    /** The edit button of the item (`of`) of the array at `path` was clicked. */
-    onEditItem(path: string[]): void;
+    onEdit(path: string[], key?: string): void;
 };
 
 /** Small interface of the editor for dialogs that insert YAML text. */

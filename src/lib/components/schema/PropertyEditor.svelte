@@ -30,6 +30,7 @@
 
     let { dataType: initialType, breadcrumb, siblings, existing, hideKey = false, onsave, onremove, onclose }: Props = $props();
 
+    // TODO extract those resources to separate files
     const descriptions: Record<SnippetDataType, string> = {
         string: 'Text. Single line or multi-line, optionally with a markdown editor, or a fixed choice from a list of values.',
         number: 'A number.',
@@ -65,6 +66,7 @@
     const hasSpecific = $derived(['string', 'file', 'reference', 'dict', 'set'].includes(dataType));
 
     /** The objects the fields write into, an existing property may not have them. */
+    // TODO this logic does not belong into a component. Same goes for other logic blocks too.
     function withShells(value: Record<string, any>) {
         if (initialType === 'file') {
             value.storage ??= {};
