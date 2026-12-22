@@ -1,27 +1,25 @@
 import yaml from 'js-yaml';
 import type { EnumValues, PropertyRecord } from '../packages/firecms_core/types/properties.simple';
 import type { TargetLevel } from '../directives/schema-editor.type';
-import type { SnippetDataType, TypeGroup } from './property-snippets.type';
+import type { EditedProperty, SnippetDataType, TypeGroup } from './property-snippets.type';
 
 /**
  * What the type menu offers. A group with several types is one entry, the dialog then has a select for the data type.
  * Only types without child properties belong into such a group, a switch would have to move or drop the children.
  */
 export const typeGroups: TypeGroup[] = [
-    { label: 'basic', types: ['number', 'boolean', 'date'] },
-    { label: 'string', types: ['string'] }, // has `enumValues`, too complex to be switched
+    { label: 'string', types: ['string'] },
     { label: 'url', types: ['url'] },
     { label: 'file', types: ['file'] },
+    { label: 'number', types: ['number'] },
+    { label: 'boolean', types: ['boolean'] },
+    { label: 'date', types: ['date'] },
     { label: 'reference', types: ['reference'] },
     { label: 'array', types: ['array'] },
     { label: 'map', types: ['map'] },
-    { label: 'dict', types: ['dict'] },
     { label: 'set', types: ['set'] },
+    { label: 'dict', types: ['dict'] },
 ];
-
-/** The data types the dialog may switch between for a property of `dataType` (only itself for most). */
-export const switchableTypes = (dataType: SnippetDataType) =>
-    typeGroups.find((group) => group.types.includes(dataType))?.types ?? [dataType];
 
 /** YAML lines of a mapping. */
 const dumpLines = (value: Record<string, unknown>) =>
@@ -67,11 +65,25 @@ function prune<T extends Record<string, any>>(node: T): T {
     return node;
 }
 
+export function loadProperty(existing: EditedProperty | undefined, type: SnippetDataType, siblings: PropertyRecord): Record<string, any> {
+    function withShells(value: Record<string, any>) {
+        if (type === 'file') {
+            value.storage ??= {};
+        }
+        if (type === 'set') {
+            value.oneOf ??= {};
+        }
+        return value;
+    }
+
+    return withShells(existing?.key ? existing.property : createProperty(type, siblings));
+}
+
 /**
  * A new property of the data type. The keys are created in the order they are written to YAML, the empty ones are
  * removed by `prune`. A setting that is not there has its default, so a flag is never written for its default.
  */
-export function newProperty(dataType: SnippetDataType, siblings: PropertyRecord): Record<string, any> {
+function createProperty(dataType: SnippetDataType, siblings: PropertyRecord): Record<string, any> {
     const orders = Object.values(siblings)
         .map((property) => property?.order)
         .filter((order): order is number => typeof order === 'number');
@@ -101,7 +113,6 @@ export function newProperty(dataType: SnippetDataType, siblings: PropertyRecord)
         case 'reference':
             return { dataType, ...head, path: '', previewProperties: [], ...tail };
         case 'array':
-            // the item is added like a child of a map, see `of`
             return { dataType, ...head, of: null, expanded: undefined, ...tail };
         case 'map':
             return { dataType, ...head, spreadChildren: undefined, pickOnlySomeKeys: undefined, expanded: undefined, ...tail, properties: null };

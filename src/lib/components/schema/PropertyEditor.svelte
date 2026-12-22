@@ -1,7 +1,7 @@
 <script lang="ts">
     import { untrack } from 'svelte';
     import type { EnumValues, PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
-    import { checkKey, formatValues, newProperty, parseValues, switchableTypes } from '../../schema/property-snippets';
+    import { checkKey, formatValues, loadProperty, parseValues } from '../../schema/property-snippets';
     import type { EditedProperty, SnippetDataType } from '../../schema/property-snippets.type';
     import labels from '../../schema/property-labels.json';
     import { preventDefault } from '../../utils/event.helper';
@@ -13,7 +13,7 @@
     import Toolbar from '../ui/Toolbar.svelte';
 
     interface Props {
-        /** The data type to start with. Types of the same group can be switched in the dialog (`switchableTypes`). */
+        /** The data type to start with. */
         dataType: SnippetDataType;
         /** Names of the properties above the level the property goes to, shown in the heading. */
         breadcrumb: string[];
@@ -33,13 +33,8 @@
 
     const { descriptions, choices: options } = labels;
 
-    /** Settings that stay when the data type is switched. */
-    const shared = ['name', 'order', 'description', 'columnWidth', 'readOnly', 'editable', 'hideFromCollection'];
-
     let dataType = $state(untrack(() => initialType));
-    const choices = untrack(() => switchableTypes(initialType));
-    // the form is the property itself, a copy of the existing one when editing
-    let property = $state(untrack(() => withShells(existing ? structuredClone(existing.property) : newProperty(initialType, siblings))));
+    let property = $state(untrack(() => loadProperty(existing, initialType, siblings)));
     let key = $state(untrack(() => existing?.key ?? ''));
 
     // the levels above the new property, so it is clear where it goes: `New content > seo > string`
@@ -48,33 +43,10 @@
     const storageError = $derived(dataType === 'file' && !property.storage?.storagePath?.trim());
     const hasSpecific = $derived(['string', 'file', 'reference', 'dict', 'set'].includes(dataType));
 
-    /** The objects the fields write into, an existing property may not have them. */
-    // TODO this logic does not belong into a component. Same goes for other logic blocks too.
-    function withShells(value: Record<string, any>) {
-        if (initialType === 'file') {
-            value.storage ??= {};
-        }
-        if (initialType === 'set') {
-            value.oneOf ??= {};
-        }
-        return value;
-    }
-
     const show = (value: unknown) => (value === undefined || value === null || Number.isNaN(value) ? '' : String(value));
     const toNumber = (text: string) => (text.trim() === '' ? undefined : Number(text));
     /** A choice that is not made is not written; `true` is the choice 'true'. */
     const toChoice = (text: string) => (text === 'true' ? true : text || undefined);
-
-    function changeType(newType: SnippetDataType) {
-        const fresh = newProperty(newType, siblings);
-        for (const name of shared) {
-            if (property[name] !== undefined) {
-                fresh[name] = property[name];
-            }
-        }
-        property = fresh;
-        dataType = newType;
-    }
 
     function submit() {
         if (!keyError && !storageError) {
@@ -129,16 +101,6 @@
         <span class="emphasis no-wrap center">General</span>
         {/snippet}
         <div class="fields">
-            {#if choices.length > 1}
-            <div class="field">
-                <label for="property-type">Data type</label>
-                <select id="property-type" value={dataType} onchange={(ev) => changeType(ev.currentTarget.value as SnippetDataType)}>
-                    {#each choices as choice}
-                    <option value={choice}>{choice}</option>
-                    {/each}
-                </select>
-            </div>
-            {/if}
             {#if !hideKey}
             <div class="field">
                 <label for="property-key">Key *</label>
