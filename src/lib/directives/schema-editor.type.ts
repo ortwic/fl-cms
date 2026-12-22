@@ -51,8 +51,8 @@ export type ItemInfo = { path: string[]; lineEnd: number };
 
 /** Handlers of the buttons inside the editor (see `schemaWidgets.ts`). */
 export type PropertyWidgetHandlers = {
-    /** The add bar of the level at `path` was clicked. */
-    onAdd(path: string[], event: MouseEvent): void;
+    /** The add bar of the level at `path` was clicked, or the add button of the entry `afterKey` (new entry goes behind it). */
+    onAdd(path: string[], event: MouseEvent, afterKey?: string): void;
     /** The edit button of the property `key` on the level at `path` was clicked. */
     onEdit(path: string[], key: string): void;
     /** The edit button of the item (`of`) of the array at `path` was clicked. */

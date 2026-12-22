@@ -14,10 +14,11 @@
 
     let { value, options = [undefined, true, false], title = '', disabled = false, onchanged, children }: Props = $props();
 
+    // an empty box is not set, a check is set, the muted check is set to "off"
     const icons = new Map([
-        [true, 'bx-check'],
-        [false, 'bx-x'],
-        [undefined, 'bx-minus'],
+        [true, 'bx-checkbox-checked'],
+        [false, 'bx-checkbox-checked'],
+        [undefined, 'bx-checkbox'],
     ]);
 
     function toggle() {
@@ -29,7 +30,7 @@
 <button type="button" role="checkbox" class="clear switch" {title} {disabled}
     aria-checked={value === undefined ? 'mixed' : value}
     onclick={toggle}>
-    <i class="bx {icons.get(value)}" class:unset={value === undefined} class:off={value === false}></i>
+    <i class="bx {icons.get(value)}" class:on={value === true} class:off={value === false}></i>
     {@render children?.()}
 </button>
 
@@ -42,7 +43,10 @@
         cursor: pointer;
     }
 
-    .unset,
+    .on {
+        color: var(--color-theme-2);
+    }
+
     .off {
         color: var(--color-text-disabled);
     }

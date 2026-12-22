@@ -34,10 +34,17 @@ class EditWidget extends WidgetType {
     }
 
     toDOM() {
-        const element = button('bx-pencil', 'Edit property', () =>
+        const edit = button('bx-pencil', 'Edit property', () =>
             this.key === undefined ? this.handlers.onEditItem(this.path) : this.handlers.onEdit(this.path, this.key),
         );
-        element.dataset.edit = [...this.path, this.key ?? 'of'].join('.');
+        edit.dataset.edit = [...this.path, this.key ?? 'of'].join('.');
+        const key = this.key;
+        if (key === undefined) {
+            return edit;
+        }
+        // the item of an array is alone, the properties can get a new neighbour behind them
+        const element = document.createElement('span');
+        element.append(edit, button('bx-plus', 'Add property below', (event) => this.handlers.onAdd(this.path, event, key)));
         return element;
     }
 
