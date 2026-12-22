@@ -6,7 +6,7 @@
     import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schema-editor.type';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
-    import { createEntryInsert, createEntryUpdate, createPropertySnippets, typeGroups } from '../../schema/property-snippets';
+    import { createInsert, createUpdate, describeTarget, detectType, readSiblings, typeGroups } from '../../schema/property-snippets';
     import type { SnippetDataType } from '../../schema/property-snippets.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
@@ -50,7 +50,6 @@
             entry?: PropertyEntry;
         }
     >();
-    const snippets = createPropertySnippets();
     let validationMessages = $state.raw<string[]>([]);
 
     const disabled = $derived(!$currentClientUser$);
@@ -99,7 +98,7 @@
     }
 
     function openNewPropertyDialog(dataType: SnippetDataType) {
-        const siblings = typeMenuLevel && snippets.readSiblings(editor!.getText(), typeMenuLevel.path);
+        const siblings = typeMenuLevel && readSiblings(editor!.getText(), typeMenuLevel.path);
         if (!typeMenuLevel || !siblings) {
             showError(yamlError);
             return;
@@ -110,7 +109,7 @@
     /** Opens the dialog for the entry `key` of the level at `path`, or for the item (`of`) of the array at `path`. */
     function openEditPropertyDialog(path: string[], key: string, isItem = false) {
         const entry = editor?.getEntry(path, key);
-        const all = editor && snippets.readSiblings(editor.getText(), path);
+        const all = editor && readSiblings(editor.getText(), path);
         let property: Record<string, any> | undefined;
         try {
             property = entry && (yaml.load(entry.text) as Record<string, any>)?.[key];
@@ -121,7 +120,7 @@
             showError(yamlError);
             return;
         }
-        const dataType = snippets.detectType(property);
+        const dataType = detectType(property);
         if (!dataType) {
             showError(`The data type of '${key}' cannot be edited in the dialog, use the code`);
             return;
@@ -142,9 +141,9 @@
         if (editor && propertyDialog) {
             const { entry, level } = propertyDialog;
             if (entry) {
-                editor.insert(createEntryUpdate(level, key || entry.key, property), entry.range);
+                editor.insert(createUpdate(level, key || entry.key, property), entry.range);
             } else {
-                const { text, range } = createEntryInsert(level, propertyDialog.isItem ? undefined : key, property);
+                const { text, range } = createInsert(level, propertyDialog.isItem ? undefined : key, property);
                 editor.insert(text, range);
             }
         }
@@ -202,7 +201,7 @@
 
 <Modal open={!!propertyDialog} width="min(40rem, 92vw)" onclose={() => propertyDialog = undefined}>
     {#if propertyDialog}
-    <PropertyEditor dataType={propertyDialog.dataType} breadcrumb={snippets.describeTarget(propertyDialog.level)} siblings={propertyDialog.siblings}
+    <PropertyEditor dataType={propertyDialog.dataType} breadcrumb={describeTarget(propertyDialog.level)} siblings={propertyDialog.siblings}
         existing={propertyDialog.existing} hideKey={propertyDialog.isItem} onsave={saveProperty}
         onremove={propertyDialog.existing && !propertyDialog.isItem ? removeProperty : undefined}
         onclose={() => propertyDialog = undefined} />

@@ -1,7 +1,7 @@
 <script lang="ts">
     import { untrack } from 'svelte';
     import type { PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
-    import { createPropertySnippets, formatValues, newProperty, parseValues, switchableTypes } from '../../schema/property-snippets';
+    import { checkKey, formatValues, newProperty, parseValues, switchableTypes } from '../../schema/property-snippets';
     import type { SnippetDataType } from '../../schema/property-snippets.type';
     import { preventDefault } from '../../utils/event.helper';
     import Expand from '../ui/Expand.svelte';
@@ -52,7 +52,6 @@
         { id: 'file', label: 'file' },
     ];
 
-    const snippets = createPropertySnippets();
     let dataType = $state(untrack(() => initialType));
     const choices = untrack(() => switchableTypes(initialType));
     // the form is the property itself, a copy of the existing one when editing
@@ -61,7 +60,7 @@
 
     // the levels above the new property, so it is clear where it goes: `New content > seo > string`
     const heading = $derived(`${existing ? 'Edit' : 'New'} ${[...breadcrumb, existing?.key ?? dataType].join(' > ')}`);
-    const keyError = $derived(hideKey ? undefined : snippets.checkKey(key, siblings));
+    const keyError = $derived(hideKey ? undefined : checkKey(key, siblings));
     const storageError = $derived(dataType === 'file' && !property.storage?.storagePath?.trim());
     const hasSpecific = $derived(['string', 'file', 'reference', 'dict', 'set'].includes(dataType));
 
