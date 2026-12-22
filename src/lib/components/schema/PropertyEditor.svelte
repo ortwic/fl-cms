@@ -46,10 +46,10 @@
     /** Settings that stay when the data type is switched. */
     const shared = ['name', 'order', 'description', 'columnWidth', 'readOnly', 'editable', 'hideFromCollection'];
     const preview = [
+        { id: 'file', label: 'file' },
         { id: 'image', label: 'image' },
         { id: 'video', label: 'video' },
         { id: 'audio', label: 'audio' },
-        { id: 'file', label: 'file' },
     ];
 
     let dataType = $state(untrack(() => initialType));
@@ -201,7 +201,7 @@
             {@render text(property.storage, 'fileName', 'File name', 'e.g. {file}')}
             {@render list('Accepted files', property.storage.acceptedFiles ?? [], (labels) => (property.storage.acceptedFiles = labels))}
             {@render number(property.storage, 'maxSize', 'Maximum size (bytes)')}
-            {@render choice('preview', 'Preview', [{ id: '', label: 'none' }, ...preview])}
+            {@render choice('preview', 'Preview', preview)}
             {:else if dataType === 'reference'}
             {@render text(property, 'path', 'Collection path', 'e.g. authors')}
             {@render list('Preview properties', property.previewProperties ?? [], (labels) => (property.previewProperties = labels))}
