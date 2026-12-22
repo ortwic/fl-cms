@@ -24,6 +24,10 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 
 ### Tests
 
+- No code in production code that exists only for tests: no extra attributes (`data-*`), exports, parameters or
+  branches so that a test can find or reach something. Tests work with what the product has: they find elements the
+  way a user does (role, label, text) and test through the public interface. If that is not possible, the design is
+  the problem, not the test.
 - Question every new test: what does it protect that no existing test already does? No clear answer, no test.
 - Do not add tests that were not requested or agreed, propose them first.
 - A test verifies the intended behaviour, not whatever the code currently does. If the intention of a feature is
