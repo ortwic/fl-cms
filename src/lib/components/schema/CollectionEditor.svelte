@@ -164,7 +164,8 @@
         <button disabled={disabled || !dirty} title="Save properties" class="icon clear" onclick={saveCollection}>
             <i class="bx bx-save hl"></i>
         </button>
-        <button title="From templates" class="icon clear" onclick={(ev) => templateMenu?.showPopupMenu(ev)}>
+        <button title="From templates" class="icon clear" onclick={(ev) => templateMenu?.showPopupMenu(ev)}
+            disabled={!!Object.keys(properties).length} >
             <i class="bx bxs-box"></i>
         </button>
         <button title="Infer from data" class="icon clear" disabled={!!item.parent} onclick={() => appendInferredPropsFromData($documents)}>
@@ -184,7 +185,11 @@
         onchanged={(detail) => setProperties(detail)}
         onerror={(detail) => validationMessages = [detail]}
         onready={(handle) => editor = handle}
-        widgets={{ onAdd: openTypeMenu, onEdit: openEditPropertyDialog, onEditItem: (path) => openEditPropertyDialog(path, 'of', true) }} />
+        widgets={{ 
+            onAdd: openTypeMenu, 
+            onEdit: openEditPropertyDialog, 
+            onEditItem: (path) => openEditPropertyDialog(path, 'of', true) 
+        }} />
 </div>
 
 <div class="validation">

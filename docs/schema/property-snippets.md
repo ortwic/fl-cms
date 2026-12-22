@@ -17,7 +17,6 @@ Not part of this feature:
   it: `file` and `reference` as data types, `path`, `url` as boolean or preview type, an empty `properties:`.
   `geopoint` is still reported as an error.
 - Better autocomplete in the editor.
-- A form view as a second view (K4 in `ROADMAP.md`), if it is wanted at all.
 
 ## Flow
 
@@ -73,7 +72,7 @@ Other rules:
   checkbox with a dash, checked and empty.
 - Lists (`acceptedFiles`, `previewProperties`, column names of a dict) are entered as tags. `enumValues` are one `id`
   or `id: label` per line.
-- Required: the key (not for an item of an array), and the storage path of a file.
+- Required: the key (not for an item of an array).
 - The data type can only be changed within a menu entry (`basic`). The settings of the other fields stay when the type
   is switched: name, order, description, column width and the three switches.
 
@@ -131,5 +130,5 @@ editor probably reports an error for an empty `of:` until the type of the item i
 
 - Check in a browser: look and behaviour of the buttons in the editor, the dialog for every type.
 - Not covered by a field: `previewProperties` of a map, `propertiesOrder`, `validation`.
-- The inserted property gets the highest `order` also when it is inserted in the middle.
+- The inserted property gets the highest `order` also when it is inserted in the middle. If so, items should be reordered.
 - Tests: the specs of the dialog and of the model are being rewritten.
