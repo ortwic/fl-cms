@@ -1,0 +1,40 @@
+{
+    "descriptions": {
+        "string": "Text. Single line or multi-line, optionally with a markdown editor, or a fixed choice from a list of values.",
+        "number": "A number.",
+        "boolean": "A yes/no value, shown as a toggle switch.",
+        "date": "A date, or a date with time. It can be set automatically when the entry is created or updated, e.g. for created and updated timestamps.",
+        "url": "A web address, stored as text. Shown as a link, or as a preview of an image, video or audio.",
+        "file": "A file in Cloud Storage, chosen in the media browser. Stores its path, or its download URL if \"Store URL\" is set.",
+        "reference": "A link to a document of another collection.",
+        "array": "A list of values that all have the same type. For different types in one list use set.",
+        "map": "A nested object with its own, fixed properties. For arbitrary keys use dict.",
+        "dict": "Key-value pairs with arbitrary keys, shown as a table. Unlike a map, it has no fixed properties.",
+        "set": "A list of typed blocks. Every entry has a type and a value, so different kinds of content can be mixed in any order, e.g. text and images in a blog post."
+    },
+    "choices": {
+        "mode": [
+            { "id": "", "label": "default" },
+            { "id": "date", "label": "date" },
+            { "id": "date_time", "label": "date and time" }
+        ],
+        "autoValue": [
+            { "id": "", "label": "no" },
+            { "id": "on_create", "label": "on create" },
+            { "id": "on_update", "label": "on update" }
+        ],
+        "url": [
+            { "id": "true", "label": "link" },
+            { "id": "file", "label": "file" },
+            { "id": "image", "label": "image" },
+            { "id": "video", "label": "video" },
+            { "id": "audio", "label": "audio" }
+        ],
+        "preview": [
+            { "id": "file", "label": "file" },
+            { "id": "image", "label": "image" },
+            { "id": "video", "label": "video" },
+            { "id": "audio", "label": "audio" }
+        ]
+    }
+}

@@ -3,6 +3,7 @@
     import type { EnumValues, PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
     import { checkKey, formatValues, newProperty, parseValues, switchableTypes } from '../../schema/property-snippets';
     import type { EditedProperty, SnippetDataType } from '../../schema/property-snippets.type';
+    import labels from '../../schema/property-labels.json';
     import { preventDefault } from '../../utils/event.helper';
     import Expand from '../ui/Expand.svelte';
     import Input from '../ui/Input.svelte';
@@ -30,28 +31,10 @@
 
     let { dataType: initialType, breadcrumb, siblings, existing, hideKey = false, onsave, onremove, onclose }: Props = $props();
 
-    // TODO extract those resources to separate files
-    const descriptions: Record<SnippetDataType, string> = {
-        string: 'Text. Single line or multi-line, optionally with a markdown editor, or a fixed choice from a list of values.',
-        number: 'A number.',
-        boolean: 'A yes/no value, shown as a toggle switch.',
-        date: 'A date, or a date with time. It can be set automatically when the entry is created or updated, e.g. for created and updated timestamps.',
-        url: 'A web address, stored as text. Shown as a link, or as a preview of an image, video or audio.',
-        file: 'A file in Cloud Storage, chosen in the media browser. Stores its path, or its download URL if "Store URL" is set.',
-        reference: 'A link to a document of another collection.',
-        array: 'A list of values that all have the same type. For different types in one list use set.',
-        map: 'A nested object with its own, fixed properties. For arbitrary keys use dict.',
-        dict: 'Key-value pairs with arbitrary keys, shown as a table. Unlike a map, it has no fixed properties.',
-        set: 'A list of typed blocks. Every entry has a type and a value, so different kinds of content can be mixed in any order, e.g. text and images in a blog post.',
-    };
+    const { descriptions, choices: options } = labels;
+
     /** Settings that stay when the data type is switched. */
     const shared = ['name', 'order', 'description', 'columnWidth', 'readOnly', 'editable', 'hideFromCollection'];
-    const preview = [
-        { id: 'file', label: 'file' },
-        { id: 'image', label: 'image' },
-        { id: 'video', label: 'video' },
-        { id: 'audio', label: 'audio' },
-    ];
 
     let dataType = $state(untrack(() => initialType));
     const choices = untrack(() => switchableTypes(initialType));
@@ -179,14 +162,10 @@
                     value={formatValues(property.enumValues)} onchanged={(value) => (property.enumValues = parseValues(value))} />
             </div>
             {:else if dataType === 'date'}
-            {@render choice('mode', 'Mode', [{ id: '', label: 'default' }, { id: 'date', label: 'date' }, { id: 'date_time', label: 'date and time' }])}
-            {@render choice('autoValue', 'Set automatically', [
-                { id: '', label: 'no' },
-                { id: 'on_create', label: 'on create' },
-                { id: 'on_update', label: 'on update' },
-            ])}
+            {@render choice('mode', 'Mode', options.mode)}
+            {@render choice('autoValue', 'Set automatically', options.autoValue)}
             {:else if dataType === 'url'}
-            {@render choice('url', 'Shown as', [{ id: 'true', label: 'link' }, ...preview])}
+            {@render choice('url', 'Shown as', options.url)}
             {/if}
         </div>
     </Expand>
@@ -203,7 +182,7 @@
             {@render text(property.storage, 'fileName', 'File name', 'e.g. {file}')}
             {@render list('Accepted files', property.storage.acceptedFiles ?? [], (labels) => (property.storage.acceptedFiles = labels))}
             {@render number(property.storage, 'maxSize', 'Maximum size (bytes)')}
-            {@render choice('preview', 'Preview', preview)}
+            {@render choice('preview', 'Preview', options.preview)}
             {:else if dataType === 'reference'}
             {@render text(property, 'path', 'Collection path', 'e.g. authors')}
             {@render list('Preview properties', property.previewProperties ?? [], (labels) => (property.previewProperties = labels))}
