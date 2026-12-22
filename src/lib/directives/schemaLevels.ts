@@ -1,6 +1,6 @@
 import { ensureSyntaxTree } from '@codemirror/language';
 import type { EditorState } from '@codemirror/state';
-import type { ItemInfo, LevelInfo, PropertyEntry, SyntaxNode, SyntaxTree, TargetLevel } from './schema-editor.type';
+import type { EditorLevels, ItemInfo, LevelInfo, PropertyEntry, SyntaxNode, SyntaxTree, TargetLevel } from './schema-editor.type';
 
 /** Where things are in the YAML syntax tree of a collection schema: the levels that take property entries and the entries on them. */
 
@@ -88,7 +88,7 @@ export function findEntry(state: EditorState, path: string[], key: string): Prop
  * All levels that take property entries, with block syntax only (they are the ones a new entry can be appended to),
  * and the items of the arrays.
  */
-export function listLevels(state: EditorState): { levels: LevelInfo[]; items: ItemInfo[] } | undefined {
+export function listLevels(state: EditorState): EditorLevels | undefined {
     const { doc } = state;
     const tree = syntaxTreeOf(state);
     if (!tree) {

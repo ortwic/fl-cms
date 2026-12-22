@@ -1,8 +1,8 @@
 <script lang="ts">
     import { untrack } from 'svelte';
-    import type { PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
+    import type { EnumValues, PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
     import { checkKey, formatValues, newProperty, parseValues, switchableTypes } from '../../schema/property-snippets';
-    import type { SnippetDataType } from '../../schema/property-snippets.type';
+    import type { EditedProperty, SnippetDataType } from '../../schema/property-snippets.type';
     import { preventDefault } from '../../utils/event.helper';
     import Expand from '../ui/Expand.svelte';
     import Input from '../ui/Input.svelte';
@@ -19,7 +19,7 @@
         /** Properties that exist on the target level already. */
         siblings: PropertyRecord;
         /** Edits an existing property instead of adding one: its key and its settings as they are now. */
-        existing?: { key: string; property: Record<string, any> };
+        existing?: EditedProperty;
         /** No key field, for a property that has no key of its own. */
         hideKey?: boolean;
         onsave?: (key: string, property: Record<string, any>) => void;
@@ -112,7 +112,7 @@
 </div>
 {/snippet}
 
-{#snippet choice(name: string, label: string, options: { id: string; label: string }[])}
+{#snippet choice(name: string, label: string, options: EnumValues)}
 <div class="field">
     <label for="property-{name}">{label}</label>
     <Select id="property-{name}" value={show(property[name])} {options} onchanged={(value) => (property[name] = toChoice(value))} />

@@ -1,13 +1,13 @@
 <script lang="ts">
-    import { untrack, type ComponentProps, type Snippet } from 'svelte';
+    import { untrack, type Snippet } from 'svelte';
     import { switchMap } from 'rxjs';
     import { push } from '@keenmate/svelte-spa-router';
     import yaml from 'js-yaml';
-    import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schema-editor.type';
+    import type { EditorHandle, TargetLevel } from '../../directives/schema-editor.type';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { templates } from '../../schema/predefined-collections';
     import { createInsert, createUpdate, describeTarget, detectType, readSiblings, typeGroups } from '../../schema/property-snippets';
-    import type { SnippetDataType } from '../../schema/property-snippets.type';
+    import type { PropertyDialog, SnippetDataType } from '../../schema/property-snippets.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
     import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
@@ -41,15 +41,7 @@
     // the level the add bar that opened the type menu belongs to
     let typeMenuLevel = $state.raw<TargetLevel>();
     // a new property (no `entry`) or an existing one that is edited
-    // what the dialog shows (`dataType`, `siblings`, `existing`) plus where its result goes
-    let propertyDialog = $state.raw<
-        Pick<ComponentProps<typeof PropertyEditor>, 'dataType' | 'siblings' | 'existing'> & {
-            level: TargetLevel;
-            /** The item of an array, it has no key of its own and is not removed. */
-            isItem?: boolean;
-            entry?: PropertyEntry;
-        }
-    >();
+    let propertyDialog = $state.raw<PropertyDialog>();
     let validationMessages = $state.raw<string[]>([]);
 
     const disabled = $derived(!$currentClientUser$);

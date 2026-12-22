@@ -1,13 +1,13 @@
 import yaml from 'js-yaml';
-import type { PropertyRecord } from '../packages/firecms_core/types/properties.simple';
+import type { EnumValues, PropertyRecord } from '../packages/firecms_core/types/properties.simple';
 import type { TargetLevel } from '../directives/schema-editor.type';
-import type { SnippetDataType } from './property-snippets.type';
+import type { SnippetDataType, TypeGroup } from './property-snippets.type';
 
 /**
  * What the type menu offers. A group with several types is one entry, the dialog then has a select for the data type.
  * Only types without child properties belong into such a group, a switch would have to move or drop the children.
  */
-export const typeGroups: { label: string; types: SnippetDataType[] }[] = [
+export const typeGroups: TypeGroup[] = [
     { label: 'basic', types: ['number', 'boolean', 'date'] },
     { label: 'string', types: ['string'] }, // has `enumValues`, too complex to be switched
     { label: 'url', types: ['url'] },
@@ -113,7 +113,7 @@ export function newProperty(dataType: SnippetDataType, siblings: PropertyRecord)
 }
 
 /** The `enumValues` as the lines of the text field: `id` or `id: label`. */
-export const formatValues = (values: Array<{ id?: unknown; label?: unknown }> | undefined) =>
+export const formatValues = (values: EnumValues | undefined) =>
     (Array.isArray(values) ? values : [])
         .map((entry) => (entry?.label && entry.label !== entry.id ? `${entry.id}: ${entry.label}` : entry?.id))
         .filter(Boolean)
