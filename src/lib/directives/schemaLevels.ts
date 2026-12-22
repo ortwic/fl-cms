@@ -21,9 +21,11 @@ function indentAt(doc: EditorState['doc'], position: number) {
     return /^\s*/.exec(doc.lineAt(position).text)![0];
 }
 
-/** The mapping at `path` (see `TargetLevel.path`), `undefined` if the YAML has no such level or cannot take a new entry. */
-export function findLevel(state: EditorState, path: string[]): TargetLevel | undefined {
-    const { doc } = state;
+const findPair = (state: EditorState, mapping: SyntaxNode | null | undefined, key: string) =>
+    mapping?.name === 'BlockMapping' ? mapping.getChildren('Pair').find((pair) => keyOf(state, pair) === key) : undefined;
+
+/** The mapping at `path` and the entry that holds it, `undefined` if the path does not exist. */
+function findMapping(state: EditorState, path: string[]) {
     const tree = syntaxTreeOf(state);
     if (!tree) {
         return undefined;
@@ -31,16 +33,26 @@ export function findLevel(state: EditorState, path: string[]): TargetLevel | und
 
     const root = tree.topNode.getChild('Document');
     let mapping = root ? mappingOf(root) : null;
-    let owner: SyntaxNode | null = null; // entry that holds the mapping
+    let owner: SyntaxNode | null = null;
     for (const key of path) {
-        const pair: SyntaxNode | undefined =
-            mapping?.name === 'BlockMapping' ? mapping.getChildren('Pair').find((p) => keyOf(state, p) === key) : undefined;
+        const pair: SyntaxNode | undefined = findPair(state, mapping, key);
         if (!pair) {
             return undefined;
         }
         owner = pair;
         mapping = mappingOf(pair);
     }
+    return { root, mapping, owner };
+}
+
+/** The level at `path` (see `TargetLevel.path`), `undefined` if the YAML has no such level or cannot take a new entry. */
+export function findLevel(state: EditorState, path: string[]): TargetLevel | undefined {
+    const { doc } = state;
+    const found = findMapping(state, path);
+    if (!found) {
+        return undefined;
+    }
+    const { root, mapping, owner } = found;
 
     if (mapping?.name === 'BlockMapping') {
         const pairs = mapping.getChildren('Pair');
@@ -66,17 +78,10 @@ export function findLevel(state: EditorState, path: string[]): TargetLevel | und
 export function findEntry(state: EditorState, path: string[], key: string): PropertyEntry | undefined {
     const { doc } = state;
     const level = findLevel(state, path);
-    const tree = syntaxTreeOf(state);
-    const root = tree?.topNode.getChild('Document');
-    if (!level || level.empty || !root) {
+    if (!level || level.empty) {
         return undefined;
     }
-    let mapping = mappingOf(root);
-    for (const step of path) {
-        const pair = mapping?.getChildren('Pair').find((p) => keyOf(state, p) === step);
-        mapping = pair ? mappingOf(pair) : null;
-    }
-    const pair = mapping?.getChildren('Pair').find((p) => keyOf(state, p) === key);
+    const pair = findPair(state, findMapping(state, path)?.mapping, key);
     if (!pair) {
         return undefined;
     }
@@ -134,8 +139,7 @@ export function listLevels(state: EditorState): EditorLevels | undefined {
                     break;
                 case 'oneOf': {
                     const inner = mappingOf(pair);
-                    const properties =
-                        inner?.name === 'BlockMapping' ? inner.getChildren('Pair').find((p) => keyOf(state, p) === 'properties') : undefined;
+                    const properties = findPair(state, inner, 'properties');
                     if (properties) {
                         walkLevel(mappingOf(properties), properties, [...path, 'oneOf', 'properties']);
                     }
