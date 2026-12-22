@@ -41,8 +41,8 @@ export type LevelInfo = {
     path: string[];
     /** Indentation of the entries on this level (also of an empty one). */
     indent: string;
-    entries: { key: string; /** end of the first line of the entry */ lineEnd: number }[];
-    /** End of the last line of the level, where the add bar goes. */
+    entries: { key: string; /** end of the first line of the entry */ lineEnd: number; /** end of its last line, where the add bar behind it goes */ endAt: number }[];
+    /** End of the last line of the level, where the add bar of an empty level goes. */
     addAt: number;
 };
 
@@ -51,7 +51,7 @@ export type ItemInfo = { path: string[]; lineEnd: number };
 
 /** Handlers of the buttons inside the editor (see `schemaWidgets.ts`). */
 export type PropertyWidgetHandlers = {
-    /** The add bar of the level at `path` was clicked, or the add button of the entry `afterKey` (new entry goes behind it). */
+    /** An add bar of the level at `path` was clicked: the one behind the entry `afterKey`, or the one of an empty level. */
     onAdd(path: string[], event: MouseEvent, afterKey?: string): void;
     /** The edit button of the property `key` on the level at `path` was clicked. */
     onEdit(path: string[], key: string): void;

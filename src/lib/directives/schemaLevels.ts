@@ -115,7 +115,7 @@ export function listLevels(state: EditorState): { levels: LevelInfo[]; items: It
         levels.push({
             path,
             indent: indentAt(doc, pairs[0].from),
-            entries: pairs.map((pair) => ({ key: keyOf(state, pair) ?? '', lineEnd: lineEnd(pair.from) })),
+            entries: pairs.map((pair) => ({ key: keyOf(state, pair) ?? '', lineEnd: lineEnd(pair.from), endAt: lineEnd(pair.to) })),
             addAt: lineEnd(pairs[pairs.length - 1].to),
         });
         pairs.forEach((pair) => walkProperty(pair, [...path, keyOf(state, pair) ?? '']));

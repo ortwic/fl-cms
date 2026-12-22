@@ -5,8 +5,8 @@ import { listLevels } from './schemaLevels';
 
 /**
  * Buttons inside the YAML editor of a collection schema: an edit button at the end of the key line of every property
- * and an "Add property" bar below the last entry of every level (also below an empty `properties:` and in an empty
- * document). A click hands the level and key over, the cursor does not matter.
+ * and an "Add property" bar below every entry (between two properties and at the end of the level), also below an
+ * empty `properties:` and in an empty document. A click hands the level and key over, the cursor does not matter.
  */
 
 function button(icon: string, label: string, onclick: (event: MouseEvent) => void) {
@@ -34,17 +34,10 @@ class EditWidget extends WidgetType {
     }
 
     toDOM() {
-        const edit = button('bx-pencil', 'Edit property', () =>
+        const element = button('bx-pencil', 'Edit property', () =>
             this.key === undefined ? this.handlers.onEditItem(this.path) : this.handlers.onEdit(this.path, this.key),
         );
-        edit.dataset.edit = [...this.path, this.key ?? 'of'].join('.');
-        const key = this.key;
-        if (key === undefined) {
-            return edit;
-        }
-        // the item of an array is alone, the properties can get a new neighbour behind them
-        const element = document.createElement('span');
-        element.append(edit, button('bx-plus', 'Add property below', (event) => this.handlers.onAdd(this.path, event, key)));
+        element.dataset.edit = [...this.path, this.key ?? 'of'].join('.');
         return element;
     }
 
@@ -58,13 +51,15 @@ class AddWidget extends WidgetType {
     constructor(
         private readonly path: string[],
         private readonly indent: string,
+        /** The new property goes behind this entry, `undefined` for an empty level. */
+        private readonly afterKey: string | undefined,
         private readonly handlers: PropertyWidgetHandlers,
     ) {
         super();
     }
 
     eq(other: AddWidget) {
-        return other.indent === this.indent && other.path.join('\0') === this.path.join('\0');
+        return other.indent === this.indent && other.afterKey === this.afterKey && other.path.join('\0') === this.path.join('\0');
     }
 
     toDOM() {
@@ -73,7 +68,7 @@ class AddWidget extends WidgetType {
         // the left padding of a line (6px) plus the indentation of the level, in the width of a character
         element.style.paddingLeft = `calc(6px + ${this.indent.length}ch)`;
         element.dataset.level = this.path.join('.');
-        const add = button('bx-plus', 'Add property', (event) => this.handlers.onAdd(this.path, event));
+        const add = button('bx-plus', 'Add property', (event) => this.handlers.onAdd(this.path, event, this.afterKey));
         element.append(add);
         return element;
     }
@@ -92,10 +87,14 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
     const decorations: Range<Decoration>[] = [];
     // bars of nested levels that end at the same place stay in front of the bars of the levels around them
     for (const { path, indent, entries, addAt } of levels) {
-        for (const { key, lineEnd } of entries) {
+        const bar = (afterKey: string | undefined) => new AddWidget(path, indent, afterKey, handlers);
+        for (const { key, lineEnd, endAt } of entries) {
             decorations.push(Decoration.widget({ widget: new EditWidget(path, key, handlers), side: 1 }).range(lineEnd));
+            decorations.push(Decoration.widget({ widget: bar(key), side: 1000 - path.length, block: true }).range(endAt));
         }
-        decorations.push(Decoration.widget({ widget: new AddWidget(path, indent, handlers), side: 1000 - path.length, block: true }).range(addAt));
+        if (!entries.length) {
+            decorations.push(Decoration.widget({ widget: bar(undefined), side: 1000 - path.length, block: true }).range(addAt));
+        }
     }
     for (const { path, lineEnd } of items) {
         decorations.push(Decoration.widget({ widget: new EditWidget(path, undefined, handlers), side: 1 }).range(lineEnd));
