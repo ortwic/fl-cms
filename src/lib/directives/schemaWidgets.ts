@@ -51,8 +51,7 @@ class AddWidget extends WidgetType {
     constructor(
         private readonly path: string[],
         private readonly indent: string,
-        private readonly onclick: (event: MouseEvent) => void,
-        private readonly label = 'Add property',
+        private readonly handlers: PropertyWidgetHandlers,
     ) {
         super();
     }
@@ -67,7 +66,7 @@ class AddWidget extends WidgetType {
         // the left padding of a line (6px) plus the indentation of the level, in the width of a character
         element.style.paddingLeft = `calc(6px + ${this.indent.length}ch)`;
         element.dataset.level = this.path.join('.');
-        const add = button('bx-plus', this.label, this.onclick);
+        const add = button('bx-plus', 'Add property', (event) => this.handlers.onAdd(this.path, event));
         element.append(add);
         return element;
     }
@@ -89,18 +88,10 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
         for (const { key, lineEnd } of entries) {
             decorations.push(Decoration.widget({ widget: new EditWidget(path, key, handlers), side: 1 }).range(lineEnd));
         }
-        decorations.push(Decoration.widget({ widget: new AddWidget(path, indent, (event) => handlers.onAdd(path, event)), side: 1000 - path.length, block: true }).range(addAt));
+        decorations.push(Decoration.widget({ widget: new AddWidget(path, indent, handlers), side: 1000 - path.length, block: true }).range(addAt));
     }
-    for (const { path, lineEnd, empty, indent } of items) {
-        decorations.push(
-            empty
-                ? Decoration.widget({
-                      widget: new AddWidget([...path, 'of'], indent, (event) => handlers.onAddItem(path, event), 'Add item'),
-                      side: 999 - path.length, // inside the level of the array
-                      block: true,
-                  }).range(lineEnd)
-                : Decoration.widget({ widget: new EditWidget(path, undefined, handlers), side: 1 }).range(lineEnd),
-        );
+    for (const { path, lineEnd } of items) {
+        decorations.push(Decoration.widget({ widget: new EditWidget(path, undefined, handlers), side: 1 }).range(lineEnd));
     }
     return Decoration.set(decorations, true);
 }

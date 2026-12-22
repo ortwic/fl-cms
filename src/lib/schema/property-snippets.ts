@@ -211,13 +211,16 @@ export const typeGroups: { label: string; types: SnippetDataType[] }[] = [
 export const switchableTypes = (dataType: SnippetDataType) =>
     typeGroups.find((group) => group.types.includes(dataType))?.types ?? [dataType];
 
-/** YAML lines of one property entry. */
-const dumpEntry = (key: string, property: Record<string, unknown>) =>
+/** YAML lines of a mapping. */
+const dumpLines = (value: Record<string, unknown>) =>
     yaml
-        .dump({ [key.trim()]: property }, { lineWidth: -1, styles: { '!!null': 'empty' } })
+        .dump(value, { lineWidth: -1, styles: { '!!null': 'empty' } })
         .trimEnd()
         .replace(/:[ \t]+$/gm, ':') // `key: ` for an empty value
         .split('\n');
+
+/** YAML lines of one property entry. */
+const dumpEntry = (key: string, property: Record<string, unknown>) => dumpLines({ [key.trim()]: property });
 
 /** Text and range for `EditorHandle.insert`. */
 function insertLines(level: TargetLevel, lines: string[]) {
@@ -316,9 +319,11 @@ export const parseValues = (text: string) =>
             return { id, label: (colon < 0 ? '' : line.slice(colon + 1).trim()) || id };
         });
 
-/** Text and range for `EditorHandle.insert` of a new property. */
-export const createEntryInsert = (level: TargetLevel, key: string, property: Record<string, any>) =>
-    insertLines(level, dumpEntry(key, prune(structuredClone(property))));
+/** Text and range for `EditorHandle.insert` of a new property. Without `key` it is the item of an array: the settings go below `of:`. */
+export const createEntryInsert = (level: TargetLevel, key: string | undefined, property: Record<string, any>) => {
+    const pruned = prune(structuredClone(property));
+    return insertLines(level, key === undefined ? dumpLines(pruned) : dumpEntry(key, pruned));
+};
 
 /** Text for the range of an existing entry (`PropertyEntry.range`), `property` is the edited copy of it. */
 export const createEntryUpdate = (level: TargetLevel, key: string, property: Record<string, any>) =>

@@ -47,14 +47,7 @@ export type LevelInfo = {
 };
 
 /** The `of` entry of an array: a property like the entries of a level, but alone and without its own key. */
-export type ItemInfo = {
-    path: string[];
-    lineEnd: number;
-    /** `of:` has no value yet, the item still needs a type. Instead of an edit button there is an add bar. */
-    empty: boolean;
-    /** Indentation of the settings of the item. */
-    indent: string;
-};
+export type ItemInfo = { path: string[]; lineEnd: number };
 
 /** Handlers of the buttons inside the editor (see `schemaWidgets.ts`). */
 export type PropertyWidgetHandlers = {
@@ -64,8 +57,6 @@ export type PropertyWidgetHandlers = {
     onEdit(path: string[], key: string): void;
     /** The edit button of the item (`of`) of the array at `path` was clicked. */
     onEditItem(path: string[]): void;
-    /** The add bar of the empty item (`of:`) of the array at `path` was clicked. */
-    onAddItem(path: string[], event: MouseEvent): void;
 };
 
 /** Small interface of the editor for dialogs that insert YAML text. */

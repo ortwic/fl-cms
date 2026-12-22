@@ -139,13 +139,13 @@ export function listLevels(state: EditorState): { levels: LevelInfo[]; items: It
                     break;
                 }
                 case 'of':
-                    items.push({
-                        path,
-                        lineEnd: lineEnd(pair.from),
-                        empty: !mappingOf(pair) && pair.lastChild?.name === ':',
-                        indent: indentAt(doc, pair.from) + '  ',
-                    });
-                    walkProperty(pair, [...path, 'of']);
+                    if (mappingOf(pair)) {
+                        items.push({ path, lineEnd: lineEnd(pair.from) });
+                        walkProperty(pair, [...path, 'of']);
+                    } else {
+                        // an empty `of:` still needs its type, it is an empty level like `properties:`
+                        walkLevel(null, pair, [...path, 'of']);
+                    }
                     break;
             }
         }
