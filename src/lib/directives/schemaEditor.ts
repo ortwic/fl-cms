@@ -93,7 +93,7 @@ export function codemirror<T>(
         }
     }
 
-    function insert(text: string, range: TextRange = editor.state.selection.main) {
+    function insert(text: string, range: TextRange) {
         editor.dispatch({
             changes: { from: range.from, to: range.to, insert: text },
             selection: { anchor: range.from + text.length - text.trimStart().length },

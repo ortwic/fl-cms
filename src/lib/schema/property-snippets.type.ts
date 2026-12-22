@@ -14,9 +14,6 @@ export type SnippetDataType =
     | 'dict'
     | 'set';
 
-/** An entry of the type menu: one data type, or a group of types the dialog can switch between. */
-export type TypeGroup = { label: string; types: SnippetDataType[] };
-
 /** An existing property that the dialog edits: its key and its settings as they are now. */
 export type EditedProperty = { key: string; property: Record<string, any> };
 

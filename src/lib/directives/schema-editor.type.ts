@@ -74,8 +74,8 @@ export interface EditorHandle {
     getEntry(path: string[], key: string): PropertyEntry | undefined;
     /** Current text of the editor, which is ahead of `onChanged` by the debounce. */
     getText(): string;
-    /** Replaces `range` (default: the selection) with `text` in one undo step and puts the cursor on its first character. */
-    insert(text: string, range?: TextRange): void;
+    /** Replaces `range` with `text` in one undo step and puts the cursor on its first character. */
+    insert(text: string, range: TextRange): void;
 }
 
 export type EditorParams<T> = {

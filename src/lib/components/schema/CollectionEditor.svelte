@@ -6,8 +6,8 @@
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { ARRAY_KEY } from '../../directives/schemaLevels';
     import { templates } from '../../schema/predefined-collections';
-    import { createInsert, createItemInsert, createUpdate, describeTarget, detectType, readSiblings, typeGroups } from '../../schema/property-snippets';
-    import type { PropertyDialog, SnippetDataType, TypeGroup } from '../../schema/property-snippets.type';
+    import { createInsert, createItemInsert, createUpdate, describeTarget, detectType, readSiblings, dataTypes } from '../../schema/property-snippets';
+    import type { PropertyDialog, SnippetDataType } from '../../schema/property-snippets.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
     import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
@@ -43,7 +43,7 @@
     let propertyDialog = $state.raw<PropertyDialog>();
     let validationMessages = $state.raw<string[]>([]);
 
-    const withoutArray = (group: TypeGroup) => group.label !== 'array' || typeMenuLevel?.path.at(-1) !== ARRAY_KEY;
+    const withoutArray = (dataType: SnippetDataType) => dataType !== 'array' || typeMenuLevel?.path.at(-1) !== ARRAY_KEY;
     const disabled = $derived(!$currentClientUser$);
 
     const schemaStore$ = createSchemaStore();
@@ -216,9 +216,9 @@
 <PopupMenu bind:this={typeMenu}>
     <div class="small popup-menu y-flex">
         <div class="center emphasis" style="margin:.4em .8em">&mdash; {typeMenuLevel?.path.at(-1) === ARRAY_KEY ? 'Item type' : 'Add property'} &mdash;</div>
-        {#each typeGroups.filter(withoutArray) as group}
-            <button class="btn" onclick={() => openNewPropertyDialog(group.types[0])}>
-                <span class="emphasis"> {group.label}</span>
+        {#each dataTypes.filter(withoutArray) as dataType}
+            <button class="btn" onclick={() => openNewPropertyDialog(dataType)}>
+                <span class="emphasis"> {dataType}</span>
             </button>
         {/each}
     </div>

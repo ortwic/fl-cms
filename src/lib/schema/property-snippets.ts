@@ -2,25 +2,10 @@ import yaml from 'js-yaml';
 import type { EnumValues, PropertyRecord } from '../packages/firecms_core/types/properties.simple';
 import type { TargetLevel } from '../directives/schema-editor.type';
 import { ARRAY_KEY } from '../directives/schemaLevels';
-import type { EditedProperty, SnippetDataType, TypeGroup } from './property-snippets.type';
+import type { EditedProperty, SnippetDataType } from './property-snippets.type';
 
-/**
- * What the type menu offers. A group with several types is one entry, the dialog then has a select for the data type.
- * Only types without child properties belong into such a group, a switch would have to move or drop the children.
- */
-export const typeGroups: TypeGroup[] = [
-    { label: 'string', types: ['string'] },
-    { label: 'url', types: ['url'] },
-    { label: 'file', types: ['file'] },
-    { label: 'number', types: ['number'] },
-    { label: 'boolean', types: ['boolean'] },
-    { label: 'date', types: ['date'] },
-    { label: 'reference', types: ['reference'] },
-    { label: 'array', types: ['array'] },
-    { label: 'map', types: ['map'] },
-    { label: 'set', types: ['set'] },
-    { label: 'dict', types: ['dict'] },
-];
+/** What the type menu offers. */
+export const dataTypes: SnippetDataType[] = ['string', 'url', 'file', 'number', 'boolean', 'date', 'reference', 'array', 'map', 'set', 'dict'];
 
 /** YAML lines of a mapping. */
 const dumpLines = (value: Record<string, unknown>) =>
@@ -204,5 +189,5 @@ export function detectType(property: unknown): SnippetDataType | undefined {
     if (dataType === 'map' && (keyValue === true || Array.isArray(keyValue))) {
         return 'dict';
     }
-    return typeGroups.some((group) => group.types.includes(dataType as SnippetDataType)) ? (dataType as SnippetDataType) : undefined;
+    return dataTypes.includes(dataType as SnippetDataType) ? (dataType as SnippetDataType) : undefined;
 }

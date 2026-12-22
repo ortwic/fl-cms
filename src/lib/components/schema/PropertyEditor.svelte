@@ -13,7 +13,7 @@
     import Toolbar from '../ui/Toolbar.svelte';
 
     interface Props {
-        /** The data type to start with. */
+        /** Chosen in the type menu or taken from the existing property, the dialog cannot change it. */
         dataType: SnippetDataType;
         /** Names of the properties above the level the property goes to, shown in the heading. */
         breadcrumb: string[];
@@ -27,12 +27,11 @@
         onclose?: () => void;
     }
 
-    let { dataType: initialType, breadcrumb, siblings, existing, onsave, onremove, onclose }: Props = $props();
+    let { dataType, breadcrumb, siblings, existing, onsave, onremove, onclose }: Props = $props();
 
     const { descriptions, choices: options } = labels;
 
-    let dataType = $state(untrack(() => initialType));
-    let property = $state(untrack(() => loadProperty(existing, initialType, siblings ?? {})));
+    let property = $state(untrack(() => loadProperty(existing, dataType, siblings ?? {})));
     let key = $state(untrack(() => existing?.key ?? ''));
 
     // the levels above the new property, so it is clear where it goes: `New content > seo > string`
