@@ -263,12 +263,24 @@
     {#if storageError}
     <span class="error small">The storage path is required</span>
     {/if}
-    <div class="buttons x-flex">
+    <div class="footer x-flex">
         {#if onremove}
-        <button type="button" class="btn" onclick={() => onremove?.()}>Remove</button>
+        <button type="button" title="Remove" class="btn clear" onclick={() => onremove?.()}>
+            <i class="bx bx-trash"></i>
+            Remove
+        </button>
+        {:else}
+        <span></span>
         {/if}
-        <button type="button" class="btn" onclick={() => onclose?.()}>Cancel</button>
-        <button type="submit" class="btn" disabled={!!keyError || storageError}>{existing ? 'Save' : 'Add'}</button>
+        <span></span>
+        <button type="submit" title="Apply" class="btn clear" disabled={!!keyError || storageError}>
+            <i class="bx bx-check hl"></i>
+            Apply
+        </button>
+        <button type="button" title="Cancel" class="btn clear" onclick={() => onclose?.()}>
+            <i class="bx bx-x"></i>
+            Cancel
+        </button>
     </div>
 </form>
 
@@ -320,8 +332,9 @@
         color: var(--color-hl);
     }
 
-    .buttons {
-        justify-content: flex-end;
+    .footer {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
         gap: 0.6rem;
         margin-top: 0.8rem;
     }
