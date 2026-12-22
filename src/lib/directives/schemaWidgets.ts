@@ -36,8 +36,6 @@ class EditWidget extends WidgetType {
     toDOM() {
         const element = button('bx-pencil', 'Edit', () => this.handlers.onEdit(this.path, this.key));
         element.style.paddingLeft = `6px`;
-        // TODO very hard to check where it is used and needed anyways. Avoid dataset or explain why it was necessary!
-        element.dataset.edit = [...this.path, this.key ?? 'items'].join('.');
         return element;
     }
 
@@ -67,8 +65,6 @@ class AddWidget extends WidgetType {
         element.className = 'cm-property-add';
         // the left padding of a line (6px) plus the indentation of the level, in the width of a character
         element.style.paddingLeft = `calc(6px + ${this.indent.length}ch)`;
-        // TODO very hard to check where it is used and needed anyways. Avoid dataset or explain why it was necessary!
-        element.dataset.level = this.path.join('.');
         const add = button('bx-plus', 'Add', (event) => this.handlers.onAdd(this.path, event, this.afterKey));
         element.append(add);
         return element;
