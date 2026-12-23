@@ -13,7 +13,7 @@ shows, and the collection is saved as before.
 Not part of this feature:
 
 - Regenerating the JSON schema the editor validates against (own task). It was adjusted only as far as the dialog needs
-  it: `file` and `reference` as data types, `path`, `url` as boolean or preview type, an empty `properties`.
+  it: `file` and `reference` as data types, `path`, `url` as boolean or preview type, an empty `properties:`.
   `geopoint` is still reported as an error.
 - Better autocomplete in the editor.
 
@@ -21,7 +21,7 @@ Not part of this feature:
 
 1. Small buttons inside the editor, faint until the mouse is over them: a pencil at the end of the key line of every
    property, and an "add" bar below every property (so it is visible between which two properties a new one goes), also
-   below an empty `properties: {}` and in an empty document. The editor is focused when it opens.
+   below an empty `properties:` and in an empty document. The editor is focused when it opens.
 2. The add bar opens a menu of the data types: `string`, `url`, `file`, `number`, `boolean`, `date`, `reference`,
    `array`, `map`, `set`, `dict`.
 3. The chosen type opens the dialog. Its title shows where the property goes (e.g. "New content > seo > string",
@@ -106,14 +106,14 @@ References: FireCMS [string](https://firecms.co/docs/properties/config/string/),
 
 | Type    | Written by the dialog |
 | ------- | --------------------- |
-| `map`   | `properties: {}` |
-| `set`   | `oneOf:` with `properties: {}`, optional `typeField` and `valueField` |
-| `array` | `of: {}`. The add bar below it asks for the type of the item (any type except array) and the dialog fills `of`. There is one item per array. |
+| `map`   | `properties:` (key without value) |
+| `set`   | `oneOf:` with `properties:` below, optional `typeField` and `valueField` |
+| `array` | `of:` (key without value). The add bar below it asks for the type of the item (any type except array) and the dialog fills `of`. There is one item per array. |
 | `dict`  | `map` with `keyValue: true`, or the list of column names |
 
-The shells are `{}` and not empty keys, because `null` is dropped on save and the add bar would be gone after
-reopening. _Not verified:_ whether the JSON schema of the editor reports the empty `of: {}` until the type of the item
-is chosen.
+On save `null` is dropped, except for `properties` and `of` of the schema, so the add bar is still there after
+reopening. _Not verified:_ whether the JSON schema of the editor reports the empty `of:` until the type of the item is
+chosen.
 
 ## Editing
 

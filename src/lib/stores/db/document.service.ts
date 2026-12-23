@@ -12,13 +12,18 @@ export interface PageResult<T, TCursor> {
     nextCursor: TCursor | null;
 }
 
-// firestore does not like undefined values so omit them
-const omitUndefinedFields = (data: Record<string, unknown>) => {
+/** Decides which fields are not written to firestore. */
+export type FieldFilter = (key: string, value: unknown) => boolean;
+
+// firestore does not like undefined values so omit them, `null` is omitted as well
+const isNullish: FieldFilter = (_, value) => value === undefined || value === null;
+
+const omitFields = (data: Record<string, unknown>, isOmitted: FieldFilter) => {
     Object.keys(data).forEach((key) => {
-        if (data[key] === undefined || data[key] === null) {
+        if (isOmitted(key, data[key])) {
             delete data[key];
-        } else if (typeof data[key] === 'object') {
-            omitUndefinedFields(data[key] as Record<string, unknown>);
+        } else if (data[key] && typeof data[key] === 'object') {
+            omitFields(data[key] as Record<string, unknown>, isOmitted);
         }
     });
     return data;
@@ -34,7 +39,8 @@ export class DocumentStore<T extends Entity> implements DocumentContract<T> {
     readonly documents$: Observable<T[]>;
 
     constructor(private store: Firestore | null, 
-        public readonly path: string | undefined
+        public readonly path: string | undefined,
+        private readonly isOmitted: FieldFilter = isNullish
     ) {
         this.documents$ = this.listenToCollection().pipe(
             startWith([]),
@@ -130,7 +136,7 @@ export class DocumentStore<T extends Entity> implements DocumentContract<T> {
     public async setDocument(document: T, merge = MERGE_DEFAULT): Promise<boolean> {
         if (this.store && this.path) {
             const docRef = doc(this.store, this.path, document.id);
-            await setDoc(docRef, omitUndefinedFields(document), { merge });
+            await setDoc(docRef, omitFields(document, this.isOmitted), { merge });
             return true;
         }
         return false;
@@ -145,10 +151,10 @@ export class DocumentStore<T extends Entity> implements DocumentContract<T> {
                     throw new Error('Document id field is required!');
                 }
 
-                const dataWithoutNullValues = omitUndefinedFields(data);
+                const writtenData = omitFields(data, this.isOmitted);
                 const docRef = doc(this.store!, this.path!, data.id);
-                batch.set(docRef, dataWithoutNullValues, { merge: MERGE_DEFAULT });
-                return dataWithoutNullValues;
+                batch.set(docRef, writtenData, { merge: MERGE_DEFAULT });
+                return writtenData;
             });
 
             try {            

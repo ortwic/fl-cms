@@ -25,7 +25,7 @@ export function codemirror<T>(
     // An empty object is shown as an empty document: `yaml.dump({})` would give `{}`, a leftover of the JSON editor.
     const isEmptyObject = (obj: unknown) =>
         !!obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).length === 0;
-    const dump = (obj: T) => (isEmptyObject(obj) ? '' : yaml.dump(obj));
+    const dump = (obj: T) => (isEmptyObject(obj) ? '' : yaml.dump(obj, { styles: { '!!null': 'empty' } }));
 
     const handleChange = debounce((state: EditorState) => {
         try {

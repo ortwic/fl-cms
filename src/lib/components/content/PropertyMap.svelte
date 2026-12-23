@@ -59,7 +59,7 @@
     }
 </script>
 
-{#if document && typeof properties === 'object'}
+{#if document && properties && typeof properties === 'object'}
     <div class="x-flex-full"><span></span>{@render commands?.()}</div>
     <ul>
         {#each Object.entries(properties) as [field, prop]}
