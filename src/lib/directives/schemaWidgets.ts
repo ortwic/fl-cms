@@ -1,7 +1,7 @@
 import { type EditorState, StateField, type Range } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
 import type { PropertyWidgetHandlers } from './schema-editor.type';
-import { ARRAY_KEY, listLevels } from './schemaLevels';
+import { listLevels } from './schemaLevels';
 
 const ADD_BAR_BASE_SIDE = 1000;
 
@@ -24,7 +24,7 @@ function button(icon: string, label: string, onclick: (event: MouseEvent) => voi
 class EditWidget extends WidgetType {
     constructor(
         private readonly path: string[],
-        private readonly key: string,
+        private readonly key: string | null,
         private readonly onclick: () => void,
     ) {
         super();
@@ -81,23 +81,21 @@ function build(state: EditorState, handlers: PropertyWidgetHandlers): Decoration
     if (!found) {
         return undefined;
     }
-    const { levels, items } = found;
+    const { levels, editButtons } = found;
     const decorations: Range<Decoration>[] = [];
     for (const { path, indent, entries, addAt } of levels) {
         const addWidget = (parent?: string) => new AddWidget(path, indent, handlers, parent);
-        const editWidget = (key: string) => new EditWidget(path, key, () => handlers.onEdit(path, key));
         const addBarSide = ADD_BAR_BASE_SIDE - path.length;
-        for (const { key, lineEnd, endAt } of entries) {
-            decorations.push(Decoration.widget({ widget: editWidget(key), side: 1 }).range(lineEnd));
+        for (const { key, endAt } of entries) {
             decorations.push(Decoration.widget({ widget: addWidget(key), side: addBarSide, block: true }).range(endAt));
         }
         if (!entries.length) {
             decorations.push(Decoration.widget({ widget: addWidget(), side: addBarSide, block: true }).range(addAt));
         }
     }
-    for (const { path, lineEnd } of items) {
-        // TODO widget factory should not know anything about this detail anyways. Maybe rethink widget build.
-        decorations.push(Decoration.widget({ widget: new EditWidget(path, ARRAY_KEY, () => handlers.onEdit(path, null)), side: 1 }).range(lineEnd));
+    for (const { path, key, lineEnd } of editButtons) {
+        const widget = new EditWidget(path, key, () => handlers.onEdit(path, key));
+        decorations.push(Decoration.widget({ widget, side: 1 }).range(lineEnd));
     }
     return Decoration.set(decorations, true);
 }

@@ -1,6 +1,6 @@
 import { ensureSyntaxTree } from '@codemirror/language';
 import type { EditorState } from '@codemirror/state';
-import type { EditorLevels, ItemInfo, LevelInfo, PropertyEntry, SyntaxNode, SyntaxTree, TargetLevel } from './schema-editor.type';
+import type { EditorLevels, EditButton, LevelInfo, PropertyEntry, SyntaxNode, SyntaxTree, TargetLevel } from './schema-editor.type';
 
 /** Where things are in the YAML syntax tree of a collection schema: the levels that take property entries and the entries on them. */
 
@@ -103,11 +103,11 @@ export function listLevels(state: EditorState): EditorLevels | undefined {
         return undefined;
     }
     const levels: LevelInfo[] = [];
-    const items: ItemInfo[] = [];
+    const editButtons: EditButton[] = [];
     const root = tree.topNode.getChild('Document');
     if (!root?.firstChild) {
         // an empty document has no content node at all
-        return doc.toString().trim() ? undefined : { levels: [{ path: [], indent: '', entries: [], addAt: doc.length }], items };
+        return doc.toString().trim() ? undefined : { levels: [{ path: [], indent: '', entries: [], addAt: doc.length }], editButtons };
     }
     const lineEnd = (position: number) => doc.lineAt(position).to;
 
@@ -123,10 +123,14 @@ export function listLevels(state: EditorState): EditorLevels | undefined {
         levels.push({
             path,
             indent: indentAt(doc, pairs[0].from),
-            entries: pairs.map((pair) => ({ key: keyOf(state, pair) ?? '', lineEnd: lineEnd(pair.from), endAt: lineEnd(pair.to) })),
+            entries: pairs.map((pair) => ({ key: keyOf(state, pair) ?? '', endAt: lineEnd(pair.to) })),
             addAt: lineEnd(pairs[pairs.length - 1].to),
         });
-        pairs.forEach((pair) => walkProperty(pair, [...path, keyOf(state, pair) ?? '']));
+        pairs.forEach((pair) => {
+            const key = keyOf(state, pair) ?? '';
+            editButtons.push({ path, key, lineEnd: lineEnd(pair.from) });
+            walkProperty(pair, [...path, key]);
+        });
     };
 
     // the pairs below a property that hold levels: `properties`, `oneOf.properties` and `of` (again a property)
@@ -147,7 +151,8 @@ export function listLevels(state: EditorState): EditorLevels | undefined {
                 }
                 case ARRAY_KEY:
                     if (mappingOf(pair)) {
-                        items.push({ path, lineEnd: lineEnd(pair.from) });
+                        // the item of an array has no key of its own
+                        editButtons.push({ path, key: null, lineEnd: lineEnd(pair.from) });
                         walkProperty(pair, [...path, ARRAY_KEY]);
                     } else {
                         // an empty `of:` still needs its type, it is an empty level like `properties:`
@@ -159,5 +164,5 @@ export function listLevels(state: EditorState): EditorLevels | undefined {
     };
 
     walkLevel(mappingOf(root), null, []);
-    return { levels, items };
+    return { levels, editButtons };
 }

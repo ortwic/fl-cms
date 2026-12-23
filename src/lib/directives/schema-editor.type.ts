@@ -33,11 +33,9 @@ export type PropertyEntry = {
     removeRange: TextRange;
 };
 
-/** An entry of a level, for the buttons inside the editor. */
+/** An entry of a level, for the add bar behind it. */
 export type LevelEntry = {
     key: string;
-    /** End of the first line of the entry, where the edit button goes. */
-    lineEnd: number;
     /** End of its last line, where the add bar behind it goes. */
     endAt: number;
 };
@@ -52,11 +50,17 @@ export type LevelInfo = {
     addAt: number;
 };
 
-/** The `of` entry of an array: a property like the entries of a level, but alone and without its own key. */
-export type ItemInfo = { path: string[]; lineEnd: number };
+/** An edit button of a property or of an array item. */
+export type EditButton = {
+    path: string[];
+    /** `null` for the item of an array. */
+    key: string | null;
+    /** End of the first line of the entry, where the button goes. */
+    lineEnd: number;
+};
 
-/** All levels and array items of a schema that have buttons. */
-export type EditorLevels = { levels: LevelInfo[]; items: ItemInfo[] };
+/** All levels with add bars and all edit buttons of a schema. */
+export type EditorLevels = { levels: LevelInfo[]; editButtons: EditButton[] };
 
 /** Handlers of the buttons inside the editor (see `schemaWidgets.ts`). */
 export type PropertyWidgetHandlers = {
