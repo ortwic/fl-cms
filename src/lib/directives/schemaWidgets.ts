@@ -66,7 +66,7 @@ class AddWidget extends WidgetType {
         element.className = 'cm-property-add';
         // the left padding of a line (6px) plus the indentation of the level, in the width of a character
         element.style.paddingLeft = `calc(6px + ${this.indent.length}ch)`;
-        const add = button('bx-plus', 'Add', (event) => this.handlers.onAdd(this.path, event));
+        const add = button('bx-plus', 'Add', (event) => this.handlers.onAdd(this.path, event, this.afterKey));
         element.append(add);
         return element;
     }

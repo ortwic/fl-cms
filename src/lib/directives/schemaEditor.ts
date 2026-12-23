@@ -102,8 +102,18 @@ export function codemirror<T>(
         editor.focus();
     }
 
+    function getLevel(path: string[], afterKey?: string) {
+        const level = findLevel(editor.state, path);
+        const previousEntry = afterKey === undefined ? undefined : findEntry(editor.state, path, afterKey);
+        if (!level || !previousEntry) {
+            return level;
+        }
+        const { to } = previousEntry.range;
+        return { ...level, range: { from: to, to } };
+    }
+
     onReady?.({
-        getLevel: (path) => findLevel(editor.state, path),
+        getLevel,
         getEntry: (path, key) => findEntry(editor.state, path, key),
         getText: () => editor.state.doc.toString(),
         insert,

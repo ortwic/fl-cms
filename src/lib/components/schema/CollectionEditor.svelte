@@ -82,7 +82,7 @@
 
     /** `afterKey`: the new property goes behind this entry instead of at the end of the level. */
     function openTypeMenu(path: string[], event: MouseEvent, afterKey?: string) {
-        typeMenuLevel = editor?.getLevel(path);
+        typeMenuLevel = editor?.getLevel(path, afterKey);
         if (typeMenuLevel) {
             typeMenu?.showPopupMenu(event);
         } else {
