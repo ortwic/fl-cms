@@ -7,19 +7,16 @@ import {
     Tabulator,
     AccessorModule,
     ClipboardModule,
-    DownloadModule,
     EditModule,
     ExportModule,
     FilterModule,
     FormatModule,
     GroupRowsModule,
     HistoryModule,
-    HtmlTableImportModule,
     KeybindingsModule,
     MenuModule,
     MoveColumnsModule,
     PersistenceModule,
-    PrintModule,
     ResizeColumnsModule,
     ResizeRowsModule,
     ResizeTableModule,
@@ -28,42 +25,32 @@ import {
     ValidateModule,
 } from 'tabulator-tables';
 import * as luxon from 'luxon';
-import type { ColumnDefinition } from './tabulator/types';
-import { default as ResponsiveLayoutModule, type CollapsedCellData } from './tabulator/modules/ResponsiveLayout';
+import type { ColumnDefinition } from './tabulator.types';
 import { Observable } from 'rxjs';
 import { orientation, type Orientation } from '../../stores/media.store';
-import responsiveCollapse from './tabulator/modules/formatters/responsiveCollapse';
 
 window['luxon'] = luxon;
 
 Tabulator.registerModule([
     AccessorModule,
     ClipboardModule,
-    DownloadModule,
     EditModule,
     ExportModule,
     FilterModule,
     FormatModule,
     GroupRowsModule,
     HistoryModule,
-    HtmlTableImportModule,
     KeybindingsModule,
     MenuModule,
     MoveColumnsModule,
     PersistenceModule,
-    PrintModule,
     ResizeColumnsModule,
     ResizeRowsModule,
     ResizeTableModule,
-    ResponsiveLayoutModule,
     SelectRowModule,
     SortModule,
     ValidateModule,
 ]);
-
-Tabulator.extendModule('format', 'formatters', {
-    responsiveCollapse,
-});
 
 interface TableViewParams {
     addAction?: {
@@ -81,7 +68,6 @@ export interface TableView extends TableViewParams {
     columns?: ColumnDefinition[];
     groups: string[];
     toggleGroup(field: string): void;
-    useResponsiveLayout: boolean;
 }
 
 type GroupFormatter<T> = (value: unknown, count: number, data: T[], group?: GroupComponent) => string | HTMLElement;
@@ -92,7 +78,6 @@ export interface TableParams<T> extends Options, Partial<TableViewParams> {
     data$: Observable<T[]>;
     groupByLabel?: string;
     groupFormatter?: GroupFormatter<T>;
-    detailFormatter?: (data: CollapsedCellData[]) => HTMLElement;
     onInit?: (view: TableView) => void;
     onDestroy?: () => void;
     onError?: (error: string | Error) => void;
@@ -114,8 +99,6 @@ export function createTable<T extends {}>(node: HTMLElement, params: TableParams
         footerElement: '#footer',
         history: true,
         reactiveData: true,
-        responsiveLayoutCollapseStartOpen: false,
-        responsiveLayoutCollapseFormatter: params.detailFormatter,
         pagination: false,
         persistenceID: params.persistenceID,
         persistenceMode: 'local',
@@ -131,7 +114,6 @@ export function createTable<T extends {}>(node: HTMLElement, params: TableParams
     };
 
     let _table: Tabulator;
-    let _useResponsiveLayout = false;
     // Tabulator is built asynchronously; its renderer does not exist before that
     let _isTableBuilt = false;
 
@@ -149,33 +131,31 @@ export function createTable<T extends {}>(node: HTMLElement, params: TableParams
     function createTabulator(node: HTMLElement, orientation: Orientation) {
         destroyTable();
 
-        _useResponsiveLayout = orientation === 'portrait';
         const usePersistance = !!params.persistenceID;
         const persistence = {
-            columns: usePersistance && !_useResponsiveLayout ? ['width', 'visible'] : false,
+            columns: usePersistance && ['width', 'visible'],
             sort: usePersistance,
-            headerFilter: usePersistance && !_useResponsiveLayout,
-            filter: usePersistance && _useResponsiveLayout,
+            headerFilter: usePersistance,
+            filter: usePersistance,
             group: usePersistance,
         };
 
         _table = new Tabulator(node, {
             ...options,
-            layout: _useResponsiveLayout ? 'fitDataStretch' : 'fitData',
-            headerVisible: !_useResponsiveLayout,
-            responsiveLayout: _useResponsiveLayout ? 'collapse' : undefined,
+            layout: 'fitData',
+            headerVisible: true,
             persistence,
             ...params
         });
 
-        _table.on('tableBuilt', () => handleTableBuilt(_table, _useResponsiveLayout));
+        _table.on('tableBuilt', () => handleTableBuilt(_table));
         _table.on('tableDestroyed', () => {
             _isTableBuilt = false;
             params.onDestroy?.();
         });
     }
 
-    function handleTableBuilt(table: Tabulator, useResponsiveLayout: boolean) {
+    function handleTableBuilt(table: Tabulator) {
         _isTableBuilt = true;
         if (lastData !== undefined) {
             table.setData(lastData);
@@ -189,7 +169,6 @@ export function createTable<T extends {}>(node: HTMLElement, params: TableParams
             exportAction: params.exportAction,
             table,
             columns: params.columns,
-            useResponsiveLayout,
             groups: Object.keys(rowGroups),
             toggleGroup: (field: string) => toggleGroup(table, field),
         });
