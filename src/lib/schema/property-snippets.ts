@@ -55,40 +55,60 @@ function prune<T extends Record<string, any>>(node: T): T {
 }
 
 export function loadProperty(existing: EditedProperty | undefined, type: SnippetDataType, siblings: PropertyRecord): Record<string, any> {
-    const property: Record<string, any> = existing?.property ?? createProperty(type, siblings);
-    // the fields of the dialog write into these objects
-    if (type === 'file') {
-        property.storage ??= { storagePath: DEFAULT_STORAGE_PATH };
+    function withShells(value: Record<string, any>) {
+        if (type === 'file') {
+            value.storage ??= { storagePath: DEFAULT_STORAGE_PATH };
+        }
+        if (type === 'set') {
+            value.oneOf ??= {};
+        }
+        return value;
     }
-    if (type === 'set') {
-        property.oneOf ??= {};
-    }
-    return property;
+
+    return withShells(existing?.key ? existing.property : createProperty(type, siblings));
 }
 
-/** A new property of the data type with what it cannot be without, the dialog adds the settings that are made. */
+/**
+ * A new property of the data type. The keys are created in the order they are written to YAML, the empty ones are
+ * removed by `prune`. A setting that is not there has its default, so a flag is never written for its default.
+ */
 function createProperty(dataType: SnippetDataType, siblings: PropertyRecord): Record<string, any> {
     const orders = Object.values(siblings)
         .map((property) => property?.order)
         .filter((order): order is number => typeof order === 'number');
     const order = orders.length ? Math.max(...orders) + 1 : undefined;
-    const head = { name: '', order };
+    const head = { name: '', order, description: '' };
+    const tail = { columnWidth: undefined, readOnly: undefined, editable: undefined, hideFromCollection: undefined };
 
     switch (dataType) {
-        case 'file':
-            return { dataType, ...head, storage: { storagePath: DEFAULT_STORAGE_PATH } };
+        case 'string':
+            return { dataType, ...head, defaultValue: '', enumValues: [], multiline: undefined, markdown: undefined, previewAsTag: undefined, clearable: undefined, ...tail };
+        case 'number':
+            return { dataType, ...head, defaultValue: undefined, clearable: undefined, ...tail };
+        case 'boolean':
+            return { dataType, ...head, defaultValue: undefined, ...tail };
+        case 'date':
+            return { dataType, ...head, mode: undefined, autoValue: undefined, clearable: undefined, ...tail };
         case 'url':
-            return { dataType, ...head, url: true };
+            return { dataType, ...head, defaultValue: '', url: true, email: undefined, ...tail };
+        case 'file':
+            return {
+                dataType,
+                ...head,
+                storage: { storagePath: DEFAULT_STORAGE_PATH, fileName: '', acceptedFiles: [], maxSize: undefined, storeUrl: undefined },
+                preview: undefined,
+                ...tail,
+            };
+        case 'reference':
+            return { dataType, ...head, path: '', previewProperties: [], ...tail };
         case 'array':
-            return { dataType, ...head, of: {} };
+            return { dataType, ...head, of: {}, expanded: undefined, ...tail };
         case 'map':
-            return { dataType, ...head, properties: {} };
+            return { dataType, ...head, spreadChildren: undefined, pickOnlySomeKeys: undefined, expanded: undefined, ...tail, properties: {} };
         case 'dict':
-            return { dataType: 'map', ...head, keyValue: true };
+            return { dataType: 'map', ...head, keyValue: true, expanded: undefined, ...tail };
         case 'set':
-            return { dataType, ...head, oneOf: { properties: {} } };
-        default:
-            return { dataType, ...head };
+            return { dataType, ...head, expanded: undefined, ...tail, oneOf: { typeField: '', valueField: '', properties: {} } };
     }
 }
 
