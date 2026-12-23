@@ -16,7 +16,7 @@
     import { createDocumentSource } from '../../stores/data-source.store';
     import type { DocumentSourceOptions } from '../../stores/data-source.types';
     import { showError, showInfo } from '../../stores/notification.store';
-    import { prepareColumnDefinitions } from '../../utils/column.helper';
+    import { prepareColumnDefinitions } from '../table/auto-columns';
     import Breadcrumb from '../ui/Breadcrumb.svelte';
     import Toolbar from '../ui/Toolbar.svelte';
     import Loading from '../ui/Loading.svelte';

@@ -1,15 +1,14 @@
 import { marked } from "marked";
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
-import type { AnyProperty, BlockSetProperty, MapProperty } from "../packages/firecms_core/types/properties.simple";
-import { autoFilter, label, timestamp } from "../components/table/templates/index";
-import type { ColumnOptions } from "../models/column.type";
-import type { SectionType } from "../models/content.type";
-import type { Collection } from "../models/schema.type";
-import { currentStorage$ } from "../stores/storage/storage.service";
-import { arrayToSectionMap, isFileType, isUrlProperty, isMarkdown, sortByOrder } from "./content.helper";
-import { getCurrentValue } from "./rx.helper";
-import { isRelativeUrl } from "./string.helper";
-import { arrayInputEditor } from "./tabulator/input.editor";
+import type { AnyProperty, BlockSetProperty, MapProperty } from "../../packages/firecms_core/types/properties.simple";
+import { arrayInputEditor, autoFilter, label, timestamp } from "./templates";
+import type { ColumnOptions } from "../../models/column.type";
+import type { SectionType } from "../../models/content.type";
+import type { Collection } from "../../models/schema.type";
+import { currentStorage$ } from "../../stores/storage/storage.service";
+import { arrayToSectionMap, isFileType, isUrlProperty, isMarkdown, sortByOrder } from "../../utils/content.helper";
+import { getCurrentValue } from "../../utils/rx.helper";
+import { isRelativeUrl } from "../../utils/string.helper";
 
 export function prepareColumnDefinitions<T>(schema: Collection | null, options: ColumnOptions<T>): ColumnDefinition[] {
     const columns = actionColumns(options);
