@@ -4,7 +4,7 @@
     import { DEFAULT_STORAGE_PATH, checkKey, formatValues, loadProperty, parseValues } from '../../schema/property-snippets';
     import type { EditedProperty, SnippetDataType } from '../../schema/property-snippets.type';
     import labels from '../../schema/property-labels.json';
-    import { preventDefault } from '../../utils/event.helper';
+    import { focusWhenDialogShown, preventDefault } from '../../utils/event.helper';
     import Expand from '../ui/Expand.svelte';
     import Input from '../ui/Input.svelte';
     import Select from '../ui/Select.svelte';
@@ -103,7 +103,7 @@
             {#if siblings}
             <div class="field">
                 <label for="property-key">Key *</label>
-                <input id="property-key" type="text" bind:value={key} required />
+                <input id="property-key" type="text" bind:value={key} required use:focusWhenDialogShown />
                 {#if key && keyError}
                 <span class="error small">{keyError}</span>
                 {/if}
