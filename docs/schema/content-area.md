@@ -33,3 +33,17 @@ Keep the convention, but make it visible and checked, so the schema stays thin. 
 - Its own data type for the content area instead of `set`. It moves the flag into the type, "exactly once" stays a rule.
 - The first root-level `set` is the content area. It needs no key convention, but makes a `set` on the root level
   impossible for other uses. Whether a schema uses one today is not known.
+
+## Plan (#D15)
+
+One commit per step:
+
+1. Define the key in `models/content.type.ts`, used by the content service and the schema editor.
+2. `+` menu on the root level: entry "Content area", disabled if `content` exists.
+3. Show the key as reserved and report a `content` of another type.
+4. Update this document, remove #D15 from `AGENTS.md`.
+
+Open:
+
+- Entry "Content area": insert the `set` directly, or open the dialog with the key fixed.
+- Where the reserved key and a wrong type are shown.
