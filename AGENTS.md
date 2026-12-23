@@ -157,6 +157,9 @@ Collections and properties. So far mainly the YAML editor, little else.
 
 - #D16 | C | M? | D — UX: The type menu of the schema editor has too many entries. Show only the most used data types
   and move the others behind a submenu or a separate popup.
+- #D17 | C | S? | E — UX: Edit the settings of a collection (at least `name`) in a dialog opened from the toolbar of the
+  schema editor. Very low priority. Depends on #D12, and the subcollection links in `Page.svelte` use `name` as the path
+  segment instead of `id`.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
 
