@@ -51,7 +51,7 @@ export function isUrlProperty(property: AnyProperty, type?: PreviewType): proper
 export function isArrayProperty(property: AnyProperty, type?: DataType): property is ArrayProperty {
     const prop = property as ArrayProperty;
     if (property.dataType === 'array') {
-        return type ? prop?.of?.dataType === type : prop?.of !== undefined;
+        return type ? prop?.of?.dataType === type : !!prop?.of;
     }
     return false;
 }

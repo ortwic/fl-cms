@@ -10,17 +10,24 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 - Work on a feature branch `develop/<topic>` created from `main`. A branch is a package of related items, not one branch
   per open item. The owner commits to it as well: fetch before working and never overwrite his commits. Never push to
   `main`. The owner squash merges the PR, the next package starts from `main` again.
-- Commit code changes to the feature branch and push them without waiting for approval: the owner reviews the commits
-  (often on his phone) and squash merges, so extra commits do no harm. Pushing also runs the emulator tests in the
-  GitHub Action. Ask first only for anything with room for discussion and for changes to existing tests (see "Tests").
-  A patch in the chat instead is for large items or unfinished work. Do not deploy without asking.
+- Commits go to the feature branch and are made and pushed without asking first: the owner reviews them (often on
+  his phone) and squash merges. Pushing also runs the emulator tests in the GitHub Action. Do not deploy without
+  asking.
+- **Several steps (a plan with more than one commit): after every commit, stop and report** what was done and what
+  the next step is, then wait for the owner before the next one. Do not chain commits. A single small change is
+  committed and pushed without stopping.
 - Keep commits easy to review: one topic per commit.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
-- Agree larger implementations with the owner before starting.
+- Larger items (effort L, large refactorings): agree the plan with the owner first, then work in small steps by the
+  rules above. A patch in the chat instead of a commit is for unfinished work.
 
 ### Tests
 
+- No code in production code that exists only for tests: no extra attributes (`data-*`), exports, parameters or
+  branches so that a test can find or reach something. Tests work with what the product has: they find elements the
+  way a user does (role, label, text) and test through the public interface. If that is not possible, the design is
+  the problem, not the test.
 - Question every new test: what does it protect that no existing test already does? No clear answer, no test.
 - Do not add tests that were not requested or agreed, propose them first.
 - A test verifies the intended behaviour, not whatever the code currently does. If the intention of a feature is
@@ -51,7 +58,7 @@ Best practices:
 ### Sessions and tokens
 
 - A fresh checkout is expensive, so do not clone again without need. A session may cover several items.
-- Ask before starting if an item is size L or will probably use very many tokens (large refactorings, many files).
+- Ask before starting if an item will probably use very many tokens (many files, long test runs).
 - Read selectively (grep, parts of files), not whole files and not unrelated code.
 - Guess effort estimates and ask if not sure.
 
@@ -148,6 +155,10 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
+- #D15 | B | M? | D — UX: Make the content area visible in the schema editor: the key `content` as a `set` is the
+  content area (`contentKey` in `content.service.ts`). The `+` menu offers "Content area", the editor shows the key as
+  reserved, and a `content` of another type is reported instead of failing silently. Decision and alternatives:
+  `docs/schema/content-area.md`.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
 

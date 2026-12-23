@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import { preventDefault } from "../../utils/event.helper";
   import { confirmed } from "../../utils/input.helper";
 
   interface Props {
@@ -17,6 +18,7 @@
   });
 
   function emit() {
+    list = list.filter(tag => tag.trim());
     onchange?.($state.snapshot(list));
   }
 
@@ -28,32 +30,28 @@
     el?.focus();
   }
 
-  function update(event: Event & { currentTarget: EventTarget & HTMLSpanElement; }, i: number) {
-    list[i] = event.currentTarget.innerText;
-    emit();
-    event.currentTarget.blur();
-  }
+  // no line break in a tag: Enter leaves the field, the blur takes the value over
+  const leaveField = preventDefault((event: KeyboardEvent) => (event.target as HTMLElement).blur());
 
-  function remove(tag: string) {
-    list = list.filter(t => t !== tag);
+  function remove(index: number) {
+    list.splice(index, 1);
     emit();
   }
 </script>
 
 
 <div class="tag-cloud">
-  {#each list as value, i}
+  {#each list as _, i}
     <span class="label">
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <span contenteditable="true" bind:this={editRefs[i]}
-        onkeyup={(ev) => confirmed(ev) && update(ev, i)}
-        onblur={(ev) => update(ev, i)}>
-        {value}
-      </span>
-      <button title="Remove tag" class="remove" onclick={() => remove(value)}>×</button>
+      <!-- bound, without a text child: Svelte and the browser would both write their own text node -->
+      <span contenteditable="true" bind:this={editRefs[i]} bind:textContent={list[i]}
+        onkeydown={(ev) => confirmed(ev) && leaveField(ev)}
+        onblur={emit}></span>
+      <button type="button" title="Remove tag" class="remove" onclick={() => remove(i)}>×</button>
     </span>
   {/each}
-  <button title="Add tag" class="icon clear" onclick={add}><i class="bx bx-plus"></i></button>
+  <button type="button" title="Add tag" class="icon clear" onclick={add}><i class="bx bx-plus"></i></button>
 </div>
 
 <style>

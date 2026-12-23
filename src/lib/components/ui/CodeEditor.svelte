@@ -1,5 +1,6 @@
 <script lang="ts" generics="T">
     import type { Extension } from '@codemirror/state';
+    import type { EditorHandle, PropertyWidgetHandlers } from '../../directives/schema-editor.type';
     import { codemirror } from '../../directives/schemaEditor';
     import { colorScheme } from '../../stores/media.store';
 
@@ -21,6 +22,9 @@
         schema?: {};
         onchanged?: (value: T) => void;
         onerror?: (error: string) => void;
+        onready?: (editor: EditorHandle) => void;
+        /** Edit and add buttons for the properties of a collection schema. */
+        widgets?: PropertyWidgetHandlers;
     }
 
     let {
@@ -30,6 +34,8 @@
         schema = anyJsonSchema,
         onchanged,
         onerror,
+        onready,
+        widgets,
     }: Props = $props();
 
     function onChanged(value: T) {
@@ -50,5 +56,7 @@
         debounceInMs,
         onChanged,
         onError,
+        onReady: onready,
+        widgets,
     }}
 ></div>

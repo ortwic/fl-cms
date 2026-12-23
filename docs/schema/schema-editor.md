@@ -77,3 +77,7 @@ a key locally and pass the whole list.
 - (-) Without a transaction concurrent edits can still collide. A transaction was not looked into.
 
 Not decided. To be decided when the property UI is designed, in its own feature branch.
+
+The first UI step (a dialog that inserts a property snippet into the code editor) is described in
+[property-snippets.md](property-snippets.md). It does not need the granular methods, because the editor still holds
+the complete list.

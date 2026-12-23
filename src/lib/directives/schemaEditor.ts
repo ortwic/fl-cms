@@ -6,32 +6,31 @@ import { autocompletion, CompletionContext } from '@codemirror/autocomplete';
 import { indentLess, indentWithTab } from '@codemirror/commands';
 import { yaml as yamlSupport } from '@codemirror/lang-yaml';
 import { linter } from '@codemirror/lint';
-import { Compartment, EditorState, type Extension } from '@codemirror/state';
+import { Compartment, EditorState } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { highlightActiveLine, hoverTooltip, keymap } from '@codemirror/view';
 import type { ActionReturn } from 'svelte/action';
 import { debounce } from '../utils/input.helper';
-
-type EditorParams<T> = {
-    value: T;
-    theme: 'dark' | 'light';
-    schema: {};
-    extensions: Extension[];
-    debounceInMs?: number;
-    onChanged(value: T): void;
-    onError(error: string): void;
-};
+import type { EditorParams, TextRange } from './schema-editor.type';
+import { findEntry, findLevel } from './schema-yaml-tree';
+import { createPropertyWidgets } from './schemaWidgets';
 
 export function codemirror<T>(
     parent: HTMLElement,
-    { value, theme, schema, extensions, debounceInMs, onChanged, onError }: EditorParams<T>,
+    { value, theme, schema, extensions, debounceInMs, onChanged, onError, onReady, widgets }: EditorParams<T>,
 ): ActionReturn<Pick<EditorParams<T>, 'value' | 'theme'>> {
     const themeCompartment = new Compartment();
     const themeExtension = (theme: EditorParams<T>['theme']) => (theme === 'dark' ? oneDark : []);
-    
+
+    // An empty object is shown as an empty document: `yaml.dump({})` would give `{}`, a leftover of the JSON editor.
+    const isEmptyObject = (obj: unknown) =>
+        !!obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).length === 0;
+    const dump = (obj: T) => (isEmptyObject(obj) ? '' : yaml.dump(obj, { styles: { '!!null': 'empty' } }));
+
     const handleChange = debounce((state: EditorState) => {
         try {
-            value = yaml.load(state.doc.toString()) as T;
+            const text = state.doc.toString();
+            value = (text.trim() ? yaml.load(text) : {}) as T;
             onChanged(value);
         } catch (error: any) {
             onError(error.message);
@@ -39,7 +38,7 @@ export function codemirror<T>(
     }, debounceInMs || 500);
 
     const state = EditorState.create({
-        doc: yaml.dump(value),
+        doc: dump(value),
         extensions: [
             basicSetup,
             keymap.of([indentWithTab, { key: 'Shift-Tab', preventDefault: true, run: indentLess }]),
@@ -66,6 +65,7 @@ export function codemirror<T>(
             EditorView.lineWrapping,
             EditorView.updateListener.of(({ state, docChanged }) => (docChanged ? handleChange(state) : null)),
             themeCompartment.of(themeExtension(theme)),
+            ...(widgets ? [createPropertyWidgets(widgets)] : []),
             ...extensions,
         ],
     });
@@ -87,11 +87,38 @@ export function codemirror<T>(
                 changes: {
                     from: 0,
                     to: editor.state.doc.length,
-                    insert: yaml.dump(value),
+                    insert: dump(value),
                 },
             });
         }
     }
+
+    function insert(text: string, range: TextRange) {
+        editor.dispatch({
+            changes: { from: range.from, to: range.to, insert: text },
+            selection: { anchor: range.from + text.length - text.trimStart().length },
+            scrollIntoView: true,
+        });
+        editor.focus();
+    }
+
+    function getLevel(path: string[], afterKey?: string) {
+        const level = findLevel(editor.state, path);
+        const previousEntry = afterKey === undefined ? undefined : findEntry(editor.state, path, afterKey);
+        if (!level || !previousEntry) {
+            return level;
+        }
+        const { to } = previousEntry.range;
+        return { ...level, range: { from: to, to } };
+    }
+
+    onReady?.({
+        focus: () => editor.focus(),
+        getLevel,
+        getEntry: (path, key) => findEntry(editor.state, path, key),
+        getText: () => editor.state.doc.toString(),
+        insert,
+    });
 
     return {
         update({ value, theme }: Pick<EditorParams<T>, 'value' | 'theme'>) {

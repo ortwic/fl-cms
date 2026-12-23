@@ -31,10 +31,9 @@ are not needed (e.g. mandatory fields) are left out on purpose.
 Prerequisite: a stable order of the schema elements (`#16` in `AGENTS.md`).
 
 - [ ] K1: Insert the template snippet of a new element (text field, selection list with fixed values) at the cursor
-  position of the YAML editor
+  position of the YAML editor, through a dialog (concept: `docs/schema/property-snippets.md`)
 - [ ] K2: Validate YAML and schema after inserting, show errors inline
 - [ ] K3: Autocomplete for keys and `dataType`
-- [ ] K4: Optional, form view based on the same snippets
 
 ### Strand B: user management and interop
 

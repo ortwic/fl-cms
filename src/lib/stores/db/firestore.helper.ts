@@ -1,6 +1,7 @@
 import { Timestamp } from 'firebase/firestore';
 import { combineLatest, map, Observable, of, shareReplay } from 'rxjs';
 import { appAdapter$ } from '../app.store';
+import type { FieldFilter } from './document.service';
 import { DocumentStore } from './document.service';
 import { SchemaStore } from './schema.service';
 import type { Collection, Entity } from '../../models/schema.type';
@@ -12,9 +13,15 @@ export const currentFirestore$ = appAdapter$.pipe(
     shareReplay({ bufferSize: 1, refCount: true }),
 );
 
+/** An empty `properties:` or `of:` is kept as `null`, the schema editor offers its add bar there. */
+const CHILD_KEYS = ['properties', 'of'];
+
+const isOmittedInSchema: FieldFilter = (key, value) =>
+    value === undefined || (value === null && !CHILD_KEYS.includes(key));
+
 export function createSchemaStore(name = SCHEMA_DEFAULT_NAME): Observable<SchemaStore> {
     return currentFirestore$.pipe(
-        map((store) => new SchemaStore(new DocumentStore<Collection>(store, name))),
+        map((store) => new SchemaStore(new DocumentStore<Collection>(store, name, isOmittedInSchema))),
         shareReplay({ bufferSize: 1, refCount: true }),
     );
 }
