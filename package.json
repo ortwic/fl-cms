@@ -95,5 +95,10 @@
     "vite": "^5.4.1",
     "vite-plugin-pwa": "^0.16.7",
     "vitest": "^3.1.4"
+  },
+  "pnpm": {
+    "patchedDependencies": {
+      "codemirror-json-schema@0.8.1": "patches/codemirror-json-schema@0.8.1.patch"
+    }
   }
 }

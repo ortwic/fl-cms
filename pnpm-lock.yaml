@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  codemirror-json-schema@0.8.1:
+    hash: yjk7ceteazhomi26tc43aafa7m
+    path: patches/codemirror-json-schema@0.8.1.patch
+
 importers:
 
   .:
@@ -85,7 +90,7 @@ importers:
         version: 6.0.2
       codemirror-json-schema:
         specifier: ^0.8.1
-        version: 0.8.1(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@lezer/common@1.5.7)
+        version: 0.8.1(patch_hash=yjk7ceteazhomi26tc43aafa7m)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@lezer/common@1.5.7)
       dotenv:
         specifier: ^16.3.1
         version: 16.6.1
@@ -6791,7 +6796,7 @@ snapshots:
 
   clsx@2.1.1: {}
 
-  codemirror-json-schema@0.8.1(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@lezer/common@1.5.7):
+  codemirror-json-schema@0.8.1(patch_hash=yjk7ceteazhomi26tc43aafa7m)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@lezer/common@1.5.7):
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/lint': 6.9.8

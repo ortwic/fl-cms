@@ -1,0 +1,19 @@
+diff --git a/dist/features/validation.js b/dist/features/validation.js
+index e307501345ecbca4410bf8a2f6a6eb11569e9447..88fb035deda45023f99088fc57ad0f074ce6eb32 100644
+--- a/dist/features/validation.js
++++ b/dist/features/validation.js
+@@ -1,4 +1,4 @@
+-import { Draft04 } from "json-schema-library";
++import { Draft07 } from "json-schema-library";
+ import { getJSONSchema, schemaStateField } from "./state";
+ import { joinWithOr } from "../utils/formatting";
+ import { el } from "../utils/dom";
+@@ -86,7 +86,7 @@ export class JSONValidation {
+         if (!schema) {
+             return [];
+         }
+-        this.schema = new Draft04(schema);
++        this.schema = new Draft07(schema);
+         if (!this.schema)
+             return [];
+         const text = view.state.doc.toString();

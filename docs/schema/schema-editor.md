@@ -30,7 +30,9 @@ Only the first two rows were checked against the FireCMS docs
 ([string property](https://firecms.co/docs/properties/config/string/)). The other rows are taken from the README of
 Fl-CMS and from the types. A short version of this list is in the data models section of the README.
 
-The code editor of the collection editor validates against `src/lib/schema/generated/property-claude-ai.schema.json`.
+The code editor of the collection editor validates against `src/lib/schema/property.schema.json` (hand written, draft-07
+with `if`/`then` per `dataType`). The linter of `codemirror-json-schema` is hardcoded to draft-04, which ignores
+`if`/`then`, so the package is patched (`patches/`).
 
 ## Schema definition
 
