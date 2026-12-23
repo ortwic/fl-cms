@@ -172,6 +172,10 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C4 | B | L | D — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned: `cellEdited`
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
+- #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view
+  ([docs/content/document-view.md](docs/content/document-view.md)). Known so far: date columns cannot be edited and
+  show "undefined" if empty, fixed choices show the id instead of the label, locked fields and references can be
+  overwritten, some contents are inserted unfiltered (possible XSS).
 - #C11 | C | M? | D — DX: Text lists are tags in detail fields but cards in sections (`LabeledField`). A property of
   the array should decide instead: sortable elements (cards) or a bag of values without order (tags). Prefer an
   existing setting; none found in this repo or in the FireCMS 1.0.5 types, newer FireCMS versions are not checked.
