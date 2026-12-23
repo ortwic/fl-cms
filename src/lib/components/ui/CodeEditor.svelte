@@ -45,10 +45,6 @@
     function onError(error: string) {
         onerror?.(error);
     }
-
-    function onReady(editor: EditorHandle) {
-        onready?.(editor);
-    }
 </script>
 
 <div
@@ -60,7 +56,7 @@
         debounceInMs,
         onChanged,
         onError,
-        onReady,
+        onReady: onready,
         widgets,
     }}
 ></div>

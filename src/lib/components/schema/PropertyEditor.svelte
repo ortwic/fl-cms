@@ -73,10 +73,10 @@
 </div>
 {/snippet}
 
-{#snippet list(label: string, labels: string[], onchange: (labels: string[]) => void)}
+{#snippet list(label: string, tags: string[], onchange: (tags: string[]) => void)}
 <div class="field wide">
     <span>{label}</span>
-    <TagEditor {labels} {onchange} />
+    <TagEditor labels={tags} {onchange} />
 </div>
 {/snippet}
 
