@@ -1,7 +1,7 @@
 <script lang="ts">
     import { untrack } from 'svelte';
     import type { EnumValues, PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
-    import { checkKey, formatValues, loadProperty, parseValues } from '../../schema/property-snippets';
+    import { DEFAULT_STORAGE_PATH, checkKey, formatValues, loadProperty, parseValues } from '../../schema/property-snippets';
     import type { EditedProperty, SnippetDataType } from '../../schema/property-snippets.type';
     import labels from '../../schema/property-labels.json';
     import { preventDefault } from '../../utils/event.helper';
@@ -37,7 +37,6 @@
     // the levels above the new property, so it is clear where it goes: `New content > seo > string`
     const heading = $derived(`${existing ? 'Edit' : 'New'} ${[...breadcrumb, existing?.key ?? dataType].join(' > ')}`);
     const keyError = $derived(siblings ? checkKey(key, siblings) : undefined);
-    const storageError = $derived(dataType === 'file' && !property.storage?.storagePath?.trim());
     const hasSpecific = $derived(['string', 'file', 'reference', 'dict', 'set'].includes(dataType));
 
     const show = (value: unknown) => (value === undefined || value === null || Number.isNaN(value) ? '' : String(value));
@@ -46,7 +45,10 @@
     const toChoice = (text: string) => (text === 'true' ? true : text || undefined);
 
     function submit() {
-        if (!keyError && !storageError) {
+        if (dataType === 'file') {
+            property.storage.storagePath ||= DEFAULT_STORAGE_PATH;
+        }
+        if (!keyError) {
             onsave?.(key.trim(), $state.snapshot(property));
         }
     }
@@ -139,7 +141,7 @@
         {/snippet}
         <div class="fields">
             {#if dataType === 'file'}
-            {@render text(property.storage, 'storagePath', 'Storage path *', 'e.g. images')}
+            {@render text(property.storage, 'storagePath', 'Storage path', 'e.g. images')}
             {@render text(property.storage, 'fileName', 'File name', 'e.g. {file}')}
             {@render list('Accepted files', property.storage.acceptedFiles ?? [], (labels) => (property.storage.acceptedFiles = labels))}
             {@render number(property.storage, 'maxSize', 'Maximum size (bytes)')}
@@ -202,9 +204,6 @@
         </div>
     </Expand>
 
-    {#if storageError}
-    <span class="error small">The storage path is required</span>
-    {/if}
     <div class="footer x-flex">
         {#if onremove}
         <button type="button" title="Remove" class="btn clear" onclick={() => onremove?.()}>
@@ -215,7 +214,7 @@
         <span></span>
         {/if}
         <span></span>
-        <button type="submit" title="Apply" class="btn clear" disabled={!!keyError || storageError}>
+        <button type="submit" title="Apply" class="btn clear" disabled={!!keyError}>
             <i class="bx bx-check hl"></i>
             Apply
         </button>

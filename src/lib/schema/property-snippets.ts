@@ -4,6 +4,9 @@ import type { TargetLevel } from '../directives/schema-editor.type';
 import { ARRAY_KEY } from '../directives/schemaLevels';
 import type { EditedProperty, SnippetDataType } from './property-snippets.type';
 
+/** The root of the storage. */
+export const DEFAULT_STORAGE_PATH = '/';
+
 /** What the type menu offers. */
 export const dataTypes: SnippetDataType[] = ['string', 'url', 'file', 'number', 'boolean', 'date', 'reference', 'array', 'map', 'set', 'dict'];
 
@@ -55,7 +58,7 @@ export function loadProperty(existing: EditedProperty | undefined, type: Snippet
     const property: Record<string, any> = existing?.property ?? createProperty(type, siblings);
     // the fields of the dialog write into these objects
     if (type === 'file') {
-        property.storage ??= {};
+        property.storage ??= { storagePath: DEFAULT_STORAGE_PATH };
     }
     if (type === 'set') {
         property.oneOf ??= {};
@@ -72,6 +75,8 @@ function createProperty(dataType: SnippetDataType, siblings: PropertyRecord): Re
     const head = { name: '', order };
 
     switch (dataType) {
+        case 'file':
+            return { dataType, ...head, storage: { storagePath: DEFAULT_STORAGE_PATH } };
         case 'url':
             return { dataType, ...head, url: true };
         case 'array':
