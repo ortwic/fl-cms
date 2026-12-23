@@ -113,6 +113,7 @@ export function codemirror<T>(
     }
 
     onReady?.({
+        focus: () => editor.focus(),
         getLevel,
         getEntry: (path, key) => findEntry(editor.state, path, key),
         getText: () => editor.state.doc.toString(),

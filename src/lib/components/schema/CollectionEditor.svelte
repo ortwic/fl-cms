@@ -188,7 +188,10 @@
     <CodeEditor value={properties} {schema}
         onchanged={(detail) => setProperties(detail)}
         onerror={(detail) => validationMessages = [detail]}
-        onready={(handle) => editor = handle}
+        onready={(handle) => {
+            editor = handle;
+            handle.focus();
+        }}
         widgets={{ 
             onAdd: openTypeMenu, 
             onEdit: openEditPropertyDialog,

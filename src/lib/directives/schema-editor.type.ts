@@ -68,6 +68,7 @@ export type PropertyWidgetHandlers = {
 
 /** Small interface of the editor for dialogs that insert YAML text. */
 export interface EditorHandle {
+    focus(): void;
     /** The level at `path`, `undefined` if the YAML has no such level or cannot take a new entry. */
     getLevel(path: string[], afterKey?: string): TargetLevel | undefined;
     /** The entry `key` of the level at `path`. */

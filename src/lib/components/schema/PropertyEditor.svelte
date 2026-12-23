@@ -52,10 +52,10 @@
     }
 </script>
 
-{#snippet text(target: Record<string, any>, name: string, label: string, placeholder = '')}
+{#snippet text(target: Record<string, any>, name: string, label: string, placeholder = '', autofocus = false)}
 <div class="field">
     <label for="property-{name}">{label}</label>
-    <Input id="property-{name}" {placeholder} value={show(target[name])} onchanged={(value) => (target[name] = value)} />
+    <Input id="property-{name}" {placeholder} {autofocus} value={show(target[name])} onchanged={(value) => (target[name] = value)} />
 </div>
 {/snippet}
 
@@ -101,13 +101,15 @@
             {#if siblings}
             <div class="field">
                 <label for="property-key">Key *</label>
-                <input id="property-key" type="text" bind:value={key} required />
+                <!-- svelte-ignore a11y_autofocus -->
+                <input id="property-key" type="text" bind:value={key} required autofocus />
                 {#if key && keyError}
                 <span class="error small">{keyError}</span>
                 {/if}
             </div>
             {/if}
-            {@render text(property, 'name', 'Name')}
+            <!-- without a key field the name is the first one -->
+            {@render text(property, 'name', 'Name', '', !siblings)}
             {@render number(property, 'order', 'Order')}
             {#if dataType === 'number'}
             {@render number(property, 'defaultValue', 'Default value')}

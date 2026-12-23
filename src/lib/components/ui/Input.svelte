@@ -10,10 +10,12 @@
         placeholder?: string;
         disabled?: boolean;
         multiline?: boolean;
+        /** Single line only. */
+        autofocus?: boolean;
         onchanged?: (value: string) => void;
     }
 
-    let { id = '', type = 'text', value, placeholder = '', disabled = false, multiline = false, onchanged }: Props = $props();
+    let { id = '', type = 'text', value, placeholder = '', disabled = false, multiline = false, autofocus = false, onchanged }: Props = $props();
 
     // what is currently shown in the field; follows `value` whenever the parent changes it
     let draft = $state(untrack(() => value));
@@ -41,7 +43,8 @@
     oninput={input}
     onblur={changed}>{draft}</textarea>
 {:else}
-<input {type} {id} {disabled} value={draft} {placeholder} class:dirty {title}
+<!-- svelte-ignore a11y_autofocus -->
+<input {type} {id} {disabled} {autofocus} value={draft} {placeholder} class:dirty {title}
     oninput={input}
     onkeydown={(ev) => confirmed(ev) && changed(ev)}
     onblur={changed} />
