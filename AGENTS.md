@@ -155,10 +155,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-- #D15 | B | M? | D — UX: Make the content area visible in the schema editor: the key `content` as a `set` is the
-  content area (`contentKey` in `content.service.ts`). The `+` menu offers "Content area", the editor shows the key as
-  reserved, and a `content` of another type is reported instead of failing silently. Decision and alternatives:
-  `docs/schema/content-area.md`.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
 

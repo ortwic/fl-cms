@@ -3,11 +3,12 @@
     import { switchMap } from 'rxjs';
     import { push } from '@keenmate/svelte-spa-router';
     import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schema-editor.type';
-    import type { Properties } from '../../packages/firecms_core/types/properties.simple';
+    import type { Properties, PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
     import { ARRAY_KEY } from '../../directives/schema-yaml-tree';
     import { templates } from '../../schema/predefined-collections';
-    import { createInsert, createItemInsert, createUpdate, describeTarget, detectType, readMapping, dataTypes } from '../../schema/property-snippets';
+    import { checkContentKey, contentAreaTemplate, createInsert, createItemInsert, createUpdate, describeTarget, detectType, readMapping, dataTypes } from '../../schema/property-snippets';
     import type { PropertyDialog, SnippetDataType } from '../../schema/property-snippets.type';
+    import { CONTENT_KEY } from '../../models/content.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
     import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
@@ -41,7 +42,13 @@
     // the level the add bar that opened the type menu belongs to
     let typeMenuLevel = $state.raw<TargetLevel>();
     let propertyDialog = $state.raw<PropertyDialog>();
-    let validationMessages = $state.raw<string[]>([]);
+    let offersContentArea = $state(false);
+
+    const validateProperties = (props: unknown) => {
+        const message = checkContentKey(props as PropertyRecord);
+        return message ? [message] : [];
+    };
+    let validationMessages = $state.raw<string[]>(untrack(() => validateProperties(item.properties)));
 
     const withoutArray = (dataType: SnippetDataType) => dataType !== 'array' || typeMenuLevel?.path.at(-1) !== ARRAY_KEY;
     const disabled = $derived(!$currentClientUser$);
@@ -84,6 +91,8 @@
     function openTypeMenu(path: string[], event: MouseEvent, afterKey?: string) {
         typeMenuLevel = editor?.getLevel(path, afterKey);
         if (typeMenuLevel) {
+            const root = readMapping(editor!.getText(), []);
+            offersContentArea = !path.length && !!root && !(CONTENT_KEY in root);
             typeMenu?.showPopupMenu(event);
         } else {
             showError(yamlError);
@@ -101,6 +110,12 @@
         propertyDialog = level.path.at(-1) === ARRAY_KEY
             ? { ...dialog, save: (_, property) => insertText(createItemInsert(level, property)) }
             : { ...dialog, siblings, save: (key, property) => insertText(createInsert(level, key, property)) };
+    }
+
+    function insertContentArea() {
+        if (typeMenuLevel) {
+            insertText(createInsert(typeMenuLevel, CONTENT_KEY, contentAreaTemplate));
+        }
     }
 
     function openEditPropertyDialog(path: string[], key: string | null) {
@@ -158,7 +173,7 @@
 
     function setProperties<T>(props: T) {
         item.properties = props as Properties;
-        validationMessages = [];
+        validationMessages = validateProperties(props);
         dirty = true;
     }
 </script>
@@ -216,6 +231,13 @@
 
 <PopupMenu bind:this={typeMenu}>
     <div class="small popup-menu y-flex">
+        {#if offersContentArea}
+            <button class="btn" onclick={insertContentArea}>
+                <span class="emphasis"><i class="bx bxs-star hl"></i> Content area</span>
+                <br><small>Main text as blocks</small>
+            </button>
+            <hr>
+        {/if}
         <div class="center emphasis" style="margin:.4em .8em">&mdash; {typeMenuLevel?.path.at(-1) === ARRAY_KEY ? 'Item type' : 'Add property'} &mdash;</div>
         {#each dataTypes.filter(withoutArray) as dataType}
             <button class="btn" onclick={() => openNewPropertyDialog(dataType)}>

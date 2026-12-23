@@ -1,14 +1,13 @@
 import { map, type Observable } from "rxjs";
 import type { AnyProperty, Properties } from "../../packages/firecms_core/types/properties.simple";
 import type { DocumentContract } from "../../contracts/document.contract";
-import type { Content, SectionType } from "../../models/content.type";
+import { CONTENT_KEY, type Content, type SectionType } from "../../models/content.type";
 import type { Collection, UpdateArgs } from "../../models/schema.type";
 import { arrayPropertyToMapProperty, defaultValueByType, mergeObject } from "../../utils/content.helper";
 import { isUnique } from "../../utils/input.helper";
 import { showError, showInfo } from "../notification.store";
 
 type SaveOptions = { index?: number, merge?: boolean };
-const contentKey: keyof Content = 'content';
 
 export class ContentService {
     private contentTypes: Record<string, AnyProperty> | null = null;
@@ -22,7 +21,7 @@ export class ContentService {
 
     get properties(): Record<string, AnyProperty> {
         return Object.entries(this.schema?.properties as Properties ?? [])
-            .filter(([field]) => field !== contentKey)
+            .filter(([field]) => field !== CONTENT_KEY)
             .reduce((acc, [field, prop]) => {
                 acc[field] = prop;
                 return acc;
@@ -38,12 +37,12 @@ export class ContentService {
     }
 
     get content(): Observable<SectionType[]> {
-        return this.document.pipe(map(d => d && d[contentKey] || []));
+        return this.document.pipe(map(d => d && d[CONTENT_KEY] || []));
     }
 
     get types(): Record<string, AnyProperty> {
         if (!this.contentTypes) {
-            this.contentTypes = arrayPropertyToMapProperty((this.schema?.properties as Properties)[contentKey]);
+            this.contentTypes = arrayPropertyToMapProperty((this.schema?.properties as Properties)[CONTENT_KEY]);
         }
         return this.contentTypes;
     }
@@ -63,34 +62,34 @@ export class ContentService {
                     value: defaultValueByType(this.types[type]),
                     __id: Date.now()
                 };
-                if (!document[contentKey]) {
-                    document[contentKey] = [];
+                if (!document[CONTENT_KEY]) {
+                    document[CONTENT_KEY] = [];
                 }
 
-                if (index !== undefined && isUnique(document[contentKey], item)
-                    && document[contentKey].insert(item, index)) {
+                if (index !== undefined && isUnique(document[CONTENT_KEY], item)
+                    && document[CONTENT_KEY].insert(item, index)) {
                     this.saveChanges(document, { index });
                 }
             },
             update: async <T>(document: Content, { data, merge }: UpdateArgs<T>) => {
-                const section = document && document[contentKey][index];
+                const section = document && document[CONTENT_KEY][index];
                 if (section && section.value !== data) {
                     section.value = merge ? mergeObject(section.value, data) : data;
                     await this.saveChanges(document, { index, merge });
                 }
             },
             remove: (document: Content) => {
-                if (index !== undefined && document[contentKey].remove(index)) {
+                if (index !== undefined && document[CONTENT_KEY].remove(index)) {
                     this.saveChanges(document, { index });
                 }
             },
             moveUp: (document: Content) => {
-                if (document[contentKey].swap(index, index - 1)) {
+                if (document[CONTENT_KEY].swap(index, index - 1)) {
                     this.saveChanges(document, { index });
                 }
             },
             moveDown: (document: Content) => {
-                if (document[contentKey].swap(index, index + 1)) {
+                if (document[CONTENT_KEY].swap(index, index + 1)) {
                     this.saveChanges(document, { index });
                 }
             }
@@ -101,7 +100,7 @@ export class ContentService {
         try {
             if (await this.store.setDocument(data, merge)) {
                 if (index !== undefined) {
-                    const section = data && data[contentKey][index];
+                    const section = data && data[CONTENT_KEY][index];
                     showInfo(`Contents of section #${index} [${section.type}] ${merge ? 'merged' : 'updated'}.`);
                 } else {
                     showInfo(`Contents of ${this.name} ${merge ? 'merged' : 'updated'}.`);
