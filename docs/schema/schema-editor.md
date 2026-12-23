@@ -37,10 +37,41 @@ The code editor of the collection editor validates against `src/lib/schema/gener
 - `property-claude-ai.schema.json` is the schema that works best so far. Generating it from the type definitions did not
   work well.
 - Fl-CMS deviates from the FireCMS types and does not need all of them. The goal is a lighter CMS.
-- Proposed: remove the leftovers of the generator (`property-record.schema.json`, `properties.explicit.ts`, the script
-  `setup:schema`, the package `ts-json-schema-generator`, the TODO in `CollectionEditor.svelte`). They are still
-  available in commit `b4b5329`.
-- A new JSON schema is written in a session of its own.
+- A new JSON schema is written in a session of its own, on the branch `develop/schema-definition`.
+- At the end, the leftovers are removed: the replaced schema, `property-record.schema.json`, `properties.explicit.ts`,
+  the script `setup:schema`, the package `ts-json-schema-generator` and the TODO in `CollectionEditor.svelte`. They are
+  still available in commit `b4b5329`.
+
+### Prompt for the new session
+
+```text
+Repo ortwic/fl-cms, Branch develop/schema-definition (Draft-PR #9). Lies zuerst AGENTS.md.
+Aufgabe: Schreibe das JSON-Schema für den YAML-Editor der Collections neu (bisher
+src/lib/schema/generated/property-claude-ai.schema.json). Von Hand geschrieben, nicht aus Typen generiert.
+KISS: Fl-CMS ist ein leichtes CMS, FireCMS ist nicht der Maßstab.
+
+Quellen:
+- docs/schema/property-fields.md (was die App auswertet)
+- src/lib/schema/property-snippets.ts und src/lib/components/schema/PropertyEditor.svelte (was der Dialog schreibt)
+- src/lib/models und src/lib/packages/firecms_core/types/properties.simple.ts (App-Typen)
+- src/lib/schema/predefined-collections.ts (Beispiele)
+- docs/schema/content-area.md
+
+Vorgehen:
+1. Teste mit kleinen Beispielen, was codemirror-json-schema bei Prüfung, Hover und Autocomplete kann
+   ($ref, Rekursion, anyOf, if/then). Berichte und warte auf mein OK.
+2. Schlage die Felder pro dataType vor und frage mich zu Feldern, die die App nicht auswertet.
+3. Schreibe das Schema.
+4. Prüfe alle Templates und Dialog-Ausgaben dagegen und teste den Editor im Browser.
+5. Bereinige am Ende die Altlasten (docs/schema/schema-editor.md, "Schema definition").
+
+Anforderungen:
+- Pro dataType nur die passenden Felder, inkl. url, file, reference, set und map mit keyValue.
+- of, properties und oneOf.properties rekursiv prüfen, leer (null) ist erlaubt.
+- content auf Root-Ebene muss ein set sein.
+- Verständliche Fehlermeldungen sind wichtiger als Vollständigkeit.
+- Keine Typen oder App-Logik ändern, ohne zu fragen.
+```
 
 ## Storage
 
