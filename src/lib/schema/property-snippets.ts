@@ -1,6 +1,7 @@
 import yaml from 'js-yaml';
 import type { EnumValues, PropertyRecord } from '../packages/firecms_core/types/properties.simple';
 import type { TargetLevel } from '../directives/schema-editor.type';
+import { CONTENT_KEY } from '../models/content.type';
 import { ARRAY_KEY } from '../directives/schema-yaml-tree';
 import type { EditedProperty, SnippetDataType } from './property-snippets.type';
 
@@ -9,6 +10,21 @@ export const DEFAULT_STORAGE_PATH = '/';
 
 /** What the type menu offers. */
 export const dataTypes: SnippetDataType[] = ['string', 'url', 'file', 'number', 'boolean', 'date', 'reference', 'array', 'map', 'set', 'dict'];
+
+/** The content area as it is inserted, with one block type for text. */
+export const contentAreaTemplate = {
+    name: 'Content',
+    dataType: 'set',
+    oneOf: { properties: { text: { name: 'Text', dataType: 'string', markdown: true } } },
+};
+
+/** Error message if the reserved content key is used for something else than the content area. */
+export function checkContentKey(properties: PropertyRecord | null | undefined) {
+    const content = properties?.[CONTENT_KEY];
+    return content === undefined || content?.dataType === 'set'
+        ? undefined
+        : `The key '${CONTENT_KEY}' is reserved for the content area, its data type must be 'set'`;
+}
 
 /** YAML lines of a mapping. */
 const dumpLines = (value: Record<string, unknown>) =>

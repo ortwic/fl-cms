@@ -6,24 +6,23 @@ reading `content.service.ts`, `content.helper.ts` and `Document.svelte` (2026-12
 ## Today
 
 - The property with the key `content` is the content area of a collection. This is a deliberate deviation from FireCMS
-  for the MVP. The constraint is `const contentKey` in `content.service.ts`. A document stores it in the field
-  `content` as a list of `{ type, value }` blocks (`Content` in `models/content.type.ts`).
+  for the MVP. The constraint is `CONTENT_KEY` in `models/content.type.ts`. A document stores it in the field
+  `content` as a list of `{ type, value }` blocks (`Content`).
 - Its data type must be `set`. The block types are the properties of `oneOf.properties`
   (`arrayPropertyToMapProperty` returns nothing for any other type).
 - `ContentService.properties` removes the field `content` from the detail fields whatever its type is. The document view
   shows "Details of ..." for all other root properties and the content area for `content`.
-- Fails silently: if `content` is not a `set`, the field disappears from the details and "Add section" is disabled, with
-  no message. That contradicts the rule that errors show up in the UI.
+- In the schema editor, the `+` menu of the root level starts with "Content area" while `content` does not exist. It
+  inserts `content` as a `set` with the block type `text` (`string`, markdown).
+- A `content` of another type is reported in the validation output of the schema editor. The document view does not
+  report it: the field disappears from the details and "Add section" is disabled.
 
 ## Decision (2026-12-22)
 
 Keep the convention, but make it visible and checked, so the schema stays thin. No flag such as `isContent`.
 
-- The key is defined in one place that the schema editor can use as well, not only the content service.
-- The `+` menu of the schema editor offers a "Content area" entry. It adds `content` as a `set` on the root level and is
-  disabled if the key exists already.
-- The editor shows that `content` is a reserved key that only counts as a `set`, and reports a `content` of another
-  type instead of failing silently (how and where is open, to be decided with the UI).
+- The content area is offered as a special template on top of the `+` menu, not as one of the data types.
+- A `content` of another type is a validation error in the schema editor.
 
 ## Considered, not chosen
 
