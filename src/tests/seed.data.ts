@@ -90,3 +90,70 @@ export const users: Collection = {
         },
     ],
 };
+
+// A collection with every property type the document view shows, and a document for it.
+// The values are unique, so a test finds each of them by what is shown.
+const text = { dataType: 'string' } as const;
+const storage = { storagePath: '/' };
+
+export const showcase = {
+    id: 'showcase',
+    path: 'showcase',
+    name: 'Showcase',
+    properties: {
+        title: text,
+        intro: { dataType: 'string', markdown: true },
+        status: { dataType: 'string', enumValues: ['draft', 'public'] },
+        homepage: { dataType: 'url', url: true },
+        rating: { dataType: 'number' },
+        visible: { dataType: 'boolean' },
+        published: { dataType: 'date' },
+        cover: { dataType: 'file', preview: 'image', storage },
+        meta: { dataType: 'map', properties: { author: text } },
+        labels: { dataType: 'map', keyValue: true },
+        tags: { dataType: 'array', of: text },
+        links: { dataType: 'array', of: { dataType: 'map', properties: { label: text } } },
+        content: {
+            dataType: 'set',
+            oneOf: {
+                properties: {
+                    text,
+                    longText: { dataType: 'string', multiline: true },
+                    markdown: { dataType: 'string', markdown: true },
+                    address: { dataType: 'url', url: true },
+                    picture: { dataType: 'file', preview: 'image', storage },
+                    box: { dataType: 'map', properties: { caption: text } },
+                    words: { dataType: 'array', of: text },
+                    rows: { dataType: 'array', of: { dataType: 'map', properties: { cell: text } } },
+                },
+            },
+        },
+    },
+    subcollections: [],
+} as unknown as Collection;
+
+export const showcaseDocument = {
+    id: 'demo',
+    title: 'A title',
+    intro: 'An **intro**',
+    status: 'public',
+    homepage: 'https://example.com/home',
+    rating: 42,
+    visible: true,
+    published: { seconds: 1_800_000_000, nanoseconds: 0 },
+    cover: 'https://example.com/cover.png',
+    meta: { author: 'An author' },
+    labels: { color: 'red' },
+    tags: ['first tag'],
+    links: [{ label: 'A link' }],
+    content: [
+        { type: 'text', value: 'A text block', __id: 1 },
+        { type: 'longText', value: 'A long text block', __id: 2 },
+        { type: 'markdown', value: 'A _markdown_ block', __id: 3 },
+        { type: 'address', value: 'https://example.com/block', __id: 4 },
+        { type: 'picture', value: 'https://example.com/picture.png', __id: 5 },
+        { type: 'box', value: { caption: 'A caption' }, __id: 6 },
+        { type: 'words', value: ['A word'], __id: 7 },
+        { type: 'rows', value: [{ cell: 'A cell' }], __id: 8 },
+    ],
+};
