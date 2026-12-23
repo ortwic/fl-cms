@@ -160,6 +160,9 @@ Collections and properties. So far mainly the YAML editor, little else.
 - #D17 | C | S? | E — UX: Edit the settings of a collection (at least `name`) in a dialog opened from the toolbar of the
   schema editor. Very low priority. Depends on #D12, and the subcollection links in `Page.svelte` use `name` as the path
   segment instead of `id`.
+- #D18 | C | L? | E — DX: Evaluate replacing the FireCMS schema inference (`schema_inference/`) with an own, smaller
+  implementation: effort and benefit. Until then `inference.helper.ts` adapts the result. Known gap: an inferred
+  content area is an `array`, the editor schema expects a `set`.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
 
