@@ -32,6 +32,16 @@ Fl-CMS and from the types. A short version of this list is in the data models se
 
 The code editor of the collection editor validates against `src/lib/schema/generated/property-claude-ai.schema.json`.
 
+## Schema definition
+
+- `property-claude-ai.schema.json` is the schema that works best so far. Generating it from the type definitions did not
+  work well.
+- Fl-CMS deviates from the FireCMS types and does not need all of them. The goal is a lighter CMS.
+- Proposed: remove the leftovers of the generator (`property-record.schema.json`, `properties.explicit.ts`, the script
+  `setup:schema`, the package `ts-json-schema-generator`, the TODO in `CollectionEditor.svelte`). They are still
+  available in commit `b4b5329`.
+- A new JSON schema is written in a session of its own.
+
 ## Storage
 
 - The schema lives in the Firestore it is used for, in the collection `__schema`. There is one document per root
