@@ -1,7 +1,6 @@
 # Property snippets: add and edit properties through a dialog
 
-Concept and behaviour of the feature (branch `develop/property-snippets`, `#D13` and `#D14` in `AGENTS.md`). The
-document describes what the feature does, not how it is built. Statements marked _not verified_ have not been checked
+Concept and behaviour of the feature. The document describes what the feature does, not how it is built. Statements marked _not verified_ have not been checked
 in a running app.
 
 ## Goal
@@ -14,7 +13,7 @@ shows, and the collection is saved as before.
 Not part of this feature:
 
 - Regenerating the JSON schema the editor validates against (own task). It was adjusted only as far as the dialog needs
-  it: `file` and `reference` as data types, `path`, `url` as boolean or preview type, an empty `properties:`.
+  it: `file` and `reference` as data types, `path`, `url` as boolean or preview type, an empty `properties`.
   `geopoint` is still reported as an error.
 - Better autocomplete in the editor.
 
@@ -22,9 +21,9 @@ Not part of this feature:
 
 1. Small buttons inside the editor, faint until the mouse is over them: a pencil at the end of the key line of every
    property, and an "add" bar below every property (so it is visible between which two properties a new one goes), also
-   below an empty `properties:` and in an empty document.
-2. The add bar opens a menu of the data types. Types that only differ in a setting are one entry: `basic` (number,
-   boolean, date), then `string`, `url`, `file`, `reference`, `array`, `map`, `dict`, `set`.
+   below an empty `properties: {}` and in an empty document. The editor is focused when it opens.
+2. The add bar opens a menu of the data types: `string`, `url`, `file`, `number`, `boolean`, `date`, `reference`,
+   `array`, `map`, `set`, `dict`.
 3. The chosen type opens the dialog. Its title shows where the property goes (e.g. "New content > seo > string",
    nothing for the root, only property names, not structural keys like `properties`).
 4. Confirm: the YAML is inserted into the editor at that place as one undo step and the cursor moves to the new entry.
@@ -40,8 +39,8 @@ Editing: the pencil opens the same dialog filled with the property. See "Editing
 - the item of an array (`of`), see "Nested types"
 
 The level comes from the bar that was clicked, not from the cursor. A property is inserted directly behind the one the
-bar belongs to, below its child properties. Not possible: before the first property of a level. A level written as flow
-mapping (`properties: {a: ...}`) or as `null` has no bar.
+bar belongs to, below its child properties. Not possible: before the first property of a level. A level written as
+non-empty flow mapping (`properties: {a: ...}`) has no bar.
 
 ## Insertion
 
@@ -58,7 +57,7 @@ mapping (`properties: {a: ...}`) or as `null` has no bar.
 One general description per data type is shown on top: what it is for and what it changes. The form has three sections
 (`Expand`):
 
-- _General_: data type (only where the menu entry has several), key, name, order and the main settings of the type.
+- _General_: key (focused when the dialog is shown), name, order and the main settings of the type.
 - _Specific_: settings of the complex types `string` (multiline, markdown), `file`, `reference`, `dict` and `set`. The
   section is only there if the type has some.
 - _Advanced_ (collapsed): description, column width and the switches of the type, `readOnly`, `editable`,
@@ -72,9 +71,8 @@ Other rules:
   checkbox with a dash, checked and empty.
 - Lists (`acceptedFiles`, `previewProperties`, column names of a dict) are entered as tags. `enumValues` are one `id`
   or `id: label` per line.
-- Required: the key (not for an item of an array).
-- The data type can only be changed within a menu entry (`basic`). The settings of the other fields stay when the type
-  is switched: name, order, description, column width and the three switches.
+- Required: the key (not for an item of an array). The `storagePath` of a `file` defaults to `/`.
+- The data type cannot be changed in the dialog, only in the code.
 
 ### Type descriptions
 
@@ -108,18 +106,18 @@ References: FireCMS [string](https://firecms.co/docs/properties/config/string/),
 
 | Type    | Written by the dialog |
 | ------- | --------------------- |
-| `map`   | `properties:` (key without value) |
-| `set`   | `oneOf:` with `properties:` below, optional `typeField` and `valueField` |
-| `array` | `of:` (key without value). The add bar below it asks for the type of the item (any type except array) and the dialog fills `of`. There is one item per array. |
+| `map`   | `properties: {}` |
+| `set`   | `oneOf:` with `properties: {}`, optional `typeField` and `valueField` |
+| `array` | `of: {}`. The add bar below it asks for the type of the item (any type except array) and the dialog fills `of`. There is one item per array. |
 | `dict`  | `map` with `keyValue: true`, or the list of column names |
 
-The syntax follows YAML first: no `{}` as a leftover of the JSON editor, neither for an empty collection (the editor
-shows an empty document) nor for an empty shell. _Not verified:_ the JSON schema requires an object for `of`, so the
-editor probably reports an error for an empty `of:` until the type of the item is chosen.
+The shells are `{}` and not empty keys, because `null` is dropped on save and the add bar would be gone after
+reopening. _Not verified:_ whether the JSON schema of the editor reports the empty `of: {}` until the type of the item
+is chosen.
 
 ## Editing
 
-- The pencil opens the dialog with the property. The data type is fixed, except within `basic`. A map with `keyValue`
+- The pencil opens the dialog with the property. The data type is fixed. A map with `keyValue`
   true or a list of column names is a `dict`.
 - The key can be renamed (not for the item of an array, it has none). Settings without a field and the child properties
   stay as they are. Comments inside the entry are lost.
@@ -128,7 +126,5 @@ editor probably reports an error for an empty `of:` until the type of the item i
 
 ## Open
 
-- Check in a browser: look and behaviour of the buttons in the editor, the dialog for every type.
 - Not covered by a field: `previewProperties` of a map, `propertiesOrder`, `validation`.
 - The inserted property gets the highest `order` also when it is inserted in the middle. If so, items should be reordered.
-- Tests: the specs of the dialog and of the model are being rewritten.
