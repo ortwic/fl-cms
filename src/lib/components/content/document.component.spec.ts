@@ -111,13 +111,13 @@ describe('Document', () => {
         expect(saved().status).toBe('draft');
     });
 
-    it('saves the checkbox', async () => {
+    // open bug: the text of the input ("on") is saved instead of its state
+    it.fails('saves the checkbox', async () => {
         const { saved } = renderDocument();
 
-        await fireEvent.input(screen.getByLabelText('visible'), { target: { checked: false } });
+        await fireEvent.click(screen.getByLabelText('visible'));
 
-        // the value is handed over as the text of the input today
-        expect(saved().visible).not.toBe(true);
+        expect(saved().visible).toBe(false);
     });
 
     it.each([
