@@ -13,6 +13,7 @@ vi.mock('../ui/CodeEditor.svelte', async () => ({ default: (await import('../../
 vi.mock('../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
 
 import Document from './Document.svelte';
+import { ContentService } from '../../stores/db/content.service';
 
 const string = { dataType: 'string' };
 
@@ -120,5 +121,21 @@ describe('Document: changes reach the content service', () => {
         renderDocument();
 
         expect(screen.getAllByTitle('Add section')).toHaveLength(3);
+    });
+
+    it('saves the change of a map in a list in a block and keeps the sibling values', async () => {
+        const block = { dataType: 'map', properties: { title: string, items: properties.links } };
+        const value = { title: 'kept', items: [{ label: 'first' }, { label: 'second' }] };
+        const doc = { id: 'd', content: [{ type: 'group', value, __id: 1 }] };
+        const store = { getDocument: () => of(doc), setDocument: vi.fn().mockResolvedValue(true) };
+        const schema = { name: 'Page', properties: { content: { dataType: 'set', oneOf: { properties: { group: block } } } } };
+        const service = new ContentService(store as any, schema as any, 'd');
+        renderRune(Document as any, { contentService$: of(service), path: 'page/d' });
+
+        await enter('second', 'x');
+
+        expect(store.setDocument.mock.lastCall?.[0].content).toEqual([
+            { type: 'group', value: { title: 'kept', items: [{ label: 'first' }, { label: 'x' }] }, __id: 1 },
+        ]);
     });
 });
