@@ -36,14 +36,10 @@ with `if`/`then` per `dataType`). The linter of `codemirror-json-schema` is hard
 
 ## Schema definition
 
-- `property-claude-ai.schema.json` is the schema that works best so far. Generating it from the type definitions did not
-  work well.
+- `property.schema.json` is written by hand. Generating it from the type definitions did not work well.
 - Fl-CMS deviates from the FireCMS types and does not need all of them. The goal is a lighter CMS.
-- A new JSON schema is written in a session of its own, on the branch `develop/schema-definition`.
-- At the end, the leftovers are removed: the replaced schema, `property-record.schema.json`, `properties.explicit.ts`,
-  the script `setup:schema`, the package `ts-json-schema-generator` and the TODO in `CollectionEditor.svelte`. They are
-  still available in commit `b4b5329`.
-  
+- The replaced schemas and the generator are still available in commit `b4b5329`.
+
 ## Storage
 
 - The schema lives in the Firestore it is used for, in the collection `__schema`. There is one document per root

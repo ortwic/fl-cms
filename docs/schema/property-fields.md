@@ -71,7 +71,7 @@ Nothing here is decided. Ideas and questions for a later clean-up:
   added again together with its evaluation.
 - Where the thinned types would live: `properties.simple.ts` is in `firecms_core/types/`, where mirrored FireCMS files
   are not to be changed.
-- The editor schema `property-claude-ai.schema.json` has to follow (remove keys by hand or regenerate), as its own task.
+- The editor schema `property.schema.json` has to follow (remove keys by hand), as its own task.
 - Existing schemas in Firestore that contain removed fields keep working, the app ignores them. The editor schema
   would report them as unknown until they are deleted in the editor.
 - The dialog of [property-snippets.md](property-snippets.md) offers all relevant fields of a type, so a field that is

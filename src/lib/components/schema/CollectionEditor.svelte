@@ -21,8 +21,6 @@
     import Modal from '../ui/Modal.svelte';
     import PropertyEditor from './PropertyEditor.svelte';
 
-    // TODO this auto generated schema is yet too complex for codemirror-json-schema lib to interpret!
-    // import schema from '../../schema/generated/property-record.schema.json';
     import schema from '../../schema/property.schema.json';
 
     interface Props {
