@@ -34,12 +34,12 @@ const updateLines = (level: TargetLevel, lines: string[]) =>
 
 /**
  * Removes what the dialog leaves empty (`''`, `undefined`, `NaN`, `[]`), also in nested settings like `storage`.
- * An object that becomes empty is removed, too. The child properties and the array item are not touched, their
- * `{}` is where new ones are added. It is `{}` and not `null` because `null` is dropped on save.
+ * An object that becomes empty is removed, too. `null` stays (an empty `properties:`), and so do the child properties,
+ * they are not touched.
  */
 function prune<T extends Record<string, any>>(node: T): T {
     for (const [key, value] of Object.entries(node)) {
-        if (key === 'properties' || key === ARRAY_KEY) {
+        if (key === 'properties') {
             continue;
         }
         if (value && typeof value === 'object' && !Array.isArray(value)) {
@@ -80,13 +80,13 @@ function createProperty(dataType: SnippetDataType, siblings: PropertyRecord): Re
         case 'url':
             return { dataType, ...head, url: true };
         case 'array':
-            return { dataType, ...head, of: {} };
+            return { dataType, ...head, of: null };
         case 'map':
-            return { dataType, ...head, properties: {} };
+            return { dataType, ...head, properties: null };
         case 'dict':
             return { dataType: 'map', ...head, keyValue: true };
         case 'set':
-            return { dataType, ...head, oneOf: { properties: {} } };
+            return { dataType, ...head, oneOf: { properties: null } };
         default:
             return { dataType, ...head };
     }
