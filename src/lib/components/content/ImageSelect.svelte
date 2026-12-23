@@ -75,7 +75,7 @@
 {/if}
 
 <style lang="scss">
-    button {
+    button:has(img) {
         padding: 0;
     }
 </style>
