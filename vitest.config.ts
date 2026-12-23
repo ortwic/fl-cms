@@ -20,6 +20,8 @@ export default defineConfig({
         include: ['./src/**/*.{test,spec}.ts'],
         environment: 'jsdom',
         setupFiles: ['src/setuptest.ts'],
+        // its ESM build imports without file extensions, which Node cannot load
+        server: { deps: { inline: ['codemirror-json-schema'] } },
         browser: {
             enabled: false,
             provider: 'preview',

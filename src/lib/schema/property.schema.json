@@ -1,0 +1,469 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "collection-schema",
+    "type": "object",
+    "properties": {
+        "content": {
+            "allOf": [{"$ref": "#/definitions/property"}, {"properties": {"dataType": {"enum": ["set"]}}}]
+        }
+    },
+    "additionalProperties": { "$ref": "#/definitions/property" },
+    "definitions": {
+        "property": {
+            "type": "object",
+            "properties": {
+                "dataType": {
+                    "description": "Type of the property, decides the editor, table column and further settings.",
+                    "enum": ["string", "number", "boolean", "date", "url", "file", "reference", "array", "map", "set"]
+                },
+                "name": { "type": "string", "description": "Label shown in form and table." },
+                "order": { "type": "number", "description": "Sort order of the properties." },
+                "defaultValue": { "description": "Initial value of a new entry." },
+                "readOnly": { "type": "boolean", "description": "The table cell cannot be edited." },
+                "editable": { "type": "boolean", "description": "`false` disables the form field." },
+                "columnWidth": { "type": "number", "description": "Width of the table column in px." },
+                "description": {
+                    "type": "string",
+                    "description": "Description of the property. No effect in the app."
+                },
+                "longDescription": { "type": "string", "description": "Longer description. No effect in the app." },
+                "propertyConfig": {
+                    "type": "string",
+                    "description": "Name of a reused property config. No effect in the app."
+                },
+                "hideFromCollection": { "type": "boolean", "description": "Hide in the table. No effect in the app." },
+                "disabled": { "type": "boolean", "description": "Disable the field. No effect in the app." },
+                "validation": {
+                    "type": "object",
+                    "description": "Validation rules. No effect in the app.",
+                    "properties": {
+                        "required": { "type": "boolean" },
+                        "requiredMessage": { "type": "string" },
+                        "unique": { "type": "boolean" },
+                        "uniqueInArray": { "type": "boolean" }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "required": ["dataType"],
+            "allOf": [
+                {
+                    "if": { "properties": {"dataType": {"enum": ["string"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/string" }
+                },
+                {
+                    "if": { "properties": {"dataType": {"enum": ["number"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/number" }
+                },
+                {
+                    "if": { "properties": {"dataType": {"enum": ["boolean"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/boolean" }
+                },
+                {
+                    "if": { "properties": {"dataType": {"enum": ["date"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/date" }
+                },
+                {
+                    "if": { "properties": {"dataType": {"enum": ["url"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/url" }
+                },
+                {
+                    "if": { "properties": {"dataType": {"enum": ["file"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/file" }
+                },
+                {
+                    "if": { "properties": {"dataType": {"enum": ["reference"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/reference" }
+                },
+                {
+                    "if": { "properties": {"dataType": {"enum": ["array"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/array" }
+                },
+                {
+                    "if": { "properties": {"dataType": {"enum": ["map"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/map" }
+                },
+                {
+                    "if": { "properties": {"dataType": {"enum": ["set"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/set" }
+                }
+            ]
+        },
+        "storage": {
+            "type": "object",
+            "description": "Cloud Storage settings.",
+            "properties": {
+                "storagePath": { "type": "string", "description": "Folder of the media browser." },
+                "storeUrl": { "type": "boolean", "description": "Store the download URL instead of the path." },
+                "acceptedFiles": {
+                    "type": "array",
+                    "description": "Accepted MIME types, e.g. `image/*`. No effect in the app.",
+                    "items": { "type": "string" }
+                },
+                "fileName": { "type": "string", "description": "Name of the uploaded file. No effect in the app." },
+                "maxSize": { "type": "number", "description": "Maximum size in bytes. No effect in the app." },
+                "metadata": { "type": "object", "description": "Upload metadata. No effect in the app." }
+            },
+            "required": ["storagePath"],
+            "additionalProperties": false
+        },
+        "string": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "description": "Initial value of a new entry.", "type": "string" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "editable": { "$ref": "#/definitions/c_editable" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "longDescription": { "$ref": "#/definitions/c_longDescription" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" },
+                "multiline": { "type": "boolean", "description": "Multi-line input." },
+                "markdown": { "type": "boolean", "description": "Markdown editor." },
+                "enumValues": {
+                    "type": ["array", "object"],
+                    "description": "Fixed choice of values: a list of `id` and `label`, or `value: label` pairs.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": { "type": ["string", "number"] },
+                            "label": { "type": "string" },
+                            "disabled": { "type": "boolean" }
+                        },
+                        "required": ["id"],
+                        "additionalProperties": false
+                    },
+                    "additionalProperties": { "type": ["string", "object"] }
+                },
+                "previewAsTag": { "type": "boolean", "description": "Show as tag. No effect in the app." },
+                "clearable": { "type": "boolean", "description": "Button to clear the value. No effect in the app." }
+            },
+            "additionalProperties": false
+        },
+        "number": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "description": "Initial value of a new entry.", "type": "number" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "editable": { "$ref": "#/definitions/c_editable" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "longDescription": { "$ref": "#/definitions/c_longDescription" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" },
+                "enumValues": {
+                    "type": ["array", "object"],
+                    "description": "Fixed choice of values. No effect in the app.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": { "type": ["string", "number"] },
+                            "label": { "type": "string" },
+                            "disabled": { "type": "boolean" }
+                        },
+                        "required": ["id"],
+                        "additionalProperties": false
+                    },
+                    "additionalProperties": { "type": ["string", "object"] }
+                },
+                "clearable": { "type": "boolean", "description": "Button to clear the value. No effect in the app." }
+            },
+            "additionalProperties": false
+        },
+        "boolean": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "description": "Initial value of a new entry.", "type": "boolean" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "editable": { "$ref": "#/definitions/c_editable" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "longDescription": { "$ref": "#/definitions/c_longDescription" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" }
+            },
+            "additionalProperties": false
+        },
+        "date": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "$ref": "#/definitions/c_defaultValue" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "editable": { "$ref": "#/definitions/c_editable" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "longDescription": { "$ref": "#/definitions/c_longDescription" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" },
+                "autoValue": {
+                    "description": "Set automatically on create or on every update.",
+                    "enum": ["on_create", "on_update"]
+                },
+                "mode": {
+                    "description": "Date or date and time. No effect in the app.",
+                    "enum": ["date", "date_time"]
+                },
+                "clearable": { "type": "boolean", "description": "Button to clear the value. No effect in the app." }
+            },
+            "additionalProperties": false
+        },
+        "url": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "description": "Initial value of a new entry.", "type": "string" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "editable": { "$ref": "#/definitions/c_editable" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "longDescription": { "$ref": "#/definitions/c_longDescription" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" },
+                "url": {
+                    "description": "`true` for a link, or the media type of the preview.",
+                    "enum": [true, false, "image", "video", "audio", "file"]
+                },
+                "email": { "type": "boolean", "description": "Email address. No effect in the app." }
+            },
+            "additionalProperties": false,
+            "required": ["url"]
+        },
+        "file": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "$ref": "#/definitions/c_defaultValue" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "editable": { "$ref": "#/definitions/c_editable" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "longDescription": { "$ref": "#/definitions/c_longDescription" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" },
+                "storage": { "$ref": "#/definitions/storage" },
+                "preview": {
+                    "description": "`image` shows a thumbnail and the media browser.",
+                    "enum": ["image", "video", "audio", "file"]
+                }
+            },
+            "additionalProperties": false,
+            "required": ["storage"]
+        },
+        "reference": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "$ref": "#/definitions/c_defaultValue" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "editable": { "$ref": "#/definitions/c_editable" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "longDescription": { "$ref": "#/definitions/c_longDescription" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" },
+                "path": {
+                    "type": "string",
+                    "description": "Path of the referenced collection. No effect in the app."
+                },
+                "previewProperties": {
+                    "type": "array",
+                    "description": "Properties of the preview. No effect in the app.",
+                    "items": { "type": "string" }
+                }
+            },
+            "additionalProperties": false
+        },
+        "array": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "$ref": "#/definitions/c_defaultValue" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "editable": { "$ref": "#/definitions/c_editable" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "longDescription": { "$ref": "#/definitions/c_longDescription" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" },
+                "of": {
+                    "type": ["object", "null"],
+                    "description": "Type of every item of the array.",
+                    "if": { "type": "object" },
+                    "then": {
+                        "allOf": [
+                            { "$ref": "#/definitions/property" },
+                            {
+                                "properties": {
+                                    "dataType": {
+                                        "enum": [
+                                            "string",
+                                            "number",
+                                            "boolean",
+                                            "date",
+                                            "url",
+                                            "file",
+                                            "reference",
+                                            "map",
+                                            "set"
+                                        ]
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                },
+                "expanded": { "type": "boolean", "description": "Initially expanded. No effect in the app." }
+            },
+            "additionalProperties": false
+        },
+        "map": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "$ref": "#/definitions/c_defaultValue" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "editable": { "$ref": "#/definitions/c_editable" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "longDescription": { "$ref": "#/definitions/c_longDescription" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" },
+                "properties": {
+                    "type": ["object", "null"],
+                    "description": "Child properties.",
+                    "additionalProperties": { "$ref": "#/definitions/property" }
+                },
+                "keyValue": {
+                    "type": ["boolean", "array"],
+                    "description": "Key-value table with arbitrary keys: `true` or the column names.",
+                    "items": { "type": "string" }
+                },
+                "previewProperties": {
+                    "type": "array",
+                    "description": "Properties of the preview. No effect in the app.",
+                    "items": { "type": "string" }
+                },
+                "propertiesOrder": {
+                    "type": "array",
+                    "description": "Order of the child properties, use `order` instead. No effect in the app.",
+                    "items": { "type": "string" }
+                },
+                "spreadChildren": {
+                    "type": "boolean",
+                    "description": "Children as table columns. No effect in the app."
+                },
+                "pickOnlySomeKeys": {
+                    "type": "boolean",
+                    "description": "Only some keys can be added. No effect in the app."
+                },
+                "expanded": { "type": "boolean", "description": "Initially expanded. No effect in the app." }
+            },
+            "additionalProperties": false
+        },
+        "set": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "$ref": "#/definitions/c_defaultValue" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "editable": { "$ref": "#/definitions/c_editable" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "longDescription": { "$ref": "#/definitions/c_longDescription" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" },
+                "oneOf": {
+                    "type": "object",
+                    "description": "The block types of the set.",
+                    "properties": {
+                        "properties": {
+                            "type": ["object", "null"],
+                            "description": "Block types, the key is the type.",
+                            "additionalProperties": { "$ref": "#/definitions/property" }
+                        },
+                        "propertiesOrder": {
+                            "type": "array",
+                            "description": "Order of the child properties, use `order` instead. No effect in the app.",
+                            "items": { "type": "string" }
+                        },
+                        "typeField": {
+                            "type": "string",
+                            "description": "Field name of the type. No effect in the app."
+                        },
+                        "valueField": {
+                            "type": "string",
+                            "description": "Field name of the value. No effect in the app."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "expanded": { "type": "boolean", "description": "Initially expanded. No effect in the app." }
+            },
+            "additionalProperties": false,
+            "required": ["oneOf"]
+        },
+        "c_dataType": {
+            "description": "Type of the property, decides the editor, table column and further settings.",
+            "enum": ["string", "number", "boolean", "date", "url", "file", "reference", "array", "map", "set"]
+        },
+        "c_name": { "type": "string", "description": "Label shown in form and table." },
+        "c_order": { "type": "number", "description": "Sort order of the properties." },
+        "c_defaultValue": { "description": "Initial value of a new entry." },
+        "c_readOnly": { "type": "boolean", "description": "The table cell cannot be edited." },
+        "c_editable": { "type": "boolean", "description": "`false` disables the form field." },
+        "c_columnWidth": { "type": "number", "description": "Width of the table column in px." },
+        "c_description": { "type": "string", "description": "Description of the property. No effect in the app." },
+        "c_longDescription": { "type": "string", "description": "Longer description. No effect in the app." },
+        "c_propertyConfig": {
+            "type": "string",
+            "description": "Name of a reused property config. No effect in the app."
+        },
+        "c_hideFromCollection": { "type": "boolean", "description": "Hide in the table. No effect in the app." },
+        "c_disabled": { "type": "boolean", "description": "Disable the field. No effect in the app." },
+        "c_validation": {
+            "type": "object",
+            "description": "Validation rules. No effect in the app.",
+            "properties": {
+                "required": { "type": "boolean" },
+                "requiredMessage": { "type": "string" },
+                "unique": { "type": "boolean" },
+                "uniqueInArray": { "type": "boolean" }
+            },
+            "additionalProperties": false
+        }
+    }
+}
