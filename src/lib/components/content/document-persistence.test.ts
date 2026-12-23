@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
-import { fireEvent, waitFor, cleanup } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, cleanup } from '@testing-library/svelte';
 import { doc, getDocFromServer, setDoc, type Firestore } from 'firebase/firestore';
 import type { RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { of } from 'rxjs';
@@ -86,5 +86,69 @@ describe('document view persists array changes', () => {
         await fireEvent.click(document.querySelector('.card.new button')!);
 
         await waitFor(async () => expect(await storedValue(path)).toEqual([expect.anything(), added]));
+    });
+
+    async function enter(shownValue: string, newValue: string) {
+        const input = screen.getByDisplayValue(shownValue);
+        await fireEvent.input(input, { target: { value: newValue } });
+        await fireEvent.keyDown(input, { key: 'Enter' });
+    }
+
+    it('keeps the sibling values when a map in a list in a block is changed', async () => {
+        const group = { dataType: 'map', properties: { title: text, items: list } };
+        const content = [{ type: 'group', value: { title: 'kept', items: [{ n: 'first' }, { n: 'second' }] } }];
+        await renderDocument({ content: { dataType: 'set', oneOf: { properties: { group } } } }, { content });
+
+        await enter('second', 'changed');
+
+        await waitFor(async () => expect(await storedValue(['content', 0, 'value'])).toEqual(
+            { title: 'kept', items: [{ n: 'first' }, { n: 'changed' }] },
+        ));
+    });
+
+    it('keeps the sibling values when a field in a map is changed', async () => {
+        const meta = { dataType: 'map', properties: { author: text, note: text, list } };
+        await renderDocument({ meta }, { meta: { author: 'first', note: 'kept', list: [] } });
+
+        await enter('first', 'changed');
+
+        await waitFor(async () => expect(await storedValue(['meta'])).toEqual({ author: 'changed', note: 'kept', list: [] }));
+    });
+
+    it('removes an element from a list', async () => {
+        await renderDocument({ list }, { list: [{ n: 'a' }, { n: 'b' }] });
+
+        await fireEvent.click(screen.getAllByTitle('Remove')[0]);
+
+        await waitFor(async () => expect(await storedValue(['list'])).toEqual([{ n: 'b' }]));
+    });
+
+    it('removes a content section', async () => {
+        const content = [{ type: 'items', value: [{ n: 'a' }] }, { type: 'items', value: [{ n: 'b' }] }];
+        await renderDocument({ content: { dataType: 'set', oneOf: { properties: { items: list } } } }, { content });
+
+        await fireEvent.click(screen.getAllByTitle('Edit section')[0]);
+        await fireEvent.click(screen.getByText('remove'));
+
+        await waitFor(async () => expect(await storedValue(['content'])).toEqual([content[1]]));
+    });
+
+    it('removes an entry from a key-value map', async () => {
+        // jsdom has no layout, without a height Tabulator renders no rows
+        Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => 400 });
+        Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 24 });
+        try {
+            const labels = { dataType: 'map', keyValue: true };
+            // the list is only there because `renderDocument` waits for one
+            await renderDocument({ labels, list }, { labels: { color: 'red', size: 'big' }, list: [] });
+            await waitFor(() => expect(screen.getAllByTitle('Remove element')).toHaveLength(2));
+
+            await fireEvent.click(screen.getAllByTitle('Remove element')[0]);
+
+            await waitFor(async () => expect(await storedValue(['labels'])).toEqual({ size: 'big' }));
+        } finally {
+            delete (HTMLElement.prototype as any).clientHeight;
+            delete (HTMLElement.prototype as any).offsetHeight;
+        }
     });
 });
