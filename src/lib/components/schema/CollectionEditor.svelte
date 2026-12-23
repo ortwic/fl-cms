@@ -6,7 +6,7 @@
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
     import { ARRAY_KEY } from '../../directives/schema-yaml-tree';
     import { templates } from '../../schema/predefined-collections';
-    import { createInsert, createItemInsert, createUpdate, describeTarget, detectType, readSiblings, dataTypes } from '../../schema/property-snippets';
+    import { createInsert, createItemInsert, createUpdate, describeTarget, detectType, readMapping, dataTypes } from '../../schema/property-snippets';
     import type { PropertyDialog, SnippetDataType } from '../../schema/property-snippets.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
@@ -92,7 +92,7 @@
 
     function openNewPropertyDialog(dataType: SnippetDataType) {
         const level = typeMenuLevel;
-        const siblings = level && readSiblings(editor!.getText(), level.path);
+        const siblings = level && readMapping(editor!.getText(), level.path);
         if (!level || !siblings) {
             showError(yamlError);
             return;
@@ -105,7 +105,7 @@
 
     function openEditPropertyDialog(path: string[], key: string | null) {
         const entry = editor?.getEntry(path, key ?? ARRAY_KEY);
-        const mapping = editor && readSiblings(editor.getText(), path);
+        const mapping = editor && readMapping(editor.getText(), path);
         const property = mapping?.[key ?? ARRAY_KEY] as Record<string, any> | undefined;
         if (!entry || !mapping || !property) {
             showError(yamlError);

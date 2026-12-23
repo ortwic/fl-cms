@@ -123,8 +123,8 @@ export const createItemInsert = (level: TargetLevel, property: Record<string, an
 export const createUpdate = (level: TargetLevel, key: string, property: Record<string, any>) =>
     updateLines(level, dumpEntry(key, prune(structuredClone(property))));
 
-/** Properties of the mapping at `path` in the YAML `text`, `undefined` if the text is not valid YAML. */
-export function readSiblings(text: string, path: string[]): PropertyRecord | undefined {
+/** The mapping at `path` in the YAML `text`, `undefined` if the text is not valid YAML. */
+export function readMapping(text: string, path: string[]): PropertyRecord | undefined {
     let node: unknown;
     try {
         node = text.trim() ? yaml.load(text) : {};
