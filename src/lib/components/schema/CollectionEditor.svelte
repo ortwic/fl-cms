@@ -231,14 +231,12 @@
 
 <PopupMenu bind:this={typeMenu}>
     <div class="small popup-menu y-flex">
+        <div class="center emphasis" style="margin:.4em .8em">&mdash; {typeMenuLevel?.path.at(-1) === ARRAY_KEY ? 'Item type' : 'Add element'} &mdash;</div>
         {#if offersContentArea}
             <button class="btn" onclick={insertContentArea}>
-                <span class="emphasis"><i class="bx bxs-star hl"></i> Content area</span>
-                <br><small>Main text as blocks</small>
+                <span class="emphasis"><i class="bx bx-pencil"></i> Content area</span>
             </button>
-            <hr>
         {/if}
-        <div class="center emphasis" style="margin:.4em .8em">&mdash; {typeMenuLevel?.path.at(-1) === ARRAY_KEY ? 'Item type' : 'Add property'} &mdash;</div>
         {#each dataTypes.filter(withoutArray) as dataType}
             <button class="btn" onclick={() => openNewPropertyDialog(dataType)}>
                 <span class="emphasis"> {dataType}</span>
