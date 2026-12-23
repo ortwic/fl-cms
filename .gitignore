@@ -12,8 +12,6 @@ dist
 dist-ssr
 dev-dist
 *.local
-*.patch
-!patches/*.patch
 *.tar.gz
 *.7z
 
