@@ -114,7 +114,7 @@
 
         const dataType = detectType(property);
         if (!dataType) {
-            showError(`The data type of '${key}' cannot be edited in the dialog, use the code`);
+            showError(`The data type of '${key ?? ARRAY_KEY}' cannot be edited in the dialog, use the code`);
             return;
         }
 
