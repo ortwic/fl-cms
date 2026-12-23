@@ -4,7 +4,7 @@
     import { push } from '@keenmate/svelte-spa-router';
     import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schema-editor.type';
     import type { Properties } from '../../packages/firecms_core/types/properties.simple';
-    import { ARRAY_KEY } from '../../directives/schemaLevels';
+    import { ARRAY_KEY } from '../../directives/schema-yaml-tree';
     import { templates } from '../../schema/predefined-collections';
     import { createInsert, createItemInsert, createUpdate, describeTarget, detectType, readSiblings, dataTypes } from '../../schema/property-snippets';
     import type { PropertyDialog, SnippetDataType } from '../../schema/property-snippets.type';

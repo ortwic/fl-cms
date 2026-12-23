@@ -12,7 +12,7 @@ import { highlightActiveLine, hoverTooltip, keymap } from '@codemirror/view';
 import type { ActionReturn } from 'svelte/action';
 import { debounce } from '../utils/input.helper';
 import type { EditorParams, TextRange } from './schema-editor.type';
-import { findEntry, findLevel } from './schemaLevels';
+import { findEntry, findLevel } from './schema-yaml-tree';
 import { createPropertyWidgets } from './schemaWidgets';
 
 export function codemirror<T>(

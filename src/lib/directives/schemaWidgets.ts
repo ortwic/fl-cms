@@ -1,7 +1,7 @@
 import { type EditorState, StateField, type Range } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
 import type { PropertyWidgetHandlers } from './schema-editor.type';
-import { listLevels } from './schemaLevels';
+import { listLevels } from './schema-yaml-tree';
 
 const ADD_BAR_BASE_SIDE = 1000;
 

@@ -1,7 +1,7 @@
 import yaml from 'js-yaml';
 import type { EnumValues, PropertyRecord } from '../packages/firecms_core/types/properties.simple';
 import type { TargetLevel } from '../directives/schema-editor.type';
-import { ARRAY_KEY } from '../directives/schemaLevels';
+import { ARRAY_KEY } from '../directives/schema-yaml-tree';
 import type { EditedProperty, SnippetDataType } from './property-snippets.type';
 
 /** The root of the storage. */
