@@ -114,7 +114,9 @@ export function listLevels(state: EditorState): EditorLevels | undefined {
     // `holder` is the entry that has `properties:` or `oneOf:` below; `value` the mapping of the level, if any
     const walkLevel = (value: SyntaxNode | null, holder: SyntaxNode | null, path: string[]) => {
         if (value?.name !== 'BlockMapping') {
-            if (!value && holder?.lastChild?.name === ':') {
+            // `properties:` and `properties: {}` are empty levels
+            const isEmpty = value ? !value.getChild('Pair') : holder?.lastChild?.name === ':';
+            if (holder && isEmpty) {
                 levels.push({ path, indent: indentAt(doc, holder.from) + '  ', entries: [], addAt: lineEnd(holder.to) });
             }
             return;
@@ -149,16 +151,18 @@ export function listLevels(state: EditorState): EditorLevels | undefined {
                     }
                     break;
                 }
-                case ARRAY_KEY:
-                    if (mappingOf(pair)) {
+                case ARRAY_KEY: {
+                    const item = mappingOf(pair);
+                    if (item?.getChild('Pair')) {
                         // the item of an array has no key of its own
                         editButtons.push({ path, key: null, lineEnd: lineEnd(pair.from) });
                         walkProperty(pair, [...path, ARRAY_KEY]);
                     } else {
-                        // an empty `of:` still needs its type, it is an empty level like `properties:`
-                        walkLevel(null, pair, [...path, ARRAY_KEY]);
+                        // an empty item still needs its type, it is an empty level like `properties`
+                        walkLevel(item, pair, [...path, ARRAY_KEY]);
                     }
                     break;
+                }
             }
         }
     };
