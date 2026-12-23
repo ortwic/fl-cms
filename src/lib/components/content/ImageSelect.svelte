@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { DEFAULT_STORAGE_PATH } from '../../schema/property-snippets';
     import { from, of } from "rxjs";
     import type { StorageConfig } from "../../packages/firecms_core/types/properties.simple";
     import type { StorageFile } from "../../models/storage.type";
@@ -60,7 +61,7 @@
     {/if}
 </button>
 
-<ImageDialog {open} path={`${storage?.storagePath}`} value={$url$} onclose={() => open = false}
+<ImageDialog {open} path={storage?.storagePath || DEFAULT_STORAGE_PATH} value={$url$} onclose={() => open = false}
     onselect={(item) => select(storage, item)} onurl={applyUrl} onremove={() => select(storage)}/>
 {:else}
 <span>
