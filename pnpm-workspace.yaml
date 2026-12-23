@@ -1,0 +1,9 @@
+allowBuilds:
+  '@firebase/util': false
+  '@parcel/watcher': false
+  es5-ext: false
+  esbuild: true
+  protobufjs: false
+  sharp: true
+patchedDependencies:
+  codemirror-json-schema@0.8.1: patches/codemirror-json-schema@0.8.1.patch

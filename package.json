@@ -6,7 +6,7 @@
   "author": "OCSoft42",
   "license": "BSD 3-Clause",
   "type": "module",
-  "packageManager": "pnpm@9.1.4",
+  "packageManager": "pnpm@11.17.0",
   "homepage": "https://github.com/ortwic/fl-cms",
   "funding": "https://liberapay.com/OCSoft42/donate",
   "bugs": {
@@ -93,10 +93,5 @@
     "vite": "^5.4.1",
     "vite-plugin-pwa": "^0.16.7",
     "vitest": "^3.1.4"
-  },
-  "pnpm": {
-    "patchedDependencies": {
-      "codemirror-json-schema@0.8.1": "patches/codemirror-json-schema@0.8.1.patch"
-    }
   }
 }
