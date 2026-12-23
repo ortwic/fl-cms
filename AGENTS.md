@@ -155,6 +155,8 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
+- #D16 | C | M? | D — UX: The type menu of the schema editor has too many entries. Show only the most used data types
+  and move the others behind a submenu or a separate popup.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
 
