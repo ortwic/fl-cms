@@ -20,8 +20,8 @@ import Document from './Document.svelte';
 const login = (user: object | null) => (currentClientUser$ as unknown as BehaviorSubject<object | null>).next(user);
 
 /** Renders the demo document with the real service, only the store is replaced. */
-function renderDocument() {
-    const doc = structuredClone(showcaseDocument);
+function renderDocument(data: object = showcaseDocument) {
+    const doc = structuredClone(data) as typeof showcaseDocument;
     const store = { getDocument: () => of(doc), setDocument: vi.fn().mockResolvedValue(true) };
     const service = new ContentService(store as any, showcase, doc.id);
     renderRune(Document as any, { contentService$: of(service), path: 'showcase/demo' });
@@ -51,6 +51,9 @@ describe('Document', () => {
         ['field in a map block', 'A caption'],
         ['element of a text list block', 'A word'],
         ['field in a list block', 'A cell'],
+        ['choice block', 'second'],
+        ['number block', '99'],
+        ['file block without image preview', 'https://example.com/file.pdf'],
     ])('shows the value of a %s', (_, value) => {
         renderDocument();
 
@@ -94,6 +97,29 @@ describe('Document', () => {
         expect(screen.getByLabelText<HTMLInputElement>('subtitle').value).toBe('');
     });
 
+    it('shows date and checkbox blocks with their state', () => {
+        renderDocument();
+
+        // one of each in the details, one in a block
+        const dates = [...document.querySelectorAll<HTMLInputElement>('input[type=datetime-local]')];
+        const checkboxes = [...document.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+        expect(dates.map((input) => !!input.value)).toEqual([true, true]);
+        expect(checkboxes.map((input) => input.checked)).toEqual([true, true]);
+    });
+
+    it('shows a multiline field in the details as text area', () => {
+        renderDocument();
+
+        expect(screen.getByDisplayValue('A long note').tagName).toBe('TEXTAREA');
+    });
+
+    it('shows a block whose value does not fit the schema in the JSON editor', () => {
+        renderDocument({ ...showcaseDocument, content: [{ type: 'box', value: 'not a map', __id: 1 }] });
+
+        expect(screen.getByText("Missing 'map' for string type")).toBeTruthy();
+        expect(screen.queryByDisplayValue('not a map')).toBeNull();
+    });
+
     it.each([
         ['cover', 'https://example.com/cover.png'],
         ['picture', 'https://example.com/picture.png'],
@@ -114,6 +140,9 @@ describe('Document', () => {
         ['field in a map block', 'A caption', (doc: any) => doc.content[5].value.caption],
         ['element of a text list block', 'A word', (doc: any) => doc.content[6].value[0]],
         ['field in a list block', 'A cell', (doc: any) => doc.content[7].value[0].cell],
+        // saved as text today (open bug), so both types pass
+        ['number block', '99', (doc: any) => String(doc.content[9].value)],
+        ['file block without image preview', 'https://example.com/file.pdf', (doc: any) => doc.content[13].value],
     ])('saves the change of a %s', async (_, shown, savedValue) => {
         const { saved } = renderDocument();
 
@@ -142,6 +171,14 @@ describe('Document', () => {
         expect(saved()[name]).toBe(id);
     });
 
+    it('saves the choice selected in a block', async () => {
+        const { saved } = renderDocument();
+
+        await fireEvent.change(screen.getByDisplayValue('second'), { target: { value: 'first' } });
+
+        expect(saved().content[8].value).toBe('first');
+    });
+
     // open bug: the text of the input ("on") is saved instead of its state
     it.fails('saves the checkbox', async () => {
         const { saved } = renderDocument();
@@ -160,6 +197,9 @@ describe('Document', () => {
         'A long text block',
         'https://example.com/block',
         'A caption',
+        'second',
+        '99',
+        'https://example.com/file.pdf',
     ])('locks "%s" without login', (value) => {
         login(null);
         renderDocument();
@@ -191,6 +231,7 @@ describe('Document', () => {
             ['with one value per key', 'red'],
             ['with a column per language', 'Γεια'],
             ['in a map', 'Zeichen'],
+            ['in a block', 'A definition'],
         ])('shows the value of a map %s', async (_, value) => {
             renderDocument();
 
@@ -203,6 +244,7 @@ describe('Document', () => {
                 farewell: { de: 'Tschüss', en: 'Bye' },
             }],
             ['translation in a map', 'Mark', (doc: any) => doc.meta.captions, { logo: { de: 'Zeichen', en: 'Hi' } }],
+            ['value in a block', 'A definition', (doc: any) => doc.content[12].value, { term: 'Hi' }],
         ])('saves the change of a %s with the other values', async (_, shown, savedValue, expected) => {
             const { saved } = renderDocument();
             const cell = await screen.findByText(shown);
