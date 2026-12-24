@@ -65,7 +65,9 @@
     }
 
     function changed(next: unknown, merge = true) {
-        onchanged?.(next, merge);
+        if (next !== undefined && next !== null) {
+            onchanged?.(next, merge);
+        }
     }
 
     /** A map reports its complete value: the changed property replaces the old one, the others are kept. */

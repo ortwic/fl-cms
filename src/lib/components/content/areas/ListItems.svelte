@@ -8,6 +8,7 @@
     import Loading from "../../common/ui/Loading.svelte";
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
     import Section from "./Section.svelte";
+    import AnyField from "../fields/AnyField.svelte";
 
     interface Props {
         title?: string;
@@ -61,7 +62,7 @@
     }
 
     /** `data` is the complete new value of the element, it replaces the old one. */
-    function updateElement({ data }: UpdateArgs<T>, index: number, type?: string) {
+    function updateElement(data: T, index: number, type?: string) {
         if (items) {
             const element = type && blockSetProperties ? { type, value: data } : keepId(items[index], data);
             changed(items.toSpliced(index, 1, element as T));
@@ -103,9 +104,7 @@
         {#each withKey(items) as { item, key }, i (key)}
         <div class="card" animate:flip={{ duration: 300 }}>
             {#if isTyped(item)}
-            <Section value={item.value as CMSType} {disabled} {title} 
-                property={resolveProperty(item)} type={item.type}
-                onchanged={(args) => updateElement(args, i, item.type)}>
+            <Section title={title || item.type}>
                 {#snippet commands()}
                 <div>
                     <button class="icon clear" {disabled} title="Move up"
@@ -121,11 +120,11 @@
                     </button>
                 </div>
                 {/snippet}
+                <AnyField name={item.type} placeholder={item.type} property={resolveProperty(item) || {}}
+                    value={item.value} onchanged={(value) => updateElement(value, i, item.type)} />
             </Section>
             {:else}
-            <Section value={item} {disabled} {title} 
-                property={resolveProperty(item)} type="#{i + 1}"
-                onchanged={(args) => updateElement(args, i)}>
+            <Section title={title || `#${i + 1}`}>
                 {#snippet commands()}
                 <div>
                     <button class="icon clear" {disabled} title="Move up"
@@ -141,6 +140,8 @@
                     </button>
                 </div>
                 {/snippet}
+                <AnyField name={`#${i + 1}`} placeholder={`#${i + 1}`} property={resolveProperty(item) || {}}
+                    value={item} onchanged={(value) => updateElement(value, i)} />
             </Section>
             {/if}
         </div>

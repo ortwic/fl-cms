@@ -10,6 +10,9 @@
     import type { ContentService } from '../../../stores/db/content.service';
     import Breadcrumb from '../../common/ui/Breadcrumb.svelte';
     import Section from '../areas/Section.svelte';
+    import MapBlock from '../areas/MapBlock.svelte';
+    import AnyField from '../fields/AnyField.svelte';
+    import { sortByOrder } from '../../../utils/content.helper';
 
     interface Props {
         contentService$: Observable<ContentService>;
@@ -60,9 +63,7 @@
 <section class="content-64">
     {#if $view$}
         {@const { service, doc, content } = $view$}
-        <Section open={!content.length} value={doc} title="Details of {service.name}"
-            property={{ dataType: 'map', properties: service.properties }} type="details" isDocument
-            onchanged={(args) => service.update(doc, args)}>
+        <Section open={!content.length} title="Details of {service.name}">
             {#snippet commands()}
             <span>
                 <button class="icon clear" disabled={disabled || !service.hasContentDefinition} title="Add section"
@@ -71,13 +72,15 @@
                 </button>
             </span>
             {/snippet}
+            <!-- the document is no value of a field: only the changed field is saved, not the whole document -->
+            <MapBlock document={doc} properties={Object.fromEntries(sortByOrder(service.properties))}
+                onupdate={(args) => service.update(doc, args)} />
         </Section>
         
         {#each content as { type, value, __id }, i (__id ?? json.stringify({ type, value }))}
         <div animate:flip={{ duration: 300 }}>
         {#if value !== null && service.types[type]}
-        <Section {value} {type} property={service.types[type]} {disabled}
-            onchanged={(args) => service.section(i).update(doc, args)}>
+        <Section title={type}>
             {#snippet commands()}
             <span>
                 <button class="icon clear" {disabled} title="Add section"
@@ -98,6 +101,8 @@
                 </button>
             </span>
             {/snippet}
+            <AnyField name={type} placeholder={type} property={service.types[type]} {value}
+                onchanged={(data, merge) => service.section(i).update(doc, { data, merge })} />
         </Section>
         {:else}
         <h2 class="input">Property definition for <span class="emphasis">'{type}'</span> not found!</h2>
