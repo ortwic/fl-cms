@@ -62,6 +62,7 @@
   div.container {
     position: fixed;
     z-index: 140;
+    overflow-y: auto;
     
     div.popup-menu {
       display: flex;
