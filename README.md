@@ -290,8 +290,8 @@ See also the [roadmap](./ROADMAP.md).
 ## Contributing
 
 Contributions are welcome!
-Open issues, send PRs, and follow standard TypeScript + Svelte
-conventions.
+Open issues, send PRs, and follow [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[style guide](docs/style-guide.md).
 
 ## License
 

@@ -14,7 +14,7 @@ The orientation is Clean Code by Robert C. Martin.
 - Avoid flags, as parameters as well as component properties: write separate functions or components that share
   their common parts.
 - Prefer at most three parameters, otherwise pass an object.
-- Early returns instead of nested `if` blocks.
+- One exit: put the logic inside the condition instead of returning early, that gives a better overview.
 - No side effects that the name does not tell.
 - Always curly braces for `if`, `else`, `for` and `while`.
 - Readability before brevity.
@@ -27,6 +27,14 @@ The orientation is Clean Code by Robert C. Martin.
 - Booleans start with `is`, `has` or `can`.
 - No magic numbers or strings, use named constants.
 
+## State and errors
+
+- Mutable state is encapsulated, nothing outside writes to it directly.
+- A view takes one combined state instead of several separate subscriptions.
+- The UI does not modify stored data itself, it shows what comes back from the store. Components report changes through
+  callbacks (`on…`).
+- A failure shows an error message in the UI, it never fails silently.
+
 ## Comments
 
 - Code says what, comments say why, where it is not obvious. In English.
@@ -34,6 +42,10 @@ The orientation is Clean Code by Robert C. Martin.
 
 ## Files
 
+- Roughly follow the [Angular style guide](https://angular.dev/style-guide). Keep the existing project structure, and
+  prefer few larger files over many small ones.
+- Small general functions the framework does not offer are collected in one file per area they extend (e.g. DOM
+  events, strings), not one file each.
 - Name a file after what it provides, not after who uses it or what kind of thing it is. No `utils`, `helpers`,
   `common`, `misc`, and no caller in the name.
 - Be sparing with helpers, they tend to become junk drawers without an owner.
@@ -43,6 +55,10 @@ The orientation is Clean Code by Robert C. Martin.
 
 ## Tests
 
+- Arrange, Act, Assert: every test has these three parts, in this order.
+- `*.spec.ts` files are unit tests, `*.test.ts` files are more like integration tests.
+- Prefer unit tests, they are faster. Use an integration test when the result depends on what an external service does
+  with our call. Mocks are for what our code does with a given response or error.
 - No code in production code that exists only for tests: no extra attributes (`data-*`), exports, parameters or
   branches so that a test can find or reach something. Tests work with what the product has: they find elements the
   way a user does (role, label, text) and test through the public interface. If that is not possible, the design is

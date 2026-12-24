@@ -8,7 +8,8 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 ## Rules
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) (how we work) and the [style guide](docs/style-guide.md) before changing
-anything. In addition, for agents:
+anything, and the [design decisions](docs/design-decisions.md) before changing behaviour or structure.
+In addition, for agents:
 
 - Commits are made and pushed to the feature branch without asking first: the owner reviews them (often on his phone).
   Pushing also runs the emulator tests in the GitHub Action. Do not deploy without asking.
@@ -17,13 +18,6 @@ anything. In addition, for agents:
   committed and pushed without stopping.
 - A patch in the chat instead of a commit is for unfinished work.
 
-### Tests
-
-- `*.test.ts` runs against the emulator, `*.spec.ts` without it.
-- Prefer local tests (`*.spec.ts`), they are faster. Use the emulator (`*.test.ts`) when the result depends on what
-  Firebase does with our call: merge, batches, queries and cursors, security rules. Mocks are for what our code does
-  with a given response or error.
-
 ### Sessions and tokens
 
 - A fresh checkout is expensive, so do not clone again without need. A session may cover several items.
@@ -31,44 +25,21 @@ anything. In addition, for agents:
 - Read selectively (grep, parts of files), not whole files and not unrelated code.
 - Guess effort estimates and ask if not sure.
 
-## Conventions
+## Tech stack
 
+Specifics of this project on top of the [style guide](docs/style-guide.md).
+
+- Folders by type (`components/`, `stores/`, `utils/`).
 - Events are callback props (`onchanged`, `onupdate`, `onselect`, `onclose` …).
   Exception: `bytemd` in `MarkdownEditor.svelte` only offers `on:change`.
-- `preventDefault` through the helper in `lib/utils/event.helper.ts`, not inline.
+- `preventDefault` through `lib/utils/event.helper.ts`.
 - State and streams run through RxJS. Derived streams get `shareReplay` (central instances `refCount: false`,
   Firestore listeners `refCount: true`; `currentStorage$` deliberately `true`). `BehaviorSubject` stays private.
-- One combined stream per view instead of several subscriptions in the template.
-- The UI does not modify stored data itself, it shows what comes back from the store.
-- A failure shows an error message in the UI (`showError`), it never fails silently.
+- Error messages are shown with `showError`.
+- Integration tests (`*.test.ts`) need the Firestore emulator: use them when the result depends on merge, batches,
+  queries and cursors or security rules.
 
-### Naming and file layout
-
-Roughly follow the [Angular style guide](https://angular.dev/style-guide). Deviations: the project structure stays
-as it is (folders by type: `components/`, `stores/`, `utils/`, no reorganisation by feature), and few larger files
-are preferred over many small ones.
-
-- Gaps of the framework (small general functions it does not offer, e.g. `preventDefault`) are collected in one file
-  per area they extend (DOM events, strings, RxJS), not one file each.
-- Existing names that break the [style guide](docs/style-guide.md) are renamed under #S14, not on the side.
-
-## Design decisions
-
-- The schema (`__schema`) lives in the Firestore it is used for, as its own central collection, never somewhere
-  external.
-- Document view: one field component (`AnyField`) chooses the input by the schema only, a value that does not fit goes
-  to the JSON editor. Recursion always goes through it.
-- Document view: a field reports its complete new value upwards, the parent only replaces it. The document details
-  save only the changed field.
-- Document view: the helper id `__id` stays, the Svelte animations need it.
-- Document view: nesting must not break the layout.
-- Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,
-  `previewProperties`, `spreadChildren`, `pickOnlySomeKeys`, `expanded`. To discuss: the same for
-  `storage.acceptedFiles`, `storage.maxSize`, `storage.fileName`, `storage.metadata`, `previewAsTag`, `email`, `mode` of
-  `date` and `disabled` of enum values.
-- Idea, not decided: further settings (e.g. users, `__user`) as special collections beside or within the schema.
-
-## Pitfalls
+### Pitfalls
 
 - A component is only in runes mode once it uses a rune itself.
 - Objects for Firestore, CodeMirror or Tabulator: `$state.raw` instead of `$state` (proxies).
@@ -194,7 +165,8 @@ UI components, settings, notifications.
 - #S14 | C | M? | D — DX: Be sparing with helpers. Many `*.helper.ts` files were added in recent sessions, but helpers
   tend to become junk drawers without a clear owner, which makes it hard to know where logic lives. Open: where the
   logic belongs instead (module of the data it works on, a service, a file named by its purpose) and what to do with
-  the existing helper files and how to rename them (see "Naming and file layout"). Examples: `utils/content.helper.ts`
+  the existing helper files and how to rename them (see the [style guide](docs/style-guide.md) under "Files").
+  Existing names that break it are renamed here, not on the side. Examples: `utils/content.helper.ts`
   holds schema property functions (type checks, order, defaults, block sets) and key-value row conversions, its name
   says who uses it, not what it provides. Tiny files to merge: `event.helper.ts`, `id.helper.ts`, `app.helper.ts`,
   `inference.helper.ts`, `string.helper.ts`. Until decided: no new helper file without asking.
