@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { preventDefault } from "../../utils/event.helper";
-  import { confirmed } from "../../utils/input.helper";
+  import { preventDefault } from "../../../utils/event.helper";
+  import { confirmed } from "../../../utils/input.helper";
 
   interface Props {
     labels: string[];

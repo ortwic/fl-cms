@@ -1,8 +1,8 @@
 <script lang="ts" generics="T">
     import type { Extension } from '@codemirror/state';
-    import type { EditorHandle, PropertyWidgetHandlers } from '../../directives/schema-editor.type';
-    import { codemirror } from '../../directives/schemaEditor';
-    import { colorScheme } from '../../stores/media.store';
+    import type { EditorHandle, PropertyWidgetHandlers } from '../../../directives/schema-editor.type';
+    import { codemirror } from '../../../directives/schemaEditor';
+    import { colorScheme } from '../../../stores/media.store';
 
     const anyJsonSchema = {
         $schema: 'https://json-schema.org/draft/2020-12/schema',

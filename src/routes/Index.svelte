@@ -6,7 +6,7 @@
     import { showError, showWarn } from '../lib/stores/notification.store';
     import { currentClientUser$ } from '../lib/stores/app.store';
     import { createSchemaStore } from '../lib/stores/db/firestore.helper';
-    import Modal from '../lib/components/ui/Modal.svelte';
+    import Modal from '../lib/components/common/ui/Modal.svelte';
     import SelectCollection from '../lib/components/schema/SelectCollection.svelte';
     import { preventDefault } from "../lib/utils/event.helper";
 

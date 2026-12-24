@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, fireEvent, waitFor } from '@testing-library/svelte';
-import { renderRune } from '../../../tests/render';
+import { renderRune } from '../../../../tests/render';
 import Select from './Select.svelte';
 import TagEditor from './TagEditor.svelte';
 import Breadcrumb from './Breadcrumb.svelte';

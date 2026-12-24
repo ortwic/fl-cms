@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { normalizePath, trimSlashes } from '../../utils/string.helper';
+  import { normalizePath, trimSlashes } from '../../../utils/string.helper';
 
   interface Props {
     path: string;

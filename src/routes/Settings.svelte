@@ -3,7 +3,7 @@
     import { APP_FUNDING, APP_TITLE } from '../app.info';
     import Login from '../lib/components/common/Login.svelte';
     import Logout from '../lib/components/common/Logout.svelte';
-    import Expand from '../lib/components/ui/Expand.svelte';
+    import Expand from '../lib/components/common/ui/Expand.svelte';
     import { appAdapter$, currentClientUser$ } from '../lib/stores/app.store';
     import { colorScheme } from '../lib/stores/media.store';
     import { settingsStore } from '../lib/stores/settings.store';
