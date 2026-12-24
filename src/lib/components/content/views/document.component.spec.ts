@@ -275,6 +275,56 @@ describe('Document', () => {
         expect(commands.every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
     });
 
+    describe('lists in blocks', () => {
+        const one = 'https://example.com/one.png';
+        const two = 'https://example.com/two.png';
+        const slide = (caption: string) => ({ slide: one, address: '', caption });
+        const lists = [
+            ['an image list', 'images', [one, two], ''],
+            ['a slider', 'slides', [slide('first'), slide('second')], expect.objectContaining({ slide: '', caption: '' })],
+        ] as const;
+
+        /** Only the content, so that the list of the block is the only one. */
+        function renderList(type: string, value: readonly unknown[]) {
+            const schema = { ...showcase, properties: { content: (showcase.properties as any).content } };
+            return renderDocument({ id: 'demo', content: [{ type, value: structuredClone(value), __id: 1 }] }, schema as typeof showcase);
+        }
+
+        // the first button with a move title belongs to the section, the others to the elements
+        const click = (title: string, index = 0) => fireEvent.click(screen.getAllByTitle(title)[index]);
+
+        it.each(lists)('adds an element to %s', async (_, type, value, added) => {
+            const { saved } = renderList(type, value);
+
+            await click('Add element');
+
+            expect(saved().content[0].value).toEqual([...value, added]);
+        });
+
+        it.each(lists)('removes an element from %s', async (_, type, value) => {
+            const { saved } = renderList(type, value);
+
+            await click('Remove');
+
+            expect(saved().content[0].value).toEqual([value[1]]);
+        });
+
+        it.each(lists)('moves an element of %s', async (_, type, value) => {
+            const { saved } = renderList(type, value);
+
+            await click('Move down', 1);
+
+            expect(saved().content[0].value).toEqual([value[1], value[0]]);
+        });
+    });
+
+    // open bug (#6 of the document view): the value of a new date block is `null`, taken for a missing definition
+    it.fails('shows a date block without value', () => {
+        renderDocument({ id: 'demo', content: [{ type: 'moment', value: null, __id: 1 }] });
+
+        expect(screen.queryByText(/Property definition/)).toBeNull();
+    });
+
     describe('key-value maps', () => {
         // jsdom has no layout, without a height Tabulator renders no rows
         beforeAll(() => {
