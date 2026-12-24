@@ -7,8 +7,8 @@
     import Input from '../../ui/Input.svelte';
     import MarkdownEditor from '../../ui/MarkdownEditor.svelte';
     import { isBlockSetProperty, isFileType, isUrlProperty, isMapProperty, isMarkdown, sortByOrder } from "../../../utils/content.helper";
-    import ImageSelect from '../elements/ImageSelect.svelte';
-    import MapFields from "../elements/MapFields.svelte";
+    import ImageSelect from '../fields/ImageSelect.svelte';
+    import MapFields from "../fields/MapFields.svelte";
     import SectionCards from './SectionCards.svelte';
 
     interface Props {

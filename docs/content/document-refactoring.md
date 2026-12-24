@@ -7,7 +7,7 @@ Existing tests stay unchanged unless the owner agrees.
 
 ## Root causes
 
-1. **Two places decide which input a value gets.** `PropertyMap` follows the schema, `Section` the type of the stored
+1. **Two places decide which input a value gets.** `AnyField` follows the schema, `Section` the type of the stored
    value. So `Section` knows no key-value map and behaves differently for dates, numbers, fixed choices and
    `multiline`.
 2. **No building block for "one property, one value".** Every level handles label, lock and saving itself, so
@@ -39,7 +39,7 @@ Opening nested values as their own view with breadcrumb is possible later, it is
 ## Steps
 
 1. Tests that protect the current behaviour (see below)
-2. Extract the field component from `PropertyMap`
+2. Extract the field component from `AnyField`
 3. Let `Section` use it
 4. Pass values upwards in one way
 5. Merge the two list implementations

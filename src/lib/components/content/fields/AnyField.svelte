@@ -1,25 +1,25 @@
 <script lang="ts">
-    import type { AnyProperty } from '../../packages/firecms_core/types/properties.simple';
-    import type { UpdateArgs } from '../../models/schema.type';
+    import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
+    import type { UpdateArgs } from '../../../models/schema.type';
     import {
         isFileType,
         isUrlProperty,
         isArrayProperty,
         isBlockSetProperty,
         mergeObject,
-    } from '../../utils/content.helper';
-    import { currentClientUser$ } from '../../stores/app.store';
-    import { timestampToIsoDate } from '../../stores/db/firestore.helper';
-    import Expand from '../ui/Expand.svelte';
-    import MarkdownEditor from '../ui/MarkdownEditor.svelte';
-    import TagEditor from '../ui/TagEditor.svelte';
-    import Input from '../ui/Input.svelte';
-    import CodeEditor from '../ui/CodeEditor.svelte';
-    import Select from '../ui/Select.svelte';
-    import ImageSelect from './elements/ImageSelect.svelte';
-    import SectionCards from './areas/SectionCards.svelte';
-    import DynamicMap from './elements/DynamicMap.svelte';
-    import MapFields from './elements/MapFields.svelte';
+    } from '../../../utils/content.helper';
+    import { currentClientUser$ } from '../../../stores/app.store';
+    import { timestampToIsoDate } from '../../../stores/db/firestore.helper';
+    import Expand from '../../ui/Expand.svelte';
+    import MarkdownEditor from '../../ui/MarkdownEditor.svelte';
+    import TagEditor from '../../ui/TagEditor.svelte';
+    import Input from '../../ui/Input.svelte';
+    import CodeEditor from '../../ui/CodeEditor.svelte';
+    import Select from '../../ui/Select.svelte';
+    import ImageSelect from './ImageSelect.svelte';
+    import SectionCards from '../areas/SectionCards.svelte';
+    import KeyValueFields from './KeyValueFields.svelte';
+    import MapFields from './MapFields.svelte';
 
     interface Props {
         field: string;
@@ -57,7 +57,7 @@
 </script>
 
 {#if property.dataType === 'map' && property.keyValue}
-<DynamicMap record={value} title={property.name ?? field} columns={property.keyValue}
+<KeyValueFields record={value} title={property.name ?? field} columns={property.keyValue}
     onupdate={(map) => update(map, field, false)}
 />
 {:else if property.dataType === 'map'}
