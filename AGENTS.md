@@ -10,6 +10,13 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 Next in the queue, in this order, in a new branch after PR #12 is merged. Same format as the open items; a finished item
 is deleted.
 
+- #C14 | A | M? | D — A field that is missing in an older document cannot be filled: a map shows "Missing data node", a
+  number list, other non-text list or block set loads endlessly. Proposal: a missing field looks like an empty one and
+  is saved only when something is entered.
+- #C16 | A | S? | F — A new date block without `autoValue` shows "Property definition not found" and cannot be
+  removed. Test: `it.fails` in `document.component.spec.ts`.
+- #C30 | A | S | F — The checkbox saves the text "on" instead of its state. Test: `it.fails` in
+  `document.component.spec.ts`.
 - #C12 | B | M? | D — DX: Refactoring of the document view, step 5: merge the two list implementations (content area in
   `Document.svelte`, `ListItems`). Tests first. Differences to cover: the content area saves block by block, inserts at
   a position and reports a missing block definition. `__id` becomes the key of a list item wherever it exists (today an
@@ -183,27 +190,21 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C11 | C | M? | D — DX: Text lists are tags in detail fields but cards in sections (`LabeledField`). A property of
   the array should decide instead: sortable elements (cards) or a bag of values without order (tags). Prefer an
   existing setting; none found in this repo or in the FireCMS 1.0.5 types, newer FireCMS versions are not checked.
-- #C14 | A | M? | D — A field that is missing in an older document cannot be filled: a map shows "Missing data node", a
-  list or block set loads endlessly. Proposal: a missing field looks like an empty one and is saved only when something
-  is entered.
-- #C15 | A | S? | F — Key-value maps inside lists and block sets show two empty fields "key" and "value" instead of the
-  entries.
-- #C16 | A | M? | F — Dates as a block or list item cannot be edited, and a new date block cannot be removed.
+- #C21 | B | M? | D — Locked fields can still be changed: `editable: false` does not reach the fields of a map, list
+  items, key-value maps and tags, `readOnly` is ignored in the document view. Without login, list commands and tags
+  stay active. One meaning of "locked" is enough: does `editable` or `readOnly` stay?
+- #C22 | B | S? | F — Fixed choices (`enumValues`) have no effect on numbers.
 - #C17 | B | S? | F — Numbers are saved as text. Other apps then sort, calculate and filter them wrongly.
 - #C18 | B | S? | F — Dates in the form are shown in UTC instead of local time and saved as text.
-- #C19 | B | S? | F — Numbers and booleans in lists and blocks only have the JSON editor.
-- #C20 | B | S? | F — `multiline` does not work in the detail fields. Workaround: `markdown`.
-- #C21 | B | M? | D — Locked fields can still be changed. One meaning of "locked" is enough: does `editable` or
-  `readOnly` stay?
-- #C22 | B | M? | F — Fixed choices (`enumValues`): a free text field inside lists and blocks, no effect on numbers.
+- #C31 | B | S? | F — A list of key-value maps shows the helper id `__id` as an entry of the table.
 - #C23 | B | L? | D — UX: Video, audio and other files have no selection and no preview, the upload accepts images only.
   Which file types are needed?
 - #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
-- #C25 | C | S? | F — `defaultValue` is not used for new blocks and list items.
+- #C25 | C | S? | F — `defaultValue` is not used for a new block or list item itself, only for the fields of a new map.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C27 | C | M? | E — UX: URLs have no preview and no link to open them.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
-- #C29 | C | L? | D — References have no selection, only the JSON editor.
+- #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
 
 ### Schema and definition
 
