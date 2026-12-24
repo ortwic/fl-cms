@@ -1,6 +1,6 @@
 ## Roadmap of features
 
-Overview of the features and a short history. This is not a working document: open work items are in `AGENTS.md`.
+Overview of the features and a short history. This is not a working document: open work items are in [docs/backlog.md](docs/backlog.md).
 
 ### MVP
 - [x] Init sveltekit project
@@ -19,7 +19,7 @@ Overview of the features and a short history. This is not a working document: op
 - [x] Manage storage contents
 - [x] Emulator support for testing
 - [x] Svelte 5 Migration
-- [ ] Bugfixing and refactorings (open items: `AGENTS.md`)
+- [ ] Bugfixing and refactorings (open items: [backlog](docs/backlog.md))
 - [ ] Maybe SvelteKit... (see strand B)
 
 ### Strand A: schema configurator
@@ -28,7 +28,7 @@ Configure the schema (collections and their properties) comfortably, step by ste
 code editor stays the base. The schema follows the FireCMS data model (see its documentation); FireCMS features that
 are not needed (e.g. mandatory fields) are left out on purpose.
 
-Prerequisite: a stable order of the schema elements (`#16` in `AGENTS.md`).
+Prerequisite: a stable order of the schema elements.
 
 - [ ] K1: Insert the template snippet of a new element (text field, selection list with fixed values) at the cursor
   position of the YAML editor, through a dialog (concept: `docs/schema/property-snippets.md`)

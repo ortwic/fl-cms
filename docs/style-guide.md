@@ -1,6 +1,6 @@
 # Style guide
 
-General rules for code and tests, independent of this project. Project specific rules are in [AGENTS.md](../AGENTS.md).
+General rules for code and tests, independent of this project. Specifics of this project are in [tech-stack.md](tech-stack.md).
 
 **These are guidelines, not laws.** A rule may be broken when that serves KISS better.
 

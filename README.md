@@ -10,7 +10,7 @@ with Svelte 5 and delivered as a PWA.
 - Beta: [firelighter-cms.web.app](https://firelighter-cms.web.app)
 
 **Contents:**
-- [Open items](AGENTS.md#open-items)
+- [Open items](docs/backlog.md)
 - [Roadmap](ROADMAP.md)
 - [Known bugs and limitations](#known-bugs-and-limitations)
 - [Local test environment](#local-test-environment-firebase-emulator)
