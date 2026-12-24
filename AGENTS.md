@@ -3,7 +3,21 @@
 Open items are numbered (`#n`). Numbers stay stable: finished items are deleted, the others are not renumbered
 (history: git).
 
-→ [Open items](#open-items)
+→ [WIP](#wip) | [Open items](#open-items)
+
+## WIP
+
+Next in the queue, in this order, in a new branch after PR #12 is merged. Same format as the open items; a finished item
+is deleted.
+
+- #C12 | B | M? | D — DX: Refactoring of the document view, step 5: merge the two list implementations (content area in
+  `Document.svelte`, `ListItems`). Tests first. Differences to cover: the content area saves block by block, inserts at
+  a position and reports a missing block definition. `__id` becomes the key of a list item wherever it exists (today an
+  edited card in `ListItems` is built anew and loses focus and expanded state). Open: a stable key for items without an
+  object, e.g. texts.
+- #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
+  indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
+  in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.
 
 ## Rules
 
@@ -97,6 +111,12 @@ are preferred over many small ones.
 
 - The schema (`__schema`) lives in the Firestore it is used for, as its own central collection, never somewhere
   external.
+- Document view: one field component (`AnyField`) chooses the input by the schema only, a value that does not fit goes
+  to the JSON editor. Recursion always goes through it.
+- Document view: a field reports its complete new value upwards, the parent only replaces it. The document details
+  save only the changed field.
+- Document view: the helper id `__id` stays, the Svelte animations need it.
+- Document view: nesting must not break the layout.
 - Idea, not decided: further settings (e.g. users, `__user`) as special collections beside or within the schema.
 
 ## Pitfalls
