@@ -7,7 +7,7 @@
     import { withKey } from "../../../utils/input.helper";
     import Loading from "../../common/ui/Loading.svelte";
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
-    import Section from "./Section.svelte";
+    import Block from "./Block.svelte";
     import AnyField from "../fields/AnyField.svelte";
 
     interface Props {
@@ -104,7 +104,7 @@
         {#each withKey(items) as { item, key }, i (key)}
         <div class="card" animate:flip={{ duration: 300 }}>
             {#if isTyped(item)}
-            <Section title={title || item.type}>
+            <Block title={title || item.type}>
                 {#snippet commands()}
                 <div>
                     <button class="icon clear" {disabled} title="Move up"
@@ -122,9 +122,9 @@
                 {/snippet}
                 <AnyField name={item.type} placeholder={item.type} property={resolveProperty(item) || {}}
                     value={item.value} onchanged={(value) => updateElement(value, i, item.type)} />
-            </Section>
+            </Block>
             {:else}
-            <Section title={title || `#${i + 1}`}>
+            <Block title={title || `#${i + 1}`}>
                 {#snippet commands()}
                 <div>
                     <button class="icon clear" {disabled} title="Move up"
@@ -142,7 +142,7 @@
                 {/snippet}
                 <AnyField name={`#${i + 1}`} placeholder={`#${i + 1}`} property={resolveProperty(item) || {}}
                     value={item} onchanged={(value) => updateElement(value, i)} />
-            </Section>
+            </Block>
             {/if}
         </div>
         {/each}

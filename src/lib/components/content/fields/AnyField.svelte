@@ -16,9 +16,9 @@
     import CodeEditor from '../../common/ui/CodeEditor.svelte';
     import Select from '../../common/ui/Select.svelte';
     import ImageSelect from './ImageSelect.svelte';
-    import DictBlock from './DictBlock.svelte';
+    import DictTable from './DictTable.svelte';
     import ListItems from '../areas/ListItems.svelte';
-    import MapBlock from '../areas/MapBlock.svelte';
+    import MapItems from '../areas/MapItems.svelte';
 
     /** The input for one value, chosen by the schema. It has no label and reports the complete new value. */
     interface Props {
@@ -90,11 +90,11 @@
     </Expand>
 </div>
 {:else if property.dataType === 'map' && property.keyValue}
-<DictBlock record={value} title={property.name ?? name} columns={property.keyValue}
+<DictTable record={value} title={property.name ?? name} columns={property.keyValue}
     onupdate={(map) => changed(map, false)}
 />
 {:else if property.dataType === 'map'}
-<MapBlock
+<MapItems
     document={value}
     properties={property.properties && Object.fromEntries(sortByOrder(property.properties as Record<string, AnyProperty>))}
     onupdate={changedProperty}

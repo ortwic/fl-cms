@@ -2,7 +2,7 @@
     import type { Snippet } from 'svelte';
     import Expand from '../../common/ui/Expand.svelte';
 
-    /** The frame of a section: title and commands around the content. */
+    /** The frame of a block: title and commands around the content. */
     interface Props {
         open?: boolean;
         title: string;
@@ -22,7 +22,7 @@
         </div>
     </span>
     {/snippet}
-    <div class="section">
+    <div class="block">
         {@render children()}
     </div>
 </Expand>

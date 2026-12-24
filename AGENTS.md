@@ -17,8 +17,8 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
   the next step is, then wait for the owner before the next one. Do not chain commits. A single small change is
   committed and pushed without stopping.
 - Keep commits easy to review: one topic per commit.
-- Every PR raises the revision (patch) of the version in `package.json`. The owner decides about a higher step, e.g.
-  the minor version once the refactoring of the document view is done.
+- Every PR raises the version in `package.json`: the revision (patch) equals the PR number. The owner decides about
+  a higher step, e.g. the minor version once the refactoring of the document view is done.
 - Change only what was requested. Do not change behaviour, no incidental refactoring.
 - If a check gets worse than before: stop and report, do not adapt tests.
 - Larger items (effort L, large refactorings): agree the plan with the owner first, then work in small steps by the
