@@ -1,5 +1,5 @@
-import { vi, describe, it, expect, beforeAll, beforeEach } from 'vitest';
-import { fireEvent, screen } from '@testing-library/svelte';
+import { vi, describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { of, type BehaviorSubject } from 'rxjs';
 import { stubDomApis } from '../../../../tests/dom.stubs';
 import { renderRune } from '../../../../tests/render';
@@ -43,6 +43,7 @@ describe('Document', () => {
         ['url field', 'https://example.com/home'],
         ['number field', '42'],
         ['field in a map', 'An author'],
+        ['field in a map in a map', 'A publisher'],
         ['field in a list element', 'A link'],
         ['text block', 'A text block'],
         ['multiline block', 'A long text block'],
@@ -73,6 +74,24 @@ describe('Document', () => {
         expect(screen.getByLabelText<HTMLInputElement>('visible').checked).toBe(true);
         // the shown time depends on an open bug (UTC), so only that there is one
         expect(screen.getByLabelText<HTMLInputElement>('published').value).toBeTruthy();
+    });
+
+    it.each([
+        ['priority', 'high', ['Low', 'High']],
+        ['language', 'en', ['German', 'English']],
+        ['audience', 'team', ['Everyone', 'Team only']],
+    ])('shows the choices of "%s" by their label', (name, selected, labels) => {
+        renderDocument();
+        const select = screen.getByLabelText<HTMLSelectElement>(name);
+
+        expect(select.value).toBe(selected);
+        expect([...select.options].map((option) => option.text)).toEqual(labels);
+    });
+
+    it('shows an empty input for a field without value', () => {
+        renderDocument();
+
+        expect(screen.getByLabelText<HTMLInputElement>('subtitle').value).toBe('');
     });
 
     it.each([
@@ -111,6 +130,18 @@ describe('Document', () => {
         expect(saved().status).toBe('draft');
     });
 
+    it.each([
+        ['priority', 'low'],
+        ['language', 'de'],
+        ['audience', 'all'],
+    ])('saves the id of the choice selected for "%s"', async (name, id) => {
+        const { saved } = renderDocument();
+
+        await fireEvent.change(screen.getByLabelText(name), { target: { value: id } });
+
+        expect(saved()[name]).toBe(id);
+    });
+
     // open bug: the text of the input ("on") is saved instead of its state
     it.fails('saves the checkbox', async () => {
         const { saved } = renderDocument();
@@ -142,5 +173,44 @@ describe('Document', () => {
 
         const commands = [...screen.getAllByTitle('Add section'), ...screen.getAllByTitle('Edit section')];
         expect(commands.every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
+    });
+
+    describe('key-value maps', () => {
+        // jsdom has no layout, without a height Tabulator renders no rows
+        beforeAll(() => {
+            Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => 400 });
+            Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 24 });
+        });
+        afterAll(() => {
+            delete (HTMLElement.prototype as any).clientHeight;
+            delete (HTMLElement.prototype as any).offsetHeight;
+        });
+        beforeEach(() => localStorage.clear());
+
+        it.each([
+            ['with one value per key', 'red'],
+            ['with a column per language', 'Γεια'],
+            ['in a map', 'Zeichen'],
+        ])('shows the value of a map %s', async (_, value) => {
+            renderDocument();
+
+            expect(await screen.findByText(value)).toBeTruthy();
+        });
+
+        it.each([
+            ['translation', 'Hello', (doc: any) => doc.resources, {
+                greeting: { de: 'Hallo', en: 'Hi', el: 'Γεια' },
+                farewell: { de: 'Tschüss', en: 'Bye' },
+            }],
+            ['translation in a map', 'Mark', (doc: any) => doc.meta.captions, { logo: { de: 'Zeichen', en: 'Hi' } }],
+        ])('saves the change of a %s with the other values', async (_, shown, savedValue, expected) => {
+            const { saved } = renderDocument();
+            const cell = await screen.findByText(shown);
+
+            await fireEvent.click(cell);
+            await enter(shown, 'Hi');
+
+            await waitFor(() => expect(savedValue(saved())).toEqual(expected));
+        });
     });
 });

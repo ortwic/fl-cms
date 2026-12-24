@@ -103,14 +103,29 @@ export const showcase = {
     properties: {
         title: text,
         intro: { dataType: 'string', markdown: true },
+        // the forms of `enumValues`: texts, `id` and `label`, `id: label` and `id: { label }`
         status: { dataType: 'string', enumValues: ['draft', 'public'] },
+        priority: { dataType: 'string', enumValues: [{ id: 'low', label: 'Low' }, { id: 'high', label: 'High' }] },
+        language: { dataType: 'string', enumValues: { de: 'German', en: 'English' } },
+        audience: { dataType: 'string', enumValues: { all: { label: 'Everyone' }, team: { label: 'Team only' } } },
+        // no value in the document
+        subtitle: text,
         homepage: { dataType: 'url', url: true },
         rating: { dataType: 'number' },
         visible: { dataType: 'boolean' },
         published: { dataType: 'date' },
         cover: { dataType: 'file', preview: 'image', storage },
-        meta: { dataType: 'map', properties: { author: text } },
+        meta: {
+            dataType: 'map',
+            properties: {
+                author: text,
+                source: { dataType: 'map', properties: { publisher: text } },
+                captions: { dataType: 'map', keyValue: ['de', 'en'] },
+            },
+        },
+        // one value per key, and string resources with a column per language
         labels: { dataType: 'map', keyValue: true },
+        resources: { dataType: 'map', keyValue: ['de', 'en', 'el'] },
         tags: { dataType: 'array', of: text },
         links: { dataType: 'array', of: { dataType: 'map', properties: { label: text } } },
         content: {
@@ -137,13 +152,25 @@ export const showcaseDocument = {
     title: 'A title',
     intro: 'An **intro**',
     status: 'public',
+    priority: 'high',
+    language: 'en',
+    audience: 'team',
     homepage: 'https://example.com/home',
     rating: 42,
     visible: true,
     published: { seconds: 1_800_000_000, nanoseconds: 0 },
     cover: 'https://example.com/cover.png',
-    meta: { author: 'An author' },
+    meta: {
+        author: 'An author',
+        source: { publisher: 'A publisher' },
+        captions: { logo: { de: 'Zeichen', en: 'Mark' } },
+    },
     labels: { color: 'red' },
+    resources: {
+        greeting: { de: 'Hallo', en: 'Hello', el: 'Γεια' },
+        // a language without a translation yet
+        farewell: { de: 'Tschüss', en: 'Bye' },
+    },
     tags: ['first tag'],
     links: [{ label: 'A link' }],
     content: [
