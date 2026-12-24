@@ -112,11 +112,13 @@ To check in the browser without emulator: real Firestore SDK with `disableNetwor
 Next in the queue, in this order, in a new branch after PR #12 is merged. Same format as the open items; a finished item
 is deleted.
 
-- #C12 | B | M? | D — DX: Refactoring of the document view, step 5: merge the two list implementations (content area in
-  `Document.svelte`, `ListItems`). Tests first. Differences to cover: the content area saves block by block, inserts at
-  a position and reports a missing block definition. `__id` becomes the key of a list item wherever it exists (today an
-  edited card in `ListItems` is built anew and loses focus and expanded state). Open: a stable key for items without an
-  object, e.g. texts.
+- #C32 | B | M? | D — Lists (`ListItems`): the key of a card is built from its whole content, so an edited card is built
+  anew and loses focus and expanded state. Use `__id` where it exists. Open: a stable key for items without an object,
+  e.g. texts. Tests first.
+- #C33 | B | S? | F — DX: Clean up `ListItems`: the card exists twice (items with and without a type), `addElement` opens
+  the menu and creates blocks and plain values with nested `if`.
+- #C34 | C | S? | F — DX: Own components for the "Move up"/"Move down" buttons and the "Add" type menu, used by the
+  content area (`Document.svelte`) and `ListItems`. The two lists stay separate, their logic differs.
 - #C14 | A | M? | D — A field that is missing in an older document cannot be filled: a map shows "Missing data node", a
   number list, other non-text list or block set loads endlessly. Proposal: a missing field looks like an empty one and
   is saved only when something is entered.
