@@ -4,6 +4,7 @@ import type { TargetLevel } from '../directives/schema-editor.type';
 import { CONTENT_KEY } from '../models/content.type';
 import { ARRAY_KEY } from '../directives/schema-yaml-tree';
 import type { EditedProperty, SnippetDataType } from './property-snippets.type';
+import { toEnumEntries } from '../utils/content.helper';
 
 /** The root of the storage. */
 export const DEFAULT_STORAGE_PATH = '/';
@@ -110,8 +111,8 @@ function createProperty(dataType: SnippetDataType, siblings: PropertyRecord): Re
 
 /** The `enumValues` as the lines of the text field: `id` or `id: label`. */
 export const formatValues = (values: EnumValues | undefined) =>
-    (Array.isArray(values) ? values : [])
-        .map((entry) => (entry?.label && entry.label !== entry.id ? `${entry.id}: ${entry.label}` : entry?.id))
+    toEnumEntries(values)
+        .map(({ id, label }) => (label !== String(id) ? `${id}: ${label}` : id))
         .filter(Boolean)
         .join('\n');
 

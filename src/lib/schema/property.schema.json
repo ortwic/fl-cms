@@ -126,9 +126,9 @@
                 "markdown": { "type": "boolean", "description": "Markdown editor." },
                 "enumValues": {
                     "type": ["array", "object"],
-                    "description": "Fixed choice of values: a list of `id` and `label`, or `value: label` pairs.",
+                    "description": "Fixed choice of values: a list of values or of `id` and `label`, or `value: label` pairs.",
                     "items": {
-                        "type": "object",
+                        "type": ["string", "number", "object"],
                         "properties": {
                             "id": { "type": ["string", "number"] },
                             "label": { "type": "string" },
@@ -163,7 +163,7 @@
                     "type": ["array", "object"],
                     "description": "Fixed choice of values. No effect in the app.",
                     "items": {
-                        "type": "object",
+                        "type": ["string", "number", "object"],
                         "properties": {
                             "id": { "type": ["string", "number"] },
                             "label": { "type": "string" },

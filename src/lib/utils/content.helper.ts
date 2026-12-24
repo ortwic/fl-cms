@@ -1,5 +1,5 @@
 import type { Collection } from "../models/schema.type";
-import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty, CMSType } from "../packages/firecms_core/types/properties.simple";
+import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty, CMSType, EnumValueConfig, EnumValues } from "../packages/firecms_core/types/properties.simple";
 import type { SectionType } from "../models/content.type";
 
 export function createDefault<T extends Record<string, unknown>>(collection: Pick<Collection, 'properties'> | null) {
@@ -163,4 +163,15 @@ export function mergeObject<T>(old: T, value: T) {
     } else {
         return value;
     }
+}
+
+/** The choices of `enumValues` in one form. Besides the forms of the type a list of plain values is allowed. */
+export function toEnumEntries(values: EnumValues | (string | number)[] | undefined): EnumValueConfig[] {
+    const entries: [string | number, unknown][] = Array.isArray(values)
+        ? values.map((entry) => [typeof entry === 'object' ? entry.id : entry, entry])
+        : Object.entries(values ?? {});
+    return entries.map(([id, entry]) => {
+        const label = typeof entry === 'object' ? (entry as EnumValueConfig)?.label : entry;
+        return { id, label: String(label ?? id) };
+    });
 }

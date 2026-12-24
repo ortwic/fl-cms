@@ -52,9 +52,9 @@ function createStore(docs: Record<string, unknown>[] = initialDocs, total = docs
 // `initialized` is set by Tabulator once it is built, but missing in its typings
 type BuiltTabulator = Tabulator & { initialized: boolean };
 
-async function renderStore(store: ReturnType<typeof createStore>['store'], expectedRows: number) {
+async function renderStore(store: ReturnType<typeof createStore>['store'], expectedRows: number, collection: object = schema) {
     const view = renderRune(Collection as any, {
-        schema$: of(schema),
+        schema$: of(collection),
         documentStore$: of(store),
     });
     let table!: Tabulator;
@@ -119,6 +119,18 @@ describe('Collection cell edit', () => {
 
         expect(table.getColumn('slug').getDefinition().editor).toBeUndefined();
         expect(table.getColumn('title').getDefinition().editor).toBeDefined();
+    });
+
+    it('offers the texts of a choice list', async () => {
+        const status = { dataType: 'string', enumValues: ['draft', 'public'] };
+        const { store } = createStore();
+        const { table } = await renderStore(store, initialDocs.length, { ...schema, properties: { status } });
+
+        table.getRow('a').getCell('status').edit();
+        await fireEvent.focus(table.getRow('a').getCell('status').getElement().querySelector('input')!);
+
+        await waitFor(() => expect([...document.querySelectorAll('.tabulator-edit-list-item')].map((item) => item.textContent))
+            .toEqual(['draft', 'public']));
     });
 
     it('applies an edit to all selected rows when several rows are selected', async () => {
