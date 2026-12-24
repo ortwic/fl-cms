@@ -117,6 +117,10 @@ are preferred over many small ones.
   save only the changed field.
 - Document view: the helper id `__id` stays, the Svelte animations need it.
 - Document view: nesting must not break the layout.
+- Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,
+  `previewProperties`, `spreadChildren`, `pickOnlySomeKeys`, `expanded`. To discuss: the same for
+  `storage.acceptedFiles`, `storage.maxSize`, `storage.fileName`, `storage.metadata`, `previewAsTag`, `email`, `mode` of
+  `date` and `disabled` of enum values.
 - Idea, not decided: further settings (e.g. users, `__user`) as special collections beside or within the schema.
 
 ## Pitfalls
@@ -172,13 +176,34 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C4 | B | L | D — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned: `cellEdited`
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
-- #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view
-  ([docs/content/document-view.md](docs/content/document-view.md)). Known so far: date columns cannot be edited and
+- #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view.
+  Known so far: date columns cannot be edited and
   show "undefined" if empty, fixed choices show the id instead of the label, locked fields and references can be
   overwritten, some contents are inserted unfiltered (possible XSS).
 - #C11 | C | M? | D — DX: Text lists are tags in detail fields but cards in sections (`LabeledField`). A property of
   the array should decide instead: sortable elements (cards) or a bag of values without order (tags). Prefer an
   existing setting; none found in this repo or in the FireCMS 1.0.5 types, newer FireCMS versions are not checked.
+- #C14 | A | M? | D — A field that is missing in an older document cannot be filled: a map shows "Missing data node", a
+  list or block set loads endlessly. Proposal: a missing field looks like an empty one and is saved only when something
+  is entered.
+- #C15 | A | S? | F — Key-value maps inside lists and block sets show two empty fields "key" and "value" instead of the
+  entries.
+- #C16 | A | M? | F — Dates as a block or list item cannot be edited, and a new date block cannot be removed.
+- #C17 | B | S? | F — Numbers are saved as text. Other apps then sort, calculate and filter them wrongly.
+- #C18 | B | S? | F — Dates in the form are shown in UTC instead of local time and saved as text.
+- #C19 | B | S? | F — Numbers and booleans in lists and blocks only have the JSON editor.
+- #C20 | B | S? | F — `multiline` does not work in the detail fields. Workaround: `markdown`.
+- #C21 | B | M? | D — Locked fields can still be changed. One meaning of "locked" is enough: does `editable` or
+  `readOnly` stay?
+- #C22 | B | M? | F — Fixed choices (`enumValues`): a free text field inside lists and blocks, no effect on numbers.
+- #C23 | B | L? | D — UX: Video, audio and other files have no selection and no preview, the upload accepts images only.
+  Which file types are needed?
+- #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
+- #C25 | C | S? | F — `defaultValue` is not used for new blocks and list items.
+- #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
+- #C27 | C | M? | E — UX: URLs have no preview and no link to open them.
+- #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
+- #C29 | C | L? | D — References have no selection, only the JSON editor.
 
 ### Schema and definition
 
