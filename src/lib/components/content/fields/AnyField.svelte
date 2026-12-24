@@ -109,7 +109,7 @@
 <Select id={name} value={value ?? ''} {disabled} options={property.enumValues} onchanged={(next) => changed(next)} />
 {:else if property.dataType === 'boolean'}
 <input type="checkbox" id={name} {disabled} checked={value ?? false}
-    oninput={(event) => changed(event.currentTarget.value)} />
+    oninput={(event) => changed(event.currentTarget.checked)} />
 {:else if isUrlProperty(property)}
 <Input type="url" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
 {:else if property.dataType === 'string' || (['url', 'file', 'reference'].includes(property.dataType) && typeof value === 'string')}

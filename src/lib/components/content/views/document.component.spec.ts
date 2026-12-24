@@ -239,8 +239,7 @@ describe('Document', () => {
         expect(saved().content[8].value).toBe('first');
     });
 
-    // open bug: the text of the input ("on") is saved instead of its state
-    it.fails('saves the checkbox', async () => {
+    it('saves the checkbox', async () => {
         const { saved } = renderDocument();
 
         await fireEvent.click(screen.getByLabelText('visible'));
