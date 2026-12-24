@@ -48,8 +48,7 @@
             onupdate={({ data, merge }) => changed(data, merge)} />
         {:else}
         <!-- the item of an unknown type has no property, its value goes to the JSON editor -->
-        <AnyField {field} property={property || {}} {value} inBlock
-            onupdate={({ data, merge }) => changed((data as Record<string, unknown>)[field], merge)} />
+        <AnyField name={field} placeholder={type} property={property || {}} {value} onchanged={changed} />
         {/if}
     </div>
 </Expand>

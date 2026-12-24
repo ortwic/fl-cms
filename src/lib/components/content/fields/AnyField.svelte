@@ -12,38 +12,31 @@
     import { timestampToIsoDate } from '../../../stores/db/firestore.helper';
     import Expand from '../../common/ui/Expand.svelte';
     import MarkdownEditor from '../../common/ui/MarkdownEditor.svelte';
-    import TagEditor from '../../common/ui/TagEditor.svelte';
     import Input from '../../common/ui/Input.svelte';
     import CodeEditor from '../../common/ui/CodeEditor.svelte';
     import Select from '../../common/ui/Select.svelte';
     import ImageSelect from './ImageSelect.svelte';
-    import ListItems from '../areas/ListItems.svelte';
     import DictBlock from './DictBlock.svelte';
+    import ListItems from '../areas/ListItems.svelte';
     import MapBlock from '../areas/MapBlock.svelte';
 
+    /** The input for one value, chosen by the schema. It has no label and reports the complete new value. */
     interface Props {
-        field: string;
+        name: string;
         property: AnyProperty;
         value: any;
-        /** The value of a section: its header is the label, and changes go on as they are, without merging. */
-        inBlock?: boolean;
-        onupdate?: (args: UpdateArgs) => void;
+        placeholder?: string;
+        onchanged?: (value: any, merge: boolean) => void;
     }
 
-    let { field, property, value, inBlock = false, onupdate }: Props = $props();
+    let { name, property, value, placeholder, onchanged }: Props = $props();
 
-    const disabled = $derived(!$currentClientUser$);
+    const disabled = $derived(!$currentClientUser$ || property.editable === false);
 
-    /** Name shown inside the input of a section, which has no label. */
-    const hint = $derived(inBlock ? field : undefined);
-
-    // a detail field is always shown, a section falls back to the JSON editor if its value does not fit
-    const fits = $derived(!inBlock || fitsSchema());
-
+    /** A value that does not fit the schema goes to the JSON editor. A missing value fits every type. */
     function fitsSchema() {
-        // `null` stays in the JSON editor: merging a text into it would split it into characters
         if (value === null || value === undefined) {
-            return false;
+            return true;
         }
         switch (property.dataType) {
             case 'map':
@@ -55,10 +48,11 @@
                 return typeof value === 'number' || typeof value === 'string';
             case 'boolean':
                 return typeof value === 'boolean' || typeof value === 'string';
-            case 'date':
-                return true;
-            default:
+            case 'string':
+            case 'url':
                 return typeof value === 'string';
+            default:
+                return true;
         }
     }
 
@@ -66,166 +60,67 @@
         try {
             return timestampToIsoDate(value)?.slice(0, 16);
         } catch (error: any) {
-            console.warn(`error parsing timestamp for field '${field}`, error.message);
+            console.warn(`error parsing timestamp for field '${name}`, error.message);
         }
     }
 
-    function update<T>(value: T, field: string, merge = true) {
-        onupdate?.({ data: { [field]: value }, merge });
-    }
-
-    function updateInput(event: Event & { currentTarget: EventTarget & HTMLInputElement }, field: string) {
-        onupdate?.({ data: { [field]: event.currentTarget.value }, merge: true });
+    function changed(next: unknown, merge = true) {
+        onchanged?.(next, merge);
     }
 
     /** A map reports its complete value: the changed property replaces the old one, the others are kept. */
-    function updateProperty({ data, merge }: UpdateArgs) {
-        update({ ...value, ...(data as object) }, field, merge);
+    function changedProperty({ data, merge = true }: UpdateArgs) {
+        changed({ ...value, ...(data as object) }, merge);
     }
 </script>
 
-{#snippet control()}
-    {#if isFileType(property, 'image')}
-        <ImageSelect
-            {value}
-            alt={field}
-            storage={property.storage}
-            disabled={disabled || property.editable === false}
-            onchanged={(detail) => update(detail, field)}
-        />
-    {:else if property.dataType === 'string' && property.enumValues != undefined}
-        <Select
-            id={field}
-            value={value ?? ''}
-            disabled={disabled || property.editable === false}
-            options={property.enumValues}
-            onchanged={(detail) => update(detail, field)}
-        />
-    {:else if isArrayProperty(property, 'string') && !inBlock}
-        {#key value}
-            <TagEditor
-                labels={value ?? []}
-                onchange={(detail) => update(detail, field)}
-            />
-        {/key}
-    {:else if isArrayProperty(property) || isBlockSetProperty(property) || (inBlock && Array.isArray(value))}
-        <ListItems
-            {property}
-            items={value}
-            onchanged={({ data }) => update(data, field)}
-        />
-    {:else if property.dataType === 'boolean'}
-        <input
-            type="checkbox"
-            id={field}
-            disabled={disabled || property.editable === false}
-            checked={value ?? false}
-            oninput={(ev) => updateInput(ev, field)}
-        />
-    {:else if isUrlProperty(property)}
-        <Input
-            type="url"
-            id={field}
-            placeholder={hint}
-            {value}
-            disabled={disabled || property.editable === false}
-            onchanged={(detail) => update(detail, field)}
-        />
-    {:else if property.dataType === 'string' || (['url', 'file', 'reference'].includes(property.dataType) && typeof value === 'string')}
-        <Input
-            type="text"
-            id={field}
-            placeholder={hint}
-            multiline={property.dataType === 'string' && property.multiline}
-            disabled={disabled || property.editable === false}
-            value={value ?? ''}
-            onchanged={(detail) => update(detail, field)}
-        />
-    {:else if property.dataType === 'number'}
-        <Input
-            type="number"
-            id={field}
-            disabled={disabled || property.editable === false}
-            value={value ?? ''}
-            onchanged={(detail) => update(detail, field)}
-        />
-    {:else if property.dataType === 'date'}
-        <Input
-            type="datetime-local"
-            id={field}
-            disabled={disabled || property.editable === false || !!property.autoValue}
-            value={isoToLocal()}
-            onchanged={(detail) => update(detail, field)}
-        />
-    {:else}
-        <Expand>
-            {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? field}</span>{/snippet}
-            <CodeEditor
-                {value}
-                onchanged={(detail) => update(detail, field)}
-            />
-        </Expand>
-    {/if}
-{/snippet}
-
-{#if !fits}
-<Expand>
-    {#snippet header()}<span class="emphasis" title="Not implemented">
-        Missing '{property.dataType}' for {typeof value} type
-    </span>{/snippet}
-    <CodeEditor {value} onchanged={(detail) => update(detail, field, false)} />
-</Expand>
-<Expand open={false}>
-    {#snippet header()}<span class="emphasis">Details of '{property.dataType}'</span>{/snippet}
-    <CodeEditor value={property} />
-</Expand>
+{#if !fitsSchema()}
+<div>
+    <Expand>
+        {#snippet header()}<span class="emphasis" title="Not implemented">
+            Missing '{property.dataType}' for {typeof value} type
+        </span>{/snippet}
+        <CodeEditor {value} onchanged={(next) => changed(next, false)} />
+    </Expand>
+    <Expand open={false}>
+        {#snippet header()}<span class="emphasis">Details of '{property.dataType}'</span>{/snippet}
+        <CodeEditor value={property} />
+    </Expand>
+</div>
 {:else if property.dataType === 'map' && property.keyValue}
-<DictBlock record={value} title={property.name ?? field} columns={property.keyValue}
-    onupdate={(map) => update(map, field, false)}
-/>
-{:else if property.dataType === 'map' && inBlock}
-<MapBlock
-    document={value}
-    properties={Object.fromEntries(sortByOrder(property.properties as Record<string, AnyProperty>))}
-    onupdate={updateProperty}
+<DictBlock record={value} title={property.name ?? name} columns={property.keyValue}
+    onupdate={(map) => changed(map, false)}
 />
 {:else if property.dataType === 'map'}
-<Expand>
-    {#snippet header()}
-    <span class="emphasis no-wrap center">{property.name ?? field}</span>
-    {/snippet}
-    <div class="input">
-        <MapBlock
-            document={value}
-            properties={property.properties}
-            onupdate={updateProperty}
-        />
-    </div>
-</Expand>
+<MapBlock
+    document={value}
+    properties={property.properties && Object.fromEntries(sortByOrder(property.properties as Record<string, AnyProperty>))}
+    onupdate={changedProperty}
+/>
+{:else if isArrayProperty(property) || isBlockSetProperty(property) || Array.isArray(value)}
+<ListItems {property} items={value} onchanged={({ data }) => changed(data)} />
 {:else if property.dataType === 'string' && property.markdown === true}
-    {#if !inBlock}
-        <label for="{field}">{property.name ?? field}</label>
-    {/if}
-    <MarkdownEditor
-        value={value ?? ''}
-        disabled={disabled || property.editable === false}
-        placeholder={hint ?? property.name}
-        onchanged={(detail) => update(detail, field)}
-    />
-{:else if inBlock}
-    {@render control()}
+<MarkdownEditor value={value ?? ''} {disabled} placeholder={placeholder ?? property.name} onchanged={(next) => changed(next)} />
+{:else if isFileType(property, 'image')}
+<ImageSelect {value} alt={name} storage={property.storage} {disabled} onchanged={(next) => changed(next)} />
+{:else if property.dataType === 'string' && property.enumValues != undefined}
+<Select id={name} value={value ?? ''} {disabled} options={property.enumValues} onchanged={(next) => changed(next)} />
+{:else if property.dataType === 'boolean'}
+<input type="checkbox" id={name} {disabled} checked={value ?? false}
+    oninput={(event) => changed(event.currentTarget.value)} />
+{:else if isUrlProperty(property)}
+<Input type="url" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
+{:else if property.dataType === 'string' || (['url', 'file', 'reference'].includes(property.dataType) && typeof value === 'string')}
+<Input type="text" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)}
+    multiline={property.dataType === 'string' && property.multiline} />
+{:else if property.dataType === 'number'}
+<Input type="number" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
+{:else if property.dataType === 'date'}
+<Input type="datetime-local" id={name} value={isoToLocal() ?? ''} disabled={disabled || !!property.autoValue}
+    onchanged={(next) => changed(next)} />
 {:else}
-    <div class="grid">
-        <label for={field}>{property.name ?? field}</label>
-        {@render control()}
-    </div>
+<Expand>
+    {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? name}</span>{/snippet}
+    <CodeEditor {value} onchanged={(next) => changed(next, false)} />
+</Expand>
 {/if}
-
-<style>
-    .grid {
-        width: 30em;
-        display: grid;
-        grid-template-columns: 1fr 2fr;
-        gap: 1rem;
-    }
-</style>

@@ -3,7 +3,7 @@
     import type { DocumentData } from 'firebase/firestore';
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
-    import AnyField from '../fields/AnyField.svelte';
+    import LabeledField from '../fields/LabeledField.svelte';
 
     interface Props {
         document: DocumentData;
@@ -20,7 +20,7 @@
     <ul>
         {#each Object.entries(properties) as [field, prop]}
             <li title={prop.dataType}>
-                <AnyField {field} property={prop} value={document[field]} {onupdate} />
+                <LabeledField {field} property={prop} value={document[field]} {onupdate} />
             </li>
         {/each}
     </ul>
