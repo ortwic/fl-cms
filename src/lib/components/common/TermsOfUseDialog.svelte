@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Modal from "../ui/Modal.svelte";
-  import Toolbar from "../ui/Toolbar.svelte";
+  import Modal from "../common/ui/Modal.svelte";
+  import Toolbar from "../common/ui/Toolbar.svelte";
 
   interface Props {
     open?: boolean;

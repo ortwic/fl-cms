@@ -27,7 +27,7 @@ import {
 import * as luxon from 'luxon';
 import type { ColumnDefinition } from './tabulator.types';
 import { Observable } from 'rxjs';
-import { orientation, type Orientation } from '../../stores/media.store';
+import { orientation, type Orientation } from '../../../stores/media.store';
 
 window['luxon'] = luxon;
 

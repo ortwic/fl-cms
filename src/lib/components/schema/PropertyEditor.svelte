@@ -5,12 +5,12 @@
     import type { EditedProperty, SnippetDataType } from '../../schema/property-snippets.type';
     import labels from '../../schema/property-labels.json';
     import { focusWhenDialogShown, preventDefault } from '../../utils/event.helper';
-    import Expand from '../ui/Expand.svelte';
-    import Input from '../ui/Input.svelte';
-    import Select from '../ui/Select.svelte';
-    import Switch from '../ui/Switch.svelte';
-    import TagEditor from '../ui/TagEditor.svelte';
-    import Toolbar from '../ui/Toolbar.svelte';
+    import Expand from '../common/ui/Expand.svelte';
+    import Input from '../common/ui/Input.svelte';
+    import Select from '../common/ui/Select.svelte';
+    import Switch from '../common/ui/Switch.svelte';
+    import TagEditor from '../common/ui/TagEditor.svelte';
+    import Toolbar from '../common/ui/Toolbar.svelte';
 
     interface Props {
         /** Chosen in the type menu or taken from the existing property, the dialog cannot change it. */

@@ -2,22 +2,22 @@ import { vi, describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { of } from 'rxjs';
 import { Tabulator } from 'tabulator-tables';
-import { stubDomApis } from '../../../tests/dom.stubs';
-import { renderRune } from '../../../tests/render';
-import { showError } from '../../stores/notification.store';
+import { stubDomApis } from '../../../../tests/dom.stubs';
+import { renderRune } from '../../../../tests/render';
+import { showError } from '../../../stores/notification.store';
 
-vi.mock('../../stores/app.store', async () => {
+vi.mock('../../../stores/app.store', async () => {
     const { of } = await import('rxjs');
     return { currentClientUser$: of({ uid: 'u' }), appAdapter$: of({ getFirestore: () => null }) };
 });
 vi.mock('@keenmate/svelte-spa-router', () => ({ push: vi.fn() }));
-vi.mock('../../stores/notification.store', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('../../stores/notification.store')>()),
+vi.mock('../../../stores/notification.store', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../../../stores/notification.store')>()),
     showError: vi.fn(),
     showInfo: vi.fn(),
 }));
-vi.mock('../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
-vi.mock('../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../common/ui/CodeEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../common/ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
 
 import Collection from './Collection.svelte';
 

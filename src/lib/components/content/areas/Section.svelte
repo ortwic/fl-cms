@@ -1,15 +1,15 @@
 <script lang="ts" generics="T extends CMSType">
     import type { Snippet } from 'svelte';
-    import type { AnyProperty, CMSType, StringProperty } from '../../packages/firecms_core/types/properties.simple';
-    import type { UpdateArgs } from "../../models/schema.type";
-    import CodeEditor from '../ui/CodeEditor.svelte';
-    import Expand from '../ui/Expand.svelte';
-    import Input from '../ui/Input.svelte';
-    import MarkdownEditor from '../ui/MarkdownEditor.svelte';
-    import { isBlockSetProperty, isFileType, isUrlProperty, isMapProperty, isMarkdown, sortByOrder } from "../../utils/content.helper";
-    import ImageSelect from './ImageSelect.svelte';
-    import PropertyMap from "./PropertyMap.svelte";
-    import SectionCards from './SectionCards.svelte';
+    import type { AnyProperty, CMSType, StringProperty } from '../../../packages/firecms_core/types/properties.simple';
+    import type { UpdateArgs } from "../../../models/schema.type";
+    import CodeEditor from '../../common/ui/CodeEditor.svelte';
+    import Expand from '../../common/ui/Expand.svelte';
+    import Input from '../../common/ui/Input.svelte';
+    import MarkdownEditor from '../../common/ui/MarkdownEditor.svelte';
+    import { isBlockSetProperty, isFileType, isUrlProperty, isMapProperty, isMarkdown, sortByOrder } from "../../../utils/content.helper";
+    import ImageSelect from '../fields/ImageSelect.svelte';
+    import ListItems from './ListItems.svelte';
+    import MapBlock from "./MapBlock.svelte";
 
     interface Props {
         open?: boolean;
@@ -71,10 +71,10 @@
         <Input type="text" {value} placeholder={type} disabled={disabled || property.editable === false} 
             onchanged={(detail) => changed(detail)} multiline={property?.dataType === 'string' ? property.multiline : false}/>
         {:else if Array.isArray(value)}
-        <SectionCards {property} items={value} 
+        <ListItems {property} items={value} 
             onchanged={({ data, merge }) => changed(data, merge)}/>
         {:else if typeof value === 'object' && value !== null}
-        <PropertyMap document={value} properties={getProperties(property)} 
+        <MapBlock document={value} properties={getProperties(property)} 
             onupdate={({ data, merge }) => changed(data, merge)}/>
         {:else}
         <Expand>

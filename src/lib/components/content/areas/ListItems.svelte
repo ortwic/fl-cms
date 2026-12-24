@@ -1,12 +1,12 @@
 <script lang="ts" generics="T extends CMSType">
     import { flip } from "svelte/animate";
-    import type { AnyProperty, CMSType, Properties } from "../../packages/firecms_core/types/properties.simple";
-    import type { SectionType } from "../../models/content.type";
-    import type { UpdateArgs } from "../../models/schema.type";
-    import { arrayPropertyToMapProperty, defaultValueByType, isArrayProperty, isBlockSetProperty, mergeObject } from "../../utils/content.helper";
-    import { withKey } from "../../utils/input.helper";
-    import Loading from "../ui/Loading.svelte";
-    import PopupMenu from '../ui/PopupMenu.svelte';
+    import type { AnyProperty, CMSType, Properties } from "../../../packages/firecms_core/types/properties.simple";
+    import type { SectionType } from "../../../models/content.type";
+    import type { UpdateArgs } from "../../../models/schema.type";
+    import { arrayPropertyToMapProperty, defaultValueByType, isArrayProperty, isBlockSetProperty, mergeObject } from "../../../utils/content.helper";
+    import { withKey } from "../../../utils/input.helper";
+    import Loading from "../../common/ui/Loading.svelte";
+    import PopupMenu from '../../common/ui/PopupMenu.svelte';
     import Section from "./Section.svelte";
 
     interface Props {

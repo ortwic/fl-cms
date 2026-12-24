@@ -2,11 +2,11 @@
     import 'bytemd/dist/index.css';
     import { untrack } from 'svelte';
     import { Editor, Viewer } from 'bytemd'
-    import ImageSelectDialog from '../media/ImageDialog.svelte';
-    import { currentStorage$ } from '../../stores/storage/storage.service';
-    import { imageSelectPlugin, resolveImagesPlugin } from '../../extensions/bytemd-images.plugins';
-    import { purgeHtmlPlugin } from '../../extensions/bytemd-turndown.plugin';
-    import { debounce } from '../../utils/input.helper';
+    import ImageSelectDialog from '../../media/ImageDialog.svelte';
+    import { currentStorage$ } from '../../../stores/storage/storage.service';
+    import { imageSelectPlugin, resolveImagesPlugin } from '../../../extensions/bytemd-images.plugins';
+    import { purgeHtmlPlugin } from '../../../extensions/bytemd-turndown.plugin';
+    import { debounce } from '../../../utils/input.helper';
 
     interface Props {
         value?: string;

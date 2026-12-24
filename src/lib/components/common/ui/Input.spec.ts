@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent } from '@testing-library/svelte';
-import { renderRune } from '../../../tests/render';
+import { renderRune } from '../../../../tests/render';
 import Input from './Input.svelte';
 
 describe('Input', () => {

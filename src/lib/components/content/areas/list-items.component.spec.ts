@@ -1,23 +1,23 @@
 import { vi, describe, it, expect, beforeAll } from 'vitest';
 import { fireEvent } from '@testing-library/svelte';
-import { stubDomApis } from '../../../tests/dom.stubs';
-import { renderRune } from '../../../tests/render';
-import '../../extensions/array.extension';
+import { stubDomApis } from '../../../../tests/dom.stubs';
+import { renderRune } from '../../../../tests/render';
+import '../../../extensions/array.extension';
 
-vi.mock('../../stores/app.store', async () => {
+vi.mock('../../../stores/app.store', async () => {
     const { of } = await import('rxjs');
     return { currentClientUser$: of({ uid: 'u' }), appAdapter$: of({ getFirestore: () => null }) };
 });
-vi.mock('../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
-vi.mock('../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../common/ui/CodeEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../common/ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
 
-import SectionCards from './SectionCards.svelte';
+import ListItems from './ListItems.svelte';
 
 const property = { dataType: 'array', of: { dataType: 'map', properties: { n: { dataType: 'string' } } } };
 
 function renderCards() {
     const items = [{ n: 'a' }, { n: 'b' }];
-    renderRune(SectionCards as any, { items, property });
+    renderRune(ListItems as any, { items, property });
     return items;
 }
 
@@ -27,7 +27,7 @@ async function click(selector: string, index = 0) {
     await fireEvent.click(document.querySelectorAll(selector)[index]);
 }
 
-describe('SectionCards', () => {
+describe('ListItems', () => {
     beforeAll(stubDomApis);
 
     it.each([

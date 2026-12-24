@@ -1,28 +1,28 @@
 <script lang="ts">
-    import '../../../styles/tabulator.css';
+    import '../../../../styles/tabulator.css';
     import yaml from 'js-yaml';
     import { onDestroy, untrack, type Snippet } from 'svelte';
     import { push } from '@keenmate/svelte-spa-router';
     import { combineLatest, firstValueFrom, map, Observable, of, shareReplay, switchMap } from 'rxjs';
-    import { createTable, type TableView } from '../table/table.action';
-    import { appendColumnSelectorMenu } from '../table/templates';
+    import { createTable, type TableView } from '../../common/table/table.action';
+    import { appendColumnSelectorMenu } from '../../common/table/templates';
     import type { CellComponent, ColumnComponent, Options } from 'tabulator-tables';
-    import { createDefault } from '../../utils/content.helper';
-    import { createChronologicalId } from '../../utils/id.helper';
-    import type { Entity, Collection } from '../../models/schema.type';
-    import { currentClientUser$ } from '../../stores/app.store';
-    import { DocumentStore } from '../../stores/db/document.service';
-    import { timestampToIsoDate } from '../../stores/db/firestore.helper';
-    import { createDocumentSource } from '../../stores/data-source.store';
-    import type { DocumentSourceOptions } from '../../stores/data-source.types';
-    import { showError, showInfo } from '../../stores/notification.store';
-    import { prepareColumnDefinitions } from '../table/auto-columns';
-    import Breadcrumb from '../ui/Breadcrumb.svelte';
-    import Toolbar from '../ui/Toolbar.svelte';
-    import Loading from '../ui/Loading.svelte';
-    import Modal from '../ui/Modal.svelte';
-    import PopupMenu from '../ui/PopupMenu.svelte';
-    import CollectionImport from './CollectionImport.svelte';
+    import { createDefault } from '../../../utils/content.helper';
+    import { createChronologicalId } from '../../../utils/id.helper';
+    import type { Entity, Collection } from '../../../models/schema.type';
+    import { currentClientUser$ } from '../../../stores/app.store';
+    import { DocumentStore } from '../../../stores/db/document.service';
+    import { timestampToIsoDate } from '../../../stores/db/firestore.helper';
+    import { createDocumentSource } from '../../../stores/data-source.store';
+    import type { DocumentSourceOptions } from '../../../stores/data-source.types';
+    import { showError, showInfo } from '../../../stores/notification.store';
+    import { prepareColumnDefinitions } from '../../common/table/auto-columns';
+    import Breadcrumb from '../../common/ui/Breadcrumb.svelte';
+    import Toolbar from '../../common/ui/Toolbar.svelte';
+    import Loading from '../../common/ui/Loading.svelte';
+    import Modal from '../../common/ui/Modal.svelte';
+    import PopupMenu from '../../common/ui/PopupMenu.svelte';
+    import CollectionImport from '../dialogs/CollectionImport.svelte';
     
     interface Props {
         schema$?: Observable<Collection | null>;

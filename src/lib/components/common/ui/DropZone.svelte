@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
-    import { showError } from '../../stores/notification.store';
-    import { preventDefault } from "../../utils/event.helper";
+    import { showError } from '../../../stores/notification.store';
+    import { preventDefault } from "../../../utils/event.helper";
 
     interface Props {
         accept?: string[];
