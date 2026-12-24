@@ -7,6 +7,8 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 
 ## Rules
 
+Read the [style guide](docs/style-guide.md) before changing code or tests.
+
 - Work on a feature branch `develop/<topic>` created from `main`. A branch is a package of related items, not one branch
   per open item. The owner commits to it as well: fetch before working and never overwrite his commits. Never push to
   `main`. The owner squash merges the PR, the next package starts from `main` again.
@@ -26,32 +28,6 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 
 ### Tests
 
-- No code in production code that exists only for tests: no extra attributes (`data-*`), exports, parameters or
-  branches so that a test can find or reach something. Tests work with what the product has: they find elements the
-  way a user does (role, label, text) and test through the public interface. If that is not possible, the design is
-  the problem, not the test.
-- Question every new test: what does it protect that no existing test already does? No clear answer, no test.
-- Do not add tests that were not requested or agreed, propose them first.
-- A test verifies the intended behaviour, not whatever the code currently does. If the intention of a feature is
-  unclear or the current behaviour looks wrong, ask the owner instead of writing a test that locks it in.
-- Do not change, merge or remove existing tests or assertions without the owner's OK. Changes to the test environment
-  are a separate item.
-
-Best practices:
-
-- Readability and traceability first. Whether e.g. `it.each` is fine depends on the case: use it if the test is as easy
-  or easier to read, not just to save lines.
-- Test every public method on its own. Being called by another method or used in another test does not count as tested.
-- Keep the existing structure. If a test has to be adapted, make the change as small as possible. Restructuring is a
-  separate item and agreed first.
-- No parallel tests. Check whether a test for the case exists already. If only an aspect is missing, add just that, in
-  the style of the file.
-- A test does not depend on the order of the tests, on other tests or on their data. This applies to new tests,
-  existing ones are only changed on request.
-- Compare arrays independent of their order so tests do not become flaky: `expect(actual).to.have.members([...])`
-  (chai, same members and same length, `.deep.members` for objects and nested arrays). If a case needs more, write a
-  helper instead of sorting inline. Exception: the order is what the test verifies (sorting, paging, appending).
-- Data that a test creates itself uses other names than the seed data.
 - `*.test.ts` runs against the emulator, `*.spec.ts` without it.
 - Prefer local tests (`*.spec.ts`), they are faster. Use the emulator (`*.test.ts`) when the result depends on what
   Firebase does with our call: merge, batches, queries and cursors, security rules. Mocks are for what our code does
@@ -81,17 +57,9 @@ Roughly follow the [Angular style guide](https://angular.dev/style-guide). Devia
 as it is (folders by type: `components/`, `stores/`, `utils/`, no reorganisation by feature), and few larger files
 are preferred over many small ones.
 
-- Name a file after what it provides, not after who uses it or what kind of thing it is. No `utils`, `helpers`,
-  `common`, `misc`, and no caller in the name (a file with schema functions is not `content.helper.ts`).
-- One concept per file means one cohesive area, not one function. A file with a single function or constant joins
-  the file of its area. Before creating a file, check whether one fits already.
 - Gaps of the framework (small general functions it does not offer, e.g. `preventDefault`) are collected in one file
   per area they extend (DOM events, strings, RxJS), not one file each.
-- A name is clear to a new reader: no ambiguous abbreviations. Functions and handlers are named for what they do
-  (`saveEntry`), not for the event that triggers them (`handleClick`).
-- Files in kebab-case, components in PascalCase (`CollectionEditor.svelte`), tests next to the file with the same
-  name (`<name>.spec.ts`, `<name>.test.ts`).
-- Existing names that break these rules are renamed under #S14, not on the side.
+- Existing names that break the [style guide](docs/style-guide.md) are renamed under #S14, not on the side.
 
 ## Design decisions
 
@@ -239,7 +207,7 @@ UI components, settings, notifications.
   `inference.helper.ts`, `string.helper.ts`. Until decided: no new helper file without asking.
 
 - #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
-  `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules under "Tests"?
+  `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules of the [style guide](docs/style-guide.md) under "Tests"?
   Deliver a change report to the owner first, change nothing before his OK.
 
 ### Observations
