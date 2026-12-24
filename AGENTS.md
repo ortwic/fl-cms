@@ -10,14 +10,18 @@ Open items are numbered (`#n`). Numbers stay stable: finished items are deleted,
 Next in the queue, in this order, in a new branch after PR #12 is merged. Same format as the open items; a finished item
 is deleted.
 
-- #C14 | A | M? | D — A field that is missing in an older document cannot be filled: a map shows "Missing data node", a
-  number list, other non-text list or block set loads endlessly. Proposal: a missing field looks like an empty one and
-  is saved only when something is entered.
 - #C12 | B | M? | D — DX: Refactoring of the document view, step 5: merge the two list implementations (content area in
   `Document.svelte`, `ListItems`). Tests first. Differences to cover: the content area saves block by block, inserts at
   a position and reports a missing block definition. `__id` becomes the key of a list item wherever it exists (today an
   edited card in `ListItems` is built anew and loses focus and expanded state). Open: a stable key for items without an
   object, e.g. texts.
+- #C14 | A | M? | D — A field that is missing in an older document cannot be filled: a map shows "Missing data node", a
+  number list, other non-text list or block set loads endlessly. Proposal: a missing field looks like an empty one and
+  is saved only when something is entered.
+- #C27 | C | M? | E — UX: URLs have no preview and no link to open them.
+- #C23 | B | L? | D — UX: Video, audio and other files have no selection and no preview, the upload accepts images only.
+- #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
+- #C25 | C | S? | F — `defaultValue` is not used for a new block or list item itself, only for the fields of a new map.
 - #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
   indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
   in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.
@@ -193,12 +197,7 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C17 | B | S? | F — Numbers are saved as text. Other apps then sort, calculate and filter them wrongly.
 - #C18 | B | S? | F — Dates in the form are shown in UTC instead of local time and saved as text.
 - #C31 | B | S? | F — A list of key-value maps shows the helper id `__id` as an entry of the table.
-- #C23 | B | L? | D — UX: Video, audio and other files have no selection and no preview, the upload accepts images only.
-  Which file types are needed?
-- #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
-- #C25 | C | S? | F — `defaultValue` is not used for a new block or list item itself, only for the fields of a new map.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
-- #C27 | C | M? | E — UX: URLs have no preview and no link to open them.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
 
@@ -259,4 +258,4 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
 
 - Known gaps are listed in the areas above with the prefix `Test:`. Otherwise none known. Real Firebase and lazy
   loading in a real browser stay manual checks (see "To verify"), jsdom has no layout: see the comments in
-  `collection.component.spec.ts` and `dynamic-map.component.spec.ts`.
+  `collection.component.spec.ts` and `dict-table.component.spec.ts`.
