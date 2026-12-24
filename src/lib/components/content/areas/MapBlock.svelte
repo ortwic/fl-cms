@@ -3,7 +3,7 @@
     import type { DocumentData } from 'firebase/firestore';
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
-    import AnyField from './AnyField.svelte';
+    import AnyField from '../fields/AnyField.svelte';
 
     interface Props {
         document: DocumentData;

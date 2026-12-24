@@ -9,7 +9,7 @@ vi.mock('../../../stores/app.store', async () => {
     return { currentClientUser$: of({ uid: 'u' }), appAdapter$: of({ getFirestore: () => null }) };
 });
 
-import KeyValueFields from './KeyValueFields.svelte';
+import DictBlock from './DictBlock.svelte';
 
 // `initialized` is set by Tabulator once it is built, but missing in its typings
 type BuiltTabulator = Tabulator & { initialized: boolean };
@@ -32,7 +32,7 @@ const rowOf = (table: Tabulator, key: string) => table.getRows().find(row => row
 
 async function renderMap(props: { record: Record<string, any>, columns: boolean | string[] }) {
     const onupdate = vi.fn();
-    renderRune(KeyValueFields as any, { title: 'Meta', onupdate, ...props });
+    renderRune(DictBlock as any, { title: 'Meta', onupdate, ...props });
     let table!: Tabulator;
     await waitFor(() => {
         // findTable returns false as long as no table exists
@@ -43,7 +43,7 @@ async function renderMap(props: { record: Record<string, any>, columns: boolean 
     return { table, onupdate };
 }
 
-/** Clicks "Add element" and waits for the focus callback KeyValueFields schedules for the new row. */
+/** Clicks "Add element" and waits for the focus callback DictBlock schedules for the new row. */
 async function addElement(table: Tabulator, expectedRows: number) {
     await fireEvent.click(screen.getByTitle('Add element'));
     await waitFor(() => expect(table.getRows().length).toBe(expectedRows));
@@ -59,7 +59,7 @@ async function editCell(table: Tabulator, key: string, field: string, text: stri
     await fireEvent.keyDown(input, { key: 'Enter' });
 }
 
-describe('KeyValueFields with a single value column', () => {
+describe('DictBlock with a single value column', () => {
     beforeAll(() => {
         stubDomApis();
         stubLayout();
@@ -129,7 +129,7 @@ describe('KeyValueFields with a single value column', () => {
     });
 });
 
-describe('KeyValueFields with several value columns', () => {
+describe('DictBlock with several value columns', () => {
     beforeAll(() => {
         stubDomApis();
         stubLayout();

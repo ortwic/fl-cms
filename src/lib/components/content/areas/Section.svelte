@@ -8,8 +8,8 @@
     import MarkdownEditor from '../../ui/MarkdownEditor.svelte';
     import { isBlockSetProperty, isFileType, isUrlProperty, isMapProperty, isMarkdown, sortByOrder } from "../../../utils/content.helper";
     import ImageSelect from '../fields/ImageSelect.svelte';
-    import MapFields from "../fields/MapFields.svelte";
-    import SectionCards from './SectionCards.svelte';
+    import ListItems from './ListItems.svelte';
+    import MapBlock from "./MapBlock.svelte";
 
     interface Props {
         open?: boolean;
@@ -71,10 +71,10 @@
         <Input type="text" {value} placeholder={type} disabled={disabled || property.editable === false} 
             onchanged={(detail) => changed(detail)} multiline={property?.dataType === 'string' ? property.multiline : false}/>
         {:else if Array.isArray(value)}
-        <SectionCards {property} items={value} 
+        <ListItems {property} items={value} 
             onchanged={({ data, merge }) => changed(data, merge)}/>
         {:else if typeof value === 'object' && value !== null}
-        <MapFields document={value} properties={getProperties(property)} 
+        <MapBlock document={value} properties={getProperties(property)} 
             onupdate={({ data, merge }) => changed(data, merge)}/>
         {:else}
         <Expand>

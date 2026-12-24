@@ -17,9 +17,9 @@
     import CodeEditor from '../../ui/CodeEditor.svelte';
     import Select from '../../ui/Select.svelte';
     import ImageSelect from './ImageSelect.svelte';
-    import SectionCards from '../areas/SectionCards.svelte';
-    import KeyValueFields from './KeyValueFields.svelte';
-    import MapFields from './MapFields.svelte';
+    import ListItems from '../areas/ListItems.svelte';
+    import DictBlock from './DictBlock.svelte';
+    import MapBlock from '../areas/MapBlock.svelte';
 
     interface Props {
         field: string;
@@ -57,7 +57,7 @@
 </script>
 
 {#if property.dataType === 'map' && property.keyValue}
-<KeyValueFields record={value} title={property.name ?? field} columns={property.keyValue}
+<DictBlock record={value} title={property.name ?? field} columns={property.keyValue}
     onupdate={(map) => update(map, field, false)}
 />
 {:else if property.dataType === 'map'}
@@ -66,7 +66,7 @@
     <span class="emphasis no-wrap center">{property.name ?? field}</span>
     {/snippet}
     <div class="input">
-        <MapFields
+        <MapBlock
             document={value}
             properties={property.properties}
             onupdate={({ data, merge }) => updateNested(value, data, field, merge)}
@@ -108,7 +108,7 @@
                 />
             {/key}
         {:else if isArrayProperty(property) || isBlockSetProperty(property)}
-            <SectionCards
+            <ListItems
                 {property}
                 items={value}
                 onchanged={({ data }) => update(data, field)}

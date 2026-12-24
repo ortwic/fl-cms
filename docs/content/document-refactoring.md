@@ -13,8 +13,8 @@ Existing tests stay unchanged unless the owner agrees.
 2. **No building block for "one property, one value".** Every level handles label, lock and saving itself, so
    `editable` gets lost on the way down.
 3. **Every level merges changes in its own way.** Lists ignore the `merge` flag, so removed keys can come back.
-4. **Lists exist twice:** the content area and `SectionCards`.
-5. **Item identity is inconsistent.** The content area uses `__id`, `SectionCards` derives its key from the whole item,
+4. **Lists exist twice:** the content area and `ListItems`.
+5. **Item identity is inconsistent.** The content area uses `__id`, `ListItems` derives its key from the whole item,
    so an edited card is built anew and loses focus and expanded state.
 
 ## Target

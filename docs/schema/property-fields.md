@@ -77,7 +77,7 @@ Nothing here is decided. Ideas and questions for a later clean-up:
 - The dialog of [property-snippets.md](property-snippets.md) offers all relevant fields of a type, so a field that is
   removed from the app has to be removed from the dialog, too.
 - Idea, also for this clean-up (then more a refactoring than a thinning): split the type `map`. The `keyValue` mode is
-  very special (a key-value table with arbitrary keys, shown by `KeyValueFields`), it has little in common with a map that
+  very special (a key-value table with arbitrary keys, shown by `DictBlock`), it has little in common with a map that
   has fixed child `properties`. It could become its own type, e.g. `table` or `dictionary`. This follows the rule of
   thumb of `schema-editor.md`: where FireCMS puts a flag on an existing property, Fl-CMS prefers an explicit data type.
   It would touch the types, the editor schema, `AnyField.svelte`, `Section.svelte` and the existing schemas in
