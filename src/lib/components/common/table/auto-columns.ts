@@ -6,7 +6,7 @@ import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
 import { currentStorage$ } from "../../../stores/storage/storage.service";
-import { arrayToSectionMap, isFileType, isUrlProperty, isMarkdown, sortByOrder } from "../../../utils/content.helper";
+import { arrayToSectionMap, isFileType, isUrlProperty, isMarkdown, sortByOrder, toEnumEntries } from "../../../utils/content.helper";
 import { getCurrentValue } from "../../../utils/rx.helper";
 import { isRelativeUrl } from "../../../utils/string.helper";
 
@@ -160,9 +160,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         
             default:
                 if (prop.dataType === 'string' && prop.enumValues) {
-                    const values = Array.isArray(prop.enumValues) 
-                        ? prop.enumValues.map(e => e.id) 
-                        : Object.keys(prop.enumValues);
+                    const values = toEnumEntries(prop.enumValues).map((entry) => entry.id);
                     return {
                         formatter: previewFormatter,
                         ...editor('list', values)

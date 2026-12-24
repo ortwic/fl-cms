@@ -72,8 +72,8 @@ export function timestamp(): Partial<ColumnDefinition> {
                 if (isFirebaseTimestamp) {
                     return DateTime.fromJSDate(value.toDate()).toFormat('yyyy-MM-dd HH:mm:ss');
                 }
-                if ('seconds' in value && value.seconds) {
-                    return DateTime.fromSeconds(value.seconds).toFormat('yyyy-MM-dd HH:mm:ss');
+                if ('seconds' in value && +value.seconds) {
+                    return DateTime.fromSeconds(+value.seconds).toFormat('yyyy-MM-dd HH:mm:ss');
                 }
             }
             return `${value}`;

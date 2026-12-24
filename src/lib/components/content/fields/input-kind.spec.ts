@@ -1,0 +1,61 @@
+import { describe, it, expect } from 'vitest';
+import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
+import { inputKind, toDateInputValue } from './input-kind';
+
+describe('inputKind', () => {
+    it.each([
+        ['keyValue', { dataType: 'map', keyValue: true }, {}],
+        ['map', { dataType: 'map', properties: {} }, {}],
+        ['list', { dataType: 'array', of: { dataType: 'string' } }, []],
+        ['list', { dataType: 'set', oneOf: { properties: {} } }, []],
+        ['list', { dataType: 'reference' }, ['a']],
+        ['markdown', { dataType: 'string', markdown: true }, 'a'],
+        ['image', { dataType: 'string', preview: 'image', storage: { storagePath: 'x' } }, 'a'],
+        ['choice', { dataType: 'string', enumValues: ['a'] }, 'a'],
+        ['checkbox', { dataType: 'boolean' }, true],
+        ['url', { dataType: 'string', url: true }, 'a'],
+        ['text', { dataType: 'string' }, 'a'],
+        ['text', { dataType: 'reference' }, 'a'],
+        ['number', { dataType: 'number' }, 1],
+        ['date', { dataType: 'date' }, '2026-01-02'],
+        ['json', { dataType: 'reference' }, {}],
+        ['json', { dataType: 'geopoint' }, {}],
+    ])('chooses %s for %o', (expected, property, value) => {
+        const kind = inputKind(property as AnyProperty, value);
+
+        expect(kind).toBe(expected);
+    });
+
+    it.each([
+        [{ dataType: 'map' }, 'a'],
+        [{ dataType: 'map' }, []],
+        [{ dataType: 'array', of: { dataType: 'string' } }, 'a'],
+        [{ dataType: 'number' }, true],
+        [{ dataType: 'boolean' }, 1],
+        [{ dataType: 'string' }, 1],
+    ])('reports a mismatch for %o with %o', (property, value) => {
+        const kind = inputKind(property as AnyProperty, value);
+
+        expect(kind).toBe('mismatch');
+    });
+
+    it.each([null, undefined])('takes %s as fitting', (value) => {
+        const kind = inputKind({ dataType: 'map' } as AnyProperty, value);
+
+        expect(kind).toBe('map');
+    });
+});
+
+describe('toDateInputValue', () => {
+    it('cuts an ISO date to minutes', () => {
+        const inputValue = toDateInputValue('2026-01-02T10:11:12.000Z', 'published');
+
+        expect(inputValue).toBe('2026-01-02T10:11');
+    });
+
+    it('converts a Firestore timestamp', () => {
+        const inputValue = toDateInputValue({ seconds: 0, nanoseconds: 0 }, 'published');
+
+        expect(inputValue).toBe('1970-01-01T00:00');
+    });
+});

@@ -3,11 +3,12 @@
     import type { AnyProperty, CMSType, Properties } from "../../../packages/firecms_core/types/properties.simple";
     import type { SectionType } from "../../../models/content.type";
     import type { UpdateArgs } from "../../../models/schema.type";
-    import { arrayPropertyToMapProperty, defaultValueByType, isArrayProperty, isBlockSetProperty, mergeObject } from "../../../utils/content.helper";
+    import { arrayPropertyToMapProperty, defaultValueByType, isArrayProperty, isBlockSetProperty } from "../../../utils/content.helper";
     import { withKey } from "../../../utils/input.helper";
     import Loading from "../../common/ui/Loading.svelte";
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
-    import Section from "./Section.svelte";
+    import Block from "./Block.svelte";
+    import AnyField from "../fields/AnyField.svelte";
 
     interface Props {
         title?: string;
@@ -60,16 +61,19 @@
         }
     }
 
-    function updateElement({ data }: UpdateArgs<T>, index: number, type?: string) {
+    /** `data` is the complete new value of the element, it replaces the old one. */
+    function updateElement(data: T, index: number, type?: string) {
         if (items) {
-            if (type && blockSetProperties) {
-                const value = mergeObject((items[index] as SectionType).value, data);
-                changed(items.toSpliced(index, 1, { type, value } as unknown as T));
-            } else {
-                const value = mergeObject(items[index], data) as T;
-                changed(items.toSpliced(index, 1, value));
-            }
+            const element = type && blockSetProperties ? { type, value: data } : keepId(items[index], data);
+            changed(items.toSpliced(index, 1, element as T));
         }
+    }
+
+    // the JSON editor can report a map without the `__id` that the animation needs
+    function keepId(old: any, value: any) {
+        return old?.__id !== undefined && typeof value === 'object' && !Array.isArray(value)
+            ? { ...value, __id: old.__id }
+            : value;
     }
 
     function removeElement(index: number) {
@@ -100,9 +104,7 @@
         {#each withKey(items) as { item, key }, i (key)}
         <div class="card" animate:flip={{ duration: 300 }}>
             {#if isTyped(item)}
-            <Section value={item.value as CMSType} {disabled} {title} 
-                property={resolveProperty(item)} type={item.type}
-                onchanged={(args) => updateElement(args, i, item.type)}>
+            <Block title={title || item.type}>
                 {#snippet commands()}
                 <div>
                     <button class="icon clear" {disabled} title="Move up"
@@ -118,11 +120,11 @@
                     </button>
                 </div>
                 {/snippet}
-            </Section>
+                <AnyField name={item.type} placeholder={item.type} property={resolveProperty(item) || {}}
+                    value={item.value} onchanged={(value) => updateElement(value, i, item.type)} />
+            </Block>
             {:else}
-            <Section value={item} {disabled} {title} 
-                property={resolveProperty(item)} type="#{i + 1}"
-                onchanged={(args) => updateElement(args, i)}>
+            <Block title={title || `#${i + 1}`}>
                 {#snippet commands()}
                 <div>
                     <button class="icon clear" {disabled} title="Move up"
@@ -138,7 +140,9 @@
                     </button>
                 </div>
                 {/snippet}
-            </Section>
+                <AnyField name={`#${i + 1}`} placeholder={`#${i + 1}`} property={resolveProperty(item) || {}}
+                    value={item} onchanged={(value) => updateElement(value, i)} />
+            </Block>
             {/if}
         </div>
         {/each}

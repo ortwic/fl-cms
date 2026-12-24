@@ -1,175 +1,95 @@
 <script lang="ts">
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
-    import {
-        isFileType,
-        isUrlProperty,
-        isArrayProperty,
-        isBlockSetProperty,
-        mergeObject,
-    } from '../../../utils/content.helper';
+    import { sortByOrder } from '../../../utils/content.helper';
     import { currentClientUser$ } from '../../../stores/app.store';
-    import { timestampToIsoDate } from '../../../stores/db/firestore.helper';
     import Expand from '../../common/ui/Expand.svelte';
     import MarkdownEditor from '../../common/ui/MarkdownEditor.svelte';
-    import TagEditor from '../../common/ui/TagEditor.svelte';
     import Input from '../../common/ui/Input.svelte';
     import CodeEditor from '../../common/ui/CodeEditor.svelte';
     import Select from '../../common/ui/Select.svelte';
     import ImageSelect from './ImageSelect.svelte';
+    import DictTable from './DictTable.svelte';
     import ListItems from '../areas/ListItems.svelte';
-    import DictBlock from './DictBlock.svelte';
-    import MapBlock from '../areas/MapBlock.svelte';
+    import MapItems from '../areas/MapItems.svelte';
+    import { inputKind, toDateInputValue } from './input-kind';
 
+    /** The input for one value, chosen by the schema. It has no label and reports the complete new value. */
     interface Props {
-        field: string;
+        name: string;
         property: AnyProperty;
         value: any;
-        onupdate?: (args: UpdateArgs) => void;
+        placeholder?: string;
+        onchanged?: (value: any, merge: boolean) => void;
     }
 
-    let { field, property, value, onupdate }: Props = $props();
+    let { name, property, value, placeholder, onchanged }: Props = $props();
 
-    const disabled = $derived(!$currentClientUser$);
+    const disabled = $derived(!$currentClientUser$ || property.editable === false);
 
-    function isoToLocal() {
-        try {
-            return timestampToIsoDate(value)?.slice(0, 16);
-        } catch (error: any) {
-            console.warn(`error parsing timestamp for field '${field}`, error.message);
+    const kind = $derived(inputKind(property, value));
+    // the type of the property does not follow from `kind`, the template reads its options from here
+    const options = $derived(property as any);
+
+    function changed(next: unknown, merge = true) {
+        if (next !== undefined && next !== null) {
+            onchanged?.(next, merge);
         }
     }
 
-    function update<T>(value: T, field: string, merge = true) {
-        onupdate?.({ data: { [field]: value }, merge });
-    }
-
-    function updateInput(event: Event & { currentTarget: EventTarget & HTMLInputElement }, field: string) {
-        onupdate?.({ data: { [field]: event.currentTarget.value }, merge: true });
-    }
-
-    function updateNested(old: object, value: object, field: string, merge: boolean) {
-        if (old !== value) {
-            const data = { [field]: merge ? mergeObject(old, value) : value };
-            onupdate?.({ data, merge });
-        }
+    /** A map reports its complete value: the changed property replaces the old one, the others are kept. */
+    function changedProperty({ data, merge = true }: UpdateArgs) {
+        changed({ ...value, ...(data as object) }, merge);
     }
 </script>
 
-{#if property.dataType === 'map' && property.keyValue}
-<DictBlock record={value} title={property.name ?? field} columns={property.keyValue}
-    onupdate={(map) => update(map, field, false)}
+{#if kind === 'mismatch'}
+<div>
+    <Expand>
+        {#snippet header()}<span class="emphasis" title="Not implemented">
+            Missing '{property.dataType}' for {typeof value} type
+        </span>{/snippet}
+        <CodeEditor {value} onchanged={(next) => changed(next, false)} />
+    </Expand>
+    <Expand open={false}>
+        {#snippet header()}<span class="emphasis">Details of '{property.dataType}'</span>{/snippet}
+        <CodeEditor value={property} />
+    </Expand>
+</div>
+{:else if kind === 'keyValue'}
+<DictTable record={value} title={property.name ?? name} columns={options.keyValue}
+    onupdate={(map) => changed(map, false)}
 />
-{:else if property.dataType === 'map'}
-<Expand>
-    {#snippet header()}
-    <span class="emphasis no-wrap center">{property.name ?? field}</span>
-    {/snippet}
-    <div class="input">
-        <MapBlock
-            document={value}
-            properties={property.properties}
-            onupdate={({ data, merge }) => updateNested(value, data, field, merge)}
-        />
-    </div>
-</Expand>
-{:else if property.dataType === 'string' && property.markdown === true}
-    <label for="{field}">{property.name ?? field}</label>
-    <MarkdownEditor
-        value={value ?? ''}
-        {disabled}
-        placeholder={property.name}
-        onchanged={(detail) => update(detail, field)}
-    />
+{:else if kind === 'map'}
+<MapItems
+    document={value}
+    properties={options.properties && Object.fromEntries(sortByOrder(options.properties))}
+    onupdate={changedProperty}
+/>
+{:else if kind === 'list'}
+<ListItems {property} items={value} onchanged={({ data }) => changed(data)} />
+{:else if kind === 'markdown'}
+<MarkdownEditor value={value ?? ''} {disabled} placeholder={placeholder ?? property.name} onchanged={(next) => changed(next)} />
+{:else if kind === 'image'}
+<ImageSelect {value} alt={name} storage={options.storage} {disabled} onchanged={(next) => changed(next)} />
+{:else if kind === 'choice'}
+<Select id={name} value={value ?? ''} {disabled} options={options.enumValues} onchanged={(next) => changed(next)} />
+{:else if kind === 'checkbox'}
+<input type="checkbox" id={name} {disabled} checked={value ?? false}
+    oninput={(event) => changed(event.currentTarget.checked)} />
+{:else if kind === 'url'}
+<Input type="url" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
+{:else if kind === 'text'}
+<Input type="text" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)}
+    multiline={property.dataType === 'string' && options.multiline} />
+{:else if kind === 'number'}
+<Input type="number" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
+{:else if kind === 'date'}
+<Input type="datetime-local" id={name} value={toDateInputValue(value, name) ?? ''} disabled={disabled || !!options.autoValue}
+    onchanged={(next) => changed(next)} />
 {:else}
-    <div class="grid">
-        <label for={field}>{property.name ?? field}</label>
-        {#if isFileType(property, 'image')}
-            <ImageSelect
-                {value}
-                alt={field}
-                storage={property.storage}
-                disabled={disabled || property.editable === false}
-                onchanged={(detail) => update(detail, field)}
-            />
-        {:else if property.dataType === 'string' && property.enumValues != undefined}
-            <Select
-                id={field}
-                value={value ?? ''}
-                disabled={disabled || property.editable === false}
-                options={property.enumValues}
-                onchanged={(detail) => update(detail, field)}
-            />
-        {:else if isArrayProperty(property, 'string')}
-            {#key value}
-                <TagEditor
-                    labels={value ?? []}
-                    onchange={(detail) => update(detail, field)}
-                />
-            {/key}
-        {:else if isArrayProperty(property) || isBlockSetProperty(property)}
-            <ListItems
-                {property}
-                items={value}
-                onchanged={({ data }) => update(data, field)}
-            />
-        {:else if property.dataType === 'boolean'}
-            <input
-                type="checkbox"
-                id={field}
-                disabled={disabled || property.editable === false}
-                checked={value ?? false}
-                oninput={(ev) => updateInput(ev, field)}
-            />
-        {:else if isUrlProperty(property)}
-            <Input
-                type="url"
-                id={field}
-                {value}
-                disabled={disabled || property.editable === false}
-                onchanged={(detail) => update(detail, field)}
-            />
-        {:else if property.dataType === 'string'}
-            <Input
-                type="text"
-                id={field}
-                disabled={disabled || property.editable === false}
-                value={value ?? ''}
-                onchanged={(detail) => update(detail, field)}
-            />
-        {:else if property.dataType === 'number'}
-            <Input
-                type="number"
-                id={field}
-                disabled={disabled || property.editable === false}
-                value={value ?? ''}
-                onchanged={(detail) => update(detail, field)}
-            />
-        {:else if property.dataType === 'date'}
-            <Input
-                type="datetime-local"
-                id={field}
-                disabled={disabled || property.editable === false || !!property.autoValue}
-                value={isoToLocal()}
-                onchanged={(detail) => update(detail, field)}
-            />
-        {:else}
-            <Expand>
-                {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? field}</span>{/snippet}
-                <CodeEditor
-                    {value}
-                    onchanged={(detail) => update(detail, field)}
-                />
-            </Expand>
-        {/if}
-    </div>
+<Expand>
+    {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? name}</span>{/snippet}
+    <CodeEditor {value} onchanged={(next) => changed(next, false)} />
+</Expand>
 {/if}
-
-<style>
-    .grid {
-        width: 30em;
-        display: grid;
-        grid-template-columns: 1fr 2fr;
-        gap: 1rem;
-    }
-</style>

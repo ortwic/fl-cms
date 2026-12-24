@@ -110,6 +110,11 @@ export const showcase = {
         audience: { dataType: 'string', enumValues: { all: { label: 'Everyone' }, team: { label: 'Team only' } } },
         // no value in the document
         subtitle: text,
+        notes: { dataType: 'string', multiline: true },
+        // both forms of an entry in one record, like the blog template
+        state: { dataType: 'string', enumValues: { published: { id: 'published', label: 'Published' }, draft: 'Draft' } },
+        // a map with image and link, like the header of the page template
+        hero: { dataType: 'map', properties: { heroImage: { dataType: 'file', preview: 'image', storage }, heroLink: { dataType: 'url', url: true } } },
         homepage: { dataType: 'url', url: true },
         rating: { dataType: 'number' },
         visible: { dataType: 'boolean' },
@@ -140,6 +145,40 @@ export const showcase = {
                     box: { dataType: 'map', properties: { caption: text } },
                     words: { dataType: 'array', of: text },
                     rows: { dataType: 'array', of: { dataType: 'map', properties: { cell: text } } },
+                    choice: { dataType: 'string', enumValues: ['first', 'second'] },
+                    amount: { dataType: 'number' },
+                    moment: { dataType: 'date' },
+                    toggle: { dataType: 'boolean' },
+                    terms: { dataType: 'map', keyValue: true },
+                    attachment: { dataType: 'file', storage },
+                    // blocks as in the templates of `predefined-collections.ts`
+                    quote: { dataType: 'map', properties: { cite: text, saying: { dataType: 'string', multiline: true } } },
+                    frame: {
+                        dataType: 'map',
+                        properties: {
+                            src: { dataType: 'url', url: true },
+                            kind: { dataType: 'string', enumValues: [{ id: 'custom', label: 'Custom' }, { id: 'youtube', label: 'YouTube' }] },
+                        },
+                    },
+                    teaser: {
+                        dataType: 'map',
+                        properties: {
+                            banner: { dataType: 'file', preview: 'image', storage },
+                            body: { dataType: 'string', markdown: true },
+                        },
+                    },
+                    images: { dataType: 'array', of: { dataType: 'file', preview: 'image', storage } },
+                    slides: {
+                        dataType: 'array',
+                        of: {
+                            dataType: 'map',
+                            properties: {
+                                slide: { dataType: 'file', preview: 'image', storage },
+                                address: { dataType: 'url', url: 'image' },
+                                caption: text,
+                            },
+                        },
+                    },
                 },
             },
         },
@@ -152,6 +191,9 @@ export const showcaseDocument = {
     title: 'A title',
     intro: 'An **intro**',
     status: 'public',
+    notes: 'A long note',
+    state: 'published',
+    hero: { heroImage: 'https://example.com/hero.png', heroLink: 'https://example.com/more' },
     priority: 'high',
     language: 'en',
     audience: 'team',
@@ -182,5 +224,20 @@ export const showcaseDocument = {
         { type: 'box', value: { caption: 'A caption' }, __id: 6 },
         { type: 'words', value: ['A word'], __id: 7 },
         { type: 'rows', value: [{ cell: 'A cell' }], __id: 8 },
+        { type: 'choice', value: 'second', __id: 9 },
+        { type: 'amount', value: 99, __id: 10 },
+        { type: 'moment', value: { seconds: 1_800_000_000, nanoseconds: 0 }, __id: 11 },
+        { type: 'toggle', value: true, __id: 12 },
+        { type: 'terms', value: { term: 'A definition' }, __id: 13 },
+        { type: 'attachment', value: 'https://example.com/file.pdf', __id: 14 },
+        { type: 'quote', value: { cite: 'A source', saying: 'A saying' }, __id: 15 },
+        { type: 'frame', value: { src: 'https://example.com/video', kind: 'youtube' }, __id: 16 },
+        { type: 'teaser', value: { banner: 'https://example.com/banner.png', body: 'A **teaser** body' }, __id: 17 },
+        { type: 'images', value: ['https://example.com/one.png', 'https://example.com/two.png'], __id: 18 },
+        {
+            type: 'slides',
+            value: [{ slide: 'https://example.com/slide.png', address: 'https://example.com/target.png', caption: 'A slide' }],
+            __id: 19,
+        },
     ],
 };
