@@ -107,6 +107,8 @@ UI components, settings, notifications.
   says who uses it, not what it provides. Tiny files to merge: `event.helper.ts`, `id.helper.ts`, `app.helper.ts`,
   `inference.helper.ts`, `string.helper.ts`. Until decided: no new helper file without asking.
 
+- #S15 | C | M? | D — DX: Changelog. Enter finished items there instead of only deleting them, build it initially from
+  the git history. Open, to clarify then: when are the major and minor version raised?
 - #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
   `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules of the [style guide](style-guide.md) under "Tests"?
   Deliver a change report to the owner first, change nothing before his OK.
