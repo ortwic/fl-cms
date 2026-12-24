@@ -20,10 +20,10 @@ import Document from './Document.svelte';
 const login = (user: object | null) => (currentClientUser$ as unknown as BehaviorSubject<object | null>).next(user);
 
 /** Renders the demo document with the real service, only the store is replaced. */
-function renderDocument(data: object = showcaseDocument) {
+function renderDocument(data: object = showcaseDocument, schema: typeof showcase = showcase) {
     const doc = structuredClone(data) as typeof showcaseDocument;
     const store = { getDocument: () => of(doc), setDocument: vi.fn().mockResolvedValue(true) };
-    const service = new ContentService(store as any, showcase, doc.id);
+    const service = new ContentService(store as any, schema, doc.id);
     renderRune(Document as any, { contentService$: of(service), path: 'showcase/demo' });
     return { saved: () => store.setDocument.mock.lastCall?.[0] };
 }
@@ -54,6 +54,12 @@ describe('Document', () => {
         ['choice block', 'second'],
         ['number block', '99'],
         ['file block without image preview', 'https://example.com/file.pdf'],
+        ['link in a map', 'https://example.com/more'],
+        ['field of a quote block', 'A source'],
+        ['multiline field of a map block', 'A saying'],
+        ['url of a map block', 'https://example.com/video'],
+        ['field of a slide', 'A slide'],
+        ['image url of a slide', 'https://example.com/target.png'],
     ])('shows the value of a %s', (_, value) => {
         renderDocument();
 
@@ -63,6 +69,7 @@ describe('Document', () => {
     it.each([
         ['markdown field', 'An **intro**'],
         ['markdown block', 'A _markdown_ block'],
+        ['markdown field of a map block', 'A **teaser** body'],
         ['tag', 'first tag'],
     ])('shows the value of a %s', (_, value) => {
         renderDocument();
@@ -83,12 +90,34 @@ describe('Document', () => {
         ['priority', 'high', ['Low', 'High']],
         ['language', 'en', ['German', 'English']],
         ['audience', 'team', ['Everyone', 'Team only']],
+        ['state', 'published', ['Published', 'Draft']],
+        ['kind', 'youtube', ['Custom', 'YouTube']],
     ])('shows the choices of "%s" by their label', (name, selected, labels) => {
         renderDocument();
         const select = screen.getByLabelText<HTMLSelectElement>(name);
 
         expect(select.value).toBe(selected);
         expect([...select.options].map((option) => option.text)).toEqual(labels);
+    });
+
+    it.each([
+        ['an image in a map', 'https://example.com/hero.png'],
+        ['an image in a map block', 'https://example.com/banner.png'],
+        ['the first image of an image list', 'https://example.com/one.png'],
+        ['the second image of an image list', 'https://example.com/two.png'],
+        ['an image in a slide', 'https://example.com/slide.png'],
+    ])('shows %s', (_, url) => {
+        renderDocument();
+
+        expect(screen.getAllByRole('img').map((image) => image.getAttribute('src'))).toContain(url);
+    });
+
+    it('locks a date that is set automatically and shows an unset checkbox unchecked', () => {
+        const properties = { updated: { dataType: 'date', autoValue: 'on_update' }, sticky: { dataType: 'boolean' } };
+        renderDocument({ id: 'demo' }, { ...showcase, properties } as unknown as typeof showcase);
+
+        expect(screen.getByLabelText<HTMLInputElement>('updated').disabled).toBe(true);
+        expect(screen.getByLabelText<HTMLInputElement>('sticky').checked).toBe(false);
     });
 
     it('shows an empty input for a field without value', () => {
@@ -143,6 +172,8 @@ describe('Document', () => {
         // saved as text today (open bug), so both types pass
         ['number block', '99', (doc: any) => String(doc.content[9].value)],
         ['file block without image preview', 'https://example.com/file.pdf', (doc: any) => doc.content[13].value],
+        ['link in a map', 'https://example.com/more', (doc: any) => doc.hero.heroLink],
+        ['field of a slide', 'A slide', (doc: any) => doc.content[18].value[0].caption],
     ])('saves the change of a %s', async (_, shown, savedValue) => {
         const { saved } = renderDocument();
 
@@ -169,6 +200,35 @@ describe('Document', () => {
         await fireEvent.change(screen.getByLabelText(name), { target: { value: id } });
 
         expect(saved()[name]).toBe(id);
+    });
+
+    it.each([
+        ['a quote', 'A source', 14, { cite: '7', saying: 'A saying' }],
+        ['a frame', 'https://example.com/video', 15, { src: '7', kind: 'youtube' }],
+    ])('keeps the other values of %s block', async (_, shown, index, value) => {
+        const { saved } = renderDocument();
+
+        await enter(shown, '7');
+
+        expect(saved().content[index].value).toEqual(value);
+    });
+
+    it('saves a multiline field of a block when it loses the focus', async () => {
+        const { saved } = renderDocument();
+        const area = screen.getByDisplayValue('A saying');
+
+        await fireEvent.input(area, { target: { value: 'Another saying' } });
+        await fireEvent.blur(area);
+
+        expect(saved().content[14].value).toEqual({ cite: 'A source', saying: 'Another saying' });
+    });
+
+    it('saves the choice selected in a map block', async () => {
+        const { saved } = renderDocument();
+
+        await fireEvent.change(screen.getByLabelText('kind'), { target: { value: 'custom' } });
+
+        expect(saved().content[15].value).toEqual({ src: 'https://example.com/video', kind: 'custom' });
     });
 
     it('saves the choice selected in a block', async () => {
