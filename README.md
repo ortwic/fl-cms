@@ -11,7 +11,7 @@ with Svelte 5 and delivered as a PWA.
 
 **Contents:**
 - [Open items](docs/dev/backlog.md)
-- [Roadmap](ROADMAP.md)
+- [Roadmap](docs/ROADMAP.md)
 - [Known bugs and limitations](#known-bugs-and-limitations)
 - [Local test environment](#local-test-environment-firebase-emulator)
 
@@ -283,7 +283,7 @@ Since Fl-CMS runs fully in the browser without a backend, role assignment is don
     - [ ] No field-level validation rules and no other "special" property settings from FireCMS
     - [ ] Missing image URL resolution in list view
 
-See also the [roadmap](ROADMAP.md).
+See also the [roadmap](docs/ROADMAP.md).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

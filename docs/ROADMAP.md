@@ -1,6 +1,6 @@
 ## Roadmap of features
 
-Overview of the features and a short history. This is not a working document: open work items are in [docs/dev/backlog.md](docs/dev/backlog.md).
+Overview of the features and a short history. This is not a working document: open work items are in [dev/backlog.md](dev/backlog.md).
 
 ### MVP
 - [x] Init sveltekit project
@@ -19,7 +19,7 @@ Overview of the features and a short history. This is not a working document: op
 - [x] Manage storage contents
 - [x] Emulator support for testing
 - [x] Svelte 5 Migration
-- [ ] Bugfixing and refactorings (open items: [backlog](docs/dev/backlog.md))
+- [ ] Bugfixing and refactorings (open items: [backlog](dev/backlog.md))
 - [ ] Maybe SvelteKit... (see strand B)
 
 ### Strand A: schema configurator
