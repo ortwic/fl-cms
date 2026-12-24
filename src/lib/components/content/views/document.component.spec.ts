@@ -324,6 +324,17 @@ describe('Document', () => {
         expect(screen.queryByText(/Property definition/)).toBeNull();
     });
 
+    it('saves the date entered in a date block without value', async () => {
+        const { saved } = renderDocument({ id: 'demo', content: [{ type: 'moment', value: null, __id: 1 }] });
+        // the first one belongs to the details
+        const input = [...document.querySelectorAll<HTMLInputElement>('input[type=datetime-local]')].at(-1)!;
+
+        await fireEvent.input(input, { target: { value: '2026-03-04T05:06' } });
+        await fireEvent.blur(input);
+
+        expect(saved().content[0].value).toBe('2026-03-04T05:06');
+    });
+
     describe('key-value maps', () => {
         // jsdom has no layout, without a height Tabulator renders no rows
         beforeAll(() => {
