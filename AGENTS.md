@@ -13,8 +13,6 @@ is deleted.
 - #C14 | A | M? | D — A field that is missing in an older document cannot be filled: a map shows "Missing data node", a
   number list, other non-text list or block set loads endlessly. Proposal: a missing field looks like an empty one and
   is saved only when something is entered.
-- #C16 | A | S? | F — A new date block without `autoValue` shows "Property definition not found" and cannot be
-  removed. Test: `it.fails` in `document.component.spec.ts`.
 - #C30 | A | S | F — The checkbox saves the text "on" instead of its state. Test: `it.fails` in
   `document.component.spec.ts`.
 - #C12 | B | M? | D — DX: Refactoring of the document view, step 5: merge the two list implementations (content area in

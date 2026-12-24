@@ -157,12 +157,10 @@ export function objectToIterableArray(
     }, [] as Array<Record<string, unknown>>) : [];
 }
 
+/** Merges two objects, everything else is replaced: spreading a text would save its single characters. */
 export function mergeObject<T>(old: T, value: T) {
-    if (typeof old === 'object' && !Array.isArray(old)) {
-        return { ...old, ...value };
-    } else {
-        return value;
-    }
+    const isObject = (item: unknown) => !!item && typeof item === 'object' && !Array.isArray(item);
+    return isObject(old) && isObject(value) ? { ...old, ...value } : value;
 }
 
 /** The choices of `enumValues` in one form. Besides the forms of the type a list of plain values is allowed. */

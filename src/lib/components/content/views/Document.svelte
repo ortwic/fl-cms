@@ -79,7 +79,7 @@
         
         {#each content as { type, value, __id }, i (__id ?? json.stringify({ type, value }))}
         <div animate:flip={{ duration: 300 }}>
-        {#if value !== null && service.types[type]}
+        {#if service.types[type]}
         <Block title={type}>
             {#snippet commands()}
             <span>

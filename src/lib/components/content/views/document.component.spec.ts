@@ -318,8 +318,7 @@ describe('Document', () => {
         });
     });
 
-    // open bug (#6 of the document view): the value of a new date block is `null`, taken for a missing definition
-    it.fails('shows a date block without value', () => {
+    it('shows a date block without value', () => {
         renderDocument({ id: 'demo', content: [{ type: 'moment', value: null, __id: 1 }] });
 
         expect(screen.queryByText(/Property definition/)).toBeNull();
