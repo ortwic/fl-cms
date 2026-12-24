@@ -5,8 +5,8 @@
     import type { UpdateArgs } from "../../../models/schema.type";
     import { arrayPropertyToMapProperty, defaultValueByType, isArrayProperty, isBlockSetProperty, mergeObject } from "../../../utils/content.helper";
     import { withKey } from "../../../utils/input.helper";
-    import Loading from "../../ui/Loading.svelte";
-    import PopupMenu from '../../ui/PopupMenu.svelte';
+    import Loading from "../../common/ui/Loading.svelte";
+    import PopupMenu from '../../common/ui/PopupMenu.svelte';
     import Section from "./Section.svelte";
 
     interface Props {

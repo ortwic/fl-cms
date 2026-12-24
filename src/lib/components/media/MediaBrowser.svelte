@@ -6,10 +6,10 @@
     import { currentClientUser$ } from "../../stores/app.store";
     import { currentStorage$ } from "../../stores/storage/storage.service";
     import { confirmed } from "../../utils/input.helper";
-    import Breadcrumb from "../ui/Breadcrumb.svelte";
-    import Loading from "../ui/Loading.svelte";
-    import Modal from "../ui/Modal.svelte";
-    import Toolbar from "../ui/Toolbar.svelte";
+    import Breadcrumb from "../common/ui/Breadcrumb.svelte";
+    import Loading from "../common/ui/Loading.svelte";
+    import Modal from "../common/ui/Modal.svelte";
+    import Toolbar from "../common/ui/Toolbar.svelte";
     import ImagePreview from "./ImagePreview.svelte";
     import MediaList from "./MediaList.svelte";
     import MediaGrid from "./MediaGrid.svelte";

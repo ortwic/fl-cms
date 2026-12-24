@@ -2,10 +2,10 @@
     import type { Snippet } from 'svelte';
     import type { AnyProperty, CMSType, StringProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from "../../../models/schema.type";
-    import CodeEditor from '../../ui/CodeEditor.svelte';
-    import Expand from '../../ui/Expand.svelte';
-    import Input from '../../ui/Input.svelte';
-    import MarkdownEditor from '../../ui/MarkdownEditor.svelte';
+    import CodeEditor from '../../common/ui/CodeEditor.svelte';
+    import Expand from '../../common/ui/Expand.svelte';
+    import Input from '../../common/ui/Input.svelte';
+    import MarkdownEditor from '../../common/ui/MarkdownEditor.svelte';
     import { isBlockSetProperty, isFileType, isUrlProperty, isMapProperty, isMarkdown, sortByOrder } from "../../../utils/content.helper";
     import ImageSelect from '../fields/ImageSelect.svelte';
     import ListItems from './ListItems.svelte';

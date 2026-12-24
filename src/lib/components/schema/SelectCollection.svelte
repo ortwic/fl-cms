@@ -3,8 +3,8 @@
     import { untrack } from "svelte";
     import { map } from "rxjs";
     import type { Collection } from "../../models/schema.type";
-    import Modal from "../ui/Modal.svelte";
-    import Toolbar from "../ui/Toolbar.svelte";
+    import Modal from "../common/ui/Modal.svelte";
+    import Toolbar from "../common/ui/Toolbar.svelte";
     import { createDocumentStore } from "../../stores/db/firestore.helper";
 
     import SelectCollection from "./SelectCollection.svelte";

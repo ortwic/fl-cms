@@ -16,8 +16,8 @@ vi.mock('../../../stores/notification.store', async (importOriginal) => ({
     showError: vi.fn(),
     showInfo: vi.fn(),
 }));
-vi.mock('../../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
-vi.mock('../../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../common/ui/CodeEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../common/ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
 
 import Collection from './Collection.svelte';
 

@@ -10,12 +10,12 @@
     } from '../../../utils/content.helper';
     import { currentClientUser$ } from '../../../stores/app.store';
     import { timestampToIsoDate } from '../../../stores/db/firestore.helper';
-    import Expand from '../../ui/Expand.svelte';
-    import MarkdownEditor from '../../ui/MarkdownEditor.svelte';
-    import TagEditor from '../../ui/TagEditor.svelte';
-    import Input from '../../ui/Input.svelte';
-    import CodeEditor from '../../ui/CodeEditor.svelte';
-    import Select from '../../ui/Select.svelte';
+    import Expand from '../../common/ui/Expand.svelte';
+    import MarkdownEditor from '../../common/ui/MarkdownEditor.svelte';
+    import TagEditor from '../../common/ui/TagEditor.svelte';
+    import Input from '../../common/ui/Input.svelte';
+    import CodeEditor from '../../common/ui/CodeEditor.svelte';
+    import Select from '../../common/ui/Select.svelte';
     import ImageSelect from './ImageSelect.svelte';
     import ListItems from '../areas/ListItems.svelte';
     import DictBlock from './DictBlock.svelte';

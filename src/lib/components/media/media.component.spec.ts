@@ -24,7 +24,7 @@ vi.mock('bytemd', async () => ({
 
 import MediaBrowser from './MediaBrowser.svelte';
 import ImageDialog from './ImageDialog.svelte';
-import MarkdownEditor from '../ui/MarkdownEditor.svelte';
+import MarkdownEditor from '../common/ui/MarkdownEditor.svelte';
 import { renderRune } from '../../../tests/render';
 
 beforeEach(() => {

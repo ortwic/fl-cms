@@ -1,8 +1,8 @@
 <script lang="ts">
     import { untrack } from "svelte";
     import { BehaviorSubject } from "rxjs";
-    import Modal from "../ui/Modal.svelte";
-    import Toolbar from "../ui/Toolbar.svelte";
+    import Modal from "../common/ui/Modal.svelte";
+    import Toolbar from "../common/ui/Toolbar.svelte";
     import type { StorageFile } from "../../models/storage.type";
     import { confirmed } from "../../utils/input.helper";
     import MediaBrowser from "./MediaBrowser.svelte";

@@ -13,12 +13,12 @@
     import { currentClientUser$ } from '../../stores/app.store';
     import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
     import { showError, showInfo } from '../../stores/notification.store';
-    import Expand from '../ui/Expand.svelte';
-    import PopupMenu from '../ui/PopupMenu.svelte';
-    import Toolbar from '../ui/Toolbar.svelte';
-    import CodeEditor from '../ui/CodeEditor.svelte';
-    import Breadcrumb from '../ui/Breadcrumb.svelte';
-    import Modal from '../ui/Modal.svelte';
+    import Expand from '../common/ui/Expand.svelte';
+    import PopupMenu from '../common/ui/PopupMenu.svelte';
+    import Toolbar from '../common/ui/Toolbar.svelte';
+    import CodeEditor from '../common/ui/CodeEditor.svelte';
+    import Breadcrumb from '../common/ui/Breadcrumb.svelte';
+    import Modal from '../common/ui/Modal.svelte';
     import PropertyEditor from './PropertyEditor.svelte';
 
     import schema from '../../schema/property.schema.json';

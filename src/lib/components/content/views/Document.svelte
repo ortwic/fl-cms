@@ -4,11 +4,11 @@
     import { push } from '@keenmate/svelte-spa-router';
     import json from 'json5';
     import { combineLatest, map, Observable, switchMap } from 'rxjs';
-    import Toolbar from '../../ui/Toolbar.svelte';
-    import PopupMenu from '../../ui/PopupMenu.svelte';
+    import Toolbar from '../../common/ui/Toolbar.svelte';
+    import PopupMenu from '../../common/ui/PopupMenu.svelte';
     import { currentClientUser$ } from '../../../stores/app.store';
     import type { ContentService } from '../../../stores/db/content.service';
-    import Breadcrumb from '../../ui/Breadcrumb.svelte';
+    import Breadcrumb from '../../common/ui/Breadcrumb.svelte';
     import Section from '../areas/Section.svelte';
 
     interface Props {

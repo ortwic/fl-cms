@@ -6,7 +6,7 @@
     import { currentStorage$ } from "../../../stores/storage/storage.service";
     import { isRelativeUrl } from "../../../utils/string.helper";
     import ImageDialog from "../../media/ImageDialog.svelte";
-    import Input from "../../ui/Input.svelte";
+    import Input from "../../common/ui/Input.svelte";
     
     interface Props {
         value: string;
