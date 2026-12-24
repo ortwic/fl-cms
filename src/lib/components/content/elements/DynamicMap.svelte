@@ -2,13 +2,13 @@
     import { untrack } from 'svelte';
     import { of } from "rxjs";
     import yaml from 'js-yaml';
-    import { createTable } from '../table/table.action';
+    import { createTable } from '../../table/table.action';
     import { Tabulator, type CellComponent, type ColumnDefinition } from "tabulator-tables";
-    import type { CMSType } from '../../packages/firecms_core/types/properties.simple';
-    import { currentClientUser$ } from "../../stores/app.store";
-    import { arrayToNestedRecord, arrayToRecord, objectToIterableArray } from "../../utils/content.helper";
-    import Expand from "../ui/Expand.svelte";
-    import { showError } from '../../stores/notification.store';
+    import type { CMSType } from '../../../packages/firecms_core/types/properties.simple';
+    import { currentClientUser$ } from "../../../stores/app.store";
+    import { arrayToNestedRecord, arrayToRecord, objectToIterableArray } from "../../../utils/content.helper";
+    import Expand from "../../ui/Expand.svelte";
+    import { showError } from '../../../stores/notification.store';
 
     interface Props {
         record: Record<string, string | Record<string, string>>;

@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { DEFAULT_STORAGE_PATH } from '../../schema/property-snippets';
+    import { DEFAULT_STORAGE_PATH } from '../../../schema/property-snippets';
     import { from, of } from "rxjs";
-    import type { StorageConfig } from "../../packages/firecms_core/types/properties.simple";
-    import type { StorageFile } from "../../models/storage.type";
-    import { currentStorage$ } from "../../stores/storage/storage.service";
-    import { isRelativeUrl } from "../../utils/string.helper";
-    import ImageDialog from "../media/ImageDialog.svelte";
-    import Input from "../ui/Input.svelte";
+    import type { StorageConfig } from "../../../packages/firecms_core/types/properties.simple";
+    import type { StorageFile } from "../../../models/storage.type";
+    import { currentStorage$ } from "../../../stores/storage/storage.service";
+    import { isRelativeUrl } from "../../../utils/string.helper";
+    import ImageDialog from "../../media/ImageDialog.svelte";
+    import Input from "../../ui/Input.svelte";
     
     interface Props {
         value: string;

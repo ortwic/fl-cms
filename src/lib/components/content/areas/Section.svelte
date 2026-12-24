@@ -1,14 +1,14 @@
 <script lang="ts" generics="T extends CMSType">
     import type { Snippet } from 'svelte';
-    import type { AnyProperty, CMSType, StringProperty } from '../../packages/firecms_core/types/properties.simple';
-    import type { UpdateArgs } from "../../models/schema.type";
-    import CodeEditor from '../ui/CodeEditor.svelte';
-    import Expand from '../ui/Expand.svelte';
-    import Input from '../ui/Input.svelte';
-    import MarkdownEditor from '../ui/MarkdownEditor.svelte';
-    import { isBlockSetProperty, isFileType, isUrlProperty, isMapProperty, isMarkdown, sortByOrder } from "../../utils/content.helper";
-    import ImageSelect from './ImageSelect.svelte';
-    import PropertyMap from "./PropertyMap.svelte";
+    import type { AnyProperty, CMSType, StringProperty } from '../../../packages/firecms_core/types/properties.simple';
+    import type { UpdateArgs } from "../../../models/schema.type";
+    import CodeEditor from '../../ui/CodeEditor.svelte';
+    import Expand from '../../ui/Expand.svelte';
+    import Input from '../../ui/Input.svelte';
+    import MarkdownEditor from '../../ui/MarkdownEditor.svelte';
+    import { isBlockSetProperty, isFileType, isUrlProperty, isMapProperty, isMarkdown, sortByOrder } from "../../../utils/content.helper";
+    import ImageSelect from '../elements/ImageSelect.svelte';
+    import MapFields from "../elements/MapFields.svelte";
     import SectionCards from './SectionCards.svelte';
 
     interface Props {
@@ -74,7 +74,7 @@
         <SectionCards {property} items={value} 
             onchanged={({ data, merge }) => changed(data, merge)}/>
         {:else if typeof value === 'object' && value !== null}
-        <PropertyMap document={value} properties={getProperties(property)} 
+        <MapFields document={value} properties={getProperties(property)} 
             onupdate={({ data, merge }) => changed(data, merge)}/>
         {:else}
         <Expand>

@@ -6,8 +6,8 @@
     import { APP_TITLE } from "../app.info";
     import { createDocumentStore, createSchemaStore } from '../lib/stores/db/firestore.helper';
     import { fromRune } from '../lib/utils/rune.svelte';
-    import List from '../lib/components/content/Collection.svelte';
-    import Details from '../lib/components/content/Document.svelte';
+    import List from '../lib/components/content/views/Collection.svelte';
+    import Details from '../lib/components/content/views/Document.svelte';
     import PopupMenu from '../lib/components/ui/PopupMenu.svelte';
 
     type PathInfo = {

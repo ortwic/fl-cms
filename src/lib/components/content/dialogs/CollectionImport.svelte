@@ -1,12 +1,12 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
-    import type { Entity } from '../../models/schema.type';
-    import { showError } from '../../stores/notification.store';
-    import { parseDocument as parseDocs } from '../../utils/parse-doc.helper';
-    import CodeEditor from '../ui/CodeEditor.svelte';
-    import DropZone from '../ui/DropZone.svelte';
-    import Modal from '../ui/Modal.svelte';
-    import Toolbar from '../ui/Toolbar.svelte';
+    import type { Entity } from '../../../models/schema.type';
+    import { showError } from '../../../stores/notification.store';
+    import { parseDocument as parseDocs } from '../../../utils/parse-doc.helper';
+    import CodeEditor from '../../ui/CodeEditor.svelte';
+    import DropZone from '../../ui/DropZone.svelte';
+    import Modal from '../../ui/Modal.svelte';
+    import Toolbar from '../../ui/Toolbar.svelte';
 
     const ACCEPTED_FORMATS = ['application/json', 'application/yaml', 'application/yml', 'text/yaml', 'text/yml'];
 

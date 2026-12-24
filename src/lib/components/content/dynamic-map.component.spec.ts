@@ -9,7 +9,7 @@ vi.mock('../../stores/app.store', async () => {
     return { currentClientUser$: of({ uid: 'u' }), appAdapter$: of({ getFirestore: () => null }) };
 });
 
-import DynamicMap from './DynamicMap.svelte';
+import DynamicMap from './elements/DynamicMap.svelte';
 
 // `initialized` is set by Tabulator once it is built, but missing in its typings
 type BuiltTabulator = Tabulator & { initialized: boolean };

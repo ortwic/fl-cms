@@ -11,7 +11,7 @@ vi.mock('../../stores/app.store', async () => {
 vi.mock('../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
 vi.mock('../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
 
-import SectionCards from './SectionCards.svelte';
+import SectionCards from './areas/SectionCards.svelte';
 
 const property = { dataType: 'array', of: { dataType: 'map', properties: { n: { dataType: 'string' } } } };
 
