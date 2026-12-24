@@ -1,6 +1,6 @@
 # Tech stack
 
-Specifics of the technologies in this project, on top of the [style guide](style-guide.md).
+Specifics of the technologies in this project, on top of the [style guide](../style-guide.md).
 
 ## Project
 

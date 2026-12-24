@@ -101,7 +101,7 @@ UI components, settings, notifications.
 - #S14 | C | M? | D — DX: Be sparing with helpers. Many `*.helper.ts` files were added in recent sessions, but helpers
   tend to become junk drawers without a clear owner, which makes it hard to know where logic lives. Open: where the
   logic belongs instead (module of the data it works on, a service, a file named by its purpose) and what to do with
-  the existing helper files and how to rename them (see the [style guide](style-guide.md) under "Files").
+  the existing helper files and how to rename them (see the [style guide](../style-guide.md) under "Files").
   Existing names that break it are renamed here, not on the side. Examples: `utils/content.helper.ts`
   holds schema property functions (type checks, order, defaults, block sets) and key-value row conversions, its name
   says who uses it, not what it provides. Tiny files to merge: `event.helper.ts`, `id.helper.ts`, `app.helper.ts`,
@@ -110,7 +110,7 @@ UI components, settings, notifications.
 - #S15 | C | M? | D — DX: Changelog. Enter finished items there instead of only deleting them, build it initially from
   the git history. Open, to clarify then: when are the major and minor version raised?
 - #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
-  `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules of the [style guide](style-guide.md) under "Tests"?
+  `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules of the [style guide](../style-guide.md) under "Tests"?
   Deliver a change report to the owner first, change nothing before his OK.
 
 ### Observations

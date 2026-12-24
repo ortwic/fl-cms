@@ -10,7 +10,7 @@ with Svelte 5 and delivered as a PWA.
 - Beta: [firelighter-cms.web.app](https://firelighter-cms.web.app)
 
 **Contents:**
-- [Open items](docs/backlog.md)
+- [Open items](docs/dev/backlog.md)
 - [Roadmap](ROADMAP.md)
 - [Known bugs and limitations](#known-bugs-and-limitations)
 - [Local test environment](#local-test-environment-firebase-emulator)
@@ -49,7 +49,7 @@ First of all the UI is much simpler. You can create subcollections just like
 -   🖥️ **Clean UI with simple support for nested sub-collections**
 -   ✏️ **Simple, uncluttered content editing simular to WordPress**
 -   💾 **Backup or migrate your data from JSON**
--   🏝️ **Integrated [storage management](./docs/images/fl-cms_media.png) for your images**
+-   🏝️ **Integrated [storage management](docs/images/fl-cms_media.png) for your images**
 -   📁 **Metadata stored directly in your Firestore** (`__schema`)
 -   📱 **PWA support** --- can be installed on desktop/mobile
 -   🛠️ **Built with Svelte 5 (SPA)**
@@ -59,7 +59,7 @@ First of all the UI is much simpler. You can create subcollections just like
 
 ## Screenshot / Preview
 
-![preview](./docs/images/fl-cms_index.png)
+![preview](docs/images/fl-cms_index.png)
 
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -98,7 +98,7 @@ const firebaseConfig = {
 
 **Please note that editRole is an additional feature of Fl-CMS.**
 
-![settings](./docs/images/fl-cms_settings.png)
+![settings](docs/images/fl-cms_settings.png)
 
 
 ### Authentication Setup
@@ -113,7 +113,7 @@ Currently Google is supported only. (Contribute others if you like)
 If you like to use the app online via [fl-cms.web.app](https://fl-cms.web.app) or [firelighter-cms.web.app](https://firelighter-cms.web.app), 
 you have to allow those domains for authentication!
 
-![firebase auth config](./docs/images/firebase_auth-config.png)
+![firebase auth config](docs/images/firebase_auth-config.png)
 
 Otherwise you must host the instance yourself. 
 See the official [firebase documentation](https://firebase.google.com/docs/hosting).
@@ -134,12 +134,12 @@ Property definitions are generated automatically and stored in:
 
 ### 3. Edit content
 
-Work with [collections](./docs/images/fl-cms_list.png), [documents](./docs/images/fl-cms_content.png), and nested sub-collections easily.
+Work with [collections](docs/images/fl-cms_list.png), [documents](docs/images/fl-cms_content.png), and nested sub-collections easily.
 
 
 ### 4. Data models
 
-Fl-CMS uses mostly the same datamodels as those defined in the [FireCMS API](https://firecms.co/docs/collections/). There are some differences though, see [docs/schema/schema-editor.md](docs/schema/schema-editor.md).
+Fl-CMS uses mostly the same datamodels as those defined in the [FireCMS API](https://firecms.co/docs/collections/). There are some differences though, see [docs/concepts/schema/schema-editor.md](docs/concepts/schema/schema-editor.md).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -283,18 +283,18 @@ Since Fl-CMS runs fully in the browser without a backend, role assignment is don
     - [ ] No field-level validation rules and no other "special" property settings from FireCMS
     - [ ] Missing image URL resolution in list view
 
-See also the [roadmap](./ROADMAP.md).
+See also the [roadmap](ROADMAP.md).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Contributing
 
 Contributions are welcome!
-Open issues, send PRs, and follow [CONTRIBUTING.md](CONTRIBUTING.md) and the
+Open issues, send PRs, and follow [CONTRIBUTING.md](docs/CONTRIBUTING.md) and the
 [style guide](docs/style-guide.md).
 
 ## License
 
-[License](./LICENSE.md)
+[License](LICENSE.md)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

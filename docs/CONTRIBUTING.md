@@ -1,7 +1,7 @@
 # Contributing
 
 How we work: branches, commits and pull requests. How code and tests should look is in the
-[style guide](docs/style-guide.md), project specific notes are in [docs/tech-stack.md](docs/tech-stack.md).
+[style guide](style-guide.md).
 
 **These are guidelines, not laws.** A rule may be broken when that serves KISS better.
 
