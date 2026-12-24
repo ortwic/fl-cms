@@ -1,5 +1,5 @@
 <script lang="ts">
-    import '../../../styles/tabulator.css';
+    import '../../../../styles/tabulator.css';
     import yaml from 'js-yaml';
     import { onDestroy, untrack, type Snippet } from 'svelte';
     import { push } from '@keenmate/svelte-spa-router';

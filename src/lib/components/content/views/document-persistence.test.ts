@@ -3,19 +3,19 @@ import { fireEvent, screen, waitFor, cleanup } from '@testing-library/svelte';
 import { doc, getDocFromServer, setDoc, type Firestore } from 'firebase/firestore';
 import type { RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { of } from 'rxjs';
-import { stubDomApis } from '../../../tests/dom.stubs';
-import { setupTestEnvironment } from '../../../tests/firebase.setup';
-import { renderRune } from '../../../tests/render';
-import '../../extensions/array.extension';
-import { ContentService } from '../../stores/db/content.service';
-import { DocumentStore } from '../../stores/db/document.service';
+import { stubDomApis } from '../../../../tests/dom.stubs';
+import { setupTestEnvironment } from '../../../../tests/firebase.setup';
+import { renderRune } from '../../../../tests/render';
+import '../../../extensions/array.extension';
+import { ContentService } from '../../../stores/db/content.service';
+import { DocumentStore } from '../../../stores/db/document.service';
 
-vi.mock('../../stores/app.store', async () => {
+vi.mock('../../../stores/app.store', async () => {
     const { of } = await import('rxjs');
     return { currentClientUser$: of({ uid: 'u' }), appAdapter$: of({ getFirestore: () => null }) };
 });
-vi.mock('../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
-vi.mock('../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
 
 import Document from './Document.svelte';
 

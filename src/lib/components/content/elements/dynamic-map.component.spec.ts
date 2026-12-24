@@ -1,15 +1,15 @@
 import { vi, describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { Tabulator } from 'tabulator-tables';
-import { stubDomApis } from '../../../tests/dom.stubs';
-import { renderRune } from '../../../tests/render';
+import { stubDomApis } from '../../../../tests/dom.stubs';
+import { renderRune } from '../../../../tests/render';
 
-vi.mock('../../stores/app.store', async () => {
+vi.mock('../../../stores/app.store', async () => {
     const { of } = await import('rxjs');
     return { currentClientUser$: of({ uid: 'u' }), appAdapter$: of({ getFirestore: () => null }) };
 });
 
-import DynamicMap from './elements/DynamicMap.svelte';
+import DynamicMap from './DynamicMap.svelte';
 
 // `initialized` is set by Tabulator once it is built, but missing in its typings
 type BuiltTabulator = Tabulator & { initialized: boolean };

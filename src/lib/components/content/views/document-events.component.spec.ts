@@ -1,16 +1,16 @@
 import { vi, describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { fireEvent, screen } from '@testing-library/svelte';
 import { of } from 'rxjs';
-import { stubDomApis } from '../../../tests/dom.stubs';
-import { renderRune } from '../../../tests/render';
-import '../../extensions/array.extension';
+import { stubDomApis } from '../../../../tests/dom.stubs';
+import { renderRune } from '../../../../tests/render';
+import '../../../extensions/array.extension';
 
-vi.mock('../../stores/app.store', async () => {
+vi.mock('../../../stores/app.store', async () => {
     const { of } = await import('rxjs');
     return { currentClientUser$: of({ uid: 'u' }), appAdapter$: of({ getFirestore: () => null }) };
 });
-vi.mock('../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
-vi.mock('../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
 
 import Document from './Document.svelte';
 

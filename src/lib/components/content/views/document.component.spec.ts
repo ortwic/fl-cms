@@ -1,19 +1,19 @@
 import { vi, describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { fireEvent, screen } from '@testing-library/svelte';
 import { of, type BehaviorSubject } from 'rxjs';
-import { stubDomApis } from '../../../tests/dom.stubs';
-import { renderRune } from '../../../tests/render';
-import { showcase, showcaseDocument } from '../../../tests/seed.data';
-import '../../extensions/array.extension';
-import { currentClientUser$ } from '../../stores/app.store';
-import { ContentService } from '../../stores/db/content.service';
+import { stubDomApis } from '../../../../tests/dom.stubs';
+import { renderRune } from '../../../../tests/render';
+import { showcase, showcaseDocument } from '../../../../tests/seed.data';
+import '../../../extensions/array.extension';
+import { currentClientUser$ } from '../../../stores/app.store';
+import { ContentService } from '../../../stores/db/content.service';
 
-vi.mock('../../stores/app.store', async () => {
+vi.mock('../../../stores/app.store', async () => {
     const { BehaviorSubject, of } = await import('rxjs');
     return { currentClientUser$: new BehaviorSubject(null), appAdapter$: of({ getFirestore: () => null }) };
 });
-vi.mock('../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
-vi.mock('../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../ui/CodeEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
 
 import Document from './Document.svelte';
 
