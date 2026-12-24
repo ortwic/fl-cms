@@ -19,6 +19,10 @@ The orientation is Clean Code by Robert C. Martin.
 - Always curly braces for `if`, `else`, `for` and `while`.
 - Readability before brevity.
 
+## Components
+
+- Keep components dumb: they show data and report changes, the logic lives outside of them.
+
 ## Names
 
 - A name reveals the intent and is clear to a new reader: no ambiguous abbreviations.
