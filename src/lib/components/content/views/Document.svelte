@@ -61,7 +61,7 @@
     {#if $view$}
         {@const { service, doc, content } = $view$}
         <Section open={!content.length} value={doc} title="Details of {service.name}"
-            property={{ dataType: 'map', properties: service.properties }} type="details"
+            property={{ dataType: 'map', properties: service.properties }} type="details" isDocument
             onchanged={(args) => service.update(doc, args)}>
             {#snippet commands()}
             <span>

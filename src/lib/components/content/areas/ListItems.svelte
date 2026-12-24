@@ -3,7 +3,7 @@
     import type { AnyProperty, CMSType, Properties } from "../../../packages/firecms_core/types/properties.simple";
     import type { SectionType } from "../../../models/content.type";
     import type { UpdateArgs } from "../../../models/schema.type";
-    import { arrayPropertyToMapProperty, defaultValueByType, isArrayProperty, isBlockSetProperty, mergeObject } from "../../../utils/content.helper";
+    import { arrayPropertyToMapProperty, defaultValueByType, isArrayProperty, isBlockSetProperty } from "../../../utils/content.helper";
     import { withKey } from "../../../utils/input.helper";
     import Loading from "../../common/ui/Loading.svelte";
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
@@ -60,16 +60,19 @@
         }
     }
 
+    /** `data` is the complete new value of the element, it replaces the old one. */
     function updateElement({ data }: UpdateArgs<T>, index: number, type?: string) {
         if (items) {
-            if (type && blockSetProperties) {
-                const value = mergeObject((items[index] as SectionType).value, data);
-                changed(items.toSpliced(index, 1, { type, value } as unknown as T));
-            } else {
-                const value = mergeObject(items[index], data) as T;
-                changed(items.toSpliced(index, 1, value));
-            }
+            const element = type && blockSetProperties ? { type, value: data } : keepId(items[index], data);
+            changed(items.toSpliced(index, 1, element as T));
         }
+    }
+
+    // the JSON editor can report a map without the `__id` that the animation needs
+    function keepId(old: any, value: any) {
+        return old?.__id !== undefined && typeof value === 'object' && !Array.isArray(value)
+            ? { ...value, __id: old.__id }
+            : value;
     }
 
     function removeElement(index: number) {

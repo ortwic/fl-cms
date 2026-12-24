@@ -6,7 +6,6 @@
         isUrlProperty,
         isArrayProperty,
         isBlockSetProperty,
-        mergeObject,
         sortByOrder,
     } from '../../../utils/content.helper';
     import { currentClientUser$ } from '../../../stores/app.store';
@@ -79,11 +78,9 @@
         onupdate?.({ data: { [field]: event.currentTarget.value }, merge: true });
     }
 
-    function updateNested(old: object, value: object, field: string, merge: boolean) {
-        if (old !== value) {
-            const data = { [field]: merge ? mergeObject(old, value) : value };
-            onupdate?.({ data, merge });
-        }
+    /** A map reports its complete value: the changed property replaces the old one, the others are kept. */
+    function updateProperty({ data, merge }: UpdateArgs) {
+        update({ ...value, ...(data as object) }, field, merge);
     }
 </script>
 
@@ -115,7 +112,7 @@
         <ListItems
             {property}
             items={value}
-            onchanged={({ data, merge }) => update(data, field, inBlock ? merge : true)}
+            onchanged={({ data }) => update(data, field)}
         />
     {:else if property.dataType === 'boolean'}
         <input
@@ -190,7 +187,7 @@
 <MapBlock
     document={value}
     properties={Object.fromEntries(sortByOrder(property.properties as Record<string, AnyProperty>))}
-    onupdate={({ data, merge }) => update(data, field, merge)}
+    onupdate={updateProperty}
 />
 {:else if property.dataType === 'map'}
 <Expand>
@@ -201,7 +198,7 @@
         <MapBlock
             document={value}
             properties={property.properties}
-            onupdate={({ data, merge }) => updateNested(value, data, field, merge)}
+            onupdate={updateProperty}
         />
     </div>
 </Expand>
