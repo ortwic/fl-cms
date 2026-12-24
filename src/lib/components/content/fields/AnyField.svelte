@@ -67,7 +67,7 @@
     onupdate={changedProperty}
 />
 {:else if kind === 'list'}
-<ListItems {property} items={value} onchanged={({ data }) => changed(data)} />
+<ListItems {property} items={value ?? []} onchanged={({ data }) => changed(data)} />
 {:else if kind === 'markdown'}
 <MarkdownEditor value={value ?? ''} {disabled} placeholder={placeholder ?? property.name} onchanged={(next) => changed(next)} />
 {:else if kind === 'image'}

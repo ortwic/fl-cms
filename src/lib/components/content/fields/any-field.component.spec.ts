@@ -1,0 +1,49 @@
+import { vi, describe, it, expect, beforeAll } from 'vitest';
+import { fireEvent } from '@testing-library/svelte';
+import { stubDomApis } from '../../../../tests/dom.stubs';
+import { renderRune } from '../../../../tests/render';
+import '../../../extensions/array.extension';
+
+vi.mock('../../../stores/app.store', async () => {
+    const { of } = await import('rxjs');
+    return { currentClientUser$: of({ uid: 'u' }), appAdapter$: of({ getFirestore: () => null }) };
+});
+vi.mock('../../common/ui/CodeEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
+vi.mock('../../common/ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
+
+import AnyField from './AnyField.svelte';
+
+function renderMissing(property: object) {
+    const onchanged = vi.fn();
+    renderRune(AnyField as any, { name: 'field', property, value: undefined, onchanged });
+    return onchanged;
+}
+
+const element = (selector: string) => document.querySelector<HTMLInputElement>(selector);
+
+describe('AnyField with a missing value', () => {
+    beforeAll(stubDomApis);
+
+    it('shows the fields of a map and reports only what was entered', async () => {
+        const onchanged = renderMissing({ dataType: 'map', properties: { n: { dataType: 'string' } } });
+
+        expect(document.body.textContent).not.toContain('Missing data node');
+        expect(onchanged).not.toHaveBeenCalled();
+
+        await fireEvent.input(element('input[type=text]')!, { target: { value: 'a' } });
+        await fireEvent.blur(element('input[type=text]')!);
+
+        expect(onchanged).toHaveBeenCalledWith({ n: 'a' }, true);
+    });
+
+    it.each([
+        ['number list', { dataType: 'array', of: { dataType: 'number' } }],
+        ['map list', { dataType: 'array', of: { dataType: 'map', properties: {} } }],
+        ['block set', { dataType: 'array', oneOf: { properties: { text: { dataType: 'string' } } } }],
+    ])('shows an empty %s instead of loading', (_, property) => {
+        const onchanged = renderMissing(property);
+
+        expect(element('[title="Add element"]')).not.toBeNull();
+        expect(onchanged).not.toHaveBeenCalled();
+    });
+});

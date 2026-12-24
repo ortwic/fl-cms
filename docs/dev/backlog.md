@@ -10,16 +10,10 @@ are not renumbered (history: git).
 Next in the queue, in this order, in a new branch after PR #12 is merged. Same format as the open items; a finished item
 is deleted.
 
-- #C32 | B | M? | D — Lists (`ListItems`): the key of a card is built from its whole content, so an edited card is built
-  anew and loses focus and expanded state. Use `__id` where it exists. Open: a stable key for items without an object,
-  e.g. texts. Tests first.
 - #C33 | B | S? | F — DX: Clean up `ListItems`: the card exists twice (items with and without a type), `addElement` opens
   the menu and creates blocks and plain values with nested `if`.
 - #C34 | C | S? | F — DX: Own components for the "Move up"/"Move down" buttons and the "Add" type menu, used by the
   content area (`Document.svelte`) and `ListItems`. The two lists stay separate, their logic differs.
-- #C14 | A | M? | D — A field that is missing in an older document cannot be filled: a map shows "Missing data node", a
-  number list, other non-text list or block set loads endlessly. Proposal: a missing field looks like an empty one and
-  is saved only when something is entered.
 - #C27 | C | M? | E — UX: URLs have no preview and no link to open them.
 - #C23 | B | L? | D — UX: Video, audio and other files have no selection and no preview, the upload accepts images only.
 - #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
@@ -27,6 +21,9 @@ is deleted.
 - #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
   indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
   in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.
+- #C32 | B | M? | D — Lists (`ListItems`): the key of a card is built from its whole content, so an edited card is built
+  anew and loses focus and expanded state. Use `__id` where it exists. Open: a stable key for items without an object,
+  e.g. texts. Tests first.
 
 ## Backlog
 

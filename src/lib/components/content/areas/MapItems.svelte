@@ -15,17 +15,16 @@
     let { document, properties, onupdate, commands }: Props = $props();
 </script>
 
-{#if document && properties && typeof properties === 'object'}
+<!-- a map that is missing in the document is shown like an empty one -->
+{#if properties && typeof properties === 'object'}
     <div class="x-flex-full"><span></span>{@render commands?.()}</div>
     <ul>
         {#each Object.entries(properties) as [field, prop]}
             <li title={prop.dataType}>
-                <LabeledField {field} property={prop} value={document[field]} {onupdate} />
+                <LabeledField {field} property={prop} value={document?.[field]} {onupdate} />
             </li>
         {/each}
     </ul>
-{:else if !document}
-    <h2 class="emphasis no-wrap">Missing data node ({document})</h2>
 {:else}
     <h2 class="emphasis no-wrap">Unsupported data structure</h2>
     <pre>{JSON.stringify(document, null, 2)}</pre>
