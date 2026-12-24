@@ -364,5 +364,63 @@ describe('Document', () => {
 
             await waitFor(() => expect(savedValue(saved())).toEqual(expected));
         });
+
+        /** Renders only the given properties with the given values. */
+        function renderWith(properties: object, data: object) {
+            const schema = { ...showcase, properties } as unknown as typeof showcase;
+            return renderDocument({ id: 'demo', ...data }, schema);
+        }
+
+        const text = { dataType: 'string' };
+        const map = (properties: object) => ({ dataType: 'map', properties });
+        const dict = { dataType: 'map', keyValue: true };
+        const block = (property: object) => ({ dataType: 'set', oneOf: { properties: { box: property } } });
+
+        async function change(shown: string) {
+            await fireEvent.click(await screen.findByText(shown));
+            await enter(shown, 'new');
+        }
+
+        // open bug: the list merges the old entries back into the map
+        it.fails('keeps a removed entry removed in a map that is a list element', async () => {
+            const { saved } = renderWith({ list: { dataType: 'array', of: dict } }, { list: [{ a: 'one', b: 'two' }] });
+            await screen.findByText('one');
+
+            await fireEvent.click(screen.getAllByTitle('Remove element')[0]);
+
+            await waitFor(() => expect(saved()?.list).toEqual([{ b: 'two' }]));
+        });
+
+        // open bug: the other fields of the map are lost
+        it.fails('keeps the other fields of a map when its key-value map changes', async () => {
+            const { saved } = renderWith({ meta: map({ note: text, terms: dict }) }, { meta: { note: 'kept', terms: { a: 'one' } } });
+
+            await change('one');
+
+            await waitFor(() => expect(saved()?.meta).toEqual({ note: 'kept', terms: { a: 'new' } }));
+        });
+
+        // open bug: the other fields of the block are lost
+        it.fails('keeps the other fields of a map block when its key-value map changes', async () => {
+            const content = [{ type: 'box', value: { note: 'kept', terms: { a: 'one' } }, __id: 1 }];
+            const { saved } = renderWith({ content: block(map({ note: text, terms: dict })) }, { content });
+
+            await change('one');
+
+            await waitFor(() => expect(saved()?.content[0].value).toEqual({ note: 'kept', terms: { a: 'new' } }));
+        });
+
+        it.each([
+            ['map in a map', map({ note: text, inner: map({ title: text }) }),
+                { note: 'kept', inner: { title: 'old' } }, { note: 'kept', inner: { title: 'new' } }],
+            ['map in a list in a map', map({ note: text, rows: { dataType: 'array', of: map({ title: text, other: text }) } }),
+                { note: 'kept', rows: [{ title: 'old', other: 'same' }] }, { note: 'kept', rows: [{ title: 'new', other: 'same' }] }],
+        ])('keeps the other values when a field in a %s of a block changes', async (_, property, value, expected) => {
+            const { saved } = renderWith({ content: block(property) }, { content: [{ type: 'box', value, __id: 1 }] });
+
+            await enter('old', 'new');
+
+            expect(saved().content[0].value).toEqual(expected);
+        });
     });
 });
