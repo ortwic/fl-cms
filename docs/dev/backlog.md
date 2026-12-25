@@ -13,7 +13,6 @@ is deleted.
 - #C27 | C | M? | E — UX: URLs have no preview and no link to open them.
 - #C23 | B | L? | D — UX: Video, audio and other files have no selection and no preview, the upload accepts images only.
 - #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
-- #C25 | C | S? | F — `defaultValue` is not used for a new block or list item itself, only for the fields of a new map.
 - #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
   indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
   in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.

@@ -6,12 +6,15 @@ export function createDefault<T extends Record<string, unknown>>(collection: Pic
     const obj: Record<string, unknown> = { };
     const props = Object.entries(collection?.properties as Record<string, AnyProperty> ?? []);
     props.forEach(([field, prop]) => {
-        obj[field] = prop.defaultValue ?? defaultValueByType(prop);
+        obj[field] = defaultValueByType(prop);
     });
     return obj as T;
 }
 
 export function defaultValueByType(property: AnyProperty): CMSType | null {
+    if (property.defaultValue !== undefined && property.defaultValue !== null) {
+        return property.defaultValue as CMSType;
+    }
     switch (property.dataType) {
         case 'string':
         case 'file':
