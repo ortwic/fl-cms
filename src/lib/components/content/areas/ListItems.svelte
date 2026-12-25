@@ -59,7 +59,7 @@
     /** `data` is the complete new value of the element, it replaces the old one. */
     function updateElement(data: T, index: number, type?: string) {
         if (items) {
-            const element = type && blockSetProperties ? { type, value: data } : keepId(items[index], data);
+            const element = type && blockSetProperties ? { ...items[index] as SectionType, type, value: data } : keepId(items[index], data);
             changed(items.toSpliced(index, 1, element as T));
         }
     }
