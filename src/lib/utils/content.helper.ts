@@ -48,7 +48,7 @@ export function isMarkdown(property: AnyProperty): property is StringProperty {
 
 export function isUrlProperty(property: AnyProperty, type?: PreviewType): property is UrlProperty {
     const prop = property as UrlProperty;
-    return prop?.url && type ? prop?.url === type : prop?.url !== undefined;
+    return type ? prop?.url === type : prop?.dataType === 'url' || prop?.url !== undefined;
 }
 
 export function isArrayProperty(property: AnyProperty, type?: DataType): property is ArrayProperty {

@@ -31,7 +31,7 @@ const matchers = {
     image: (property) => isFileType(property, 'image'),
     choice: (property) => property.dataType === 'string' && property.enumValues !== undefined,
     checkbox: (property) => property.dataType === 'boolean',
-    url: (property) => property.dataType === 'url' || isUrlProperty(property),
+    url: (property) => isUrlProperty(property),
     text: (property, value) =>
         property.dataType === 'string' || (['file', 'reference'].includes(property.dataType) && isText(value)),
     number: (property) => property.dataType === 'number',
