@@ -7,16 +7,15 @@ are not renumbered (history: git).
 
 ## WIP
 
-Next in the queue, in this order, on `develop/content-fields` (PR #13). Same format as the open items; a finished item
+Next in the queue, in this order, on `develop/list-keys` (PR #14). Same format as the open items; a finished item
 is deleted.
 
 - #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
 - #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
   indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
   in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.
-- #C32 | B | M? | D — Lists (`ListItems`): the key of a card is built from its whole content, so an edited card is built
-  anew and loses focus and expanded state. Use `__id` where it exists. Open: a stable key for items without an object,
-  e.g. texts. Tests first.
+- #C32 | C | S? | F — DX: Remove the helper id `__id`: `ListItems` and the content area use keys which exist only in the
+  UI (`list-keys.ts`). `__id` is still written to new items. The design decision about it changes with this.
 
 ## Feature branches
 
@@ -128,6 +127,8 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
   cannot be set to `null` through `setDocument` or `setDocuments`: with `merge: true` the old value stays, without an
   error message. Possibly intended, so it is left as it is. If it is ever changed, only `undefined` is omitted and the
   recursion needs a `null` guard.
+- #C35 — Lists: swapping two identical items is not animated. The data does not change, so the UI keys cannot tell which
+  item was moved. It would need the move commands to report the swap to `list-keys.ts`.
 
 ## Missing tests
 
