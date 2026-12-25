@@ -39,26 +39,18 @@
 
     // `items` is never modified here: the view only shows what comes back from the store,
     // so that a change which was not saved does not look like it was.
-    function addElement(event: MouseEvent, type?: string) {
-        if (items) {
-            if (blockSetProperties) {
-                if (type !== undefined) {
-                    const prop = resolveProperty({ type, value: null });
-                    const value = defaultValueByType(prop) as T;
-                    changed([...items, { type, value, __id: Date.now() } as unknown as T]);
-                } else {
-                    addElementMenu?.showPopupMenu(event);
-                }
-            } else {
-                const prop = resolveProperty({ type, value: null });
-                const value = defaultValueByType(prop) as T;
-                if (typeof value === 'object') {
-                    changed([...items, { ...value, __id: Date.now() }]);
-                } else {
-                    changed([...items, value]);
-                }
-            }
+    function addElement(event: MouseEvent) {
+        if (blockSetProperties) {
+            addElementMenu?.showPopupMenu(event);
+            return;
         }
+        const value = defaultValueByType(repeatProperty as AnyProperty) as T;
+        changed([...items, typeof value === 'object' ? { ...value, __id: Date.now() } as T : value]);
+    }
+
+    function addBlock(type: string) {
+        const value = defaultValueByType(resolveProperty({ type, value: null }));
+        changed([...items, { type, value, __id: Date.now() } as unknown as T]);
     }
 
     /** `data` is the complete new value of the element, it replaces the old one. */
@@ -102,9 +94,10 @@
     <div class="x-flex">
         <!-- Using a key-value map here is a bad configuration. A key-value map is already dynamic, so need for an array. -->
         {#each withKey(items) as { item, key }, i (key)}
+        {@const block = isTyped(item) ? item : undefined}
+        {@const name = block?.type ?? `#${i + 1}`}
         <div class="card" animate:flip={{ duration: 300 }}>
-            {#if isTyped(item)}
-            <Block title={title || item.type}>
+            <Block title={title || name}>
                 {#snippet commands()}
                 <div>
                     <button class="icon clear" {disabled} title="Move up"
@@ -120,30 +113,9 @@
                     </button>
                 </div>
                 {/snippet}
-                <AnyField name={item.type} placeholder={item.type} property={resolveProperty(item) || {}}
-                    value={item.value} onchanged={(value) => updateElement(value, i, item.type)} />
+                <AnyField {name} placeholder={name} property={resolveProperty(item) || {}}
+                    value={block ? block.value : item} onchanged={(value) => updateElement(value, i, block?.type)} />
             </Block>
-            {:else}
-            <Block title={title || `#${i + 1}`}>
-                {#snippet commands()}
-                <div>
-                    <button class="icon clear" {disabled} title="Move up"
-                        onclick={() => swap(i, i - 1)}>
-                        <i class="bx bx-up-arrow"></i>
-                    </button>
-                    <button class="icon clear" {disabled} title="Move down"
-                        onclick={() => swap(i, i + 1)}>
-                        <i class="bx bx-down-arrow"></i>
-                    </button>
-                    <button title="Remove" class="icon clear" {disabled} onclick={() => removeElement(i)}>
-                        <i class="bx bx-x"></i>
-                    </button>
-                </div>
-                {/snippet}
-                <AnyField name={`#${i + 1}`} placeholder={`#${i + 1}`} property={resolveProperty(item) || {}}
-                    value={item} onchanged={(value) => updateElement(value, i)} />
-            </Block>
-            {/if}
         </div>
         {/each}
         <div class="card new y-flex">
@@ -160,7 +132,7 @@
     <div class="small popup-menu y-flex" title="Add a new element">
         <div class="center emphasis" style="margin:.4em .8em">&mdash; Add &mdash;</div>
         {#each Object.keys(arrayPropertyToMapProperty(property)) as type}
-            <button class="btn" {disabled} onclick={(ev) => addElement(ev, type)}>
+            <button class="btn" {disabled} onclick={() => addBlock(type)}>
                 <span class="emphasis"> {type}</span>
             </button>
         {/each}
