@@ -4,7 +4,7 @@ import type { RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { filter, firstValueFrom } from 'rxjs';
 import { setupTestEnvironment } from '../../../tests/firebase.setup';
 import { DocumentStore } from './document.service';
-import type { HELPER_ID } from '../../models/content.type';
+import { HELPER_ID } from '../../models/content.type';
 
 // own collection and ids, the seed data uses websites, posts, comments, users
 const COLLECTION = 'docstore';
@@ -60,7 +60,7 @@ describe('document store firebase tests', () => {
             await store.setDocument({ id: 'ordered', list: [second, first] });
 
             const emitted = await firstValueFrom(
-                store.getDocument('ordered').pipe(filter((item) => item?.list?.[0].[HELPER_ID] === second.[HELPER_ID]))
+                store.getDocument('ordered').pipe(filter((item) => item?.list?.[0][HELPER_ID] === second[HELPER_ID]))
             );
             expect(emitted?.list).toEqual([second, first]);
             expect((await stored('ordered'))?.list).toEqual([second, first]);
