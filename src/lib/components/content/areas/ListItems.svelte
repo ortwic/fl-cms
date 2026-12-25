@@ -66,7 +66,7 @@
 
     // the JSON editor can report a map without the `[HELPER_ID]` that the animation needs
     function keepId(old: any, value: any) {
-        return old[HELPER_ID] !== undefined && typeof value === 'object' && !Array.isArray(value)
+        return old?.[HELPER_ID] !== undefined && typeof value === 'object' && !Array.isArray(value)
             ? { ...value, [HELPER_ID]: old[HELPER_ID] }
             : value;
     }
