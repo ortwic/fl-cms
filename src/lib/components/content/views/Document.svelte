@@ -11,8 +11,6 @@
     import Breadcrumb from '../../common/ui/Breadcrumb.svelte';
     import Block from '../areas/Block.svelte';
     import MapItems from '../areas/MapItems.svelte';
-    import MoveButtons from '../areas/MoveButtons.svelte';
-    import TypeMenu from '../areas/TypeMenu.svelte';
     import AnyField from '../fields/AnyField.svelte';
     import { sortByOrder } from '../../../utils/content.helper';
 
@@ -38,7 +36,7 @@
     );
 
     let currentIndex: number | undefined;
-    let addSectionMenu = $state<TypeMenu>();
+    let addSectionMenu = $state<PopupMenu>();
     let editSectionMenu = $state<PopupMenu>();
 
     function showPopupMenu(event: MouseEvent, role: 'add' | 'edit', index?: number) {
@@ -46,7 +44,7 @@
         if (role === 'edit') {
             editSectionMenu?.showPopupMenu(event);
         } else {
-            addSectionMenu?.show(event);
+            addSectionMenu?.showPopupMenu(event);
         }
     }
 </script>
@@ -89,8 +87,14 @@
                     onclick={(ev) => showPopupMenu(ev, 'add', i)}>
                     <i class="bx bx-plus"></i>
                 </button>
-                <MoveButtons {disabled} onmove={(offset) => offset < 0
-                    ? service.section(i).moveUp(doc) : service.section(i).moveDown(doc)} />
+                <button class="icon clear" {disabled} title="Move up"
+                    onclick={() => service.section(i).moveUp(doc)}>
+                    <i class="bx bx-up-arrow"></i>
+                </button>
+                <button class="icon clear" {disabled} title="Move down"
+                    onclick={() => service.section(i).moveDown(doc)}>
+                    <i class="bx bx-down-arrow"></i>
+                </button>
                 <button class="icon clear" {disabled} title="Edit section"
                     onclick={(ev) => showPopupMenu(ev, 'edit', i)}>
                     <i class="bx bx-dots-vertical"></i> <!-- ⋮ -->
@@ -115,8 +119,17 @@
             </div>
         </PopupMenu>
 
-        <TypeMenu bind:this={addSectionMenu} {disabled} types={Object.keys(service.types)}
-            onselect={(type) => currentIndex !== undefined && service.section(currentIndex).insert(type, doc)} />
+        <PopupMenu bind:this={addSectionMenu}>
+            <div class="small popup-menu y-flex">
+                <div class="center emphasis" style="margin:.4em .8em">&mdash; Add &mdash;</div>
+                {#each Object.keys(service.types) as type}
+                    <button class="btn" {disabled} 
+                        onclick={() => currentIndex !== undefined && service.section(currentIndex).insert(type, doc)}>
+                        <span class="emphasis"> {type}</span>
+                    </button>
+                {/each}
+            </div>
+        </PopupMenu>
     {:else}
         <h2 class="emphasis">Document '{path}' not found</h2>
     {/if}
