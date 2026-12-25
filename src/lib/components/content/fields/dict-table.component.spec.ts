@@ -32,7 +32,7 @@ const rowOf = (table: Tabulator, key: string) => table.getRows().find(row => row
 
 async function renderMap(props: { record: Record<string, any>, columns: boolean | string[] }) {
     const onupdate = vi.fn();
-    renderRune(DictTable as any, { title: 'Meta', onupdate, ...props });
+    const { rerender } = renderRune(DictTable as any, { title: 'Meta', onupdate, ...props });
     let table!: Tabulator;
     await waitFor(() => {
         // findTable returns false as long as no table exists
@@ -40,7 +40,7 @@ async function renderMap(props: { record: Record<string, any>, columns: boolean 
         expect(found?.initialized && found.getRows().length).toBe(Object.keys(props.record).length);
         table = found!;
     });
-    return { table, onupdate };
+    return { table, onupdate, rerender };
 }
 
 /** Clicks "Add element" and waits for the focus callback DictTable schedules for the new row. */
@@ -79,6 +79,14 @@ describe('DictTable with a single value column', () => {
             { key: 'a', value: 'one' },
             { key: 'b', value: 'two' },
         ]);
+    });
+
+    it('shows the new values when the record changes', async () => {
+        const { table, rerender } = await renderMap({ record: record(), columns: false });
+
+        await rerender({ record: { a: 'changed', b: 'two' } });
+
+        await waitFor(() => expect(rowOf(table, 'a').getData().value).toBe('changed'));
     });
 
     it('reports the whole map after a value was edited', async () => {
