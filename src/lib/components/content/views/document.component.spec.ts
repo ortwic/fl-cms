@@ -143,7 +143,7 @@ describe('Document', () => {
     });
 
     it('shows a block whose value does not fit the schema in the JSON editor', () => {
-        renderDocument({ ...showcaseDocument, content: [{ type: 'box', value: 'not a map', __id: 1 }] });
+        renderDocument({ ...showcaseDocument, content: [{ type: 'box', value: 'not a map' }] });
 
         expect(screen.getByText("Missing 'map' for string type")).toBeTruthy();
         expect(screen.queryByDisplayValue('not a map')).toBeNull();
@@ -286,7 +286,7 @@ describe('Document', () => {
         /** Only the content, so that the list of the block is the only one. */
         function renderList(type: string, value: readonly unknown[]) {
             const schema = { ...showcase, properties: { content: (showcase.properties as any).content } };
-            return renderDocument({ id: 'demo', content: [{ type, value: structuredClone(value), __id: 1 }] }, schema as typeof showcase);
+            return renderDocument({ id: 'demo', content: [{ type, value: structuredClone(value) }] }, schema as typeof showcase);
         }
 
         // the first button with a move title belongs to the section, the others to the elements
@@ -318,13 +318,13 @@ describe('Document', () => {
     });
 
     it('shows a date block without value', () => {
-        renderDocument({ id: 'demo', content: [{ type: 'moment', value: null, __id: 1 }] });
+        renderDocument({ id: 'demo', content: [{ type: 'moment', value: null }] });
 
         expect(screen.queryByText(/Property definition/)).toBeNull();
     });
 
     it('saves the date entered in a date block without value', async () => {
-        const { saved } = renderDocument({ id: 'demo', content: [{ type: 'moment', value: null, __id: 1 }] });
+        const { saved } = renderDocument({ id: 'demo', content: [{ type: 'moment', value: null }] });
         // the first one belongs to the details
         const input = [...document.querySelectorAll<HTMLInputElement>('input[type=datetime-local]')].at(-1)!;
 
@@ -408,7 +408,7 @@ describe('Document', () => {
         });
 
         it('keeps the other fields of a map block when its key-value map changes', async () => {
-            const content = [{ type: 'box', value: { note: 'kept', terms: { a: 'one' } }, __id: 1 }];
+            const content = [{ type: 'box', value: { note: 'kept', terms: { a: 'one' } } }];
             const { saved } = renderWith({ content: block(map({ note: text, terms: dict })) }, { content });
 
             await change('one');
@@ -422,7 +422,7 @@ describe('Document', () => {
             ['map in a list in a map', map({ note: text, rows: { dataType: 'array', of: map({ title: text, other: text }) } }),
                 { note: 'kept', rows: [{ title: 'old', other: 'same' }] }, { note: 'kept', rows: [{ title: 'new', other: 'same' }] }],
         ])('keeps the other values when a field in a %s of a block changes', async (_, property, value, expected) => {
-            const { saved } = renderWith({ content: block(property) }, { content: [{ type: 'box', value, __id: 1 }] });
+            const { saved } = renderWith({ content: block(property) }, { content: [{ type: 'box', value }] });
 
             await enter('old', 'new');
 

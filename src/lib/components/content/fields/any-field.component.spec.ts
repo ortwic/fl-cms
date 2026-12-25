@@ -55,6 +55,6 @@ describe('AnyField with a missing value', () => {
         await fireEvent.click(element('[title="Add element"]')!);
         await fireEvent.click(document.querySelector('.popup-menu button')!);
 
-        expect(onchanged).toHaveBeenCalledWith([{ type: 'memo', value: '', __id: expect.any(Number) }], true);
+        expect(onchanged).toHaveBeenCalledWith([{ type: 'memo', value: '' }], true);
     });
 });

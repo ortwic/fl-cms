@@ -14,8 +14,6 @@ is deleted.
 - #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
   indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
   in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.
-- #C32 | C | S? | F — DX: Remove the helper id `__id`: `ListItems` and the content area use keys which exist only in the
-  UI (`list-keys.ts`). `__id` is still written to new items. The design decision about it changes with this.
 
 ## Feature branches
 
@@ -64,7 +62,7 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C22 | B | S? | F — Fixed choices (`enumValues`) have no effect on numbers.
 - #C17 | B | S? | F — Numbers are saved as text. Other apps then sort, calculate and filter them wrongly.
 - #C18 | B | S? | F — Dates in the form are shown in UTC instead of local time and saved as text.
-- #C31 | B | S? | F — A list of key-value maps shows the helper id `__id` as an entry of the table.
+- #C31 | B | S? | F — A list of key-value maps shows the former helper id `__id` of older data as an entry of the table.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.

@@ -4,7 +4,6 @@ import type { DocumentContract } from "../../contracts/document.contract";
 import { CONTENT_KEY, type Content, type SectionType } from "../../models/content.type";
 import type { Collection, UpdateArgs } from "../../models/schema.type";
 import { arrayPropertyToMapProperty, defaultValueByType, mergeObject } from "../../utils/content.helper";
-import { isUnique } from "../../utils/input.helper";
 import { showError, showInfo } from "../notification.store";
 
 type SaveOptions = { index?: number, merge?: boolean };
@@ -59,15 +58,13 @@ export class ContentService {
             insert: (type: string, document: Content) => {
                 const item: SectionType = {
                     type,
-                    value: defaultValueByType(this.types[type]),
-                    __id: Date.now()
+                    value: defaultValueByType(this.types[type])
                 };
                 if (!document[CONTENT_KEY]) {
                     document[CONTENT_KEY] = [];
                 }
 
-                if (index !== undefined && isUnique(document[CONTENT_KEY], item)
-                    && document[CONTENT_KEY].insert(item, index)) {
+                if (index !== undefined && document[CONTENT_KEY].insert(item, index)) {
                     this.saveChanges(document, { index });
                 }
             },

@@ -9,5 +9,4 @@ export const CONTENT_KEY = 'content' satisfies keyof Content;
 export type SectionType = {
     value: CMSType | null;
     type: string;
-    __id?: string | number;
 };

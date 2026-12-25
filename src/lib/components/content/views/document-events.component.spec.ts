@@ -26,8 +26,8 @@ const properties = {
 function createService() {
     const doc = { id: 'd', title: 'a', meta: { author: 'b' }, links: [{ label: 'c' }], visible: false };
     const content = [
-        { type: 'text', value: 'first', __id: 1 },
-        { type: 'text', value: 'second', __id: 2 },
+        { type: 'text', value: 'first' },
+        { type: 'text', value: 'second' },
     ];
     const section = { update: vi.fn(), moveUp: vi.fn(), moveDown: vi.fn(), insert: vi.fn(), remove: vi.fn() };
     return {
