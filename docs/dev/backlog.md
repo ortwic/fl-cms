@@ -117,16 +117,9 @@ UI components, settings, notifications.
 
 Noticed, but deliberately not fixed. Change nothing for them unless the owner moves one to the bugs.
 
-- #C8 — Image selection after a failed save: the old image should be shown again (wanted behaviour). `ImageSelect`
-  shows a new selection immediately on purpose and gets no feedback about the save. Whether it jumps back with the
-  next realtime snapshot is not verified.
-- #C9 — `omitUndefinedFields` (`document.service.ts`) removes `null` as well as `undefined` before saving. So a field
-  cannot be set to `null` through `setDocument` or `setDocuments`: with `merge: true` the old value stays, without an
-  error message. Possibly intended, so it is left as it is. If it is ever changed, only `undefined` is omitted and the
-  recursion needs a `null` guard.
-- #C35 — Lists: the helper id `__id` is not only for the animation. It makes equal items distinct, so that changing
-  their order changes the stored data. Items without it (strings, numbers, objects not created in the UI) cannot be
-  told apart: swapping equal ones changes nothing.
+- #C9 — Content documents are saved without fields which are `null` or `undefined` (`omitFields` in
+  `document.service.ts`, only the schema store has its own filter). So a field cannot be set to `null`: with
+  `merge: true` the old value stays, without an error message. Possibly intended, so it is left as it is.
 
 ## Missing tests
 
