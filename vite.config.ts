@@ -74,7 +74,9 @@ export default defineConfig({
                 globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
                 globIgnores: ['**/node_modules/**/*'],
             },
-            devOptions: { enabled: true },
+            // No service worker on the dev server: it serves cached files, so changes do not show up while testing.
+            // Set to true only to test the PWA behaviour locally.
+            devOptions: { enabled: false },
             selfDestroying: false,
         }),
     ],
