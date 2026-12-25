@@ -8,7 +8,10 @@
   save only the changed field.
 - Documents may be changed outside of Fl-CMS or be older than the schema: tolerant in reading, explicit in writing.
   A missing field is shown like an empty one, only what is entered gets saved, no data is added silently.
-- Document view: the helper id `__id` stays, the Svelte animations need it.
+- Document view: the helper id `__id` stays in new objects and blocks of lists, although the UI keys come from
+  `list-keys.ts`. It is not only for the animation: it makes equal items distinct, so that changing their order
+  changes the stored data. Items without it (strings, numbers, objects not created in the UI) cannot be told apart,
+  swapping equal ones changes neither the stored data nor the view.
 - Document view: nesting must not break the layout.
 - Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,
   `previewProperties`, `spreadChildren`, `pickOnlySomeKeys`, `expanded`. To discuss: the same for

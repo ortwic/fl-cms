@@ -13,6 +13,7 @@ vi.mock('../../common/ui/CodeEditor.svelte', async () => ({ default: (await impo
 vi.mock('../../common/ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
 
 import Document from './Document.svelte';
+import { HELPER_ID } from '../../../models/content.type';
 
 const string = { dataType: 'string' };
 
@@ -26,8 +27,8 @@ const properties = {
 function createService() {
     const doc = { id: 'd', title: 'a', meta: { author: 'b' }, links: [{ label: 'c' }], visible: false };
     const content = [
-        { type: 'text', value: 'first', __id: 1 },
-        { type: 'text', value: 'second', __id: 2 },
+        { type: 'text', value: 'first', [HELPER_ID]: 1 },
+        { type: 'text', value: 'second', [HELPER_ID]: 2 },
     ];
     const section = { update: vi.fn(), moveUp: vi.fn(), moveDown: vi.fn(), insert: vi.fn(), remove: vi.fn() };
     return {

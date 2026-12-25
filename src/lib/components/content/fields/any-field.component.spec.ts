@@ -12,6 +12,7 @@ vi.mock('../../common/ui/CodeEditor.svelte', async () => ({ default: (await impo
 vi.mock('../../common/ui/MarkdownEditor.svelte', async () => ({ default: (await import('../../../../tests/stubs/BytemdEditor.svelte')).default }));
 
 import AnyField from './AnyField.svelte';
+import { HELPER_ID } from '../../../models/content.type';
 
 function renderMissing(property: object) {
     const onchanged = vi.fn();
@@ -55,6 +56,6 @@ describe('AnyField with a missing value', () => {
         await fireEvent.click(element('[title="Add element"]')!);
         await fireEvent.click(document.querySelector('.popup-menu button')!);
 
-        expect(onchanged).toHaveBeenCalledWith([{ type: 'memo', value: '', __id: expect.any(Number) }], true);
+        expect(onchanged).toHaveBeenCalledWith([{ type: 'memo', value: '', [HELPER_ID]: expect.any(Number) }], true);
     });
 });

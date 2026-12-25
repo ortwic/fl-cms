@@ -10,6 +10,7 @@ vi.mock('../../../stores/app.store', async () => {
 });
 
 import DictTable from './DictTable.svelte';
+import { HELPER_ID } from '../../../models/content.type';
 
 // `initialized` is set by Tabulator once it is built, but missing in its typings
 type BuiltTabulator = Tabulator & { initialized: boolean };
@@ -30,17 +31,20 @@ function restoreLayout() {
 
 const rowOf = (table: Tabulator, key: string) => table.getRows().find(row => row.getData().key === key)!;
 
-async function renderMap(props: { record: Record<string, any>, columns: boolean | string[] }) {
+async function renderMap(
+    props: { record: Record<string, any>, columns: boolean | string[] },
+    expectedRows = Object.keys(props.record).length
+) {
     const onupdate = vi.fn();
-    renderRune(DictTable as any, { title: 'Meta', onupdate, ...props });
+    const { rerender } = renderRune(DictTable as any, { title: 'Meta', onupdate, ...props });
     let table!: Tabulator;
     await waitFor(() => {
         // findTable returns false as long as no table exists
         const found = (Tabulator.findTable('.tabulator') || [])[0] as BuiltTabulator | undefined;
-        expect(found?.initialized && found.getRows().length).toBe(Object.keys(props.record).length);
+        expect(found?.initialized && found.getRows().length).toBe(expectedRows);
         table = found!;
     });
-    return { table, onupdate };
+    return { table, onupdate, rerender };
 }
 
 /** Clicks "Add element" and waits for the focus callback DictTable schedules for the new row. */
@@ -79,6 +83,29 @@ describe('DictTable with a single value column', () => {
             { key: 'a', value: 'one' },
             { key: 'b', value: 'two' },
         ]);
+    });
+
+    it('does not show the helper id as an entry', async () => {
+        const { table } = await renderMap({ record: { ...record(), [HELPER_ID]: 1 }, columns: false }, 2);
+
+        expect(table.getData().map(d => d.key)).toEqual(['a', 'b']);
+    });
+
+    it('does not accept the helper id as a key', async () => {
+        const { table } = await renderMap({ record: record(), columns: false });
+        await addElement(table, 3);
+
+        await editCell(table, '', 'key', HELPER_ID);
+
+        await waitFor(() => expect(table.getData().at(-1)).toEqual({ key: '' }));
+    });
+
+    it('shows the new values when the record changes', async () => {
+        const { table, rerender } = await renderMap({ record: record(), columns: false });
+
+        await rerender({ record: { a: 'changed', b: 'two' } });
+
+        await waitFor(() => expect(rowOf(table, 'a').getData().value).toBe('changed'));
     });
 
     it('reports the whole map after a value was edited', async () => {

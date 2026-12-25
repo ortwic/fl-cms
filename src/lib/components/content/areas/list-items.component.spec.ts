@@ -42,4 +42,16 @@ describe('ListItems', () => {
         expect(shownValues()).toEqual(['a', 'b']);
         expect(items).toEqual([{ n: 'a' }, { n: 'b' }]);
     });
+
+    it.each([
+        ['edited', [{ n: 'a' }, { n: 'changed' }], 1],
+        ['moved', [{ n: 'b' }, { n: 'a' }], 0],
+    ])('keeps the card of an item which is %s', async (_, next, position) => {
+        const view = renderRune(ListItems as any, { items: [{ n: 'a' }, { n: 'b' }], property });
+        const card = document.querySelectorAll('input[type=text]')[1];
+
+        await view.rerender({ items: next, property });
+
+        expect(document.querySelectorAll('input[type=text]')[position]).toBe(card);
+    });
 });

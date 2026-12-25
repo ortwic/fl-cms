@@ -7,16 +7,13 @@ are not renumbered (history: git).
 
 ## WIP
 
-Next in the queue, in this order, on `develop/content-fields` (PR #13). Same format as the open items; a finished item
+Next in the queue, in this order, on `develop/list-keys` (PR #14). Same format as the open items; a finished item
 is deleted.
 
 - #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
 - #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
   indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
   in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.
-- #C32 | B | M? | D — Lists (`ListItems`): the key of a card is built from its whole content, so an edited card is built
-  anew and loses focus and expanded state. Use `__id` where it exists. Open: a stable key for items without an object,
-  e.g. texts. Tests first.
 
 ## Feature branches
 
@@ -65,7 +62,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C22 | B | S? | F — Fixed choices (`enumValues`) have no effect on numbers.
 - #C17 | B | S? | F — Numbers are saved as text. Other apps then sort, calculate and filter them wrongly.
 - #C18 | B | S? | F — Dates in the form are shown in UTC instead of local time and saved as text.
-- #C31 | B | S? | F — A list of key-value maps shows the helper id `__id` as an entry of the table.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
@@ -121,13 +117,9 @@ UI components, settings, notifications.
 
 Noticed, but deliberately not fixed. Change nothing for them unless the owner moves one to the bugs.
 
-- #C8 — Image selection after a failed save: the old image should be shown again (wanted behaviour). `ImageSelect`
-  shows a new selection immediately on purpose and gets no feedback about the save. Whether it jumps back with the
-  next realtime snapshot is not verified.
-- #C9 — `omitUndefinedFields` (`document.service.ts`) removes `null` as well as `undefined` before saving. So a field
-  cannot be set to `null` through `setDocument` or `setDocuments`: with `merge: true` the old value stays, without an
-  error message. Possibly intended, so it is left as it is. If it is ever changed, only `undefined` is omitted and the
-  recursion needs a `null` guard.
+- #C9 — Content documents are saved without fields which are `null` or `undefined` (`omitFields` in
+  `document.service.ts`, only the schema store has its own filter). So a field cannot be set to `null`: with
+  `merge: true` the old value stays, without an error message. Possibly intended, so it is left as it is.
 
 ## Missing tests
 

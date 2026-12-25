@@ -1,14 +1,16 @@
 <script lang="ts">
     import { untrack } from 'svelte';
-    import { of } from "rxjs";
+    import { BehaviorSubject } from "rxjs";
     import yaml from 'js-yaml';
+    import objectHash from 'object-hash';
     import { createTable } from '../../common/table/table.action';
     import { Tabulator, type CellComponent, type ColumnDefinition } from "tabulator-tables";
     import type { CMSType } from '../../../packages/firecms_core/types/properties.simple';
     import { currentClientUser$ } from "../../../stores/app.store";
     import { arrayToNestedRecord, arrayToRecord, objectToIterableArray } from "../../../utils/content.helper";
     import Expand from "../../common/ui/Expand.svelte";
-    import { showError } from '../../../stores/notification.store';
+    import { HELPER_ID } from '../../../models/content.type';
+    import { showError, showWarn } from '../../../stores/notification.store';
 
     interface Props {
         record: Record<string, string | Record<string, string>>;
@@ -25,7 +27,16 @@
 
     const KEY_NAME = 'key';
     const VAL_NAME = 'value';
-    const data$ = of(untrack(() => objectToIterableArray(record, Array.isArray(columns) ? columns : VAL_NAME, KEY_NAME)));
+    const data$ = new BehaviorSubject<Record<string, unknown>[]>([]);
+    const recordHash = $derived(objectHash(record ?? null));
+
+    // only changed content reaches the table, otherwise it would drop a row which has no key yet
+    $effect(() => {
+        recordHash;
+        data$.next(untrack(() => objectToIterableArray(record, Array.isArray(columns) ? columns : VAL_NAME, KEY_NAME)
+            .filter((row) => row[KEY_NAME] !== HELPER_ID)
+        ));
+    });
     const column = (field: string, definition: Partial<ColumnDefinition> = {}): ColumnDefinition => ({ 
         field,
         title: field,
@@ -43,7 +54,8 @@
                 editor: 'input',
                 editable(cell: CellComponent) {
                     return !cell.getValue();
-                }
+                },
+                cellEdited: rejectReservedKey
             }),
             ...valueMap.map(key => column(key, { 
                 width,
@@ -59,6 +71,13 @@
                 }
             }))
         ];
+    }
+
+    function rejectReservedKey(cell: CellComponent) {
+        if (cell.getValue() === HELPER_ID) {
+            showWarn(`'${HELPER_ID}' is a reserved name.`);
+            cell.setValue('');
+        }
     }
 
     function hasValidKey(cell: CellComponent): boolean {
@@ -116,6 +135,7 @@
     <div class="input">
         <div use:createTable={{
             idField: KEY_NAME,
+            index: KEY_NAME,
             columns: getColumns(),
             data$,
             persistenceID: title, 

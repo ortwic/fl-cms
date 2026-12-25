@@ -2,7 +2,6 @@
     import { untrack, type Snippet } from 'svelte';
     import { flip } from 'svelte/animate';
     import { push } from '@keenmate/svelte-spa-router';
-    import json from 'json5';
     import { combineLatest, map, Observable, switchMap } from 'rxjs';
     import Toolbar from '../../common/ui/Toolbar.svelte';
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
@@ -13,6 +12,7 @@
     import MapItems from '../areas/MapItems.svelte';
     import AnyField from '../fields/AnyField.svelte';
     import { sortByOrder } from '../../../utils/content.helper';
+    import { createListKeys } from '../../../utils/list-keys';
 
     interface Props {
         contentService$: Observable<ContentService>;
@@ -34,6 +34,8 @@
             map(([doc, content]) => doc ? { service, doc, content } : undefined)
         ))
     );
+
+    const listKeys = createListKeys();
 
     let currentIndex: number | undefined;
     let addSectionMenu = $state<PopupMenu>();
@@ -77,7 +79,8 @@
                 onupdate={(args) => service.update(doc, args)} />
         </Block>
         
-        {#each content as { type, value, __id }, i (__id ?? json.stringify({ type, value }))}
+        <!-- with the document id, so that no card is taken over from another document -->
+        {#each listKeys(content) as { item: { type, value }, key }, i (`${doc.id}:${key}`)}
         <div animate:flip={{ duration: 300 }}>
         {#if service.types[type]}
         <Block title={type}>

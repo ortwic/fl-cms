@@ -1,7 +1,7 @@
 import yaml from 'js-yaml';
 import type { EnumValues, PropertyRecord } from '../packages/firecms_core/types/properties.simple';
 import type { TargetLevel } from '../directives/schema-editor.type';
-import { CONTENT_KEY } from '../models/content.type';
+import { CONTENT_KEY, HELPER_ID } from '../models/content.type';
 import { ARRAY_KEY } from '../directives/schema-yaml-tree';
 import type { EditedProperty, SnippetDataType } from './property-snippets.type';
 import { toEnumEntries } from '../utils/content.helper';
@@ -25,6 +25,18 @@ export function checkContentKey(properties: PropertyRecord | null | undefined) {
     return content === undefined || content?.dataType === 'set'
         ? undefined
         : `The key '${CONTENT_KEY}' is reserved for the content area, its data type must be 'set'`;
+}
+
+const reservedHelperId = `The key '${HELPER_ID}' is reserved for the items of lists`;
+
+const hasHelperKey = (value: unknown): boolean =>
+    !!value && typeof value === 'object' && (
+        Object.hasOwn(value, HELPER_ID) || Object.values(value).some(hasHelperKey)
+    );
+
+/** Error message if the reserved helper id is used as a name anywhere in the schema. */
+export function checkHelperId(properties: PropertyRecord | null | undefined) {
+    return hasHelperKey(properties) ? reservedHelperId : undefined;
 }
 
 /** YAML lines of a mapping. */
@@ -162,6 +174,9 @@ export function checkKey(key: string, siblings: PropertyRecord) {
     const name = key.trim();
     if (!name) {
         return 'A key is required';
+    }
+    if (name === HELPER_ID) {
+        return reservedHelperId;
     }
     if (Object.hasOwn(siblings, name)) {
         return `The key '${name}' exists already on this level`;

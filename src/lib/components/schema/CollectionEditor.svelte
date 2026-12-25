@@ -6,7 +6,7 @@
     import type { Properties, PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
     import { ARRAY_KEY } from '../../directives/schema-yaml-tree';
     import { templates } from '../../schema/predefined-collections';
-    import { checkContentKey, contentAreaTemplate, createInsert, createItemInsert, createUpdate, describeTarget, detectType, readMapping, dataTypes } from '../../schema/property-snippets';
+    import { checkContentKey, checkHelperId, contentAreaTemplate, createInsert, createItemInsert, createUpdate, describeTarget, detectType, readMapping, dataTypes } from '../../schema/property-snippets';
     import type { PropertyDialog, SnippetDataType } from '../../schema/property-snippets.type';
     import { CONTENT_KEY } from '../../models/content.type';
     import type { Collection, Entity } from '../../models/schema.type';
@@ -43,8 +43,8 @@
     let offersContentArea = $state(false);
 
     const validateProperties = (props: unknown) => {
-        const message = checkContentKey(props as PropertyRecord);
-        return message ? [message] : [];
+        const record = props as PropertyRecord;
+        return [checkContentKey(record), checkHelperId(record)].filter((message) => message !== undefined);
     };
     let validationMessages = $state.raw<string[]>(untrack(() => validateProperties(item.properties)));
 
