@@ -104,7 +104,7 @@ UI components, settings, notifications.
   logic belongs instead (module of the data it works on, a service, a file named by its purpose) and what to do with
   the existing helper files and how to rename them (see the [style guide](../style-guide.md) under "Files").
   Existing names that break it are renamed here, not on the side. Examples: `utils/content.helper.ts`
-  holds schema property functions (type checks, order, defaults, block sets) and key-value row conversions, its name
+  holds schema property functions (order, defaults, block sets) and key-value row conversions, its name
   says who uses it, not what it provides. Tiny files to merge: `event.helper.ts`, `id.helper.ts`, `app.helper.ts`,
   `inference.helper.ts`, `string.helper.ts`. Until decided: no new helper file without asking.
 

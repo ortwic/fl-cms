@@ -12,7 +12,7 @@
     import DictTable from './DictTable.svelte';
     import ListItems from '../areas/ListItems.svelte';
     import MapItems from '../areas/MapItems.svelte';
-    import { inputKind, toDateInputValue } from './input-kind';
+    import { inputKind, toDateInputValue } from '../../../utils/property-type';
 
     /** The input for one value, chosen by the schema. It has no label and reports the complete new value. */
     interface Props {

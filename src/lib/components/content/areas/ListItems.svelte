@@ -3,7 +3,8 @@
     import type { AnyProperty, CMSType, Properties } from "../../../packages/firecms_core/types/properties.simple";
     import type { SectionType } from "../../../models/content.type";
     import type { UpdateArgs } from "../../../models/schema.type";
-    import { arrayPropertyToMapProperty, defaultValueByType, isArrayProperty, isBlockSetProperty } from "../../../utils/content.helper";
+    import { arrayPropertyToMapProperty, defaultValueByType } from "../../../utils/content.helper";
+    import { isArrayProperty, isBlockSetProperty } from "../../../utils/property-type";
     import { withKey } from "../../../utils/input.helper";
     import Loading from "../../common/ui/Loading.svelte";
     import PopupMenu from '../../common/ui/PopupMenu.svelte';

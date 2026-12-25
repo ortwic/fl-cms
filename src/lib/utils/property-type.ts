@@ -1,6 +1,36 @@
-import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
-import { isArrayProperty, isBlockSetProperty, isFileType, isUrlProperty } from '../../../utils/content.helper';
-import { timestampToIsoDate } from '../../../stores/db/firestore.helper';
+import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty } from '../packages/firecms_core/types/properties.simple';
+import { timestampToIsoDate } from '../stores/db/firestore.helper';
+
+/** What a property of the schema is, and which input its value gets. */
+
+export function isFileType(property: AnyProperty, preview?: PreviewType): property is FileProperty {
+    const prop = property as FileProperty;
+    return prop && prop?.storage !== undefined && prop?.preview === preview;
+}
+
+export function isMarkdown(property: AnyProperty): property is StringProperty {
+    const prop = property as StringProperty;
+    return prop && prop.markdown === true;
+}
+
+export function isUrlProperty(property: AnyProperty, type?: PreviewType): property is UrlProperty {
+    const prop = property as UrlProperty;
+    return type ? prop?.url === type : prop?.dataType === 'url' || prop?.url !== undefined;
+}
+
+export function isArrayProperty(property: AnyProperty, type?: DataType): property is ArrayProperty {
+    const prop = property as ArrayProperty;
+    if (property.dataType === 'array') {
+        return type ? prop?.of?.dataType === type : !!prop?.of;
+    }
+    return false;
+}
+
+export const isMapProperty = (prop?: AnyProperty): prop is MapProperty => prop?.dataType === "map";
+
+export const isBlockSetProperty = (prop?: AnyProperty): prop is BlockSetProperty => prop?.dataType === "set" 
+    // backward compatibility to FireCMS
+    || prop?.dataType === "array" && (prop as any)?.oneOf !== undefined;
 
 type Matcher = (property: AnyProperty, value: unknown) => boolean;
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
-import { inputKind, toDateInputValue } from './input-kind';
+import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
+import { inputKind, toDateInputValue } from './property-type';
 
 describe('inputKind', () => {
     it.each([
