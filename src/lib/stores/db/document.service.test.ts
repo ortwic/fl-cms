@@ -4,10 +4,11 @@ import type { RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { filter, firstValueFrom } from 'rxjs';
 import { setupTestEnvironment } from '../../../tests/firebase.setup';
 import { DocumentStore } from './document.service';
+import type { HELPER_ID } from '../../models/content.type';
 
 // own collection and ids, the seed data uses websites, posts, comments, users
 const COLLECTION = 'docstore';
-type Item = { id: string; title?: string; views?: number; list?: { text: string; __id: number }[] };
+type Item = { id: string; title?: string; views?: number; list?: { text: string; [HELPER_ID]: number }[] };
 
 describe('document store firebase tests', () => {
     let testEnv: RulesTestEnvironment;
@@ -52,14 +53,14 @@ describe('document store firebase tests', () => {
 
     describe('setDocument', () => {
         it('stores and emits the new order of list items which differ only in their helper id', async () => {
-            const first = { text: 'same', __id: 1 };
-            const second = { text: 'same', __id: 2 };
+            const first = { text: 'same', [HELPER_ID]: 1 };
+            const second = { text: 'same', [HELPER_ID]: 2 };
             await setDoc(doc(firestore, COLLECTION, 'ordered'), { list: [first, second] });
 
             await store.setDocument({ id: 'ordered', list: [second, first] });
 
             const emitted = await firstValueFrom(
-                store.getDocument('ordered').pipe(filter((item) => item?.list?.[0].__id === second.__id))
+                store.getDocument('ordered').pipe(filter((item) => item?.list?.[0].[HELPER_ID] === second.[HELPER_ID]))
             );
             expect(emitted?.list).toEqual([second, first]);
             expect((await stored('ordered'))?.list).toEqual([second, first]);

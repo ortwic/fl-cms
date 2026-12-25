@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends CMSType">
     import { flip } from "svelte/animate";
     import type { AnyProperty, CMSType, Properties } from "../../../packages/firecms_core/types/properties.simple";
-    import type { SectionType } from "../../../models/content.type";
+    import { HELPER_ID, type SectionType } from "../../../models/content.type";
     import type { UpdateArgs } from "../../../models/schema.type";
     import { arrayPropertyToMapProperty, defaultValueByType } from "../../../utils/content.helper";
     import { isArrayProperty, isBlockSetProperty } from "../../../utils/property-type";
@@ -48,12 +48,12 @@
             return;
         }
         const value = defaultValueByType(repeatProperty as AnyProperty) as T;
-        changed([...items, typeof value === 'object' ? { ...value, __id: Date.now() } as T : value]);
+        changed([...items, typeof value === 'object' ? { ...value, [HELPER_ID]: Date.now() } as T : value]);
     }
 
     function addBlock(type: string) {
         const value = defaultValueByType(resolveProperty({ type, value: null }));
-        changed([...items, { type, value, __id: Date.now() } as unknown as T]);
+        changed([...items, { type, value, [HELPER_ID]: Date.now() } as unknown as T]);
     }
 
     /** `data` is the complete new value of the element, it replaces the old one. */
@@ -64,10 +64,10 @@
         }
     }
 
-    // the JSON editor can report a map without the `__id` that the animation needs
+    // the JSON editor can report a map without the `[HELPER_ID]` that the animation needs
     function keepId(old: any, value: any) {
-        return old?.__id !== undefined && typeof value === 'object' && !Array.isArray(value)
-            ? { ...value, __id: old.__id }
+        return old[HELPER_ID] !== undefined && typeof value === 'object' && !Array.isArray(value)
+            ? { ...value, [HELPER_ID]: old[HELPER_ID] }
             : value;
     }
 
