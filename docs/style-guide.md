@@ -19,6 +19,12 @@ The orientation is Clean Code by Robert C. Martin.
 - Always curly braces for `if`, `else`, `for` and `while`.
 - Readability before brevity.
 
+## Indirection
+
+- Question every indirection and abstraction (component, helper, wrapper, layer): it adds complexity too. Introduce one
+  only if its value is clearly higher than that cost. A little repeated markup or a loop alone is no reason. This also
+  applies to backlog items that ask for one: raise the doubt before implementing.
+
 ## Components
 
 - Keep components dumb: they show data and report changes, the logic lives outside of them.
