@@ -104,6 +104,9 @@ UI components, settings, notifications.
 - #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
   `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules of the [style guide](../style-guide.md) under "Tests"?
   Deliver a change report to the owner first, change nothing before his OK.
+- #S16 | C | S? | V — DX: Research what `devOptions.enabled` of `vite-plugin-pwa` (`vite.config.ts`) implies. It was
+  `true` since the first PWA commit (`web-apps` `95915ac`), the reason is not documented. Set to `false` in PR #13,
+  because the service worker of the dev server serves cached files while testing.
 
 ### Observations
 
