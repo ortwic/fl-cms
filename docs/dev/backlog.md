@@ -62,7 +62,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C22 | B | S? | F — Fixed choices (`enumValues`) have no effect on numbers.
 - #C17 | B | S? | F — Numbers are saved as text. Other apps then sort, calculate and filter them wrongly.
 - #C18 | B | S? | F — Dates in the form are shown in UTC instead of local time and saved as text.
-- #C31 | B | S? | F — A list of key-value maps shows the helper id `__id` as an entry of the table.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
@@ -125,8 +124,9 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
   cannot be set to `null` through `setDocument` or `setDocuments`: with `merge: true` the old value stays, without an
   error message. Possibly intended, so it is left as it is. If it is ever changed, only `undefined` is omitted and the
   recursion needs a `null` guard.
-- #C35 — Lists: swapping two identical items without `__id` (strings, numbers, objects not created in the UI) is not
-  animated. The data does not change, so the UI keys cannot tell which item was moved.
+- #C35 — Lists: the helper id `__id` is not only for the animation. It makes equal items distinct, so that changing
+  their order changes the stored data. Items without it (strings, numbers, objects not created in the UI) cannot be
+  told apart: swapping equal ones changes nothing.
 
 ## Missing tests
 
