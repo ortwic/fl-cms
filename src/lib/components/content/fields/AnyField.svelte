@@ -28,6 +28,9 @@
     const disabled = $derived(!$currentClientUser$ || property.editable === false);
 
     const kind = $derived(inputKind(property, value));
+    // only web addresses become a link, e.g. a `javascript:` address must not be executable
+    const webAddress = /^https?:\/\//i;
+    const link = $derived(typeof value === 'string' && webAddress.test(value) ? value : undefined);
     // the type of the property does not follow from `kind`, the template reads its options from here
     const options = $derived(property as any);
 
@@ -77,8 +80,13 @@
 {:else if kind === 'checkbox'}
 <input type="checkbox" id={name} {disabled} checked={value ?? false}
     oninput={(event) => changed(event.currentTarget.checked)} />
-{:else if kind === 'url'}
-<Input type="url" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
+{:else if kind === 'url' || (kind === 'text' && property.dataType === 'url')}
+<div class="url">
+    <Input type="url" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
+    {#if link}
+    <a href={link} target="_blank" rel="noopener noreferrer" title="Open link"><i class="bx bx-link-external"></i></a>
+    {/if}
+</div>
 {:else if kind === 'text'}
 <Input type="text" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)}
     multiline={property.dataType === 'string' && options.multiline} />
@@ -93,3 +101,11 @@
     <CodeEditor {value} onchanged={(next) => changed(next, false)} />
 </Expand>
 {/if}
+
+<style>
+    .url {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+</style>

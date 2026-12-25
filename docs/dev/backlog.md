@@ -3,15 +3,13 @@
 What is in work, open and noticed. Items are numbered (`#n`). Numbers stay stable: finished items are deleted, the others
 are not renumbered (history: git).
 
-→ [WIP](#wip) | [Backlog](#backlog-1) | [To verify](#to-verify)
+→ [WIP](#wip) | [Feature branches](#feature-branches) | [Backlog](#backlog-1) | [To verify](#to-verify)
 
 ## WIP
 
-Next in the queue, in this order, in a new branch after PR #12 is merged. Same format as the open items; a finished item
+Next in the queue, in this order, on `develop/content-fields` (PR #13). Same format as the open items; a finished item
 is deleted.
 
-- #C27 | C | M? | E — UX: URLs have no preview and no link to open them.
-- #C23 | B | L? | D — UX: Video, audio and other files have no selection and no preview, the upload accepts images only.
 - #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
 - #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
   indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
@@ -19,6 +17,17 @@ is deleted.
 - #C32 | B | M? | D — Lists (`ListItems`): the key of a card is built from its whole content, so an edited card is built
   anew and loses focus and expanded state. Use `__id` where it exists. Open: a stable key for items without an object,
   e.g. texts. Tests first.
+
+## Feature branches
+
+Planned packages with a branch of their own, after the WIP queue.
+
+### `develop/url-media-preview`
+
+- #C23 | B | L? | D — UX: URLs and files have no preview (includes the former #C27, a plain link to open a URL exists).
+  Video, audio and other files have no selection either, the upload accepts images only. Idea: one component
+  `UrlPreview` with thumbnails of a fixed size: the image itself, the first frame of a video file, the preview image of
+  YouTube, a tile with icon (and player) for audio, a tile with domain for websites (no preview image without a server).
 
 ## Backlog
 
