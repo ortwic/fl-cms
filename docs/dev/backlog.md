@@ -11,7 +11,7 @@ Next in the queue, in this order, on `develop/list-keys` (PR #14). Same format a
 is deleted.
 
 - #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
-- #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
+- #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Still open: a narrow
   indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
   in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.
 
