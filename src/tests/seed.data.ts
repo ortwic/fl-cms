@@ -132,6 +132,8 @@ export const showcase = {
         labels: { dataType: 'map', keyValue: true },
         resources: { dataType: 'map', keyValue: ['de', 'en', 'el'] },
         tags: { dataType: 'array', of: text },
+        // a normal set, a list of typed items with ids. The set `content` below is the content area.
+        extras: { dataType: 'set', oneOf: { properties: { note: text, address: { dataType: 'url', url: true } } } },
         links: { dataType: 'array', of: { dataType: 'map', properties: { label: text } } },
         content: {
             dataType: 'set',
@@ -214,6 +216,10 @@ export const showcaseDocument = {
         farewell: { de: 'Tschüss', en: 'Bye' },
     },
     tags: ['first tag'],
+    extras: [
+        { type: 'note', value: 'A note', __id: 101 },
+        { type: 'address', value: 'https://example.com/extra', __id: 102 },
+    ],
     links: [{ label: 'A link' }],
     content: [
         { type: 'text', value: 'A text block', __id: 1 },

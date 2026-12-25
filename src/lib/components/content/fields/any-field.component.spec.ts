@@ -40,10 +40,21 @@ describe('AnyField with a missing value', () => {
         ['number list', { dataType: 'array', of: { dataType: 'number' } }],
         ['map list', { dataType: 'array', of: { dataType: 'map', properties: {} } }],
         ['block set', { dataType: 'array', oneOf: { properties: { text: { dataType: 'string' } } } }],
+        ['set', { dataType: 'set', oneOf: { properties: { text: { dataType: 'string' } } } }],
     ])('shows an empty %s instead of loading', (_, property) => {
         const onchanged = renderMissing(property);
 
         expect(element('[title="Add element"]')).not.toBeNull();
         expect(onchanged).not.toHaveBeenCalled();
+    });
+
+    // a normal set, not the content area
+    it('adds the first item of a missing set with an id', async () => {
+        const onchanged = renderMissing({ dataType: 'set', oneOf: { properties: { memo: { dataType: 'string' } } } });
+
+        await fireEvent.click(element('[title="Add element"]')!);
+        await fireEvent.click(document.querySelector('.popup-menu button')!);
+
+        expect(onchanged).toHaveBeenCalledWith([{ type: 'memo', value: '', __id: expect.any(Number) }], true);
     });
 });
