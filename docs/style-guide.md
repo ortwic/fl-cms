@@ -17,7 +17,8 @@ The orientation is Clean Code by Robert C. Martin.
 - One exit: put the logic inside the condition instead of returning early, that gives a better overview.
 - No side effects that the name does not tell.
 - Always curly braces for `if`, `else`, `for` and `while`.
-- Readability before brevity.
+- Readability before brevity. Line breaks can help, especially in object literals.
+- Prefer fluent APIs. A named predicate (`items.find(equals(hash))`) can read better than an inline condition.
 
 ## Indirection
 
@@ -32,6 +33,12 @@ The orientation is Clean Code by Robert C. Martin.
 ## Names
 
 - A name reveals the intent and is clear to a new reader: no ambiguous abbreviations.
+  - It says what the value really is: a list of hashes is `hashes`, not `contents`.
+  - No weasel names which fit anything (`Entry`, `data`, `info`): a type says what it is for (`KeyedContent`).
+  - State and collections name their content fully: `unassignedEntries` instead of `free`.
+  - Reference and guarantee are part of the name: `previousEntries`, `nextUnusedKey`.
+  - A verb names the action, not a metaphor: `assignEntry` instead of `claim`.
+  - One concept keeps one word everywhere: `assignEntry`, `unassignedEntries`.
 - Functions and handlers are named for what they do (`saveEntry`), not for the event that triggers them
   (`handleClick`).
 - Booleans start with `is`, `has` or `can`.
@@ -48,7 +55,8 @@ The orientation is Clean Code by Robert C. Martin.
 ## Comments
 
 - Code says what, comments say why, where it is not obvious. In English.
-- No commented out and no redundant comments.
+- No commented out and no redundant comments. Good code makes most comments unnecessary.
+- A function knows nothing about its callers, neither does its comment.
 
 ## Files
 

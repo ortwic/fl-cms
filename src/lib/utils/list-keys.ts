@@ -31,7 +31,9 @@ export function createListKeys() {
             }
         };
 
-        // unchanged at its position first, so that equal items do not swap their keys
+        // Three passes, as a safer match must not lose its entry to a weaker one:
+        // same content at the same position (equal items do not swap their keys),
+        // then same content elsewhere (moved), then same position (edited).
         hashes.forEach((hash, i) => 
             assignEntry(i, equals(hash)(previousEntries[i]) ? previousEntries[i] : undefined)
         );
