@@ -80,7 +80,7 @@
 {:else if kind === 'checkbox'}
 <input type="checkbox" id={name} {disabled} checked={value ?? false}
     oninput={(event) => changed(event.currentTarget.checked)} />
-{:else if kind === 'url' || (kind === 'text' && property.dataType === 'url')}
+{:else if kind === 'url'}
 <div class="url">
     <Input type="url" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
     {#if link}
