@@ -7,7 +7,7 @@ import { DocumentStore } from './document.service';
 
 // own collection and ids, the seed data uses websites, posts, comments, users
 const COLLECTION = 'docstore';
-type Item = { id: string; title?: string; views?: number };
+type Item = { id: string; title?: string; views?: number; list?: { text: string; __id: number }[] };
 
 describe('document store firebase tests', () => {
     let testEnv: RulesTestEnvironment;
@@ -47,6 +47,22 @@ describe('document store firebase tests', () => {
             // toMatchObject: the stored document also carries its id as a field, not asserted here
             expect(await stored('old')).toMatchObject({ title: 'after', views: 7 });
             expect(await stored('new')).toMatchObject({ title: 'created' });
+        });
+    });
+
+    describe('setDocument', () => {
+        it('stores and emits the new order of list items which differ only in their helper id', async () => {
+            const first = { text: 'same', __id: 1 };
+            const second = { text: 'same', __id: 2 };
+            await setDoc(doc(firestore, COLLECTION, 'ordered'), { list: [first, second] });
+
+            await store.setDocument({ id: 'ordered', list: [second, first] });
+
+            const emitted = await firstValueFrom(
+                store.getDocument('ordered').pipe(filter((item) => item?.list?.[0].__id === second.__id))
+            );
+            expect(emitted?.list).toEqual([second, first]);
+            expect((await stored('ordered'))?.list).toEqual([second, first]);
         });
     });
 

@@ -48,20 +48,27 @@
             return;
         }
         const value = defaultValueByType(repeatProperty as AnyProperty) as T;
-        changed([...items, value]);
+        changed([...items, typeof value === 'object' ? { ...value, __id: Date.now() } as T : value]);
     }
 
     function addBlock(type: string) {
         const value = defaultValueByType(resolveProperty({ type, value: null }));
-        changed([...items, { type, value } as unknown as T]);
+        changed([...items, { type, value, __id: Date.now() } as unknown as T]);
     }
 
     /** `data` is the complete new value of the element, it replaces the old one. */
     function updateElement(data: T, index: number, type?: string) {
         if (items) {
-            const element = type && blockSetProperties ? { type, value: data } : data;
+            const element = type && blockSetProperties ? { type, value: data } : keepId(items[index], data);
             changed(items.toSpliced(index, 1, element as T));
         }
+    }
+
+    // the JSON editor can report a map without the `__id` that the animation needs
+    function keepId(old: any, value: any) {
+        return old?.__id !== undefined && typeof value === 'object' && !Array.isArray(value)
+            ? { ...value, __id: old.__id }
+            : value;
     }
 
     function removeElement(index: number) {

@@ -58,7 +58,8 @@ export class ContentService {
             insert: (type: string, document: Content) => {
                 const item: SectionType = {
                     type,
-                    value: defaultValueByType(this.types[type])
+                    value: defaultValueByType(this.types[type]),
+                    __id: Date.now()
                 };
                 if (!document[CONTENT_KEY]) {
                     document[CONTENT_KEY] = [];
