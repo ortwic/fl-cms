@@ -430,7 +430,7 @@ describe('Document', () => {
         });
     });
 
-    it('keeps the editor of an edited block without an id', async () => {
+    it('keeps the editor of an edited block from data without __id', async () => {
         const block = (value: string) => ({ ...showcaseDocument, content: [{ type: 'text', value }] });
         const doc$ = new BehaviorSubject(block('A draft'));
         const service = new ContentService({ getDocument: () => doc$ } as any, showcase, showcaseDocument.id);
