@@ -84,7 +84,7 @@
             {#snippet commands()}
             <span>
                 <button class="icon clear" {disabled} title="Add section"
-                    onclick={(ev) => showPopupMenu(ev, 'add', i)}>
+                    onclick={(ev) => showPopupMenu(ev, 'add', i + 1)}>
                     <i class="bx bx-plus"></i>
                 </button>
                 <button class="icon clear" {disabled} title="Move up"

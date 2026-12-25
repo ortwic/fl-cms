@@ -13,7 +13,8 @@ Only what is specific for agents. Everything else is in these files:
 ## Rules
 
 - Commits are made and pushed to the feature branch without asking first: the owner reviews them (often on his phone).
-  Pushing also runs the emulator tests in the GitHub Action. Do not deploy without asking.
+  The GitHub Action runs the emulator tests only for a pull request against `main` that is
+  not a draft, so open it right after the first push. Do not deploy without asking.
 - **Several steps (a plan with more than one commit): after every commit, stop and report** what was done and what
   the next step is, then wait for the owner before the next one. Do not chain commits. A single small change is
   committed and pushed without stopping.

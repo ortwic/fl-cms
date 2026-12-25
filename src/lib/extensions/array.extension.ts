@@ -13,7 +13,7 @@ Array.prototype.contains = function <T>(item: T) {
 };
 
 Array.prototype.insert = function <T>(item: T, index: number) {
-    if (index > -1 && index < this.length) {
+    if (index > -1 && index <= this.length) {
         this.splice(index, 0, item);
         return true;
     }

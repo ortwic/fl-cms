@@ -1,17 +1,21 @@
 import type { Collection } from "../models/schema.type";
-import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty, CMSType, EnumValueConfig, EnumValues } from "../packages/firecms_core/types/properties.simple";
+import type { AnyProperty, CMSType, EnumValueConfig, EnumValues } from "../packages/firecms_core/types/properties.simple";
 import type { SectionType } from "../models/content.type";
+import { isMapProperty, isBlockSetProperty } from "./property-type";
 
 export function createDefault<T extends Record<string, unknown>>(collection: Pick<Collection, 'properties'> | null) {
     const obj: Record<string, unknown> = { };
     const props = Object.entries(collection?.properties as Record<string, AnyProperty> ?? []);
     props.forEach(([field, prop]) => {
-        obj[field] = prop.defaultValue ?? defaultValueByType(prop);
+        obj[field] = defaultValueByType(prop);
     });
     return obj as T;
 }
 
 export function defaultValueByType(property: AnyProperty): CMSType | null {
+    if (property.defaultValue !== undefined && property.defaultValue !== null) {
+        return property.defaultValue as CMSType;
+    }
     switch (property.dataType) {
         case 'string':
         case 'file':
@@ -32,35 +36,6 @@ export function defaultValueByType(property: AnyProperty): CMSType | null {
             return null;
     }
 }
-
-export function isFileType(property: AnyProperty, preview?: PreviewType): property is FileProperty {
-    const prop = property as FileProperty;
-    return prop && prop?.storage !== undefined && prop?.preview === preview;
-}
-
-export function isMarkdown(property: AnyProperty): property is StringProperty {
-    const prop = property as StringProperty;
-    return prop && prop.markdown === true;
-}
-
-export function isUrlProperty(property: AnyProperty, type?: PreviewType): property is UrlProperty {
-    const prop = property as UrlProperty;
-    return prop?.url && type ? prop?.url === type : prop?.url !== undefined;
-}
-
-export function isArrayProperty(property: AnyProperty, type?: DataType): property is ArrayProperty {
-    const prop = property as ArrayProperty;
-    if (property.dataType === 'array') {
-        return type ? prop?.of?.dataType === type : !!prop?.of;
-    }
-    return false;
-}
-
-export const isMapProperty = (prop?: AnyProperty): prop is MapProperty => prop?.dataType === "map";
-
-export const isBlockSetProperty = (prop?: AnyProperty): prop is BlockSetProperty => prop?.dataType === "set" 
-    // backward compatibility to FireCMS
-    || prop?.dataType === "array" && (prop as any)?.oneOf !== undefined;
 
 export const sortByOrder = (props: Record<string, AnyProperty>): [string, AnyProperty][] =>
     props && Object.entries(props).sort(([, a], [, b]) => (a.order ?? Infinity) - (b.order ?? Infinity)) || [];

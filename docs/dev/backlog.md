@@ -3,30 +3,31 @@
 What is in work, open and noticed. Items are numbered (`#n`). Numbers stay stable: finished items are deleted, the others
 are not renumbered (history: git).
 
-→ [WIP](#wip) | [Backlog](#backlog-1) | [To verify](#to-verify)
+→ [WIP](#wip) | [Feature branches](#feature-branches) | [Backlog](#backlog-1) | [To verify](#to-verify)
 
 ## WIP
 
-Next in the queue, in this order, in a new branch after PR #12 is merged. Same format as the open items; a finished item
+Next in the queue, in this order, on `develop/content-fields` (PR #13). Same format as the open items; a finished item
 is deleted.
 
-- #C32 | B | M? | D — Lists (`ListItems`): the key of a card is built from its whole content, so an edited card is built
-  anew and loses focus and expanded state. Use `__id` where it exists. Open: a stable key for items without an object,
-  e.g. texts. Tests first.
-- #C33 | B | S? | F — DX: Clean up `ListItems`: the card exists twice (items with and without a type), `addElement` opens
-  the menu and creates blocks and plain values with nested `if`.
-- #C34 | C | S? | F — DX: Own components for the "Move up"/"Move down" buttons and the "Add" type menu, used by the
-  content area (`Document.svelte`) and `ListItems`. The two lists stay separate, their logic differs.
-- #C14 | A | M? | D — A field that is missing in an older document cannot be filled: a map shows "Missing data node", a
-  number list, other non-text list or block set loads endlessly. Proposal: a missing field looks like an empty one and
-  is saved only when something is entered.
-- #C27 | C | M? | E — UX: URLs have no preview and no link to open them.
-- #C23 | B | L? | D — UX: Video, audio and other files have no selection and no preview, the upload accepts images only.
 - #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
-- #C25 | C | S? | F — `defaultValue` is not used for a new block or list item itself, only for the fields of a new map.
 - #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
   indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
   in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.
+- #C32 | B | M? | D — Lists (`ListItems`): the key of a card is built from its whole content, so an edited card is built
+  anew and loses focus and expanded state. Use `__id` where it exists. Open: a stable key for items without an object,
+  e.g. texts. Tests first.
+
+## Feature branches
+
+Planned packages with a branch of their own, after the WIP queue.
+
+### `develop/url-media-preview`
+
+- #C23 | B | L? | D — UX: URLs and files have no preview (includes the former #C27, a plain link to open a URL exists).
+  Video, audio and other files have no selection either, the upload accepts images only. Idea: one component
+  `UrlPreview` with thumbnails of a fixed size: the image itself, the first frame of a video file, the preview image of
+  YouTube, a tile with icon (and player) for audio, a tile with domain for websites (no preview image without a server).
 
 ## Backlog
 
@@ -103,7 +104,7 @@ UI components, settings, notifications.
   logic belongs instead (module of the data it works on, a service, a file named by its purpose) and what to do with
   the existing helper files and how to rename them (see the [style guide](../style-guide.md) under "Files").
   Existing names that break it are renamed here, not on the side. Examples: `utils/content.helper.ts`
-  holds schema property functions (type checks, order, defaults, block sets) and key-value row conversions, its name
+  holds schema property functions (order, defaults, block sets) and key-value row conversions, its name
   says who uses it, not what it provides. Tiny files to merge: `event.helper.ts`, `id.helper.ts`, `app.helper.ts`,
   `inference.helper.ts`, `string.helper.ts`. Until decided: no new helper file without asking.
 
@@ -112,6 +113,9 @@ UI components, settings, notifications.
 - #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
   `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules of the [style guide](../style-guide.md) under "Tests"?
   Deliver a change report to the owner first, change nothing before his OK.
+- #S16 | C | S? | V — DX: Research what `devOptions.enabled` of `vite-plugin-pwa` (`vite.config.ts`) implies. It was
+  `true` since the first PWA commit (`web-apps` `95915ac`), the reason is not documented. Set to `false` in PR #13,
+  because the service worker of the dev server serves cached files while testing.
 
 ### Observations
 

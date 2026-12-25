@@ -22,9 +22,9 @@ not see, e.g. a field read through a spread (_not verified_).
 | `editable`              | all         | form field is disabled if `false` (`AnyField.svelte`)             |
 | `columnWidth`           | all         | column width (`column.helper.ts`)                                    |
 | `multiline`             | `string`    | multi-line input (`Section.svelte`)                                  |
-| `markdown`              | `string`    | markdown editor (`AnyField.svelte`, `content.helper.ts`)          |
+| `markdown`              | `string`    | markdown editor (`AnyField.svelte`, `property-type.ts`)          |
 | `enumValues`            | `string`    | select in the form and in the table (`AnyField.svelte`, `column.helper.ts`) |
-| `url`                   | `url`       | link, or preview type (`content.helper.ts`)                          |
+| `url`                   | `url`       | link, or preview type (`property-type.ts`)                          |
 | `keyValue`              | `map`       | key-value table with columns (`AnyField.svelte`, `Section.svelte`) |
 | `autoValue`             | `date`      | value set on create or update, field disabled (`AnyField.svelte`, `content.helper.ts`) |
 | `storage.storagePath`   | `file`      | path of the image dialog (`ImageSelect.svelte`)                      |

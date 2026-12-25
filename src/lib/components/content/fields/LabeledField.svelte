@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
-    import { isArrayProperty } from '../../../utils/content.helper';
+    import { isArrayProperty } from '../../../utils/property-type';
     import Expand from '../../common/ui/Expand.svelte';
     import TagEditor from '../../common/ui/TagEditor.svelte';
     import AnyField from './AnyField.svelte';

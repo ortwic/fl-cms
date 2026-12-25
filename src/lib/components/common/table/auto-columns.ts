@@ -6,7 +6,8 @@ import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
 import { currentStorage$ } from "../../../stores/storage/storage.service";
-import { arrayToSectionMap, isFileType, isUrlProperty, isMarkdown, sortByOrder, toEnumEntries } from "../../../utils/content.helper";
+import { arrayToSectionMap, sortByOrder, toEnumEntries } from "../../../utils/content.helper";
+import { isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
 import { getCurrentValue } from "../../../utils/rx.helper";
 import { isRelativeUrl } from "../../../utils/string.helper";
 

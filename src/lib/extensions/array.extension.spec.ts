@@ -38,6 +38,14 @@ describe('Array extension methods', () => {
       ]);
     });
 
+    it('should append the item if the index equals the length', () => {
+      const array = ['Alice', 'Bob'];
+
+      array.insert('Dave', array.length);
+
+      expect(array).toEqual(['Alice', 'Bob', 'Dave']);
+    });
+
     it('should insert the item at the beginning if the index is out of range', () => {
       const array = [
         { name: 'Alice', age: 30 },
