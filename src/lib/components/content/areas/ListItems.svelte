@@ -5,7 +5,7 @@
     import type { UpdateArgs } from "../../../models/schema.type";
     import { arrayPropertyToMapProperty, defaultValueByType } from "../../../utils/content.helper";
     import { isArrayProperty, isBlockSetProperty } from "../../../utils/property-type";
-    import { withKey } from "../../../utils/input.helper";
+    import { createListKeys } from "../../../utils/list-keys";
     import Loading from "../../common/ui/Loading.svelte";
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
     import Block from "./Block.svelte";
@@ -20,6 +20,8 @@
     }
 
     let { title = '', items, property, disabled = false, onchanged }: Props = $props();
+
+    const listKeys = createListKeys();
 
     let addElementMenu = $state<PopupMenu>();
 
@@ -94,7 +96,7 @@
 <Loading isLoading={!items} title={title}>
     <div class="x-flex">
         <!-- Using a key-value map here is a bad configuration. A key-value map is already dynamic, so need for an array. -->
-        {#each withKey(items) as { item, key }, i (key)}
+        {#each listKeys(items) as { item, key }, i (key)}
         {@const block = isTyped(item) ? item : undefined}
         {@const name = block?.type ?? `#${i + 1}`}
         <div class="card" animate:flip={{ duration: 300 }}>
