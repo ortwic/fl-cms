@@ -6,8 +6,9 @@
     import { arrayPropertyToMapProperty, defaultValueByType, isArrayProperty, isBlockSetProperty } from "../../../utils/content.helper";
     import { withKey } from "../../../utils/input.helper";
     import Loading from "../../common/ui/Loading.svelte";
-    import PopupMenu from '../../common/ui/PopupMenu.svelte';
     import Block from "./Block.svelte";
+    import MoveButtons from "./MoveButtons.svelte";
+    import TypeMenu from "./TypeMenu.svelte";
     import AnyField from "../fields/AnyField.svelte";
 
     interface Props {
@@ -20,7 +21,7 @@
 
     let { title = '', items, property, disabled = false, onchanged }: Props = $props();
 
-    let addElementMenu = $state<PopupMenu>();
+    let addElementMenu = $state<TypeMenu>();
 
     const repeatProperty = $derived(isArrayProperty(property) && property.of);
     const blockSetProperties = $derived(isBlockSetProperty(property) && property.oneOf?.properties);
@@ -41,7 +42,7 @@
     // so that a change which was not saved does not look like it was.
     function addElement(event: MouseEvent) {
         if (blockSetProperties) {
-            addElementMenu?.showPopupMenu(event);
+            addElementMenu?.show(event);
             return;
         }
         const value = defaultValueByType(repeatProperty as AnyProperty) as T;
@@ -100,14 +101,7 @@
             <Block title={title || name}>
                 {#snippet commands()}
                 <div>
-                    <button class="icon clear" {disabled} title="Move up"
-                        onclick={() => swap(i, i - 1)}>
-                        <i class="bx bx-up-arrow"></i>
-                    </button>
-                    <button class="icon clear" {disabled} title="Move down"
-                        onclick={() => swap(i, i + 1)}>
-                        <i class="bx bx-down-arrow"></i>
-                    </button>
+                    <MoveButtons {disabled} onmove={(offset) => swap(i, i + offset)} />
                     <button title="Remove" class="icon clear" {disabled} onclick={() => removeElement(i)}>
                         <i class="bx bx-x"></i>
                     </button>
@@ -128,16 +122,8 @@
     </div>
 </Loading>
 
-<PopupMenu bind:this={addElementMenu}>
-    <div class="small popup-menu y-flex" title="Add a new element">
-        <div class="center emphasis" style="margin:.4em .8em">&mdash; Add &mdash;</div>
-        {#each Object.keys(arrayPropertyToMapProperty(property)) as type}
-            <button class="btn" {disabled} onclick={() => addBlock(type)}>
-                <span class="emphasis"> {type}</span>
-            </button>
-        {/each}
-    </div>
-</PopupMenu>
+<TypeMenu bind:this={addElementMenu} title="Add a new element" {disabled}
+    types={Object.keys(arrayPropertyToMapProperty(property))} onselect={addBlock} />
 
 <style>
     .card.new {

@@ -10,8 +10,6 @@ are not renumbered (history: git).
 Next in the queue, in this order, in a new branch after PR #12 is merged. Same format as the open items; a finished item
 is deleted.
 
-- #C34 | C | S? | F — DX: Own components for the "Move up"/"Move down" buttons and the "Add" type menu, used by the
-  content area (`Document.svelte`) and `ListItems`. The two lists stay separate, their logic differs.
 - #C27 | C | M? | E — UX: URLs have no preview and no link to open them.
 - #C23 | B | L? | D — UX: Video, audio and other files have no selection and no preview, the upload accepts images only.
 - #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
