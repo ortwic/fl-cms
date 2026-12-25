@@ -1,6 +1,6 @@
 import { vi, describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
-import { of, type BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { stubDomApis } from '../../../../tests/dom.stubs';
 import { renderRune } from '../../../../tests/render';
 import { showcase, showcaseDocument } from '../../../../tests/seed.data';
@@ -428,5 +428,17 @@ describe('Document', () => {
 
             expect(saved().content[0].value).toEqual(expected);
         });
+    });
+
+    it('keeps the editor of an edited block without an id', async () => {
+        const block = (value: string) => ({ ...showcaseDocument, content: [{ type: 'text', value }] });
+        const doc$ = new BehaviorSubject(block('A draft'));
+        const service = new ContentService({ getDocument: () => doc$ } as any, showcase, showcaseDocument.id);
+        renderRune(Document as any, { contentService$: of(service), path: 'showcase/demo' });
+        const input = screen.getByDisplayValue('A draft');
+
+        doc$.next(block('A final text'));
+
+        await waitFor(() => expect(screen.getByDisplayValue('A final text')).toBe(input));
     });
 });
