@@ -9,7 +9,8 @@
     import Loading from "../../common/ui/Loading.svelte";
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
     import Block from "./Block.svelte";
-    import AnyField from "../fields/AnyField.svelte";
+    import AnyField, { getNestingDepth } from "../fields/AnyField.svelte";
+    import { toPreview } from "../../../utils/string.helper";
 
     interface Props {
         title?: string;
@@ -22,6 +23,10 @@
     let { title = '', items, property, disabled = false, onchanged }: Props = $props();
 
     const listKeys = createListKeys();
+    const isNested = getNestingDepth() > 0;
+    const containerTypes = ['map', 'array', 'set'];
+    // elements added here start open, so that they can be filled in right away
+    const addedIds = new Set<number>();
 
     let addElementMenu = $state<PopupMenu>();
 
@@ -48,12 +53,23 @@
             return;
         }
         const value = defaultValueByType(repeatProperty as AnyProperty) as T;
-        changed([...items, typeof value === 'object' ? { ...value, [HELPER_ID]: Date.now() } as T : value]);
+        changed([...items, typeof value === 'object' ? { ...value, [HELPER_ID]: createAddedId() } as T : value]);
     }
 
     function addBlock(type: string) {
         const value = defaultValueByType(resolveProperty({ type, value: null }));
-        changed([...items, { type, value, [HELPER_ID]: Date.now() } as unknown as T]);
+        changed([...items, { type, value, [HELPER_ID]: createAddedId() } as unknown as T]);
+    }
+
+    function createAddedId() {
+        const id = Date.now();
+        addedIds.add(id);
+        return id;
+    }
+
+    function startsOpen(item: any): boolean {
+        const isContainer = containerTypes.includes(resolveProperty(item)?.dataType);
+        return !isNested || !isContainer || addedIds.has(item?.[HELPER_ID]);
     }
 
     /** `data` is the complete new value of the element, it replaces the old one. */
@@ -94,13 +110,13 @@
 
 
 <Loading isLoading={!items} title={title}>
-    <div class="x-flex">
+    <div class="y-flex">
         <!-- Using a key-value map here is a bad configuration. A key-value map is already dynamic, so need for an array. -->
         {#each listKeys(items) as { item, key }, i (key)}
         {@const block = isTyped(item) ? item : undefined}
         {@const name = block?.type ?? `#${i + 1}`}
         <div class="card" animate:flip={{ duration: 300 }}>
-            <Block title={title || name}>
+            <Block title={title || name} open={startsOpen(item)} preview={toPreview(block ? block.value : item)}>
                 {#snippet commands()}
                 <div>
                     <button class="icon clear" {disabled} title="Move up"
@@ -121,12 +137,10 @@
             </Block>
         </div>
         {/each}
-        <div class="card new y-flex">
-            <span></span>
+        <div class="card new center">
             <button title="Add element" class="icon clear" {disabled} onclick={(ev) => addElement(ev)}>
                 <i class="bx bx-plus"></i>
             </button>
-            <span></span>
         </div>
     </div>
 </Loading>
@@ -144,7 +158,7 @@
 
 <style>
     .card.new {
-        margin: 1em;
+        margin: .3em 0;
         border: 0;
     }
 </style>

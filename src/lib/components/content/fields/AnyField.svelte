@@ -1,3 +1,12 @@
+<script module lang="ts">
+    import { getContext, setContext } from 'svelte';
+
+    const NESTING_DEPTH = Symbol('nesting depth');
+
+    /** The number of values around the current place, containers within a value start collapsed. */
+    export const getNestingDepth = (): number => getContext<number>(NESTING_DEPTH) ?? 0;
+</script>
+
 <script lang="ts">
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
@@ -12,6 +21,7 @@
     import DictTable from './DictTable.svelte';
     import ListItems from '../areas/ListItems.svelte';
     import MapItems from '../areas/MapItems.svelte';
+    import { toPreview } from '../../../utils/string.helper';
     import { inputKind, toDateInputValue } from '../../../utils/property-type';
 
     /** The input for one value, chosen by the schema. It has no label and reports the complete new value. */
@@ -24,6 +34,9 @@
     }
 
     let { name, property, value, placeholder, onchanged }: Props = $props();
+
+    const depth = getNestingDepth();
+    setContext(NESTING_DEPTH, depth + 1);
 
     const disabled = $derived(!$currentClientUser$ || property.editable === false);
 
@@ -48,7 +61,7 @@
 
 {#if kind === 'mismatch'}
 <div>
-    <Expand>
+    <Expand open={depth === 0}>
         {#snippet header()}<span class="emphasis" title="Not implemented">
             Missing '{property.dataType}' for {typeof value} type
         </span>{/snippet}
@@ -60,7 +73,7 @@
     </Expand>
 </div>
 {:else if kind === 'keyValue'}
-<DictTable record={value} title={property.name ?? name} columns={options.keyValue}
+<DictTable open={depth === 0} record={value} title={property.name ?? name} columns={options.keyValue}
     onupdate={(map) => changed(map, false)}
 />
 {:else if kind === 'map'}
@@ -96,7 +109,7 @@
 <Input type="datetime-local" id={name} value={toDateInputValue(value, name) ?? ''} disabled={disabled || !!options.autoValue}
     onchanged={(next) => changed(next)} />
 {:else}
-<Expand>
+<Expand open={depth === 0} preview={toPreview(value)}>
     {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? name}</span>{/snippet}
     <CodeEditor {value} onchanged={(next) => changed(next, false)} />
 </Expand>

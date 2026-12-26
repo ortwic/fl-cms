@@ -16,10 +16,11 @@
         record: Record<string, string | Record<string, string>>;
         columns: boolean | string[];
         title: string;
+        open?: boolean;
         onupdate?: (map: Record<string, CMSType>) => void;
     }
 
-    let { record, columns, title, onupdate }: Props = $props();
+    let { record, columns, title, open = true, onupdate }: Props = $props();
 
     const disabled = $derived(!$currentClientUser$);
     
@@ -123,7 +124,7 @@
 
 </script>
 
-<Expand>
+<Expand {open} preview={Object.keys(record ?? {}).filter((key) => key !== HELPER_ID).join(' | ')}>
     {#snippet header()}
     <span class="x-flex-full">
         <span class="emphasis no-wrap center">{title}</span>
@@ -132,7 +133,7 @@
         </button>
     </span>
     {/snippet}
-    <div class="input">
+    <div>
         <div use:createTable={{
             idField: KEY_NAME,
             index: KEY_NAME,

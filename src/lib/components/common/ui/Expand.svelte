@@ -10,9 +10,11 @@
         onclose?: () => void;
         header?: Snippet;
         children?: Snippet;
+        /** A short hint of the content, shown while collapsed. */
+        preview?: string;
     }
 
-    let { open = $bindable(true), duration = 0.2, easing = 'ease', onopen, onclose, header, children }: Props = $props();
+    let { open = $bindable(true), duration = 0.2, easing = 'ease', onopen, onclose, header, children, preview = '' }: Props = $props();
 
     function handleToggle () {
         open = !open;
@@ -27,6 +29,9 @@
             <i class="bx bx-{open ? 'down' : 'right'}-arrow"></i>
         </button>
         {@render header?.()}
+        {#if !open && preview}
+        <button type="button" class="clear preview" onclick={handleToggle}>{preview}</button>
+        {/if}
     </span>
 
     <div class='card-body' use:collapse={{open, duration, easing}}>
@@ -49,7 +54,17 @@
 
     .grid {
         display: grid;
-        grid-template-columns: auto 1fr;
+        grid-template-columns: auto minmax(0, 1fr);
+    }
 
+    .preview {
+        grid-column: 2;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        text-align: left;
+        font-weight: normal;
+        padding: 0 .2em;
+        color: var(--color-text-disabled);
     }
 </style>

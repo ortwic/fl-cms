@@ -1,3 +1,4 @@
+import { HELPER_ID } from "../models/content.type";
 /**
  * normalize path: remove duplicate slashes and trim
  * @param path 
@@ -21,4 +22,30 @@ export function getInitials(text: string, maxLength = 2) {
         return text.substring(0, maxLength).toUpperCase();
     }
     return text;
+}
+
+const PREVIEW_LENGTH = 80;
+
+/** The first plain values of a nested value in one line, ids for internal use left out. */
+export function toPreview(value: unknown): string {
+    return plainValues(value).join(' | ').slice(0, PREVIEW_LENGTH);
+}
+
+/** Only maps and lists are entered: objects such as references contain cycles. */
+function plainValues(value: unknown): string[] {
+    let values: string[] = [];
+    // timestamps are shown as the date they stand for
+    const item = typeof (value as any)?.toDate === 'function' ? (value as any).toDate().toISOString() : value;
+    if (Array.isArray(item) || isMap(item)) {
+        values = Object.entries(item as object)
+            .filter(([key]) => key !== HELPER_ID)
+            .flatMap(([, child]) => plainValues(child));
+    } else if (item !== null && item !== undefined && item !== '' && typeof item !== 'object') {
+        values = [String(item)];
+    }
+    return values;
+}
+
+function isMap(value: unknown): boolean {
+    return !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 }
