@@ -1,6 +1,6 @@
 # Firebase
 
-On top of the [style guide](style-guide.md).
+On top of the [style guide](../style-guide.md).
 
 - Integration tests (`*.test.ts`) need the Firestore emulator: use them when the result depends on merge, batches,
   queries and cursors or security rules. Unit tests (`*.spec.ts`) run without it.

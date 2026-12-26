@@ -5,7 +5,7 @@ Rules shared by all projects. Change them here only. This repository has no code
 - [style-guide.md](style-guide.md): code, names, files, tests
 - [contributing.md](contributing.md): branches, commits, pull requests
 - [agent-rules.md](agent-rules.md): working notes for agents
-- [svelte.md](svelte.md), [rxjs.md](rxjs.md), [firebase.md](firebase.md), [vitest.md](vitest.md): rules per technology
+- [tech-stack/](tech-stack): rules per technology (Svelte, RxJS, Firebase, Vitest)
 
 ## Use in a project
 

@@ -1,6 +1,6 @@
 # Svelte
 
-On top of the [style guide](style-guide.md).
+On top of the [style guide](../style-guide.md).
 
 - Component files in PascalCase.
 - Events are callback props (`onchanged`, `onupdate`, `onselect`, `onclose` …).
