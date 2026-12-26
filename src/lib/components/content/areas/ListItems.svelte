@@ -4,7 +4,7 @@
     import { HELPER_ID, type SectionType } from "../../../models/content.type";
     import type { UpdateArgs } from "../../../models/schema.type";
     import { arrayPropertyToMapProperty, defaultValueByType } from "../../../utils/content.helper";
-    import { isArrayProperty, isBlockSetProperty } from "../../../utils/property-type";
+    import { isArrayProperty, isBlockSetProperty, isLongText } from "../../../utils/property-type";
     import { createListKeys } from "../../../utils/list-keys";
     import Loading from "../../common/ui/Loading.svelte";
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
@@ -110,12 +110,13 @@
 
 
 <Loading isLoading={!items} title={title}>
-    <div class="y-flex">
+    <div class="x-flex">
         <!-- Using a key-value map here is a bad configuration. A key-value map is already dynamic, so need for an array. -->
         {#each listKeys(items) as { item, key }, i (key)}
         {@const block = isTyped(item) ? item : undefined}
         {@const name = block?.type ?? `#${i + 1}`}
-        <div class="card" animate:flip={{ duration: 300 }}>
+        <div class="card" class:map-item={resolveProperty(item)?.dataType === 'map'}
+            class:full-row={isLongText(resolveProperty(item))} animate:flip={{ duration: 300 }}>
             <Block title={title || name} open={startsOpen(item)} preview={toPreview(block ? block.value : item)}>
                 {#snippet commands()}
                 <div>
@@ -137,10 +138,12 @@
             </Block>
         </div>
         {/each}
-        <div class="card new center">
+        <div class="card new y-flex">
+            <span></span>
             <button title="Add element" class="icon clear" {disabled} onclick={(ev) => addElement(ev)}>
                 <i class="bx bx-plus"></i>
             </button>
+            <span></span>
         </div>
     </div>
 </Loading>
@@ -157,8 +160,22 @@
 </PopupMenu>
 
 <style>
+    .card {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* the fields of a map are stacked, so that the cards stand side by side */
+    .map-item {
+        width: 24rem;
+    }
+
+    .full-row {
+        flex: 1 1 100%;
+    }
+
     .card.new {
-        margin: .3em 0;
+        margin: 1em;
         border: 0;
     }
 </style>

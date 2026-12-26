@@ -3,7 +3,7 @@
     import type { DocumentData } from 'firebase/firestore';
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
-    import { isCompactValue } from '../../../utils/property-type';
+    import { inputKind, isCompactValue, isLongText } from '../../../utils/property-type';
     import LabeledField from '../fields/LabeledField.svelte';
 
     interface Props {
@@ -21,7 +21,8 @@
     <div class="x-flex-full"><span></span>{@render commands?.()}</div>
     <ul>
         {#each Object.entries(properties) as [field, prop]}
-            <li title={prop.dataType} class:full-row={!isCompactValue(prop, document?.[field])}>
+            <li title={prop.dataType} class:input-field={isCompactValue(prop, document?.[field]) && inputKind(prop, document?.[field]) !== 'image'}
+                class:full-row={isLongText(prop)}>
                 <LabeledField {field} property={prop} value={document?.[field]} {onupdate} />
             </li>
         {/each}
@@ -32,21 +33,28 @@
 {/if}
 
 <style>
-    /* as many columns as fit, the reading order stays the order of the schema */
+    /* values flow side by side as far as their content and the width allow, in the order of the schema */
     ul {
         list-style: none;
         padding: 0;
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
-        align-items: start;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
         gap: 1rem;
     }
 
     li {
+        flex: 0 1 auto;
         min-width: 0;
+        max-width: 100%;
+    }
+
+    /* inputs share the free space of their line */
+    .input-field {
+        flex: 1 1 20rem;
     }
 
     .full-row {
-        grid-column: 1 / -1;
+        flex: 1 1 100%;
     }
 </style>

@@ -92,6 +92,16 @@ export function toDateInputValue(value: unknown, name: string) {
 const compactKinds: InputKind[] = ['text', 'number', 'date', 'choice', 'checkbox', 'url', 'image', 'file'];
 
 /** Whether a value fits into one column, e.g. long texts and nested values need the whole row. */
+/** Running text, also somewhere within a map or list, needs the whole width. */
+export function isLongText(property: AnyProperty | undefined): boolean {
+    const item = property as any;
+    const children: AnyProperty[] = Object.values(item?.properties ?? item?.oneOf?.properties ?? {});
+    if (item?.of) {
+        children.push(item.of);
+    }
+    return !!(item?.markdown || item?.multiline) || children.some(isLongText);
+}
+
 export function isCompactValue(property: AnyProperty, value: unknown): boolean {
     const isLongText = property.dataType === 'string' && !!property.multiline;
     return !isLongText && compactKinds.includes(inputKind(property, value));
