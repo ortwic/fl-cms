@@ -291,7 +291,7 @@ See also the [roadmap](docs/ROADMAP.md).
 
 Contributions are welcome!
 Open issues, send PRs, and follow [CONTRIBUTING.md](docs/CONTRIBUTING.md) and the
-[style guide](docs/style-guide.md).
+[style guide](docs/shared/style-guide.md).
 
 ## License
 

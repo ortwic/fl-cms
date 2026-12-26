@@ -1,10 +1,13 @@
 # Tech stack
 
-Specifics of the technologies in this project, on top of the [style guide](../style-guide.md).
+Specifics of the technologies in this project, on top of the [style guide](../shared/style-guide.md).
 
 ## Project
 
 - Folders by type (`components/`, `stores/`, `utils/`).
+- Component files in PascalCase.
+- Compare arrays independent of their order with `expect(actual).to.have.members([...])` (chai, same members and
+  same length, `.deep.members` for objects and nested arrays).
 
 ## Svelte
 
