@@ -95,12 +95,16 @@
         setTimeout(() => row?.getCell(KEY_NAME).getElement().focus());
     }
 
-    /** The new row has to be seen, so a collapsed table opens. */
+    /** The new row has to be seen, so a collapsed table unfolds first. */
     function addVisibleElement() {
-        // the table redraws while it unfolds, which would cancel the editor of the new row
-        const delay = isOpen ? 0 : UNFOLD_DELAY_MS;
-        isOpen = true;
-        setTimeout(() => currentTable && addElement(currentTable), delay);
+        const table = currentTable;
+        if (table && isOpen) {
+            addElement(table);
+        } else if (table) {
+            isOpen = true;
+            // the table redraws while it unfolds, which would cancel the editor of the new row
+            setTimeout(() => addElement(table), UNFOLD_DELAY_MS);
+        }
     }
 
     function removeItemElement(cell: CellComponent) {
