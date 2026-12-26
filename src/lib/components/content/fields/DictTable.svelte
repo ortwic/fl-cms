@@ -22,11 +22,14 @@
 
     let { record, columns, title, open = true, onupdate }: Props = $props();
 
+    let isOpen = $state(untrack(() => open));
+
     const disabled = $derived(!$currentClientUser$);
     
     let currentTable: Tabulator | undefined;
 
     const KEY_NAME = 'key';
+    const UNFOLD_DELAY_MS = 500;
     const VAL_NAME = 'value';
     const data$ = new BehaviorSubject<Record<string, unknown>[]>([]);
     const recordHash = $derived(objectHash(record ?? null));
@@ -92,6 +95,14 @@
         setTimeout(() => row?.getCell(KEY_NAME).getElement().focus());
     }
 
+    /** The new row has to be seen, so a collapsed table opens. */
+    function addVisibleElement() {
+        // the table redraws while it unfolds, which would cancel the editor of the new row
+        const delay = isOpen ? 0 : UNFOLD_DELAY_MS;
+        isOpen = true;
+        setTimeout(() => currentTable && addElement(currentTable), delay);
+    }
+
     function removeItemElement(cell: CellComponent) {
         const div = document.createElement('div');
         const button = document.createElement('button');
@@ -124,11 +135,11 @@
 
 </script>
 
-<Expand {open} preview={Object.keys(record ?? {}).filter((key) => key !== HELPER_ID).join(' | ')}>
+<Expand bind:open={isOpen} preview={Object.keys(record ?? {}).filter((key) => key !== HELPER_ID).join(' | ')}>
     {#snippet header()}
     <span class="x-flex-full">
         <span class="emphasis no-wrap center">{title}</span>
-        <button class="icon clear" {disabled} title="Add element" onclick={() => currentTable && addElement(currentTable)}>
+        <button class="icon clear" {disabled} title="Add element" onclick={() => addVisibleElement()}>
             <i class="bx bx-plus"></i>
         </button>
     </span>
