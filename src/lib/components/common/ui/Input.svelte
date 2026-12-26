@@ -31,8 +31,12 @@
     }
 
     function changed(event: Event & { currentTarget: EventTarget & HTMLInputElement | HTMLTextAreaElement; }) {
-        committed = event.currentTarget.value;
-        onchanged?.(event.currentTarget.value);
+        const next = event.currentTarget.value;
+        // leaving a field without editing it is no change, a number is compared as its text
+        if (next !== String(committed ?? '')) {
+            committed = next;
+            onchanged?.(next);
+        }
     }
 </script>
 

@@ -62,7 +62,7 @@
     </Toolbar>
 </header>
 
-<section class="content-64">
+<section class="content-64 document-fields">
     {#if $view$}
         {@const { service, doc, content } = $view$}
         <Block open={!content.length} title="Details of {service.name}">

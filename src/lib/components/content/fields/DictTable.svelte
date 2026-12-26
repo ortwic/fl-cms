@@ -16,16 +16,20 @@
         record: Record<string, string | Record<string, string>>;
         columns: boolean | string[];
         title: string;
+        open?: boolean;
         onupdate?: (map: Record<string, CMSType>) => void;
     }
 
-    let { record, columns, title, onupdate }: Props = $props();
+    let { record, columns, title, open = true, onupdate }: Props = $props();
+
+    let isOpen = $state(untrack(() => open));
 
     const disabled = $derived(!$currentClientUser$);
     
     let currentTable: Tabulator | undefined;
 
     const KEY_NAME = 'key';
+    const UNFOLD_DELAY_MS = 500;
     const VAL_NAME = 'value';
     const data$ = new BehaviorSubject<Record<string, unknown>[]>([]);
     const recordHash = $derived(objectHash(record ?? null));
@@ -91,6 +95,18 @@
         setTimeout(() => row?.getCell(KEY_NAME).getElement().focus());
     }
 
+    /** The new row has to be seen, so a collapsed table unfolds first. */
+    function addVisibleElement() {
+        const table = currentTable;
+        if (table && isOpen) {
+            addElement(table);
+        } else if (table) {
+            isOpen = true;
+            // the table redraws while it unfolds, which would cancel the editor of the new row
+            setTimeout(() => addElement(table), UNFOLD_DELAY_MS);
+        }
+    }
+
     function removeItemElement(cell: CellComponent) {
         const div = document.createElement('div');
         const button = document.createElement('button');
@@ -123,16 +139,16 @@
 
 </script>
 
-<Expand>
+<Expand bind:open={isOpen} preview={Object.keys(record ?? {}).filter((key) => key !== HELPER_ID).join(' | ')}>
     {#snippet header()}
     <span class="x-flex-full">
         <span class="emphasis no-wrap center">{title}</span>
-        <button class="icon clear" {disabled} title="Add element" onclick={() => currentTable && addElement(currentTable)}>
+        <button class="icon clear" {disabled} title="Add element" onclick={() => addVisibleElement()}>
             <i class="bx bx-plus"></i>
         </button>
     </span>
     {/snippet}
-    <div class="input">
+    <div>
         <div use:createTable={{
             idField: KEY_NAME,
             index: KEY_NAME,

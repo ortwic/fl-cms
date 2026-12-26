@@ -61,7 +61,7 @@
     {/if}
 </button>
 
-<ImageDialog {open} path={storage?.storagePath || DEFAULT_STORAGE_PATH} value={$url$} onclose={() => open = false}
+<ImageDialog {open} accept="image/*" path={storage?.storagePath || DEFAULT_STORAGE_PATH} value={$url$} onclose={() => open = false}
     onselect={(item) => select(storage, item)} onurl={applyUrl} onremove={() => select(storage)}/>
 {:else}
 <span>

@@ -4,7 +4,8 @@
     import { isArrayProperty } from '../../../utils/property-type';
     import Expand from '../../common/ui/Expand.svelte';
     import TagEditor from '../../common/ui/TagEditor.svelte';
-    import AnyField from './AnyField.svelte';
+    import { toPreview } from '../../../utils/string.helper';
+    import AnyField, { getNestingDepth } from './AnyField.svelte';
 
     /** A field of a map: label and layout around the input. */
     interface Props {
@@ -15,6 +16,8 @@
     }
 
     let { field, property, value, onupdate }: Props = $props();
+
+    const isOpen = getNestingDepth() === 0;
 
     const label = $derived(property.name ?? field);
 
@@ -33,17 +36,12 @@
 {#if property.dataType === 'map' && property.keyValue}
     {@render input()}
 {:else if property.dataType === 'map'}
-<Expand>
-    {#snippet header()}<span class="emphasis no-wrap center">{label}</span>{/snippet}
-    <div class="input">
-        {@render input()}
-    </div>
-</Expand>
-{:else if property.dataType === 'string' && property.markdown === true}
-    <label for={field}>{label}</label>
+<Expand open={isOpen} preview={toPreview(value)}>
+    {#snippet header()}<span class="emphasis no-wrap">{label}</span>{/snippet}
     {@render input()}
+</Expand>
 {:else}
-    <div class="grid">
+    <div class="field">
         <label for={field}>{label}</label>
         {#if isTagList}
             {#key value}
@@ -56,10 +54,14 @@
 {/if}
 
 <style>
-    .grid {
-        width: 30em;
-        display: grid;
-        grid-template-columns: 1fr 2fr;
-        gap: 1rem;
+    .field {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: .3rem;
+    }
+
+    .field > :global(div) {
+        width: 100%;
     }
 </style>

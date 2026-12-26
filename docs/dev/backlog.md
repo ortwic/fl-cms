@@ -7,13 +7,7 @@ are not renumbered (history: git).
 
 ## WIP
 
-Next in the queue, in this order, on `develop/list-keys` (PR #14). Same format as the open items; a finished item
-is deleted.
-
-- #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
-- #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
-  indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
-  in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.
+Nothing in the queue.
 
 ## Feature branches
 
@@ -21,10 +15,6 @@ Planned packages with a branch of their own, after the WIP queue.
 
 ### `develop/url-media-preview`
 
-- #C23 | B | L? | D — UX: URLs and files have no preview (includes the former #C27, a plain link to open a URL exists).
-  Video, audio and other files have no selection either, the upload accepts images only. Idea: one component
-  `UrlPreview` with thumbnails of a fixed size: the image itself, the first frame of a video file, the preview image of
-  YouTube, a tile with icon (and player) for audio, a tile with domain for websites (no preview image without a server).
 
 ## Backlog
 

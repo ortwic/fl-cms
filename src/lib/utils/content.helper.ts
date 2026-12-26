@@ -12,6 +12,14 @@ export function createDefault<T extends Record<string, unknown>>(collection: Pic
     return obj as T;
 }
 
+/** The values which every change of a document sets again. */
+export function createUpdateValues(collection: Pick<Collection, 'properties'> | null): Record<string, Date> {
+    const properties = Object.entries(collection?.properties as Record<string, AnyProperty> ?? {});
+    return Object.fromEntries(properties
+        .filter(([, property]) => property.dataType === 'date' && property.autoValue === 'on_update')
+        .map(([field]) => [field, new Date()]));
+}
+
 export function defaultValueByType(property: AnyProperty): CMSType | null {
     if (property.defaultValue !== undefined && property.defaultValue !== null) {
         return property.defaultValue as CMSType;

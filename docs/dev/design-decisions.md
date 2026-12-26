@@ -14,7 +14,13 @@
   `list-keys.ts`. It is not only for the animation: it makes equal items distinct, so that changing their order
   changes the stored data. Items without it (strings, numbers, objects not created in the UI) cannot be told apart,
   swapping equal ones changes neither the stored data nor the view.
-- Document view: nesting must not break the layout.
+- Document view: nesting must not break the layout. Full width, label above the input, a narrow indent per level.
+  Containers of a document field or a section are open, containers within them start collapsed with a preview.
+  Plain values stay visible, elements added in the view start open.
+- URLs and files of a document have a preview of a fixed size (`UrlPreview`), decided by the address and then the
+  schema. Websites get a tile with their domain, a preview image would need a server. The table has no such preview.
+- `autoValue: on_update` is set on every change in the document view and in the table, for top-level properties only.
+  An import keeps the values of the file.
 - Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,
   `previewProperties`, `spreadChildren`, `pickOnlySomeKeys`, `expanded`. To discuss: the same for
   `storage.acceptedFiles`, `storage.maxSize`, `storage.fileName`, `storage.metadata`, `previewAsTag`, `email`, `mode` of
