@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
-import { arrayToRecord, arrayToNestedRecord, objectToIterableArray, sortPropertiesByOrder } from './content.helper';
+import { arrayToRecord, arrayToNestedRecord, objectToIterableArray, sortPropertiesByOrder, createUpdateValues } from './content.helper';
 
 describe('arrayToRecord', () => {
     it('should convert array to simple key-value record', () => {
@@ -279,5 +279,26 @@ describe('sortPropertiesByOrder()', () => {
         sortPropertiesByOrder(props);
 
         expect(keysOf(props)).toEqual(['b', 'a']);
+    });
+});
+
+describe('createUpdateValues', () => {
+    it('sets a date only for properties which are updated on every change', () => {
+        const properties = {
+            changed: { dataType: 'date', autoValue: 'on_update' },
+            created: { dataType: 'date', autoValue: 'on_create' },
+            due: { dataType: 'date' },
+            name: { dataType: 'string' },
+        };
+
+        const values = createUpdateValues({ properties } as never);
+
+        expect(values).toEqual({ changed: expect.any(Date) });
+    });
+
+    it('returns nothing without a schema', () => {
+        const values = createUpdateValues(null);
+
+        expect(values).toEqual({});
     });
 });

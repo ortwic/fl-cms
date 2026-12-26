@@ -59,3 +59,19 @@ describe('AnyField with a missing value', () => {
         expect(onchanged).toHaveBeenCalledWith([{ type: 'memo', value: '', [HELPER_ID]: expect.any(Number) }], true);
     });
 });
+
+describe('AnyField with nested containers', () => {
+    beforeAll(stubDomApis);
+
+    it('collapses the inner map and shows its content as preview', () => {
+        const property = {
+            dataType: 'map',
+            properties: { inner: { dataType: 'map', properties: { n: { dataType: 'string' } } } },
+        };
+
+        renderRune(AnyField as any, { name: 'field', property, value: { inner: { n: 'abc' } }, onchanged: vi.fn() });
+
+        expect(element('button.preview')?.textContent).toContain('abc');
+        expect(element('.card')?.getAttribute('aria-expanded')).toBe('false');
+    });
+});

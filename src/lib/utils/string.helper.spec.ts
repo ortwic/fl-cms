@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getInitials, isRelativeUrl, normalizePath } from './string.helper';
+import { getInitials, isRelativeUrl, normalizePath, toPreview } from './string.helper';
 
 describe('test getInitials() helper func', () => {
     it('should return initials', () => {
@@ -56,4 +56,21 @@ describe('normalizePath', () => {
   it('should return undefined if the path undefined', () => {
     expect(normalizePath(undefined)).toBeUndefined();
   });
+});
+
+describe('toPreview', () => {
+    it('joins the values of nested maps and lists and skips empty ones', () => {
+        const value = { title: 'Intro', tags: ['a', 'b'], meta: { note: '', count: 0 }, missing: null };
+
+        const preview = toPreview(value);
+
+        expect(preview).toBe('Intro | a | b | 0');
+    });
+
+    it('shows timestamps as date and shortens long content', () => {
+        const date = new Date('2026-01-02T03:04:05.000Z');
+
+        expect(toPreview({ at: { toDate: () => date } })).toBe(date.toISOString());
+        expect(toPreview(['x'.repeat(200)])).toHaveLength(80);
+    });
 });
