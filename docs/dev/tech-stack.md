@@ -1,8 +1,8 @@
 # Tech stack
 
 Specifics of this project, on top of the [style guide](../shared/style-guide.md) and the rules for
-[Svelte](../shared/svelte.md), [RxJS](../shared/rxjs.md), [Firebase](../shared/firebase.md) and
-[Vitest](../shared/vitest.md).
+[Svelte](../shared/tech-stack/svelte.md), [RxJS](../shared/tech-stack/rxjs.md), [Firebase](../shared/tech-stack/firebase.md) and
+[Vitest](../shared/tech-stack/vitest.md).
 
 ## Project
 
