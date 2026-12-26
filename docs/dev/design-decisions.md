@@ -8,6 +8,8 @@
   save only the changed field.
 - Documents may be changed outside of Fl-CMS or be older than the schema: tolerant in reading, explicit in writing.
   A missing field is shown like an empty one, only what is entered gets saved, no data is added silently.
+- `null` is a value and is saved as such, in content and schema alike. Only `undefined` is omitted, Firestore does
+  not accept it.
 - Document view: the helper id `__id` stays in new objects and blocks of lists, although the UI keys come from
   `list-keys.ts`. It is not only for the animation: it makes equal items distinct, so that changing their order
   changes the stored data. Items without it (strings, numbers, objects not created in the UI) cannot be told apart,

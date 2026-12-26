@@ -12,18 +12,13 @@ export interface PageResult<T, TCursor> {
     nextCursor: TCursor | null;
 }
 
-/** Decides which fields are not written to firestore. */
-export type FieldFilter = (key: string, value: unknown) => boolean;
-
-// firestore does not like undefined values so omit them, `null` is omitted as well
-const isNullish: FieldFilter = (_, value) => value === undefined || value === null;
-
-const omitFields = (data: Record<string, unknown>, isOmitted: FieldFilter) => {
+// firestore does not accept undefined values
+const omitUndefined = (data: Record<string, unknown>) => {
     Object.keys(data).forEach((key) => {
-        if (isOmitted(key, data[key])) {
+        if (data[key] === undefined) {
             delete data[key];
         } else if (data[key] && typeof data[key] === 'object') {
-            omitFields(data[key] as Record<string, unknown>, isOmitted);
+            omitUndefined(data[key] as Record<string, unknown>);
         }
     });
     return data;
@@ -39,8 +34,7 @@ export class DocumentStore<T extends Entity> implements DocumentContract<T> {
     readonly documents$: Observable<T[]>;
 
     constructor(private store: Firestore | null, 
-        public readonly path: string | undefined,
-        private readonly isOmitted: FieldFilter = isNullish
+        public readonly path: string | undefined
     ) {
         this.documents$ = this.listenToCollection().pipe(
             startWith([]),
@@ -136,7 +130,7 @@ export class DocumentStore<T extends Entity> implements DocumentContract<T> {
     public async setDocument(document: T, merge = MERGE_DEFAULT): Promise<boolean> {
         if (this.store && this.path) {
             const docRef = doc(this.store, this.path, document.id);
-            await setDoc(docRef, omitFields(document, this.isOmitted), { merge });
+            await setDoc(docRef, omitUndefined(document), { merge });
             return true;
         }
         return false;
@@ -151,7 +145,7 @@ export class DocumentStore<T extends Entity> implements DocumentContract<T> {
                     throw new Error('Document id field is required!');
                 }
 
-                const writtenData = omitFields(data, this.isOmitted);
+                const writtenData = omitUndefined(data);
                 const docRef = doc(this.store!, this.path!, data.id);
                 batch.set(docRef, writtenData, { merge: MERGE_DEFAULT });
                 return writtenData;

@@ -48,8 +48,7 @@ The orientation is Clean Code by Robert C. Martin.
 
 - Mutable state is encapsulated, nothing outside writes to it directly.
 - A view takes one combined state instead of several separate subscriptions.
-- The UI does not modify stored data itself, it shows what comes back from the store. Components report changes through
-  callbacks (`on…`).
+- The UI does not modify stored data itself, it shows what comes back from the store. Components only report changes.
 - A failure shows an error message in the UI, it never fails silently.
 
 ## Comments
@@ -69,7 +68,7 @@ The orientation is Clean Code by Robert C. Martin.
 - Be sparing with helpers, they tend to become junk drawers without an owner.
 - One concept per file means one cohesive area, not one function. A file with a single function or constant joins
   the file of its area. Before creating a file, check whether one fits already.
-- Files in kebab-case, components in PascalCase, tests next to the file with the same name.
+- Files in kebab-case unless the framework of the project expects otherwise, tests next to the file with the same name.
 
 ## Tests
 
@@ -99,7 +98,6 @@ The orientation is Clean Code by Robert C. Martin.
   the style of the file.
 - A test does not depend on the order of the tests, on other tests or on their data. This applies to new tests,
   existing ones are only changed on request.
-- Compare arrays independent of their order so tests do not become flaky: `expect(actual).to.have.members([...])`
-  (chai, same members and same length, `.deep.members` for objects and nested arrays). If a case needs more, write a
-  helper instead of sorting inline. Exception: the order is what the test verifies (sorting, paging, appending).
+- Compare arrays independent of their order so tests do not become flaky. If a case needs more, write a helper
+  instead of sorting inline. Exception: the order is what the test verifies (sorting, paging, appending).
 - Data that a test creates itself uses other names than the seed data.
