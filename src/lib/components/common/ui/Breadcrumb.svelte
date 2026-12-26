@@ -45,10 +45,10 @@
       <li class="crumb">
         {#if i < segments.length - 1}
           <a href={hrefs[i]} onclick={e => navigate(e, hrefs[i])}>
-            {@html decodeURIComponent(seg)}
+            {decodeURIComponent(seg)}
           </a>
         {:else}
-          <span class="current" aria-current="page">{@html decodeURIComponent(seg)}</span>
+          <span class="current" aria-current="page">{decodeURIComponent(seg)}</span>
         {/if}
 
         {#if i < segments.length - 1}

@@ -38,3 +38,29 @@ describe('table preview of url and file columns', () => {
         expect(cell.textContent).toBe(value);
     });
 });
+
+describe('table preview of maps', () => {
+    const attack = '<img src="x" onerror="alert(1)">';
+
+    it('shows a text value as text', () => {
+        const cell = formatCell({ dataType: 'map', properties: { n: { dataType: 'string' } } }, { n: attack });
+
+        expect(cell.querySelector('img')).toBeNull();
+        expect(cell.textContent).toBe(`n: ${attack}`);
+    });
+
+    it('shows a key as text', () => {
+        const cell = formatCell({ dataType: 'map' }, { [attack]: 'a' });
+
+        expect(cell.querySelector('img')).toBeNull();
+    });
+
+    it('renders markdown without scripts', () => {
+        const property = { dataType: 'map', properties: { m: { dataType: 'string', markdown: true } } };
+
+        const cell = formatCell(property, { m: `**bold** ${attack} [go](javascript:alert(1)) <script>x</script>` });
+
+        expect(cell.querySelector('strong')?.textContent).toBe('bold');
+        expect(cell.querySelector('[onerror], script, [href^="javascript:"]')).toBeNull();
+    });
+});
