@@ -4,7 +4,7 @@ Only what is specific for agents. Everything else is in these files:
 
 | File | Content | Read |
 |---|---|---|
-| [agents.md](docs/shared/agents.md) | rules for agents, sessions and tokens | always |
+| [agent-rules.md](docs/shared/agent-rules.md) | rules for agents, sessions and tokens | always |
 | [contributing.md](docs/shared/contributing.md) | branches, commits, pull requests | before changing anything |
 | [style-guide.md](docs/shared/style-guide.md) | code, names, files, tests | before changing code or tests |
 | [docs/dev/tech-stack.md](docs/dev/tech-stack.md) | Svelte, RxJS, Firebase, checks | before changing code |
