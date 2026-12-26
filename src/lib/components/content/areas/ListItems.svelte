@@ -3,7 +3,7 @@
     import type { AnyProperty, CMSType, Properties } from "../../../packages/firecms_core/types/properties.simple";
     import { HELPER_ID, type SectionType } from "../../../models/content.type";
     import type { UpdateArgs } from "../../../models/schema.type";
-    import { arrayPropertyToMapProperty, defaultValueByType } from "../../../utils/content.helper";
+    import { arrayPropertyToMapProperty, defaultValueByType, isLargeContainer } from "../../../utils/content.helper";
     import { isArrayProperty, isBlockSetProperty, isLongText } from "../../../utils/property-type";
     import { createListKeys } from "../../../utils/list-keys";
     import Loading from "../../common/ui/Loading.svelte";
@@ -24,7 +24,8 @@
 
     const listKeys = createListKeys();
     const isNested = getNestingDepth() > 0;
-    const containerTypes = ['map', 'array', 'set'];
+    // decided once per card: it must not collapse while it is being filled
+    const openCards = new Map<number, boolean>();
     // elements added here start open, so that they can be filled in right away
     const addedIds = new Set<number>();
 
@@ -39,6 +40,11 @@
         } else {
             return repeatProperty as AnyProperty;
         }
+    }
+
+    /** A map with fields of its own, a key-value map is a table and as wide as its content. */
+    function isFieldMap(property: any): boolean {
+        return property?.dataType === 'map' && !property.keyValue;
     }
 
     function isTyped(item: any): item is SectionType {
@@ -67,9 +73,12 @@
         return id;
     }
 
-    function startsOpen(item: any): boolean {
-        const isContainer = containerTypes.includes(resolveProperty(item)?.dataType);
-        return !isNested || !isContainer || addedIds.has(item?.[HELPER_ID]);
+    function startsOpen(key: number, item: any): boolean {
+        const value = isTyped(item) ? item.value : item;
+        const open = openCards.get(key)
+            ?? (!isNested || addedIds.has((item as any)?.[HELPER_ID]) || !isLargeContainer(resolveProperty(item), value));
+        openCards.set(key, open);
+        return open;
     }
 
     /** `data` is the complete new value of the element, it replaces the old one. */
@@ -115,9 +124,9 @@
         {#each listKeys(items) as { item, key }, i (key)}
         {@const block = isTyped(item) ? item : undefined}
         {@const name = block?.type ?? `#${i + 1}`}
-        <div class="card" class:map-item={resolveProperty(item)?.dataType === 'map'}
+        <div class="card" class:map-item={isFieldMap(resolveProperty(item))}
             class:full-row={isLongText(resolveProperty(item))} animate:flip={{ duration: 300 }}>
-            <Block title={title || name} open={startsOpen(item)} preview={toPreview(block ? block.value : item)}>
+            <Block title={title || name} open={startsOpen(key, item)} preview={toPreview(block ? block.value : item)}>
                 {#snippet commands()}
                 <div>
                     <button class="icon clear" {disabled} title="Move up"

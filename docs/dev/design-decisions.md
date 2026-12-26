@@ -15,13 +15,13 @@
   changes the stored data. Items without it (strings, numbers, objects not created in the UI) cannot be told apart,
   swapping equal ones changes neither the stored data nor the view.
 - Document view: nesting must not break the layout. Full width, label above the input, a narrow indent per level.
-  Containers of a document field or a section are open, containers within them start collapsed with a preview.
-  Plain values stay visible, elements added in the view start open.
+  Containers are open. Only a large container within another one (more than 8 entries) starts collapsed with a
+  preview, elements added in the view always start open.
 - URLs and files of a document have a preview of a fixed size (`UrlPreview`), decided by the address and then the
   schema. Websites get a tile with their domain, a preview image would need a server. The table shows thumbnails for
   images and YouTube, otherwise an icon with the name, as a link.
-- Desktop first: the document view is at most 80rem wide. Short values of a map share as many columns as fit, long
-  texts and nested values take the whole row, the order of the schema stays. One column on a phone.
+- Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side by the size of
+  their content, inputs share the free space of their line, running text (markdown, multiline) takes the whole line.
 - `autoValue: on_update` is set on every change in the document view and in the table, for top-level properties only.
   An import keeps the values of the file.
 - Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,

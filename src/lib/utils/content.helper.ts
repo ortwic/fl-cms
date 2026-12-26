@@ -1,6 +1,6 @@
 import type { Collection } from "../models/schema.type";
 import type { AnyProperty, CMSType, EnumValueConfig, EnumValues } from "../packages/firecms_core/types/properties.simple";
-import type { SectionType } from "../models/content.type";
+import { HELPER_ID, type SectionType } from "../models/content.type";
 import { isMapProperty, isBlockSetProperty } from "./property-type";
 
 export function createDefault<T extends Record<string, unknown>>(collection: Pick<Collection, 'properties'> | null) {
@@ -10,6 +10,17 @@ export function createDefault<T extends Record<string, unknown>>(collection: Pic
         obj[field] = defaultValueByType(prop);
     });
     return obj as T;
+}
+
+const MAX_OPEN_ENTRIES = 8;
+
+/** A container with many fields, rows or elements, which would push its neighbours out of sight. */
+export function isLargeContainer(property: AnyProperty | undefined, value: unknown): boolean {
+    const names = (item: unknown) => item && typeof item === 'object'
+        ? Object.keys(item).filter((key) => key !== HELPER_ID)
+        : [];
+    const fields = (property as { properties?: object } | undefined)?.properties;
+    return Math.max(names(fields).length, names(value).length) > MAX_OPEN_ENTRIES;
 }
 
 /** The values which every change of a document sets again. */

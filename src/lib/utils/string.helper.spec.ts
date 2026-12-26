@@ -73,4 +73,10 @@ describe('toPreview', () => {
         expect(toPreview({ at: { toDate: () => date } })).toBe(date.toISOString());
         expect(toPreview(['x'.repeat(200)])).toHaveLength(80);
     });
+
+    it('shows booleans as a box with the name of the field', () => {
+        const preview = toPreview({ visible: true, draft: false, flags: [true] });
+
+        expect(preview).toBe('☑ visible | ☐ draft | ☑');
+    });
 });

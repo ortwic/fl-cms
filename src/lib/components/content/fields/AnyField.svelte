@@ -3,14 +3,15 @@
 
     const NESTING_DEPTH = Symbol('nesting depth');
 
-    /** The number of values around the current place, containers within a value start collapsed. */
+    /** The number of values around the current place, large containers within a value start collapsed. */
     export const getNestingDepth = (): number => getContext<number>(NESTING_DEPTH) ?? 0;
 </script>
 
 <script lang="ts">
+    import { untrack } from 'svelte';
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
-    import { sortByOrder } from '../../../utils/content.helper';
+    import { isLargeContainer, sortByOrder } from '../../../utils/content.helper';
     import { currentClientUser$ } from '../../../stores/app.store';
     import Expand from '../../common/ui/Expand.svelte';
     import MarkdownEditor from '../../common/ui/MarkdownEditor.svelte';
@@ -39,6 +40,8 @@
 
     const depth = getNestingDepth();
     setContext(NESTING_DEPTH, depth + 1);
+    // decided once: a container must not collapse while it is being filled
+    const startsOpen = untrack(() => depth === 0 || !isLargeContainer(property, value));
 
     const disabled = $derived(!$currentClientUser$ || property.editable === false);
 
@@ -63,7 +66,7 @@
 
 {#if kind === 'mismatch'}
 <div>
-    <Expand open={depth === 0}>
+    <Expand open={startsOpen}>
         {#snippet header()}<span class="emphasis" title="Not implemented">
             Missing '{property.dataType}' for {typeof value} type
         </span>{/snippet}
@@ -75,7 +78,7 @@
     </Expand>
 </div>
 {:else if kind === 'keyValue'}
-<DictTable open={depth === 0} record={value} title={property.name ?? name} columns={options.keyValue}
+<DictTable open={startsOpen} record={value} title={property.name ?? name} columns={options.keyValue}
     onupdate={(map) => changed(map, false)}
 />
 {:else if kind === 'map'}
@@ -119,7 +122,7 @@
 <Input type="datetime-local" id={name} value={toDateInputValue(value, name) ?? ''} disabled={disabled || !!options.autoValue}
     onchanged={(next) => changed(next)} />
 {:else}
-<Expand open={depth === 0} preview={toPreview(value)}>
+<Expand open={startsOpen} preview={toPreview(value)}>
     {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? name}</span>{/snippet}
     <CodeEditor {value} onchanged={(next) => changed(next, false)} />
 </Expand>

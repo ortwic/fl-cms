@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { untrack } from 'svelte';
+    import { isLargeContainer } from '../../../utils/content.helper';
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
     import { isArrayProperty } from '../../../utils/property-type';
@@ -17,7 +19,7 @@
 
     let { field, property, value, onupdate }: Props = $props();
 
-    const isOpen = getNestingDepth() === 0;
+    const isOpen = untrack(() => getNestingDepth() === 0 || !isLargeContainer(property, value));
 
     const label = $derived(property.name ?? field);
 

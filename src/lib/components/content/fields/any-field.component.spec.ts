@@ -63,15 +63,15 @@ describe('AnyField with a missing value', () => {
 describe('AnyField with nested containers', () => {
     beforeAll(stubDomApis);
 
-    it('collapses the inner map and shows its content as preview', () => {
-        const property = {
-            dataType: 'map',
-            properties: { inner: { dataType: 'map', properties: { n: { dataType: 'string' } } } },
-        };
+    it.each([
+        ['open', 'true', 8],
+        ['collapsed', 'false', 9],
+    ])('shows an inner map %s with %s fields', (_, expanded, count) => {
+        const fields = Object.fromEntries(Array.from({ length: count }, (_, i) => [`n${i}`, { dataType: 'string' }]));
+        const property = { dataType: 'map', properties: { inner: { dataType: 'map', properties: fields } } };
 
-        renderRune(AnyField as any, { name: 'field', property, value: { inner: { n: 'abc' } }, onchanged: vi.fn() });
+        renderRune(AnyField as any, { name: 'field', property, value: { inner: { n0: 'abc' } }, onchanged: vi.fn() });
 
-        expect(element('button.preview')?.textContent).toContain('abc');
-        expect(element('.card')?.getAttribute('aria-expanded')).toBe('false');
+        expect(element('.card')?.getAttribute('aria-expanded')).toBe(expanded);
     });
 });
