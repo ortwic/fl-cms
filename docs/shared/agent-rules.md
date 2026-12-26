@@ -1,4 +1,4 @@
-# Agent working notes
+# Agent rules
 
 Rules for agents in every project. Also read [contributing.md](contributing.md) before changing anything and
 [style-guide.md](style-guide.md) before changing code or tests.
