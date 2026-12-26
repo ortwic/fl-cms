@@ -290,7 +290,7 @@ See also the [roadmap](docs/ROADMAP.md).
 ## Contributing
 
 Contributions are welcome!
-Open issues, send PRs, and follow [CONTRIBUTING.md](docs/CONTRIBUTING.md) and the
+Open issues, send PRs, and follow [CONTRIBUTING.md](docs/shared/contributing.md) and the
 [style guide](docs/shared/style-guide.md).
 
 ## License
