@@ -1,7 +1,7 @@
 <script module lang="ts">
     import type { PreviewType } from '../../../packages/firecms_core/types/properties.simple';
 
-    type Kind = PreviewType | 'youtube' | 'website';
+    export type Kind = PreviewType | 'youtube' | 'website';
 
     const YOUTUBE_ADDRESS = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/;
 
@@ -12,13 +12,24 @@
         ['file', /\.(pdf|zip|txt|csv|json|xml|docx?|xlsx?|pptx?)$/i],
     ];
 
-    const ICONS: Partial<Record<Kind, string>> = { audio: 'music', file: 'file', website: 'globe' };
+    export const ICONS: Partial<Record<Kind, string>> = { audio: 'music', file: 'file', website: 'globe' };
+
+    export function youtubeThumbnail(url: string): string {
+        return `https://i.ytimg.com/vi/${url.match(YOUTUBE_ADDRESS)?.[1]}/mqdefault.jpg`;
+    }
+
+    /** The file name of a file, otherwise the domain, and the text itself if it is no address. */
+    export function labelOf(url: string, kind: Kind): string {
+        const address = parse(url);
+        const name = address && kind !== 'website' ? fileName(address) : address?.hostname;
+        return name || url;
+    }
 
     /** Only addresses a browser can load safely, e.g. never `javascript:`. */
-    const isLoadable = (url: string) => /^(https?:\/\/|data:image\/)/i.test(url);
+    export const isLoadable = (url: string) => /^(https?:\/\/|data:image\/)/i.test(url);
 
     /** The path of a storage address is encoded, e.g. `/o/images%2Fcat.png`. */
-    function fileName(url: URL): string {
+    export function fileName(url: URL): string {
         let path = url.pathname;
         try {
             path = decodeURIComponent(path);
@@ -28,7 +39,7 @@
         return path.split('/').pop() ?? '';
     }
 
-    function parse(url: string): URL | undefined {
+    export function parse(url: string): URL | undefined {
         try {
             return new URL(url);
         } catch {
@@ -36,7 +47,7 @@
         }
     }
 
-    function kindOf(url: string, hint: Kind): Kind {
+    export function kindOf(url: string, hint: Kind): Kind {
         const address = parse(url);
         const name = address ? fileName(address) : '';
         let kind: Kind = url.startsWith('data:image/') ? 'image' : hint;
@@ -63,11 +74,7 @@
     let failedUrl = $state('');
 
     const kind = $derived(url === failedUrl ? 'website' : kindOf(url, type ?? 'website'));
-    const label = $derived.by(() => {
-        const address = parse(url);
-        const name = address && kind !== 'website' ? fileName(address) : address?.hostname;
-        return name || url;
-    });
+    const label = $derived(labelOf(url, kind));
 
     const failed = () => failedUrl = url;
 </script>
@@ -77,7 +84,7 @@
     {#if kind === 'image'}
     <img src={url} {alt} class="preview" onerror={failed} />
     {:else if kind === 'youtube'}
-    <img src="https://i.ytimg.com/vi/{url.match(YOUTUBE_ADDRESS)?.[1]}/mqdefault.jpg" alt="YouTube preview"
+    <img src={youtubeThumbnail(url)} alt="YouTube preview"
         onerror={failed} />
     {:else if kind === 'video'}
     <!-- svelte-ignore a11y_media_has_caption -->
@@ -101,7 +108,13 @@
         margin: .3rem 0 0;
     }
 
-    img, video, .tile {
+    /* a tile carries only an icon and a name, so it needs less room than a picture */
+    .tile {
+        width: 100%;
+        height: 4.5em;
+    }
+
+    img, video {
         width: 100%;
         height: 7em;
         object-fit: contain;
@@ -118,7 +131,7 @@
     }
 
     .tile i {
-        font-size: 2rem;
+        font-size: 1.5rem;
     }
 
     .tile span {

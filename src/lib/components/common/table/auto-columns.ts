@@ -1,6 +1,6 @@
 import { marked } from "marked";
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
-import type { AnyProperty, BlockSetProperty, MapProperty } from "../../../packages/firecms_core/types/properties.simple";
+import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty } from "../../../packages/firecms_core/types/properties.simple";
 import { arrayInputEditor, autoFilter, label, timestamp } from "./templates";
 import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
@@ -10,6 +10,7 @@ import { arrayToSectionMap, sortByOrder, toEnumEntries } from "../../../utils/co
 import { isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
 import { getCurrentValue } from "../../../utils/rx.helper";
 import { isRelativeUrl } from "../../../utils/string.helper";
+import { ICONS, isLoadable, kindOf, labelOf, youtubeThumbnail, type Kind } from "../ui/UrlPreview.svelte";
 
 export function prepareColumnDefinitions<T>(schema: Collection | null, options: ColumnOptions<T>): ColumnDefinition[] {
     const columns = actionColumns(options);
@@ -145,7 +146,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                         if (prop.dataType === 'url' && prop.url === 'image') {
                             return previewImage(cell.getValue(), prop.name);
                         }
-                        return previewFormatter(cell);
+                        return previewLink(previewFormatter(cell), prop);
                     }
                 };
 
@@ -155,7 +156,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                         if (prop.dataType === 'file' && prop.preview === 'image') {
                             return previewImage(cell.getValue(), prop.name);
                         }
-                        return previewFormatter(cell);
+                        return previewLink(previewFormatter(cell), prop);
                     }
                 };
         
@@ -216,12 +217,51 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         return [];
     }
 
+    /** A thumbnail for images and YouTube, otherwise an icon with a short name. It opens in a new tab. */
+    function previewLink(value: unknown, prop: AnyProperty): HTMLElement {
+        const text = typeof value === 'string' ? value : '';
+        // only a file field holds paths of the storage
+        const isStoragePath = prop.dataType === 'file' && text !== '' && isRelativeUrl(text);
+        if (!isStoragePath && !isLoadable(text)) {
+            // anything else is shown as text and must not be read as HTML
+            const plain = document.createElement('span');
+            plain.textContent = String(value ?? '');
+            return plain;
+        }
+        const link = document.createElement('a');
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.title = text;
+        if (isStoragePath) {
+            resolveFileUrl(text).then(url => link.href = url).catch(console.warn);
+        } else {
+            link.href = text;
+        }
+        const hint: unknown = prop.dataType === 'url' ? prop.url : (prop as FileProperty).preview;
+        const fallback: Kind = isStoragePath ? 'file' : 'website';
+        const kind = kindOf(text, typeof hint === 'string' ? hint as Kind : fallback);
+        if (kind === 'image') {
+            link.appendChild(previewImage(text));
+        } else if (kind === 'youtube') {
+            link.appendChild(previewImage(youtubeThumbnail(text), 'YouTube preview'));
+        } else {
+            const icon = document.createElement('i');
+            icon.className = `bx bx-${ICONS[kind] ?? (kind === 'video' ? 'video' : 'file')}`;
+            link.append(icon, ` ${isStoragePath ? text.split('/').pop() : labelOf(text, kind)}`);
+        }
+        return link;
+    }
+
+    function resolveFileUrl(path: string): Promise<string> {
+        return Promise.resolve()
+            .then(() => getCurrentValue(currentStorage$, 'currentStorage$').getFileUrl(path));
+    }
+
     function previewImage(value: string, alt?: string): HTMLElement {
         const img = document.createElement('img');
         img.classList.add('preview');
         if (isRelativeUrl(value)) {
-            Promise.resolve()
-                .then(() => getCurrentValue(currentStorage$, 'currentStorage$').getFileUrl(value))
+            resolveFileUrl(value)
                 .then(url => img.setAttribute('src', url))
                 .catch(console.warn);
             img.setAttribute('alt', `Resolving path ${value}`);
