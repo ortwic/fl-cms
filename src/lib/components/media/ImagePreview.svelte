@@ -1,5 +1,6 @@
 <script lang="ts">
     import Modal from "../common/ui/Modal.svelte";
+    import UrlPreview from "../common/ui/UrlPreview.svelte";
 
     interface Props {
         src: string | undefined;
@@ -12,6 +13,6 @@
 
 <Modal open={!!src} onclose={() => onclose?.()}>
     {#if src}
-        <img {src} alt={name} />
+        <UrlPreview url={src} type="image" alt={name} />
     {/if}
 </Modal>

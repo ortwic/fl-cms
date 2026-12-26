@@ -59,6 +59,8 @@ const matchers = {
     list: (property, value) => isArrayProperty(property) || isBlockSetProperty(property) || Array.isArray(value),
     markdown: (property) => property.dataType === 'string' && property.markdown === true,
     image: (property) => isFileType(property, 'image'),
+    file: (property, value) =>
+        (property as FileProperty).storage !== undefined && (value === null || value === undefined || isText(value)),
     choice: (property) => property.dataType === 'string' && property.enumValues !== undefined,
     checkbox: (property) => property.dataType === 'boolean',
     url: (property) => isUrlProperty(property),

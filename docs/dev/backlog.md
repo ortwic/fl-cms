@@ -15,10 +15,6 @@ Planned packages with a branch of their own, after the WIP queue.
 
 ### `develop/url-media-preview`
 
-- #C23 | B | L? | D — UX: URLs and files have no preview (includes the former #C27, a plain link to open a URL exists).
-  Video, audio and other files have no selection either, the upload accepts images only. Idea: one component
-  `UrlPreview` with thumbnails of a fixed size: the image itself, the first frame of a video file, the preview image of
-  YouTube, a tile with icon (and player) for audio, a tile with domain for websites (no preview image without a server).
 
 ## Backlog
 
