@@ -10,7 +10,7 @@ import { arrayToSectionMap, sortByOrder, toEnumEntries } from "../../../utils/co
 import { isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
 import { getCurrentValue } from "../../../utils/rx.helper";
 import { isRelativeUrl } from "../../../utils/string.helper";
-import { ICONS, isLoadable, kindOf, labelOf, youtubeThumbnail, type Kind } from "../ui/UrlPreview.svelte";
+import { ICONS, isLoadable, kindOf, labelOf, youtubeThumbnail, type Kind } from "../../../utils/url-preview";
 
 export function prepareColumnDefinitions<T>(schema: Collection | null, options: ColumnOptions<T>): ColumnDefinition[] {
     const columns = actionColumns(options);
