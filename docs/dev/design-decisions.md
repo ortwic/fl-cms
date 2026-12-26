@@ -15,6 +15,8 @@
   changes the stored data. Items without it (strings, numbers, objects not created in the UI) cannot be told apart,
   swapping equal ones changes neither the stored data nor the view.
 - Document view: nesting must not break the layout.
+- `autoValue: on_update` is set on every change in the document view and in the table, for top-level properties only.
+  An import keeps the values of the file.
 - Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,
   `previewProperties`, `spreadChildren`, `pickOnlySomeKeys`, `expanded`. To discuss: the same for
   `storage.acceptedFiles`, `storage.maxSize`, `storage.fileName`, `storage.metadata`, `previewAsTag`, `email`, `mode` of

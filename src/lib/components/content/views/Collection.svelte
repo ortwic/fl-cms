@@ -7,7 +7,7 @@
     import { createTable, type TableView } from '../../common/table/table.action';
     import { appendColumnSelectorMenu } from '../../common/table/templates';
     import type { CellComponent, ColumnComponent, Options } from 'tabulator-tables';
-    import { createDefault } from '../../../utils/content.helper';
+    import { createDefault, createUpdateValues } from '../../../utils/content.helper';
     import { createChronologicalId } from '../../../utils/id.helper';
     import type { Entity, Collection } from '../../../models/schema.type';
     import { currentClientUser$ } from '../../../stores/app.store';
@@ -91,7 +91,7 @@
         idField,
         maxWidth: 800, 
         maxHeight: 300,
-        updateHandler: (...args) => $source$.updateEntries(...args), 
+        updateHandler: (ids, field, value) => $source$.updateEntries(ids, field, value, createUpdateValues(s)), 
         actions: [
             {
                 label: '<i class="bx bx-edit"></i>',

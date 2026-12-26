@@ -67,6 +67,10 @@ export function timestamp(): Partial<ColumnDefinition> {
     return {
         formatter(cell: CellComponent): string {
             const value = cell.getValue();
+            // set locally before the stored timestamp is read back
+            if (value instanceof Date) {
+                return DateTime.fromJSDate(value).toFormat('yyyy-MM-dd HH:mm:ss');
+            }
             if (value && typeof value === 'object') {
                 const isFirebaseTimestamp = 'toDate' in value && value.toDate instanceof Function;
                 if (isFirebaseTimestamp) {

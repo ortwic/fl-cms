@@ -79,7 +79,12 @@ export function createDocumentSource<T extends Entity>(
     }
 
     function createUpdateEntries(service: DocumentStore<T>, onPatched?: DocumentSource<T>['updateEntries']) {
-        return async function updateEntries(ids: string[], field: keyof T & string, value: unknown): Promise<void> {
+        return async function updateEntries(
+            ids: string[],
+            field: keyof T & string,
+            value: unknown,
+            updateValues: Record<string, unknown> = {}
+        ): Promise<void> {
             if (ids.length) {
                 if (options.bulkEditUpdateSameValuesOnly) {
                     showError('TODO consider different values is not implemented ');
@@ -87,10 +92,11 @@ export function createDocumentSource<T extends Entity>(
                 }
 
                 try {
-                    const changes = ids.map(id => ({ [idField]: id, [field]: value } as T));
+                    const values = { ...updateValues, [field]: value };
+                    const changes = ids.map(id => ({ [idField]: id, ...values } as T));
                     if (await service.setDocuments(...changes)) {
                         showInfo(`Updated ${ids.length} document(s). {${field}: ${value}}`);
-                        onPatched?.(ids, field, value);
+                        Object.entries(values).forEach(([name, next]) => onPatched?.(ids, name, next));
                     } else {
                         showError(`Unable to update ${ids.length} document(s). {${field}: ${value}}`);
                     }
