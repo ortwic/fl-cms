@@ -42,14 +42,17 @@ describe('table preview of url and file columns', () => {
 describe('table preview of maps', () => {
     const attack = '<img src="x" onerror="alert(1)">';
 
-    it.each([
-        ['text value', { n: attack }],
-        ['key', { [attack]: 'a' }],
-    ])('removes event handlers from a %s', (_, value) => {
-        const cell = formatCell({ dataType: 'map' }, value);
+    it('shows a text value as text', () => {
+        const cell = formatCell({ dataType: 'map', properties: { n: { dataType: 'string' } } }, { n: attack });
 
-        expect(cell.querySelector('[onerror]')).toBeNull();
-        expect(cell.querySelector('img')).not.toBeNull();
+        expect(cell.querySelector('img')).toBeNull();
+        expect(cell.textContent).toBe(`n: ${attack}`);
+    });
+
+    it('shows a key as text', () => {
+        const cell = formatCell({ dataType: 'map' }, { [attack]: 'a' });
+
+        expect(cell.querySelector('img')).toBeNull();
     });
 
     it('renders markdown without scripts', () => {
