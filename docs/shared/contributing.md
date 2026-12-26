@@ -7,8 +7,8 @@ How we work: branches, commits and pull requests. How code and tests should look
 
 ## Branches
 
-- Work on a feature branch `develop/<topic>` created from `main`. A branch is a package of related items, not one branch
-  per item.
+- Work on a feature branch `features/<topic>` created from the integration branch of the project (`develop` if there
+  is one, otherwise `main`). A branch is a package of related items, not one branch per item.
 - Several people work on a branch: fetch before working and never overwrite the commits of others.
 - Never push to `main`.
 
@@ -22,7 +22,9 @@ How we work: branches, commits and pull requests. How code and tests should look
 
 - Every PR raises the version in `package.json`: the revision (patch) equals the PR number. The owner decides about
   a higher step (minor, major).
-- The owner reviews and squash merges. The next package starts from `main` again.
+- The owner reviews and squash merges. Exception: a PR which contains a `git subtree` add or pull is not squashed,
+  otherwise later pulls can fail.
+- The next package starts from the integration branch again.
 
 ## Larger changes
 
