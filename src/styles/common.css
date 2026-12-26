@@ -270,6 +270,11 @@ img.preview {
     box-sizing: border-box;
 }
 
+/* short values of a section stay readable on wide screens */
+.document-fields :is(input[type='number'], input[type='datetime-local'], select):not(.tabulator *) {
+    max-width: 20rem;
+}
+
 /* one narrow indent per level of nesting */
 .card .card .card-body {
     padding-left: .5rem;

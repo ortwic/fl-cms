@@ -18,7 +18,10 @@
   Containers of a document field or a section are open, containers within them start collapsed with a preview.
   Plain values stay visible, elements added in the view start open.
 - URLs and files of a document have a preview of a fixed size (`UrlPreview`), decided by the address and then the
-  schema. Websites get a tile with their domain, a preview image would need a server. The table has no such preview.
+  schema. Websites get a tile with their domain, a preview image would need a server. The table shows thumbnails for
+  images and YouTube, otherwise an icon with the name, as a link.
+- Desktop first: the document view is at most 80rem wide. Short values of a map share as many columns as fit, long
+  texts and nested values take the whole row, the order of the schema stays. One column on a phone.
 - `autoValue: on_update` is set on every change in the document view and in the table, for top-level properties only.
   An import keeps the values of the file.
 - Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,

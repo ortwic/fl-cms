@@ -88,3 +88,11 @@ export function toDateInputValue(value: unknown, name: string) {
     }
     return inputValue;
 }
+
+const compactKinds: InputKind[] = ['text', 'number', 'date', 'choice', 'checkbox', 'url', 'image', 'file'];
+
+/** Whether a value fits into one column, e.g. long texts and nested values need the whole row. */
+export function isCompactValue(property: AnyProperty, value: unknown): boolean {
+    const isLongText = property.dataType === 'string' && !!property.multiline;
+    return !isLongText && compactKinds.includes(inputKind(property, value));
+}

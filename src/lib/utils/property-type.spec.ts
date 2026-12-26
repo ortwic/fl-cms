@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
-import { inputKind, toDateInputValue } from './property-type';
+import { inputKind, isCompactValue, toDateInputValue } from './property-type';
 
 describe('inputKind', () => {
     it.each([
@@ -57,5 +57,27 @@ describe('toDateInputValue', () => {
         const inputValue = toDateInputValue({ seconds: 0, nanoseconds: 0 }, 'published');
 
         expect(inputValue).toBe('1970-01-01T00:00');
+    });
+});
+
+describe('isCompactValue', () => {
+    it.each([
+        [true, { dataType: 'string' }, 'a'],
+        [true, { dataType: 'number' }, 1],
+        [true, { dataType: 'string', url: true }, 'a'],
+        [false, { dataType: 'string', multiline: true }, 'a'],
+        [false, { dataType: 'string', markdown: true }, 'a'],
+        [false, { dataType: 'map', properties: {} }, {}],
+        [false, { dataType: 'array', of: { dataType: 'string' } }, []],
+    ])('is %s for %o', (expected, property, value) => {
+        const compact = isCompactValue(property as AnyProperty, value);
+
+        expect(compact).toBe(expected);
+    });
+
+    it('treats a text with storage as a file', () => {
+        const property = { dataType: 'string', storage: { storagePath: 'x' } } as AnyProperty;
+
+        expect(inputKind(property, 'docs/a.pdf')).toBe('file');
     });
 });
