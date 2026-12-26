@@ -117,9 +117,6 @@ UI components, settings, notifications.
 
 Noticed, but deliberately not fixed. Change nothing for them unless the owner moves one to the bugs.
 
-- #C9 — Content documents are saved without fields which are `null` or `undefined` (`omitFields` in
-  `document.service.ts`, only the schema store has its own filter). So a field cannot be set to `null`: with
-  `merge: true` the old value stays, without an error message. Possibly intended, so it is left as it is.
 
 ## Missing tests
 
