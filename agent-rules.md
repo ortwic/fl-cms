@@ -19,3 +19,8 @@ Rules for agents in every project. Also read [contributing.md](contributing.md) 
 - Ask before starting if an item will probably use very many tokens (many files, long test runs).
 - Read selectively (grep, parts of files), not whole files and not unrelated code.
 - Guess effort estimates and ask if not sure.
+
+## Shared rules
+
+- The files in `docs/shared/` of a project are changed in
+  [dev-guidelines](https://github.com/ortwic/dev-guidelines) only.
