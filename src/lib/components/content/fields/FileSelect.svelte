@@ -55,7 +55,7 @@
 </div>
 
 {#if open}
-<ImageDialog {open} urlTitle="File URL" path={storage.storagePath || DEFAULT_STORAGE_PATH} value={$url$} onclose={() => open = false}
+<ImageDialog {open} urlTitle="File URL" accept={storage.acceptedFiles?.join(',')} path={storage.storagePath || DEFAULT_STORAGE_PATH} value={$url$} onclose={() => open = false}
     onselect={select} onurl={update} onremove={() => update('')} />
 {/if}
 
