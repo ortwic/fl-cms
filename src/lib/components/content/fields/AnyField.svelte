@@ -108,4 +108,8 @@
         align-items: center;
         gap: .5rem;
     }
+
+    .url > :global(input) {
+        flex: 1;
+    }
 </style>

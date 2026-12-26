@@ -39,11 +39,8 @@
         {@render input()}
     </div>
 </Expand>
-{:else if property.dataType === 'string' && property.markdown === true}
-    <label for={field}>{label}</label>
-    {@render input()}
 {:else}
-    <div class="grid">
+    <div class="field">
         <label for={field}>{label}</label>
         {#if isTagList}
             {#key value}
@@ -56,10 +53,14 @@
 {/if}
 
 <style>
-    .grid {
-        width: 30em;
-        display: grid;
-        grid-template-columns: 1fr 2fr;
-        gap: 1rem;
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: .3rem;
+    }
+
+    /* a switch keeps its own size */
+    .field > :global(.switch) {
+        align-self: flex-start;
     }
 </style>
