@@ -1,4 +1,5 @@
-import { getProcessor } from "bytemd";
+import DOMPurify from "dompurify";
+import { marked } from "marked";
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
 import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty } from "../../../packages/firecms_core/types/properties.simple";
 import { arrayInputEditor, autoFilter, label, timestamp } from "./templates";
@@ -193,18 +194,13 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         } else if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
             const span = document.createElement('span');
             if (isMarkdown(prop)) {
-                // the processor removes scripts and event handlers from the rendered HTML
-                span.innerHTML = getProcessor({}).processSync(String(value)).toString();
+                span.innerHTML = DOMPurify.sanitize(marked(value, { mangle: false, headerIds: false }));
             } else {
                 span.classList.add('no-wrap', 'label');
                 span.setAttribute('title', prop?.name ?? '');
-                if (key) {
-                    const caption = document.createElement('span');
-                    caption.classList.add('caption');
-                    caption.textContent = `${key}:`;
-                    span.append(caption, ' ');
-                }
-                span.append(String(value));
+                span.innerHTML = DOMPurify.sanitize(key 
+                    ? `<span class="caption">${key}:</span> ${value}` 
+                    : String(value));
             }
             return [span];
         } else if (value && Array.isArray(value)) {
