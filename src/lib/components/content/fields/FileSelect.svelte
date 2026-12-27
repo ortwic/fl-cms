@@ -3,7 +3,7 @@
     import type { StorageFile } from "../../../models/storage.type";
     import { DEFAULT_STORAGE_PATH } from '../../../schema/property-snippets';
     import { resolveFileUrl$ } from "../../../stores/storage/storage.service";
-    import ImageDialog from "../../media/ImageDialog.svelte";
+    import MediaDialog from "../../media/MediaDialog.svelte";
     import Input from "../../common/ui/Input.svelte";
     import UrlPreview from "../../common/ui/UrlPreview.svelte";
 
@@ -47,7 +47,7 @@
 </div>
 
 {#if open}
-<ImageDialog {open} urlTitle="File URL" accept={storage.acceptedFiles?.join(',')} path={storage.storagePath || DEFAULT_STORAGE_PATH} value={$url$} onclose={() => open = false}
+<MediaDialog {open} urlTitle="File URL" accept={storage.acceptedFiles?.join(',')} path={storage.storagePath || DEFAULT_STORAGE_PATH} value={$url$} onclose={() => open = false}
     onselect={select} onurl={update} onremove={() => update('')} />
 {/if}
 

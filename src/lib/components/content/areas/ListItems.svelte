@@ -44,7 +44,6 @@
         }
     }
 
-
     function isTyped(item: any): item is SectionType {
         return isPlainObject(item) && 'type' in item && 'value' in item;
     }
@@ -71,7 +70,7 @@
         return id;
     }
 
-    function isCardOpen(key: number, item: any): boolean {
+    function decideCardOpenOnce(key: number, item: any): boolean {
         const value = isTyped(item) ? item.value : item;
         const open = openCards.get(key)
             ?? (addedIds.has((item as any)?.[HELPER_ID]) || startsOpen(depth, resolveProperty(item), value));
@@ -116,7 +115,7 @@
 </script>
 
 
-    {#snippet commands(i: number)}
+{#snippet commands(i: number)}
     <div>
         <button class="icon clear" {disabled} title="Move up"
             onclick={() => swap(i, i - 1)}>
@@ -146,10 +145,10 @@
             {#if inputKind(itemProperty, value) === 'keyValue'}
             <!-- the table has a header of its own, it takes the commands of the card -->
             <DictTable title={itemProperty.name ?? name} record={value as any} columns={(itemProperty as any).keyValue}
-                open={isCardOpen(key, item)} commands={itemCommands}
+                open={decideCardOpenOnce(key, item)} commands={itemCommands}
                 onupdate={(map) => updateElement(map as T, i, block?.type)} />
             {:else}
-            <Block title={title || name} open={isCardOpen(key, item)} preview={toPreview(value)} commands={itemCommands}>
+            <Block title={title || name} open={decideCardOpenOnce(key, item)} preview={toPreview(value)} commands={itemCommands}>
                 <AnyField {name} placeholder={name} property={itemProperty}
                     {value} onchanged={(next) => updateElement(next, i, block?.type)} />
             </Block>

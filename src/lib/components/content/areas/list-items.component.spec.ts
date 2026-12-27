@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeAll } from 'vitest';
-import { fireEvent } from '@testing-library/svelte';
+import { fireEvent, screen } from '@testing-library/svelte';
 import { stubDomApis } from '../../../../tests/dom.stubs';
 import { renderRune } from '../../../../tests/render';
 import '../../../extensions/array.extension';
@@ -64,9 +64,10 @@ describe('ListItems with key-value maps', () => {
 
         renderRune(ListItems as any, { items: [{ a: 'b' }], property });
 
-        expect(document.querySelectorAll('.card-header')).toHaveLength(1);
-        expect(document.querySelector('.card-header [title="Move up"]')).not.toBeNull();
-        expect(document.querySelector('.card-header [title="Add element"]')).not.toBeNull();
+        expect(screen.getAllByRole('button', { name: /^(Collapse|Expand)$/ })).toHaveLength(1);
+        expect(screen.getByRole('button', { name: 'Move up' })).toBeTruthy();
+        // one of the table and one of the list
+        expect(screen.getAllByRole('button', { name: 'Add element' })).toHaveLength(2);
     });
 });
 
@@ -77,7 +78,7 @@ describe('ListItems with dates', () => {
         const onchanged = vi.fn();
         renderRune(ListItems as any, { items: [], property: { dataType: 'array', of: { dataType: 'date' } }, onchanged });
 
-        await click('.card.new button');
+        await fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
 
         expect(onchanged).toHaveBeenCalledWith({ data: [null], merge: true });
     });

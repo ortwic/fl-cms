@@ -108,7 +108,6 @@ export const toStoredChoice = (property: AnyProperty, id: string) => property.da
 
 const compactKinds: InputKind[] = ['text', 'number', 'date', 'choice', 'checkbox', 'url', 'image', 'file'];
 
-/** Whether a value fits into one column, e.g. long texts and nested values need the whole row. */
 /** Running text, also somewhere within a map or list, needs the whole width. */
 export function isLongText(property: AnyProperty | undefined): boolean {
     const item = property as any;
@@ -119,7 +118,8 @@ export function isLongText(property: AnyProperty | undefined): boolean {
     return !!(item?.markdown || item?.multiline) || children.some(isLongText);
 }
 
+/** Whether a value fits into one column, e.g. long texts and nested values need the whole row. */
 export function isCompactValue(property: AnyProperty, value: unknown): boolean {
-    const isLongText = property.dataType === 'string' && !!property.multiline;
-    return !isLongText && compactKinds.includes(inputKind(property, value));
+    const isMultiline = property.dataType === 'string' && !!property.multiline;
+    return !isMultiline && compactKinds.includes(inputKind(property, value));
 }

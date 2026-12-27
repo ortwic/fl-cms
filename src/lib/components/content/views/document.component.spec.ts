@@ -405,10 +405,8 @@ describe('Document', () => {
             renderWith({ content: block(dict) }, { content });
             await screen.findByText('one');
 
-            const headers = [...document.querySelectorAll('.card-header')]
-                .filter((header) => header.textContent?.includes('box'));
-
-            expect(headers).toHaveLength(1);
+            // one of the details and one of the table
+            expect(screen.getAllByRole('button', { name: /^(Collapse|Expand)$/ })).toHaveLength(2);
         });
 
         it('keeps the other fields of a map when its key-value map changes', async () => {

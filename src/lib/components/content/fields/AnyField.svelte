@@ -50,7 +50,6 @@
         }
     }
 
-
     /** A map reports its complete value: the changed property replaces the old one, the others are kept. */
     function changedProperty({ data, merge = true }: UpdateArgs) {
         changed({ ...value, ...(data as object) }, merge);

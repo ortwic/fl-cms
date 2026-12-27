@@ -1,4 +1,5 @@
 import { HELPER_ID } from "../models/content.type";
+
 /**
  * normalize path: remove duplicate slashes and trim
  * @param path 

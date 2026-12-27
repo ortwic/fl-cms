@@ -23,7 +23,7 @@ vi.mock('bytemd', async () => ({
 }));
 
 import MediaBrowser from './MediaBrowser.svelte';
-import ImageDialog from './ImageDialog.svelte';
+import MediaDialog from './MediaDialog.svelte';
 import MarkdownEditor from '../common/ui/MarkdownEditor.svelte';
 import { renderRune } from '../../../tests/render';
 
@@ -116,14 +116,14 @@ describe('MarkdownEditor image selection', () => {
     });
 });
 
-describe('ImageDialog url field', () => {
+describe('MediaDialog url field', () => {
     beforeAll(stubDomApis);
 
     const current = 'https://files.example/photos/cat.png';
 
     function openDialog() {
         const handlers = { onurl: vi.fn(), onremove: vi.fn(), onselect: vi.fn() };
-        renderRune(ImageDialog as any, { open: true, path: 'photos', value: current, ...handlers });
+        renderRune(MediaDialog as any, { open: true, path: 'photos', value: current, ...handlers });
         return handlers;
     }
 

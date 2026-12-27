@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { screen } from '@testing-library/svelte';
 import { renderRune } from '../../../../tests/render';
 import Breadcrumb from './Breadcrumb.svelte';
 
@@ -8,7 +9,7 @@ describe('Breadcrumb', () => {
 
         renderRune(Breadcrumb as any, { path: `pages/${encodeURIComponent(id)}` });
 
-        expect(document.querySelector('nav img')).toBeNull();
-        expect(document.querySelector('.current')?.textContent?.trim()).toBe(id);
+        expect(screen.queryByRole('img')).toBeNull();
+        expect(screen.getByText(id)).toBeTruthy();
     });
 });

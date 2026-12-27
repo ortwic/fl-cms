@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent } from '@testing-library/svelte';
+import { fireEvent, screen } from '@testing-library/svelte';
 import { renderRune } from '../../../tests/render';
 import Header from './Header.svelte';
 
@@ -16,8 +16,8 @@ vi.mock('../../stores/settings.store', async () => {
     return { settingsStore: { settings$: of({ selectedProjectId: 'p' }) } };
 });
 
-async function click(title: string) {
-    await fireEvent.click(document.querySelector(`[title="${title}"]`)!);
+async function click(role: 'link' | 'button', name: string) {
+    await fireEvent.click(screen.getByRole(role, { name }));
 }
 
 function showSettings() {
@@ -38,10 +38,10 @@ describe('Header back from the settings', () => {
 
     it('goes back in the history when the settings were opened in the app', async () => {
         renderRune(Header as any, {});
-        await click('Settings');
+        await click('link', 'Settings');
         showSettings();
 
-        await click('Back');
+        await click('button', 'Back');
 
         expect(history.back).toHaveBeenCalledOnce();
         expect(router.push).not.toHaveBeenCalled();
@@ -50,7 +50,7 @@ describe('Header back from the settings', () => {
     it('uses the return url when the settings are the first page', async () => {
         showSettings();
 
-        await click('Back');
+        await click('button', 'Back');
 
         expect(router.push).toHaveBeenCalledWith('/page/a');
         expect(history.back).not.toHaveBeenCalled();

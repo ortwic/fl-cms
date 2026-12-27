@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { within } from '@testing-library/svelte';
 import { prepareColumnDefinitions } from './auto-columns';
 
 vi.mock('../../../stores/storage/storage.service', async () => {
@@ -45,14 +46,14 @@ describe('table preview of maps', () => {
     it('shows a text value as text', () => {
         const cell = formatCell({ dataType: 'map', properties: { n: { dataType: 'string' } } }, { n: attack });
 
-        expect(cell.querySelector('img')).toBeNull();
+        expect(within(cell).queryByRole('img')).toBeNull();
         expect(cell.textContent).toBe(`n: ${attack}`);
     });
 
     it('shows a key as text', () => {
         const cell = formatCell({ dataType: 'map' }, { [attack]: 'a' });
 
-        expect(cell.querySelector('img')).toBeNull();
+        expect(within(cell).queryByRole('img')).toBeNull();
     });
 
     it('renders markdown without scripts', () => {

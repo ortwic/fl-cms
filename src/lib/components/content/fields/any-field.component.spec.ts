@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeAll } from 'vitest';
-import { fireEvent } from '@testing-library/svelte';
+import { fireEvent, screen } from '@testing-library/svelte';
 import { stubDomApis } from '../../../../tests/dom.stubs';
 import { renderRune } from '../../../../tests/render';
 import '../../../extensions/array.extension';
@@ -64,15 +64,15 @@ describe('AnyField with nested containers', () => {
     beforeAll(stubDomApis);
 
     it.each([
-        ['open', 'true', 8],
-        ['collapsed', 'false', 9],
-    ])('shows an inner map %s with %s fields', (_, expanded, count) => {
+        ['open', 'Collapse', 8],
+        ['collapsed', 'Expand', 9],
+    ])('shows an inner map %s with %s fields', (_, caption, count) => {
         const fields = Object.fromEntries(Array.from({ length: count }, (_, i) => [`n${i}`, { dataType: 'string' }]));
         const property = { dataType: 'map', properties: { inner: { dataType: 'map', properties: fields } } };
 
         renderRune(AnyField as any, { name: 'field', property, value: { inner: { n0: 'abc' } }, onchanged: vi.fn() });
 
-        expect(element('.card')?.getAttribute('aria-expanded')).toBe(expanded);
+        expect(screen.getByRole('button', { name: caption })).toBeTruthy();
     });
 });
 
@@ -100,7 +100,7 @@ describe('AnyField stores the type of the property', () => {
         const property = { dataType: 'number', enumValues: [{ id: 1, label: 'one' }, { id: 2, label: 'two' }] };
         renderRune(AnyField as any, { name: 'field', property, value: 1, onchanged });
 
-        await fireEvent.change(element('select')!, { target: { value: '2' } });
+        await fireEvent.change(screen.getByRole('combobox'), { target: { value: '2' } });
 
         expect(onchanged).toHaveBeenCalledWith(2, true);
     });

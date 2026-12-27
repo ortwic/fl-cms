@@ -5,7 +5,6 @@ import { arrayInputEditor, autoFilter, label, timestamp } from "./templates";
 import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
-import { showError } from "../../../stores/notification.store";
 import { currentStorage$ } from "../../../stores/storage/storage.service";
 import { arrayToSectionMap, sortByOrder, toEnumEntries } from "../../../utils/content.helper";
 import { isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
@@ -229,48 +228,58 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         return [];
     }
 
-    /** A thumbnail for images and YouTube, otherwise an icon with a short name. It opens in a new tab. */
     function previewLink(value: unknown, prop: AnyProperty): HTMLElement {
         const text = typeof value === 'string' ? value : '';
         // only a file field holds paths of the storage
         const isStoragePath = prop.dataType === 'file' && text !== '' && isRelativeUrl(text);
-        if (!isStoragePath && !isLoadable(text)) {
-            // anything else is shown as text and must not be read as HTML
-            const plain = document.createElement('span');
-            plain.textContent = String(value ?? '');
-            return plain;
-        }
+        return isStoragePath || isLoadable(text) ? createLink(text, prop) : createPlainText(value);
+    }
+
+    /** Shown as text, so that it is not read as HTML. */
+    function createPlainText(value: unknown): HTMLElement {
+        const plain = document.createElement('span');
+        plain.textContent = String(value ?? '');
+        return plain;
+    }
+
+    /** It opens in a new tab. */
+    function createLink(href: string, prop: AnyProperty): HTMLElement {
         const link = document.createElement('a');
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.title = text;
-        if (isStoragePath) {
-            resolveFileUrl(text).then(url => link.href = url).catch(showFileError(text));
+        link.title = href;
+        if (isRelativeUrl(href)) {
+            resolveFileUrl(href)
+                .then(url => link.href = url).catch(console.warn);
         } else {
-            link.href = text;
+            link.href = href;
         }
-        const hint: unknown = prop.dataType === 'url' ? prop.url : (prop as FileProperty).preview;
-        const fallback: Kind = isStoragePath ? 'file' : 'website';
-        const kind = kindOf(text, typeof hint === 'string' ? hint as Kind : fallback);
-        if (kind === 'image') {
-            link.appendChild(previewImage(text));
-        } else if (kind === 'youtube') {
-            link.appendChild(previewImage(youtubeThumbnail(text), 'YouTube preview'));
-        } else {
-            const icon = document.createElement('i');
-            icon.className = `bx bx-${ICONS[kind] ?? (kind === 'video' ? 'video' : 'file')}`;
-            link.append(icon, ` ${isStoragePath ? text.split('/').pop() : labelOf(text, kind)}`);
-        }
+        link.append(...createLinkContent(href, prop));
         return link;
     }
 
-    function showFileError(path: string) {
-        return (error: Error) => showError(`Unable to load file '${path}': ${error.message}`);
+    /** A thumbnail for images and YouTube, otherwise an icon with a short name. */
+    function createLinkContent(url: string, prop: AnyProperty): (HTMLElement | string)[] {
+        const isStoragePath = isRelativeUrl(url);
+        const hint: unknown = prop.dataType === 'url' ? prop.url : (prop as FileProperty).preview;
+        const fallback: Kind = isStoragePath ? 'file' : 'website';
+        const kind = kindOf(url, typeof hint === 'string' ? hint as Kind : fallback);
+        let content: (HTMLElement | string)[];
+        if (kind === 'image') {
+            content = [previewImage(url)];
+        } else if (kind === 'youtube') {
+            content = [previewImage(youtubeThumbnail(url), 'YouTube preview')];
+        } else {
+            const icon = document.createElement('i');
+            icon.className = `bx bx-${ICONS[kind] ?? (kind === 'video' ? 'video' : 'file')}`;
+            content = [icon, ` ${isStoragePath ? url.split('/').pop() : labelOf(url, kind)}`];
+        }
+        return content;
     }
 
-    function resolveFileUrl(path: string): Promise<string> {
-        return Promise.resolve()
-            .then(() => getCurrentValue(currentStorage$, 'currentStorage$').getFileUrl(path));
+    async function resolveFileUrl(path: string): Promise<string> {
+        return getCurrentValue(currentStorage$, 'currentStorage$')
+            .getFileUrl(path);
     }
 
     function previewImage(value: string, alt?: string): HTMLElement {
@@ -279,7 +288,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         if (isRelativeUrl(value)) {
             resolveFileUrl(value)
                 .then(url => img.setAttribute('src', url))
-                .catch(showFileError(value));
+                .catch(console.warn);
             img.setAttribute('alt', `Resolving path ${value}`);
         } else {
             img.setAttribute('src', value);
