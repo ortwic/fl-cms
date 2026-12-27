@@ -104,7 +104,6 @@
                 "maxSize": { "type": "number", "description": "Maximum size in bytes. No effect in the app." },
                 "metadata": { "type": "object", "description": "Upload metadata. No effect in the app." }
             },
-            "required": ["storagePath"],
             "additionalProperties": false
         },
         "string": {

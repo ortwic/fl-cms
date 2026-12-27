@@ -49,8 +49,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C21 | B | M? | D — Locked fields can still be changed: `editable: false` does not reach the fields of a map, list
   items, key-value maps and tags, `readOnly` is ignored in the document view. Without login, list commands and tags
   stay active. One meaning of "locked" is enough: does `editable` or `readOnly` stay?
-- #C22 | B | S? | F — Fixed choices (`enumValues`) have no effect on numbers.
-- #C17 | B | S? | F — Numbers are saved as text. Other apps then sort, calculate and filter them wrongly.
 - #C18 | B | S? | F — Dates in the form are shown in UTC instead of local time and saved as text.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
@@ -60,8 +58,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-- #D18 | B | S | F — `storage.storagePath` should be optional: the JSON schema (`property.schema.json`) and the type
-  require it. `ImageSelect` copes without it, checked by the owner, already in productive use.
 - #D16 | C | M? | D — UX: The type menu of the schema editor has too many entries. Show only the most used data types
   and move the others behind a submenu or a separate popup.
 - #D17 | C | S? | E — UX: Edit the settings of a collection (at least `name`) in a dialog opened from the toolbar of the

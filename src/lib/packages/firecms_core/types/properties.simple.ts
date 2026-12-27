@@ -582,7 +582,7 @@ export type StorageConfig = {
      * - {propertyKey} - ID of this property
      * - {path} - Path of this entity
      */
-    storagePath: string;
+    storagePath?: string;
 
     /**
      * When set to true, this flag indicates that the download URL of the file
