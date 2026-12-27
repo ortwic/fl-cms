@@ -1,77 +1,21 @@
 <script lang="ts">
     import { tick } from "svelte";
-    import { location, push } from "@keenmate/svelte-spa-router";
+    import { location } from "@keenmate/svelte-spa-router";
     import { appAdapter$, currentClientUser$ } from '../../stores/app.store';
-    import { colorScheme, toggleTheme } from '../../stores/media.store';
-    import { showError } from '../../stores/notification.store';
-    import { EMULATOR_HOSTNAME } from '../../utils/app.helper';
+    import { colorScheme } from '../../stores/media.store';
+    import { NavigationService } from '../../stores/navigation.service';
 
     const RADIUS = 60;
     const CLOSE_DELAY_MS = 400;
 
-    const segments = $derived(location().split('/').filter(Boolean));
-    const section = $derived(segments.at(0));
-    const isMain = $derived(segments.length === 0 || section === 'page');
-    const isSettings = $derived(section === 'settings');
-    const isMedia = $derived(section === 'media');
-    const isConfigured = $derived(!!$appAdapter$?.validConfig);
-    const isLoggedIn = $derived(!!$currentClientUser$);
-    const loginLabel = $derived($appAdapter$?.authEmulated ? `Login ${EMULATOR_HOSTNAME}` : 'Login with Google');
-
-    // the primary item is the most likely next step
-    const items = $derived([
-        {
-            label: $colorScheme === 'light' ? 'Dark theme' : 'Light theme',
-            icon: $colorScheme === 'light' ? 'bx-moon' : 'bx-sun',
-            isVisible: true,
-            isPrimary: false,
-            select: toggleTheme,
-        },
-        {
-            label: 'Settings',
-            icon: 'bx-cog',
-            isVisible: !isSettings,
-            isPrimary: !isConfigured || (isLoggedIn && isMain),
-            select: () => open('/settings'),
-        },
-        {
-            label: 'Media',
-            icon: 'bx-folder-open',
-            isVisible: isConfigured && !isMedia,
-            isPrimary: false,
-            select: () => open('/media'),
-        },
-        {
-            label: 'Index',
-            icon: 'bxs-grid',
-            isVisible: isConfigured && !isMain && !isSettings,
-            isPrimary: isLoggedIn,
-            select: () => open('/'),
-        },
-        {
-            label: 'Back',
-            icon: 'bx-arrow-back',
-            isVisible: isConfigured && isSettings,
-            isPrimary: isLoggedIn,
-            select: goBack,
-        },
-        {
-            label: loginLabel,
-            icon: 'bx-log-in',
-            isVisible: isConfigured && !isLoggedIn,
-            isPrimary: true,
-            select: () => run($appAdapter$.signIn()),
-        },
-        {
-            label: 'Logout',
-            icon: 'bx-log-out',
-            isVisible: isLoggedIn,
-            isPrimary: false,
-            select: () => run($appAdapter$.signOut()),
-        },
-    ].filter(item => item.isVisible));
-    const primary = $derived(items.find(item => item.isPrimary));
-    const ring = $derived(items.filter(item => item !== primary));
+    const navigation = $derived(new NavigationService({
+        path: location(),
+        colorScheme: $colorScheme,
+        authentication: $appAdapter$,
+        isLoggedIn: !!$currentClientUser$,
+    }, closeMenu));
+    const primary = $derived(navigation.primary);
+    const secondary = $derived(navigation.secondary);
 
     let isOpen = $state(false);
     let hint = $state('');
@@ -80,7 +24,7 @@
     let closeTimer: ReturnType<typeof setTimeout>;
 
     function position(index: number) {
-        const degrees = ring.length > 1 ? index * 90 / (ring.length - 1) : 45;
+        const degrees = secondary.length > 1 ? index * 90 / (secondary.length - 1) : 45;
         const angle = degrees * Math.PI / 180;
         return { x: RADIUS * Math.cos(angle), y: RADIUS * Math.sin(angle) };
     }
@@ -133,29 +77,6 @@
             closeTimer = setTimeout(closeMenu, CLOSE_DELAY_MS);
         }
     }
-
-    function open(path: string) {
-        closeMenu();
-        push(path);
-    }
-
-    async function run(authentication: Promise<void>) {
-        closeMenu();
-        try {
-            await authentication;
-        } catch (error) {
-            showError(`${error}`);
-        }
-    }
-
-    function goBack() {
-        closeMenu();
-        if (history.length > 1) {
-            history.back();
-        } else {
-            push('/');
-        }
-    }
 </script>
 
 <svelte:window onkeydown={dismiss} onpointerdown={(event) => closeOnOutside(event.target)} />
@@ -178,7 +99,7 @@
         {/if}
 
         <ul inert={!isOpen}>
-            {#each ring as item, index}
+            {#each secondary as item, index}
                 <li style:--index={index} style:--x="{position(index).x}px" style:--y="{position(index).y}px">
                     <button type="button" class="clear" title={item.label} aria-label={item.label}
                         onclick={item.select}
