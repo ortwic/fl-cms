@@ -17,7 +17,7 @@
     const pathStartsWith = $derived(location().split('/').filter(Boolean).at(0));
     const targetUrl = $derived(querystring()?.split('return=')[1] ?? '/');
     const targetIcon = $derived(targetUrl.length > 1 ? 'bx-arrow-back' : 'bxs-grid');
-    const isLeavable = $derived(pathStartsWith === 'settings' && !!$settings$.selectedProjectId);
+    const isSettings = $derived(pathStartsWith === 'settings');
     const isConfigured = $derived(!!$appAdapter$?.validConfig);
     const loginLabel = $derived($appAdapter$?.authEmulated ? `Login ${EMULATOR_HOSTNAME}` : 'Login with Google');
 
@@ -80,7 +80,7 @@
     }
 
     function closeOnOutside(target: EventTarget | null) {
-        if (target instanceof Node && !root.contains(target)) {
+        if (isOpen && target instanceof Node && !root.contains(target)) {
             closeMenu();
         }
     }
@@ -116,52 +116,48 @@
         rememberSettingsOpened();
     }
 
-    function goBack() {
-        closeMenu();
-        leaveSettings(targetUrl);
-    }
 </script>
 
 <svelte:window onkeydown={dismiss} onpointerdown={(event) => closeOnOutside(event.target)} />
 
 <header>
-    <nav class:open={isOpen} bind:this={root} onpointerenter={hover} onpointerleave={unhover}
-        onfocusout={(event) => closeOnOutside(event.relatedTarget)}>
-        <div class="sector"></div>
+    {#if !isSettings}
+        <nav class:open={isOpen} bind:this={root} onpointerenter={hover} onpointerleave={unhover}
+            onfocusout={(event) => closeOnOutside(event.relatedTarget)}>
+            <div class="sector"></div>
 
-        <button type="button" class="trigger" aria-label="Menu" aria-expanded={isOpen} inert={isOpen}
-            bind:this={trigger} onclick={openByClick}>
-            <img src="icon.svg" alt="" />
-        </button>
+            <button type="button" class="trigger" aria-label="Menu" aria-expanded={isOpen} inert={isOpen}
+                bind:this={trigger} onclick={openByClick}>
+                <img src="icon.svg" alt="" />
+            </button>
 
-        {#if !isLeavable}
             <a class="center" use:link href="/settings?return={location()}" title="Settings" aria-label="Settings"
                 inert={!isOpen} onclick={openSettings}>
                 <i class="bx bx-cog"></i>
             </a>
-        {:else}
-            <button type="button" class="center clear" title="Back" aria-label="Back" inert={!isOpen} onclick={goBack}>
-                <i class="bx {targetIcon}"></i>
-            </button>
-        {/if}
 
-        <ul inert={!isOpen}>
-            {#each items as item, index}
-                <li style:--index={index} style:--x="{position(index).x}px" style:--y="{position(index).y}px">
-                    <button type="button" class="clear" title={item.label} aria-label={item.label} disabled={item.isDisabled}
-                        onclick={item.select}
-                        onpointerenter={() => hint = item.label} onpointerleave={() => hint = ''}
-                        onfocus={() => hint = item.label} onblur={() => hint = ''}>
-                        <i class="bx {item.icon}"></i>
-                    </button>
-                </li>
-            {/each}
-        </ul>
+            <ul inert={!isOpen}>
+                {#each items as item, index}
+                    <li style:--index={index} style:--x="{position(index).x}px" style:--y="{position(index).y}px">
+                        <button type="button" class="clear" title={item.label} aria-label={item.label} disabled={item.isDisabled}
+                            onclick={item.select}
+                            onpointerenter={() => hint = item.label} onpointerleave={() => hint = ''}
+                            onfocus={() => hint = item.label} onblur={() => hint = ''}>
+                            <i class="bx {item.icon}"></i>
+                        </button>
+                    </li>
+                {/each}
+            </ul>
 
-        {#if hint || $currentClientUser$?.displayName}
-            <span class="caption">{hint || $currentClientUser$?.displayName}</span>
-        {/if}
-    </nav>
+            {#if hint || $currentClientUser$?.displayName}
+                <span class="caption">{hint || $currentClientUser$?.displayName}</span>
+            {/if}
+        </nav>
+    {:else if $settings$.selectedProjectId}
+        <button type="button" class="clear" title="Back" aria-label="Back" onclick={() => leaveSettings(targetUrl)}>
+            <i class="bx {targetIcon}"></i>
+        </button>
+    {/if}
 </header>
 
 <style lang="scss">

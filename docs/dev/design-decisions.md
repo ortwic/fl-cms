@@ -23,8 +23,8 @@
 - Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side by the size of
   their content, inputs share the free space of their line, running text (markdown, multiline) takes the whole line.
 - Navigation is a quarter circle in the top right corner (`Header`), closed only the logo is visible. The mouse opens it
-  on hover, touch and keyboard with the logo. The center leads to the settings, on the settings page back. Icons only,
-  the line below names the hovered one, else the user.
+  on hover, touch and keyboard with the logo. The center leads to the settings. Icons only, the line below names the
+  hovered one, else the user. The settings page has no menu, only the back arrow.
 - Leaving the settings (back arrow, login) goes back in the history if they were opened within the app. The
   `return` url is only the fallback for a reload or a bookmark.
 - Numbers are stored as numbers, a cleared number or date as `null`. Text which was saved before is not converted.
