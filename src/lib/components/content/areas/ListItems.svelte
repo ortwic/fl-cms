@@ -4,11 +4,12 @@
     import { HELPER_ID, type SectionType } from "../../../models/content.type";
     import type { UpdateArgs } from "../../../models/schema.type";
     import { arrayPropertyToMapProperty, defaultValueByType, isLargeContainer } from "../../../utils/content.helper";
-    import { isArrayProperty, isBlockSetProperty, isLongText } from "../../../utils/property-type";
+    import { inputKind, isArrayProperty, isBlockSetProperty, isLongText } from "../../../utils/property-type";
     import { createListKeys } from "../../../utils/list-keys";
     import Loading from "../../common/ui/Loading.svelte";
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
     import Block from "./Block.svelte";
+    import DictTable from "../fields/DictTable.svelte";
     import AnyField, { getNestingDepth } from "../fields/AnyField.svelte";
     import { toPreview } from "../../../utils/string.helper";
 
@@ -118,33 +119,44 @@
 </script>
 
 
+    {#snippet commands(i: number)}
+    <div>
+        <button class="icon clear" {disabled} title="Move up"
+            onclick={() => swap(i, i - 1)}>
+            <i class="bx bx-up-arrow"></i>
+        </button>
+        <button class="icon clear" {disabled} title="Move down"
+            onclick={() => swap(i, i + 1)}>
+            <i class="bx bx-down-arrow"></i>
+        </button>
+        <button title="Remove" class="icon clear" {disabled} onclick={() => removeElement(i)}>
+            <i class="bx bx-x"></i>
+        </button>
+    </div>
+{/snippet}
+
 <Loading isLoading={!items} title={title}>
     <div class="x-flex">
         <!-- Using a key-value map here is a bad configuration. A key-value map is already dynamic, so need for an array. -->
         {#each listKeys(items) as { item, key }, i (key)}
         {@const block = isTyped(item) ? item : undefined}
         {@const name = block?.type ?? `#${i + 1}`}
+        {@const itemProperty = resolveProperty(item) || {}}
+        {@const value = block ? block.value : item}
         <div class="card" class:map-item={isFieldMap(resolveProperty(item))}
             class:full-row={isLongText(resolveProperty(item))} animate:flip={{ duration: 300 }}>
-            <Block title={title || name} open={startsOpen(key, item)} preview={toPreview(block ? block.value : item)}>
-                {#snippet commands()}
-                <div>
-                    <button class="icon clear" {disabled} title="Move up"
-                        onclick={() => swap(i, i - 1)}>
-                        <i class="bx bx-up-arrow"></i>
-                    </button>
-                    <button class="icon clear" {disabled} title="Move down"
-                        onclick={() => swap(i, i + 1)}>
-                        <i class="bx bx-down-arrow"></i>
-                    </button>
-                    <button title="Remove" class="icon clear" {disabled} onclick={() => removeElement(i)}>
-                        <i class="bx bx-x"></i>
-                    </button>
-                </div>
-                {/snippet}
-                <AnyField {name} placeholder={name} property={resolveProperty(item) || {}}
-                    value={block ? block.value : item} onchanged={(value) => updateElement(value, i, block?.type)} />
+            {#snippet itemCommands()}{@render commands(i)}{/snippet}
+            {#if inputKind(itemProperty, value) === 'keyValue'}
+            <!-- the table has a header of its own, it takes the commands of the card -->
+            <DictTable title={itemProperty.name ?? name} record={value as any} columns={(itemProperty as any).keyValue}
+                open={startsOpen(key, item)} commands={itemCommands}
+                onupdate={(map) => updateElement(map as T, i, block?.type)} />
+            {:else}
+            <Block title={title || name} open={startsOpen(key, item)} preview={toPreview(value)} commands={itemCommands}>
+                <AnyField {name} placeholder={name} property={itemProperty}
+                    {value} onchanged={(next) => updateElement(next, i, block?.type)} />
             </Block>
+            {/if}
         </div>
         {/each}
         <div class="card new y-flex">

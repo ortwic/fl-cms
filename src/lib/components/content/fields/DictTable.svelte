@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { untrack } from 'svelte';
+    import { untrack, type Snippet } from 'svelte';
     import { BehaviorSubject } from "rxjs";
     import yaml from 'js-yaml';
     import objectHash from 'object-hash';
@@ -17,10 +17,12 @@
         columns: boolean | string[];
         title: string;
         open?: boolean;
+        /** Commands of the frame around the table, shown in its header. */
+        commands?: Snippet;
         onupdate?: (map: Record<string, CMSType>) => void;
     }
 
-    let { record, columns, title, open = true, onupdate }: Props = $props();
+    let { record, columns, title, open = true, commands, onupdate }: Props = $props();
 
     let isOpen = $state(untrack(() => open));
 
@@ -142,10 +144,13 @@
 <Expand bind:open={isOpen} preview={Object.keys(record ?? {}).filter((key) => key !== HELPER_ID).join(' | ')}>
     {#snippet header()}
     <span class="x-flex-full">
-        <span class="emphasis no-wrap center">{title}</span>
-        <button class="icon clear" {disabled} title="Add element" onclick={() => addVisibleElement()}>
-            <i class="bx bx-plus"></i>
-        </button>
+        <span class={commands ? 'clear small emphasis' : 'emphasis no-wrap center'}>{title}</span>
+        <div>
+            <button class="icon clear" {disabled} title="Add element" onclick={() => addVisibleElement()}>
+                <i class="bx bx-plus"></i>
+            </button>
+            {@render commands?.()}
+        </div>
     </span>
     {/snippet}
     <div>

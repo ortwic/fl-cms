@@ -55,3 +55,17 @@ describe('ListItems', () => {
         expect(document.querySelectorAll('input[type=text]')[position]).toBe(card);
     });
 });
+
+describe('ListItems with key-value maps', () => {
+    beforeAll(stubDomApis);
+
+    it('has one header for a table', () => {
+        const property = { dataType: 'array', of: { dataType: 'map', keyValue: true } };
+
+        renderRune(ListItems as any, { items: [{ a: 'b' }], property });
+
+        expect(document.querySelectorAll('.card-header')).toHaveLength(1);
+        expect(document.querySelector('.card-header [title="Move up"]')).not.toBeNull();
+        expect(document.querySelector('.card-header [title="Add element"]')).not.toBeNull();
+    });
+});
