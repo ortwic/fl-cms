@@ -1,8 +1,5 @@
 <script lang="ts">
-    import { querystring } from '@keenmate/svelte-spa-router';
     import { APP_FUNDING, APP_TITLE } from '../app.info';
-    import Login from '../lib/components/common/Login.svelte';
-    import Logout from '../lib/components/common/Logout.svelte';
     import Expand from '../lib/components/common/ui/Expand.svelte';
     import { currentClientUser$ } from '../lib/stores/app.store';
     import { settingsStore } from '../lib/stores/settings.store';
@@ -11,10 +8,6 @@
     import TermsOfUseDialog from '../lib/components/common/TermsOfUseDialog.svelte'; 
     
     let disabled = $state(!settingsStore.anySettings());
-
-    function returnUrl() {
-        return querystring()?.split('=')[1] ?? '/';
-    }
 </script>
 
 <svelte:head>
@@ -22,13 +15,6 @@
 </svelte:head>
 
 <section class="text-column">
-    <p class="x-flex-full">
-        {#if $currentClientUser$}
-        <Logout user={$currentClientUser$} />
-        {:else}
-        <Login />
-        {/if}
-    </p>
     <p>
         <Expand>
             {#snippet header()}<span class="x-flex-full emphasis">

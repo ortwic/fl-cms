@@ -121,45 +121,43 @@
 <svelte:window onkeydown={dismiss} onpointerdown={(event) => closeOnOutside(event.target)} />
 
 <header>
-    {#if pathStartsWith !== 'settings'}
-        <nav class:open={isOpen} bind:this={root} onpointerenter={hover} onpointerleave={unhover}
-            onfocusout={(event) => closeOnOutside(event.relatedTarget)}>
-            <div class="sector"></div>
+    <nav class:open={isOpen} bind:this={root} onpointerenter={hover} onpointerleave={unhover}
+        onfocusout={(event) => closeOnOutside(event.relatedTarget)}>
+        <div class="sector"></div>
 
-            <button type="button" class="trigger clear" aria-label="Menu" aria-expanded={isOpen} inert={isOpen}
-                bind:this={trigger} onclick={openByClick}>
-                <img src="icon.svg" alt="" />
-            </button>
+        <button type="button" class="trigger clear" aria-label="Menu" aria-expanded={isOpen} inert={isOpen}
+            bind:this={trigger} onclick={openByClick}>
+            <img src="icon.svg" alt="" />
+        </button>
 
+        {#if pathStartsWith !== 'settings'}
             <a class="index" use:link href="/" title="Index" aria-label="Index"
                 inert={!isOpen}>
                 <i class="bx bxs-grid"></i>
             </a>
-
-            <ul inert={!isOpen}>
-                {#each items as item, index}
-                    <li style:--index={index} style:--x="{position(index).x}px" style:--y="{position(index).y}px">
-                        <button type="button" class="clear" title={item.label} aria-label={item.label} disabled={item.isDisabled}
-                            onclick={item.select}
-                            onpointerenter={() => hint = item.label} onpointerleave={() => hint = ''}
-                            onfocus={() => hint = item.label} onblur={() => hint = ''}>
-                            <i class="bx {item.icon}"></i>
-                        </button>
-                    </li>
-                {/each}
-            </ul>
-
-            {#if hint || $currentClientUser$?.displayName}
-                <span class="caption">{hint || `Hello ${$currentClientUser$?.displayName}!`}</span>
-            {/if}
-        </nav>
-    {:else if $settings$.selectedProjectId}
-        <nav>
+        {:else}
             <button type="button" class="clear" title="Back" aria-label="Back" onclick={returnBack}>
                 <i class="bx bx-arrow-back"></i>
             </button>
-        </nav>
-    {/if}
+        {/if}
+
+        <ul inert={!isOpen}>
+            {#each items as item, index}
+                <li style:--index={index} style:--x="{position(index).x}px" style:--y="{position(index).y}px">
+                    <button type="button" class="clear" title={item.label} aria-label={item.label} disabled={item.isDisabled}
+                        onclick={item.select}
+                        onpointerenter={() => hint = item.label} onpointerleave={() => hint = ''}
+                        onfocus={() => hint = item.label} onblur={() => hint = ''}>
+                        <i class="bx {item.icon}"></i>
+                    </button>
+                </li>
+            {/each}
+        </ul>
+
+        {#if hint || $currentClientUser$?.displayName}
+            <span class="caption">{hint || `Hello ${$currentClientUser$?.displayName}!`}</span>
+        {/if}
+    </nav>
 </header>
 
 <style lang="scss">
