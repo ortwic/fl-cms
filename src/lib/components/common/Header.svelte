@@ -16,7 +16,6 @@
 
     const pathStartsWith = $derived(location().split('/').filter(Boolean).at(0));
     const targetUrl = $derived(querystring()?.split('return=')[1] ?? '/');
-    const targetIcon = $derived(targetUrl.length > 1 ? 'bx-arrow-back' : 'bxs-grid');
     const isSettings = $derived(pathStartsWith === 'settings');
     const isConfigured = $derived(!!$appAdapter$?.validConfig);
     const loginLabel = $derived($appAdapter$?.authEmulated ? `Login ${EMULATOR_HOSTNAME}` : 'Login with Google');
@@ -26,15 +25,15 @@
         : { label: loginLabel, icon: 'bx-log-in', isDisabled: !isConfigured, select: () => run($appAdapter$.signIn()) });
 
     const items = $derived([
-        account,
-        { label: 'Index', icon: 'bxs-grid', isDisabled: !isConfigured, select: () => open('/') },
-        { label: 'Media', icon: 'bx-folder-open', isDisabled: !isConfigured, select: () => open('/media') },
         {
             label: $colorScheme === 'light' ? 'Dark theme' : 'Light theme',
             icon: $colorScheme === 'light' ? 'bx-moon' : 'bx-sun',
             isDisabled: false,
             select: toggleTheme,
         },
+        { label: 'Settings', icon: 'bx-cog', isDisabled: !isConfigured, select: () => open(`/settings?return=${location()}`) },
+        { label: 'Media', icon: 'bx-folder-open', isDisabled: !isConfigured, select: () => open('/media') },
+        account,
     ]);
 
     let isOpen = $state(false);
@@ -126,14 +125,14 @@
             onfocusout={(event) => closeOnOutside(event.relatedTarget)}>
             <div class="sector"></div>
 
-            <button type="button" class="trigger" aria-label="Menu" aria-expanded={isOpen} inert={isOpen}
+            <button type="button" class="trigger clear" aria-label="Menu" aria-expanded={isOpen} inert={isOpen}
                 bind:this={trigger} onclick={openByClick}>
                 <img src="icon.svg" alt="" />
             </button>
 
-            <a class="center" use:link href="/settings?return={location()}" title="Settings" aria-label="Settings"
+            <a class="center" use:link href="/" title="Index" aria-label="Index"
                 inert={!isOpen} onclick={openSettings}>
-                <i class="bx bx-cog"></i>
+                <i class="bx bxs-grid"></i>
             </a>
 
             <ul inert={!isOpen}>
@@ -154,9 +153,11 @@
             {/if}
         </nav>
     {:else if $settings$.selectedProjectId}
-        <button type="button" class="clear" title="Back" aria-label="Back" onclick={() => leaveSettings(targetUrl)}>
-            <i class="bx {targetIcon}"></i>
-        </button>
+        <nav>
+            <button type="button" class="clear" title="Back" aria-label="Back" onclick={() => leaveSettings(targetUrl)}>
+                <i class="bx bx-arrow-back"></i>
+            </button>
+        </nav>
     {/if}
 </header>
 
@@ -188,11 +189,6 @@
         font-size: 1rem;
         text-decoration: none;
         cursor: pointer;
-    }
-
-    button:disabled {
-        color: var(--color-text-disabled);
-        cursor: default;
     }
 
     .sector {
