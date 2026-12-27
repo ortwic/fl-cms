@@ -99,6 +99,10 @@ UI components, settings, notifications.
 
 Noticed, but deliberately not fixed. Change nothing for them unless the owner moves one to the bugs.
 
+- #C37 — YouTube thumbnails are built from the address of the link (`url-preview.ts`). No official guarantee for this
+  image address or the link formats is known, so it may break. Fallback: an unknown format is treated like any other
+  address, an image which does not load becomes a tile with the domain. Not verified what YouTube returns for a
+  deleted video.
 
 ## Missing tests
 
