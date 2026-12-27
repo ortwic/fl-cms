@@ -9,53 +9,69 @@
     const RADIUS = 60;
     const CLOSE_DELAY_MS = 400;
 
-    const pathStartsWith = $derived(location().split('/').filter(Boolean).at(0));
+    const segments = $derived(location().split('/').filter(Boolean));
+    const section = $derived(segments.at(0));
+    const isIndex = $derived(segments.length === 0 || (section === 'page' && segments.length === 1));
+    const isSettings = $derived(section === 'settings');
+    const isMedia = $derived(section === 'media');
     const isConfigured = $derived(!!$appAdapter$?.validConfig);
+    const isLoggedIn = $derived(!!$currentClientUser$);
     const loginLabel = $derived($appAdapter$?.authEmulated ? `Login ${EMULATOR_HOSTNAME}` : 'Login with Google');
 
-    const isLoggedIn = $derived(!!$currentClientUser$);
-    const isIndex = $derived(location() === '/' || location() === '/page');
-    const isSettings = $derived(pathStartsWith === 'settings');
-    const isMedia = $derived(pathStartsWith === 'media');
-
-    const theme = $derived({
-        label: $colorScheme === 'light' ? 'Dark theme' : 'Light theme',
-        icon: $colorScheme === 'light' ? 'bx-moon' : 'bx-sun',
-        select: toggleTheme,
-    });
-    const settings = $derived(isSettings
-        ? undefined
-        : { label: 'Settings', icon: 'bx-cog', select: () => open('/settings') });
-    const media = $derived(isConfigured && !isMedia
-        ? { label: 'Media', icon: 'bx-folder-open', select: () => open('/media') }
-        : undefined);
-    const index = $derived(isConfigured && !isIndex && !isSettings
-        ? { label: 'Index', icon: 'bxs-grid', select: () => open('/') }
-        : undefined);
-    const back = $derived(isConfigured && isSettings
-        ? { label: 'Back', icon: 'bx-arrow-back', select: goBack }
-        : undefined);
-    const account = $derived.by(() => {
-        if (isLoggedIn) {
-            return { label: 'Logout', icon: 'bx-log-out', select: () => run($appAdapter$.signOut()) };
-        } else if (isConfigured) {
-            return { label: loginLabel, icon: 'bx-log-in', select: () => run($appAdapter$.signIn()) };
-        }
-    });
-
-    // the most likely next step: set up the project, log in, return or switch between index and settings
-    const primary = $derived.by(() => {
-        if (!isConfigured) {
-            return settings;
-        } else if (!isLoggedIn) {
-            return account;
-        } else {
-            return back ?? index ?? settings;
-        }
-    });
-    const items = $derived([theme, settings, media, index, back, account]
-        .filter(action => action !== undefined)
-        .filter(action => action !== primary));
+    // the primary item is the most likely next step
+    const items = $derived([
+        {
+            label: $colorScheme === 'light' ? 'Dark theme' : 'Light theme',
+            icon: $colorScheme === 'light' ? 'bx-moon' : 'bx-sun',
+            isVisible: true,
+            isPrimary: false,
+            select: toggleTheme,
+        },
+        {
+            label: 'Settings',
+            icon: 'bx-cog',
+            isVisible: !isSettings,
+            isPrimary: !isConfigured || (isLoggedIn && isIndex),
+            select: () => open('/settings'),
+        },
+        {
+            label: 'Media',
+            icon: 'bx-folder-open',
+            isVisible: isConfigured && !isMedia,
+            isPrimary: false,
+            select: () => open('/media'),
+        },
+        {
+            label: 'Index',
+            icon: 'bxs-grid',
+            isVisible: isConfigured && !isIndex && !isSettings,
+            isPrimary: isLoggedIn,
+            select: () => open('/'),
+        },
+        {
+            label: 'Back',
+            icon: 'bx-arrow-back',
+            isVisible: isConfigured && isSettings,
+            isPrimary: isLoggedIn,
+            select: goBack,
+        },
+        {
+            label: loginLabel,
+            icon: 'bx-log-in',
+            isVisible: isConfigured && !isLoggedIn,
+            isPrimary: true,
+            select: () => run($appAdapter$.signIn()),
+        },
+        {
+            label: 'Logout',
+            icon: 'bx-log-out',
+            isVisible: isLoggedIn,
+            isPrimary: false,
+            select: () => run($appAdapter$.signOut()),
+        },
+    ].filter(item => item.isVisible));
+    const primary = $derived(items.find(item => item.isPrimary));
+    const ring = $derived(items.filter(item => item !== primary));
 
     let isOpen = $state(false);
     let hint = $state('');
@@ -64,7 +80,7 @@
     let closeTimer: ReturnType<typeof setTimeout>;
 
     function position(index: number) {
-        const degrees = items.length > 1 ? index * 90 / (items.length - 1) : 45;
+        const degrees = ring.length > 1 ? index * 90 / (ring.length - 1) : 45;
         const angle = degrees * Math.PI / 180;
         return { x: RADIUS * Math.cos(angle), y: RADIUS * Math.sin(angle) };
     }
@@ -162,7 +178,7 @@
         {/if}
 
         <ul inert={!isOpen}>
-            {#each items as item, index}
+            {#each ring as item, index}
                 <li style:--index={index} style:--x="{position(index).x}px" style:--y="{position(index).y}px">
                     <button type="button" class="clear" title={item.label} aria-label={item.label}
                         onclick={item.select}
