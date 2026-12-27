@@ -22,9 +22,11 @@
   images and YouTube, otherwise an icon with the name, as a link.
 - Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side by the size of
   their content, inputs share the free space of their line, running text (markdown, multiline) takes the whole line.
-- Numbers are stored as numbers, a cleared number as `null`. Text which was saved before is not converted.
 - Leaving the settings (back arrow, login) goes back in the history if they were opened within the app. The
   `return` url is only the fallback for a reload or a bookmark.
+- Numbers are stored as numbers, a cleared number or date as `null`. Text which was saved before is not converted.
+- Dates are stored as ISO 8601 text in UTC, so that people can read them, e.g. in the YAML export. Form and table
+  show and take them in local time.
 - `autoValue: on_update` is set on every change in the document view and in the table, for top-level properties only.
   An import keeps the values of the file.
 - Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,

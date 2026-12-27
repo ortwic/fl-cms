@@ -11,7 +11,7 @@
     import Block from "./Block.svelte";
     import DictTable from "../fields/DictTable.svelte";
     import AnyField, { getNestingDepth } from "../fields/AnyField.svelte";
-    import { toPreview } from "../../../utils/string.helper";
+    import { isPlainObject, toPreview } from "../../../utils/string.helper";
 
     interface Props {
         title?: string;
@@ -49,7 +49,7 @@
     }
 
     function isTyped(item: any): item is SectionType {
-        return typeof item === 'object' && 'type' in item && 'value' in item;
+        return isPlainObject(item) && 'type' in item && 'value' in item;
     }
 
     // `items` is never modified here: the view only shows what comes back from the store,
@@ -60,7 +60,7 @@
             return;
         }
         const value = defaultValueByType(repeatProperty as AnyProperty) as T;
-        changed([...items, typeof value === 'object' ? { ...value, [HELPER_ID]: createAddedId() } as T : value]);
+        changed([...items, isPlainObject(value) ? { ...value, [HELPER_ID]: createAddedId() } as T : value]);
     }
 
     function addBlock(type: string) {
@@ -92,7 +92,7 @@
 
     // the JSON editor can report a map without the `[HELPER_ID]` that the animation needs
     function keepId(old: any, value: any) {
-        return old?.[HELPER_ID] !== undefined && typeof value === 'object' && !Array.isArray(value)
+        return old?.[HELPER_ID] !== undefined && isPlainObject(value)
             ? { ...value, [HELPER_ID]: old[HELPER_ID] }
             : value;
     }

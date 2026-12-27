@@ -1,3 +1,4 @@
+import { isPlainObject } from './string.helper';
 import type { Collection } from "../models/schema.type";
 import type { AnyProperty, CMSType, EnumValueConfig, EnumValues } from "../packages/firecms_core/types/properties.simple";
 import { HELPER_ID, type SectionType } from "../models/content.type";
@@ -24,11 +25,11 @@ export function isLargeContainer(property: AnyProperty | undefined, value: unkno
 }
 
 /** The values which every change of a document sets again. */
-export function createUpdateValues(collection: Pick<Collection, 'properties'> | null): Record<string, Date> {
+export function createUpdateValues(collection: Pick<Collection, 'properties'> | null): Record<string, string> {
     const properties = Object.entries(collection?.properties as Record<string, AnyProperty> ?? {});
     return Object.fromEntries(properties
         .filter(([, property]) => property.dataType === 'date' && property.autoValue === 'on_update')
-        .map(([field]) => [field, new Date()]));
+        .map(([field]) => [field, new Date().toISOString()]));
 }
 
 export function defaultValueByType(property: AnyProperty): CMSType | null {
@@ -43,7 +44,7 @@ export function defaultValueByType(property: AnyProperty): CMSType | null {
         case 'number':
             return 0;
         case 'date':
-            return property.autoValue ? new Date() : null;
+            return property.autoValue ? new Date().toISOString() : null;
         case 'boolean':
             return false;
         case 'array':
@@ -153,8 +154,8 @@ export function objectToIterableArray(
 
 /** Merges two objects, everything else is replaced: spreading a text would save its single characters. */
 export function mergeObject<T>(old: T, value: T) {
-    const isObject = (item: unknown) => !!item && typeof item === 'object' && !Array.isArray(item);
-    return isObject(old) && isObject(value) ? { ...old, ...value } : value;
+    // only maps are merged, merging two dates would result in an empty object
+    return isPlainObject(old) && isPlainObject(value) ? { ...old, ...value } as T : value;
 }
 
 /** The choices of `enumValues` in one form. Besides the forms of the type a list of plain values is allowed. */

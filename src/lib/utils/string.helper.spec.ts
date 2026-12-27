@@ -70,7 +70,7 @@ describe('toPreview', () => {
     it('shows timestamps as date and shortens long content', () => {
         const date = new Date('2026-01-02T03:04:05.000Z');
 
-        expect(toPreview({ at: { toDate: () => date } })).toBe(date.toISOString());
+        expect(toPreview({ at: { toDate: () => date } })).toBe('2026-01-02 03:04');
         expect(toPreview(['x'.repeat(200)])).toHaveLength(80);
     });
 

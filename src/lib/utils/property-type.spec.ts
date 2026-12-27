@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
 import { inputKind, isCompactValue, toDateInputValue } from './property-type';
 
@@ -79,6 +79,21 @@ describe('isCompactValue', () => {
         const property = { dataType: 'string', storage: { storagePath: 'x' } } as AnyProperty;
 
         expect(inputKind(property, 'docs/a.pdf')).toBe('file');
+    });
+});
+
+describe('dates in local time', () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it.each([
+        ['an ISO text', '2026-01-02T10:11:00.000Z'],
+        ['a date', new Date('2026-01-02T10:11:00.000Z')],
+    ])('shows %s in the time zone of the user', (_, value) => {
+        vi.stubEnv('TZ', 'Europe/Athens');
+
+        const inputValue = toDateInputValue(value, 'published');
+
+        expect(inputValue).toBe('2026-01-02T12:11');
     });
 });
 

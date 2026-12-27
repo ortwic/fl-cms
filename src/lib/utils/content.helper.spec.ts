@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
-import { arrayToRecord, arrayToNestedRecord, objectToIterableArray, sortPropertiesByOrder, createUpdateValues } from './content.helper';
+import { arrayToRecord, arrayToNestedRecord, objectToIterableArray, sortPropertiesByOrder, createUpdateValues, mergeObject } from './content.helper';
 
 describe('arrayToRecord', () => {
     it('should convert array to simple key-value record', () => {
@@ -293,12 +293,22 @@ describe('createUpdateValues', () => {
 
         const values = createUpdateValues({ properties } as never);
 
-        expect(values).toEqual({ changed: expect.any(Date) });
+        expect(values).toEqual({ changed: expect.stringMatching(/^\d{4}-.*Z$/) });
     });
 
     it('returns nothing without a schema', () => {
         const values = createUpdateValues(null);
 
         expect(values).toEqual({});
+    });
+});
+
+describe('mergeObject with dates', () => {
+    it('replaces a date by the new one', () => {
+        const next = new Date('2026-02-02');
+
+        const merged = mergeObject(new Date('2026-01-01'), next);
+
+        expect(merged).toBe(next);
     });
 });

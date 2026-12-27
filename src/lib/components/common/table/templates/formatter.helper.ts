@@ -67,9 +67,9 @@ export function timestamp(): Partial<ColumnDefinition> {
     return {
         formatter(cell: CellComponent): string {
             const value = cell.getValue();
-            // set locally before the stored timestamp is read back
-            if (value instanceof Date) {
-                return DateTime.fromJSDate(value).toFormat('yyyy-MM-dd HH:mm:ss');
+            if (typeof value === 'string') {
+                const date = DateTime.fromISO(value);
+                return date.isValid ? date.toFormat('yyyy-MM-dd HH:mm:ss') : value;
             }
             if (value && typeof value === 'object') {
                 const isFirebaseTimestamp = 'toDate' in value && value.toDate instanceof Function;
@@ -80,7 +80,7 @@ export function timestamp(): Partial<ColumnDefinition> {
                     return DateTime.fromSeconds(+value.seconds).toFormat('yyyy-MM-dd HH:mm:ss');
                 }
             }
-            return `${value}`;
+            return `${value ?? ''}`;
         },
     }; 
 };

@@ -17,6 +17,8 @@ export default defineConfig({
     plugins: [svelte({ hot: !process.env.VITEST })],
     test: {
         globals: true,
+        // date assertions must not depend on the time zone of the machine
+        env: { TZ: 'UTC' },
         include: ['./src/**/*.{test,spec}.ts'],
         environment: 'jsdom',
         setupFiles: ['src/setuptest.ts'],

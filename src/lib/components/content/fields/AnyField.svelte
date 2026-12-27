@@ -63,6 +63,11 @@
         onchanged?.(text === '' ? null : Number(text), true);
     }
 
+    // dates are stored as ISO text in UTC, so that they stay readable, e.g. in an export
+    function changedDate(local: string) {
+        onchanged?.(local === '' ? null : new Date(local).toISOString(), true);
+    }
+
     function changedChoice(id: string) {
         changed(property.dataType === 'number' ? Number(id) : id);
     }
@@ -129,7 +134,7 @@
 <Input type="number" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={changedNumber} />
 {:else if kind === 'date'}
 <Input type="datetime-local" id={name} value={toDateInputValue(value, name) ?? ''} disabled={disabled || !!options.autoValue}
-    onchanged={(next) => changed(next)} />
+    onchanged={changedDate} />
 {:else}
 <Expand open={startsOpen} preview={toPreview(value)}>
     {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? name}</span>{/snippet}

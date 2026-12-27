@@ -332,7 +332,7 @@ describe('Document', () => {
         await fireEvent.input(input, { target: { value: '2026-03-04T05:06' } });
         await fireEvent.blur(input);
 
-        expect(saved().content[0].value).toBe('2026-03-04T05:06');
+        expect(saved().content[0].value).toBe('2026-03-04T05:06:00.000Z');
     });
 
     describe('key-value maps', () => {

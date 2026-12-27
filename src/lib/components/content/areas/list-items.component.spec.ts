@@ -69,3 +69,16 @@ describe('ListItems with key-value maps', () => {
         expect(document.querySelector('.card-header [title="Add element"]')).not.toBeNull();
     });
 });
+
+describe('ListItems with dates', () => {
+    beforeAll(stubDomApis);
+
+    it('adds an empty date and keeps it a value', async () => {
+        const onchanged = vi.fn();
+        renderRune(ListItems as any, { items: [], property: { dataType: 'array', of: { dataType: 'date' } }, onchanged });
+
+        await click('.card.new button');
+
+        expect(onchanged).toHaveBeenCalledWith({ data: [null], merge: true });
+    });
+});

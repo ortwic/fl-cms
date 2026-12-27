@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { HELPER_ID } from "../models/content.type";
 /**
  * normalize path: remove duplicate slashes and trim
@@ -25,6 +26,7 @@ export function getInitials(text: string, maxLength = 2) {
 }
 
 const PREVIEW_LENGTH = 80;
+const PREVIEW_DATE_FORMAT = 'yyyy-MM-dd HH:mm';
 const CHECKED = '☑';
 const UNCHECKED = '☐';
 
@@ -37,8 +39,9 @@ export function toPreview(value: unknown): string {
 function plainValues(value: unknown, name = ''): string[] {
     let values: string[] = [];
     // timestamps are shown as the date they stand for
-    const item = typeof (value as any)?.toDate === 'function' ? (value as any).toDate().toISOString() : value;
-    if (Array.isArray(item) || isMap(item)) {
+    const date = typeof (value as any)?.toDate === 'function' ? (value as any).toDate() : value;
+    const item = date instanceof Date ? DateTime.fromJSDate(date).toFormat(PREVIEW_DATE_FORMAT) : value;
+    if (Array.isArray(item) || isPlainObject(item)) {
         values = Object.entries(item as object)
             .filter(([key]) => key !== HELPER_ID)
             .flatMap(([key, child]) => plainValues(child, Array.isArray(item) ? '' : key));
@@ -51,6 +54,6 @@ function plainValues(value: unknown, name = ''): string[] {
     return values;
 }
 
-function isMap(value: unknown): boolean {
+export function isPlainObject(value: unknown): value is object {
     return !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 }

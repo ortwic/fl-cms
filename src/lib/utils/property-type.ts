@@ -1,4 +1,5 @@
 import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty } from '../packages/firecms_core/types/properties.simple';
+import { DateTime } from 'luxon';
 import { timestampToIsoDate } from '../stores/db/firestore.helper';
 
 /** What a property of the schema is, and which input its value gets. */
@@ -34,8 +35,8 @@ export const isBlockSetProperty = (prop?: AnyProperty): prop is BlockSetProperty
 
 type Matcher = (property: AnyProperty, value: unknown) => boolean;
 
-/** `yyyy-MM-ddTHH:mm`, the format of a `datetime-local` input. */
-const dateInputLength = 16;
+/** The format of a `datetime-local` input, it has no time zone. */
+const DATE_INPUT_FORMAT = "yyyy-MM-dd'T'HH:mm";
 
 const isText = (value: unknown) => typeof value === 'string';
 
@@ -80,10 +81,13 @@ export function inputKind(property: AnyProperty, value: unknown): InputKind {
     return kinds.find((kind) => matchers[kind](property, value)) ?? 'json';
 }
 
+/** A stored date in the local time of the user. */
 export function toDateInputValue(value: unknown, name: string) {
     let inputValue: string | undefined;
     try {
-        inputValue = (timestampToIsoDate(value) as string | undefined)?.slice(0, dateInputLength);
+        const date = value instanceof Date ? value.toISOString() : timestampToIsoDate(value);
+        const parsed = typeof date === 'string' ? DateTime.fromISO(date.replace(' ', 'T')) : undefined;
+        inputValue = parsed?.isValid ? parsed.toFormat(DATE_INPUT_FORMAT) : undefined;
     } catch (error: any) {
         console.warn(`error parsing timestamp for field '${name}'`, error.message);
     }
