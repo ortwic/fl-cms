@@ -63,7 +63,7 @@
         const isKeyboard = event.detail === 0;
         if (isKeyboard) {
             await tick();
-            root?.querySelector<HTMLElement>('.center')?.focus();
+            root?.querySelector<HTMLElement>('.index')?.focus();
         }
     }
 
@@ -125,7 +125,7 @@
                 <img src="icon.svg" alt="" />
             </button>
 
-            <a class="center" use:link href="/" title="Index" aria-label="Index"
+            <a class="index" use:link href="/" title="Index" aria-label="Index"
                 inert={!isOpen}>
                 <i class="bx bxs-grid"></i>
             </a>
@@ -196,25 +196,28 @@
         pointer-events: none;
     }
 
-    .trigger, .center {
+    .trigger {
         position: absolute;
         top: 0;
         right: 0;
-    }
 
-    .trigger img {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
+        & > img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
 
-        &:hover {
-            border: 1px solid var(--color-theme-2);
+            &:hover {
+                border: 1px solid var(--color-theme-2);
+            }
         }
     }
 
-    .center {
+    .index {
+        position: absolute;
+        top: .4rem;
+        right: .4rem;
         z-index: 1; // the items start below it and must not catch its click
-        transform: rotate(-90deg) scale(.4);
+        font-size: 1.4rem;
         opacity: 0;
         pointer-events: none;
     }
@@ -246,7 +249,7 @@
         pointer-events: none;
     }
 
-    .sector, .trigger, .center, li, .caption {
+    .sector, .trigger, .index, li, .caption {
         transition: transform var(--duration) ease-out, opacity var(--duration) ease-out;
     }
 
@@ -263,7 +266,7 @@
             pointer-events: none;
         }
 
-        .center {
+        .index {
             transform: none;
             opacity: 1;
             pointer-events: auto;
@@ -282,11 +285,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .sector, .trigger, .center, li {
+        .sector, .trigger, .index, li {
             transition: opacity var(--duration);
         }
 
-        .sector, .trigger, .center {
+        .sector, .trigger, .index {
             transform: none;
         }
 
