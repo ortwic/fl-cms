@@ -218,7 +218,11 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         } else if (value && typeof value === 'object') {
             const props = (prop as BlockSetProperty)?.oneOf?.properties 
                 ?? (prop as MapProperty)?.properties;
+            // the fields of a map follow `order`, blocks keep the sequence of the content
+            const fields = (prop as MapProperty)?.properties as Record<string, AnyProperty> | undefined;
+            const orderOf = (name: string) => fields?.[name]?.order ?? Number.MAX_SAFE_INTEGER;
             return Object.entries(value)
+                .sort(([a], [b]) => orderOf(a) - orderOf(b))
                 .reduce((acc, [k, v]) => {
                     acc.push(...aggregate(props?.[k] as AnyProperty, v, k));
                     return acc;
