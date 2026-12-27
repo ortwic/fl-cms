@@ -152,6 +152,35 @@ export function objectToIterableArray(
     }, [] as Array<Record<string, unknown>>) : [];
 }
 
+/** An export writes dates as text, this turns them back into dates, following the schema. */
+export function toImportedDocument<T extends object>(collection: Pick<Collection, 'properties'> | null, document: T): T {
+    return toImportedMap(collection?.properties as Record<string, AnyProperty> | undefined, document);
+}
+
+function toImportedMap<T extends object>(properties: Record<string, AnyProperty> | undefined, map: T): T {
+    return Object.fromEntries(Object.entries(map)
+        .map(([key, value]) => [key, toImportedValue(properties?.[key], value)])) as T;
+}
+
+function toImportedValue(property: any, value: unknown): unknown {
+    let imported = value;
+    if (property?.dataType === 'date' && typeof value === 'string' && !Number.isNaN(Date.parse(value))) {
+        imported = new Date(value);
+    } else if (Array.isArray(value)) {
+        imported = value.map((item) => property?.oneOf
+            ? toImportedBlock(property.oneOf.properties, item)
+            : toImportedValue(property?.of, item));
+    } else if (property?.properties && isPlainObject(value)) {
+        imported = toImportedMap(property.properties, value);
+    }
+    return imported;
+}
+
+/** A block names the property of its value in `type`. */
+function toImportedBlock(properties: Record<string, AnyProperty> | undefined, block: any): unknown {
+    return isPlainObject(block) ? toImportedMap({ value: properties?.[(block as any).type] as AnyProperty }, block) : block;
+}
+
 /** Merges two objects, everything else is replaced: spreading a text would save its single characters. */
 export function mergeObject<T>(old: T, value: T) {
     // only maps are merged, merging two dates would result in an empty object

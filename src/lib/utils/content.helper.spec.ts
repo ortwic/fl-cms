@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
-import { arrayToRecord, arrayToNestedRecord, objectToIterableArray, sortPropertiesByOrder, createUpdateValues, mergeObject } from './content.helper';
+import { arrayToRecord, arrayToNestedRecord, objectToIterableArray, sortPropertiesByOrder, createUpdateValues, mergeObject, toImportedDocument } from './content.helper';
 
 describe('arrayToRecord', () => {
     it('should convert array to simple key-value record', () => {
@@ -310,5 +310,36 @@ describe('mergeObject with dates', () => {
         const merged = mergeObject(new Date('2026-01-01'), next);
 
         expect(merged).toBe(next);
+    });
+});
+
+describe('toImportedDocument', () => {
+    it('turns date texts back into dates, also in maps, lists and blocks', () => {
+        const date = { dataType: 'date' };
+        const properties = {
+            due: date,
+            name: { dataType: 'string' },
+            meta: { dataType: 'map', properties: { at: date } },
+            days: { dataType: 'array', of: date },
+            content: { dataType: 'set', oneOf: { properties: { when: date } } },
+        };
+        const text = '2026-03-04T05:06:00.000Z';
+
+        const document = toImportedDocument({ properties } as never, {
+            due: text,
+            name: text,
+            meta: { at: text },
+            days: [text, ''],
+            content: [{ type: 'when', value: text }],
+        });
+
+        const imported = new Date(text);
+        expect(document).toEqual({
+            due: imported,
+            name: text,
+            meta: { at: imported },
+            days: [imported, ''],
+            content: [{ type: 'when', value: imported }],
+        });
     });
 });

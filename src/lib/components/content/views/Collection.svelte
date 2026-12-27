@@ -7,7 +7,7 @@
     import { createTable, type TableView } from '../../common/table/table.action';
     import { appendColumnSelectorMenu } from '../../common/table/templates';
     import type { CellComponent, ColumnComponent, Options } from 'tabulator-tables';
-    import { createDefault, createUpdateValues } from '../../../utils/content.helper';
+    import { createDefault, createUpdateValues, toImportedDocument } from '../../../utils/content.helper';
     import { createChronologicalId } from '../../../utils/id.helper';
     import type { Entity, Collection } from '../../../models/schema.type';
     import { currentClientUser$ } from '../../../stores/app.store';
@@ -174,8 +174,8 @@
         newEntryId = '';
     }
 
-    function importDocuments(importData: Entity[]) {
-        $documentStore$.setDocuments(...importData);
+    function importDocuments(schema: Collection | null, importData: Entity[]) {
+        $documentStore$.setDocuments(...importData.map((doc) => toImportedDocument(schema, doc)));
     }
 
     async function exportDocuments() {
@@ -235,7 +235,7 @@
 <Loading title="datasource" isLoading={$isLoading$} overlay={initialized}>
     <section use:fitToViewportHeight>
         {#if $documents$ && $tableConfig$}
-        <CollectionImport bind:this={collectionImport} onconfirmed={importDocuments}>
+        <CollectionImport bind:this={collectionImport} onconfirmed={(docs) => importDocuments(schema, docs)}>
             <!-- on path change columns must be invalidated to keep them in sync -->
             {#key $tableConfig$}
             <div id="table" use:createTable={{
