@@ -82,7 +82,7 @@ describe('AnyField stores the type of the property', () => {
     it.each([
         [{ dataType: 'number' }, 'input[type=number]', '42', 42],
         [{ dataType: 'number' }, 'input[type=number]', '', null],
-        [{ dataType: 'date' }, 'input[type=datetime-local]', '2026-01-02T10:11', '2026-01-02T10:11:00.000Z'],
+        [{ dataType: 'date' }, 'input[type=datetime-local]', '2026-01-02T10:11', new Date('2026-01-02T10:11Z')],
     ])('reports %o from %s', async (property, selector, text, expected) => {
         const onchanged = vi.fn();
         const value = property.dataType === 'number' ? 1 : null;

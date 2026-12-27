@@ -25,8 +25,7 @@
 - Leaving the settings (back arrow, login) goes back in the history if they were opened within the app. The
   `return` url is only the fallback for a reload or a bookmark.
 - Numbers are stored as numbers, a cleared number or date as `null`. Text which was saved before is not converted.
-- Dates are stored as ISO 8601 text in UTC, so that people can read them, e.g. in the YAML export. Form and table
-  show and take them in local time.
+- Dates are Firestore timestamps, form and table show them in local time. The YAML export writes them as ISO text.
 - `autoValue: on_update` is set on every change in the document view and in the table, for top-level properties only.
   An import keeps the values of the file.
 - Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,

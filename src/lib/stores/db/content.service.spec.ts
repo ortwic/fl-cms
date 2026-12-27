@@ -55,6 +55,6 @@ describe('ContentService.update with an on_update date', () => {
         service.update({ id: 'a' } as never, { data: { image: 'new.png' }, merge: true });
 
         await vi.waitFor(() => expect(store.setDocument).toHaveBeenCalledWith(
-            { id: 'a', image: 'new.png', changed: expect.stringMatching(/Z$/) }, true));
+            { id: 'a', image: 'new.png', changed: expect.any(Date) }, true));
     });
 });

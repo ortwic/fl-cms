@@ -63,9 +63,8 @@
         onchanged?.(text === '' ? null : Number(text), true);
     }
 
-    // dates are stored as ISO text in UTC, so that they stay readable, e.g. in an export
     function changedDate(local: string) {
-        onchanged?.(local === '' ? null : new Date(local).toISOString(), true);
+        onchanged?.(local === '' ? null : new Date(local), true);
     }
 
     function changedChoice(id: string) {

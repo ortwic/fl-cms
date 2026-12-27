@@ -293,7 +293,7 @@ describe('createUpdateValues', () => {
 
         const values = createUpdateValues({ properties } as never);
 
-        expect(values).toEqual({ changed: expect.stringMatching(/^\d{4}-.*Z$/) });
+        expect(values).toEqual({ changed: expect.any(Date) });
     });
 
     it('returns nothing without a schema', () => {

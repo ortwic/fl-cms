@@ -25,11 +25,11 @@ export function isLargeContainer(property: AnyProperty | undefined, value: unkno
 }
 
 /** The values which every change of a document sets again. */
-export function createUpdateValues(collection: Pick<Collection, 'properties'> | null): Record<string, string> {
+export function createUpdateValues(collection: Pick<Collection, 'properties'> | null): Record<string, Date> {
     const properties = Object.entries(collection?.properties as Record<string, AnyProperty> ?? {});
     return Object.fromEntries(properties
         .filter(([, property]) => property.dataType === 'date' && property.autoValue === 'on_update')
-        .map(([field]) => [field, new Date().toISOString()]));
+        .map(([field]) => [field, new Date()]));
 }
 
 export function defaultValueByType(property: AnyProperty): CMSType | null {
@@ -44,7 +44,7 @@ export function defaultValueByType(property: AnyProperty): CMSType | null {
         case 'number':
             return 0;
         case 'date':
-            return property.autoValue ? new Date().toISOString() : null;
+            return property.autoValue ? new Date() : null;
         case 'boolean':
             return false;
         case 'array':

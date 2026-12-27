@@ -85,9 +85,9 @@ export function inputKind(property: AnyProperty, value: unknown): InputKind {
 export function toDateInputValue(value: unknown, name: string) {
     let inputValue: string | undefined;
     try {
-        const date = value instanceof Date ? value.toISOString() : timestampToIsoDate(value);
-        const parsed = typeof date === 'string' ? DateTime.fromISO(date.replace(' ', 'T')) : undefined;
-        inputValue = parsed?.isValid ? parsed.toFormat(DATE_INPUT_FORMAT) : undefined;
+        const iso = value instanceof Date ? value.toISOString() : timestampToIsoDate(value);
+        const date = DateTime.fromISO(String(iso));
+        inputValue = date.isValid ? date.toFormat(DATE_INPUT_FORMAT) : undefined;
     } catch (error: any) {
         console.warn(`error parsing timestamp for field '${name}'`, error.message);
     }
