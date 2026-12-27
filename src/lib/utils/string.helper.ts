@@ -25,13 +25,12 @@ export function getInitials(text: string, maxLength = 2) {
     return text;
 }
 
-const PREVIEW_LENGTH = 80;
 const CHECKED = '☑';
 const UNCHECKED = '☐';
 
-/** The first plain values of a nested value in one line, ids for internal use left out. */
+/** The plain values of a nested value in one line, ids for internal use left out. */
 export function toPreview(value: unknown): string {
-    return plainValues(value).join(' | ').slice(0, PREVIEW_LENGTH);
+    return plainValues(value).join(' | ');
 }
 
 /** Only maps and lists are entered: objects such as references contain cycles. */

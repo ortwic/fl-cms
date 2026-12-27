@@ -67,11 +67,11 @@ describe('toPreview', () => {
         expect(preview).toBe('Intro | a | b | 0');
     });
 
-    it('shows timestamps as date and shortens long content', () => {
+    it('shows timestamps as date and keeps long content', () => {
         const date = new Date('2026-01-02T03:04:05.000Z');
 
         expect(toPreview({ at: { toDate: () => date } })).toBe(date.toISOString());
-        expect(toPreview(['x'.repeat(200)])).toHaveLength(80);
+        expect(toPreview(['x'.repeat(200)])).toHaveLength(200);
     });
 
     it('shows booleans as a box with the name of the field', () => {
