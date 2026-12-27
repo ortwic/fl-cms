@@ -6,7 +6,7 @@
     import { showError } from '../../stores/notification.store';
     import { settingsStore } from '../../stores/settings.store';
     import { EMULATOR_HOSTNAME } from '../../utils/app.helper';
-    import { leaveSettings, rememberSettingsOpened } from '../../utils/navigation';
+    import { leaveSettings } from '../../utils/navigation';
 
     const RADIUS = 60;
     const ANGLE_STEP = 30;
@@ -110,11 +110,6 @@
         }
     }
 
-    function openSettings() {
-        closeMenu();
-        rememberSettingsOpened();
-    }
-
 </script>
 
 <svelte:window onkeydown={dismiss} onpointerdown={(event) => closeOnOutside(event.target)} />
@@ -131,7 +126,7 @@
             </button>
 
             <a class="center" use:link href="/" title="Index" aria-label="Index"
-                inert={!isOpen} onclick={openSettings}>
+                inert={!isOpen}>
                 <i class="bx bxs-grid"></i>
             </a>
 
@@ -211,6 +206,10 @@
         width: 32px;
         height: 32px;
         border-radius: 50%;
+
+        &:hover {
+            border: 1px solid var(--color-theme-2);
+        }
     }
 
     .center {
