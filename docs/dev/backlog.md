@@ -36,16 +36,16 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C4 | B | L | D — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned: `cellEdited`
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
+- #C35 | B | M? | F — Table: date columns cannot be edited.
 - #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view.
-  Known so far: date columns cannot be edited and
-  fixed choices show the id instead of the label, locked fields and references can be
-  overwritten.
 - #C11 | C | M? | D — DX: Text lists are tags in detail fields but cards in sections (`LabeledField`). A property of
   the array should decide instead: sortable elements (cards) or a bag of values without order (tags). Prefer an
   existing setting; none found in this repo or in the FireCMS 1.0.5 types, newer FireCMS versions are not checked.
 - #C21 | B | M? | D — Locked fields can still be changed: `editable: false` does not reach the fields of a map, list
   items, key-value maps and tags, `readOnly` is ignored in the document view. Without login, list commands and tags
-  stay active. One meaning of "locked" is enough: does `editable` or `readOnly` stay?
+  stay active. One meaning of "locked" is enough: does `editable` or `readOnly` stay? In the table, locked
+  fields and references can be overwritten.
+- #C36 | C | S? | F — Table: fixed choices show the id instead of the label.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
