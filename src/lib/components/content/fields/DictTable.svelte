@@ -147,7 +147,8 @@
         <span class={commands ? 'clear small emphasis' : 'emphasis no-wrap center'}>{title}</span>
         <div>
             <button class="icon clear" {disabled} title="Add element" onclick={() => addVisibleElement()}>
-                <i class="bx bx-plus"></i>
+                <!-- next to the commands of the frame a plain plus would be ambiguous -->
+                <i class="bx {commands ? 'bx-list-plus' : 'bx-plus'}"></i>
             </button>
             {@render commands?.()}
         </div>

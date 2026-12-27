@@ -400,6 +400,17 @@ describe('Document', () => {
             await waitFor(() => expect(saved()?.list).toEqual([{ b: 'two' }]));
         });
 
+        it('has one header for a block which is a key-value map', async () => {
+            const content = [{ type: 'box', value: { a: 'one' }, [HELPER_ID]: 1 }];
+            renderWith({ content: block(dict) }, { content });
+            await screen.findByText('one');
+
+            const headers = [...document.querySelectorAll('.card-header')]
+                .filter((header) => header.textContent?.includes('box'));
+
+            expect(headers).toHaveLength(1);
+        });
+
         it('keeps the other fields of a map when its key-value map changes', async () => {
             const { saved } = renderWith({ meta: map({ note: text, terms: dict }) }, { meta: { note: 'kept', terms: { a: 'one' } } });
 
