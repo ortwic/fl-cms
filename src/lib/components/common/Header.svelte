@@ -6,17 +6,13 @@
     import { showError } from '../../stores/notification.store';
     import { settingsStore } from '../../stores/settings.store';
     import { EMULATOR_HOSTNAME } from '../../utils/app.helper';
-    import { leaveSettings } from '../../utils/navigation';
 
     const RADIUS = 60;
-    const ANGLE_STEP = 30;
     const CLOSE_DELAY_MS = 400;
 
     const { settings$ } = settingsStore;
 
     const pathStartsWith = $derived(location().split('/').filter(Boolean).at(0));
-    const targetUrl = $derived(querystring()?.split('return=')[1] ?? '/');
-    const isSettings = $derived(pathStartsWith === 'settings');
     const isConfigured = $derived(!!$appAdapter$?.validConfig);
     const loginLabel = $derived($appAdapter$?.authEmulated ? `Login ${EMULATOR_HOSTNAME}` : 'Login with Google');
 
@@ -43,7 +39,7 @@
     let closeTimer: ReturnType<typeof setTimeout>;
 
     function position(index: number) {
-        const angle = (index * ANGLE_STEP) * Math.PI / 180;
+        const angle = (index * 90 / (items.length - 1)) * Math.PI / 180;
         return { x: RADIUS * Math.cos(angle), y: RADIUS * Math.sin(angle) };
     }
 
@@ -110,12 +106,22 @@
         }
     }
 
+    function returnBack() {
+        // TODO should be logic from Settings component
+        if (history.length) {
+            history.back();
+        } else {
+            // Clearify: Is a returnUrl really needed at this point?
+            const url = querystring()?.split('return=')[1] ?? '/';
+            push(url);
+        }
+    }
 </script>
 
 <svelte:window onkeydown={dismiss} onpointerdown={(event) => closeOnOutside(event.target)} />
 
 <header>
-    {#if !isSettings}
+    {#if pathStartsWith !== 'settings'}
         <nav class:open={isOpen} bind:this={root} onpointerenter={hover} onpointerleave={unhover}
             onfocusout={(event) => closeOnOutside(event.relatedTarget)}>
             <div class="sector"></div>
@@ -144,12 +150,12 @@
             </ul>
 
             {#if hint || $currentClientUser$?.displayName}
-                <span class="caption">{hint || $currentClientUser$?.displayName}</span>
+                <span class="caption">{hint || `Hello ${$currentClientUser$?.displayName}!`}</span>
             {/if}
         </nav>
     {:else if $settings$.selectedProjectId}
         <nav>
-            <button type="button" class="clear" title="Back" aria-label="Back" onclick={() => leaveSettings(targetUrl)}>
+            <button type="button" class="clear" title="Back" aria-label="Back" onclick={returnBack}>
                 <i class="bx bx-arrow-back"></i>
             </button>
         </nav>
@@ -166,7 +172,7 @@
 
     nav {
         --size: 48px;
-        --sector-radius: 92px;
+        --sector-radius: 96px;
         --duration: 180ms;
         position: relative;
         width: var(--size);
@@ -181,9 +187,22 @@
         width: var(--size);
         height: var(--size);
         padding: 0;
+        margin: 0;
         font-size: 1rem;
         text-decoration: none;
         cursor: pointer;
+
+        &:disabled {
+            color: var(--color-text-disabled);
+        }
+    }
+
+    a:hover {
+        font-size: 1.7rem;
+    }
+    
+    button:hover {
+        font-size: 1.6rem;
     }
 
     .sector {

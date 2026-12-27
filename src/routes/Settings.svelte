@@ -1,11 +1,10 @@
 <script lang="ts">
     import { querystring } from '@keenmate/svelte-spa-router';
     import { APP_FUNDING, APP_TITLE } from '../app.info';
-    import { leaveSettings } from '../lib/utils/navigation';
     import Login from '../lib/components/common/Login.svelte';
     import Logout from '../lib/components/common/Logout.svelte';
     import Expand from '../lib/components/common/ui/Expand.svelte';
-    import { appAdapter$, currentClientUser$ } from '../lib/stores/app.store';
+    import { currentClientUser$ } from '../lib/stores/app.store';
     import { settingsStore } from '../lib/stores/settings.store';
     import SelectProject from '../lib/components/settings/SelectProject.svelte';
     import FirebaseConfigEditForm from '../lib/components/settings/FirebaseConfigEditForm.svelte';
@@ -27,7 +26,7 @@
         {#if $currentClientUser$}
         <Logout user={$currentClientUser$} />
         {:else}
-        <Login onlogin={() => leaveSettings(returnUrl())} />
+        <Login />
         {/if}
     </p>
     <p>
