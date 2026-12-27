@@ -39,8 +39,8 @@
 
     let isOpen = $state(false);
     let hint = $state('');
-    let root: HTMLElement;
-    let trigger: HTMLButtonElement;
+    let root = $state<HTMLElement>();
+    let trigger = $state<HTMLButtonElement>();
     let closeTimer: ReturnType<typeof setTimeout>;
 
     function position(index: number) {
@@ -64,23 +64,23 @@
         const isKeyboard = event.detail === 0;
         if (isKeyboard) {
             await tick();
-            root.querySelector<HTMLElement>('.center')?.focus();
+            root?.querySelector<HTMLElement>('.center')?.focus();
         }
     }
 
     async function dismiss(event: KeyboardEvent) {
         if (isOpen && event.key === 'Escape') {
-            const hadFocus = root.contains(document.activeElement);
+            const hadFocus = root?.contains(document.activeElement);
             closeMenu();
             if (hadFocus) {
                 await tick();
-                trigger.focus();
+                trigger?.focus();
             }
         }
     }
 
     function closeOnOutside(target: EventTarget | null) {
-        if (isOpen && target instanceof Node && !root.contains(target)) {
+        if (isOpen && target instanceof Node && !root?.contains(target)) {
             closeMenu();
         }
     }
