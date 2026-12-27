@@ -11,7 +11,7 @@
 
     const segments = $derived(location().split('/').filter(Boolean));
     const section = $derived(segments.at(0));
-    const isIndex = $derived(segments.length === 0 || (section === 'page' && segments.length === 1));
+    const isMain = $derived(segments.length === 0 || section === 'page');
     const isSettings = $derived(section === 'settings');
     const isMedia = $derived(section === 'media');
     const isConfigured = $derived(!!$appAdapter$?.validConfig);
@@ -31,7 +31,7 @@
             label: 'Settings',
             icon: 'bx-cog',
             isVisible: !isSettings,
-            isPrimary: !isConfigured || (isLoggedIn && isIndex),
+            isPrimary: !isConfigured || (isLoggedIn && isMain),
             select: () => open('/settings'),
         },
         {
@@ -44,7 +44,7 @@
         {
             label: 'Index',
             icon: 'bxs-grid',
-            isVisible: isConfigured && !isIndex && !isSettings,
+            isVisible: isConfigured && !isMain && !isSettings,
             isPrimary: isLoggedIn,
             select: () => open('/'),
         },
