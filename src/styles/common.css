@@ -257,3 +257,25 @@ img.preview {
     text-overflow: ellipsis;
     overflow: hidden;
 }
+
+/* the padding belongs to the width, otherwise a phone scrolls sideways */
+.document-fields {
+    box-sizing: border-box;
+}
+
+/* fields of a document use the full width, inputs of tables keep their own */
+.document-fields :is(input:not([type='checkbox']), textarea, select):not(.tabulator *) {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* short values of a section stay readable on wide screens */
+.document-fields :is(input[type='number'], input[type='datetime-local'], select):not(.tabulator *) {
+    max-width: 20rem;
+}
+
+/* one narrow indent per level of nesting */
+.card .card .card-body {
+    padding-left: .5rem;
+}

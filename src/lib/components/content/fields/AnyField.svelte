@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from 'svelte';
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
     import { sortByOrder } from '../../../utils/content.helper';
@@ -9,10 +10,14 @@
     import CodeEditor from '../../common/ui/CodeEditor.svelte';
     import Select from '../../common/ui/Select.svelte';
     import ImageSelect from './ImageSelect.svelte';
+    import { getNestingDepth, setNestingDepth, startsOpen } from '../../../utils/nesting';
+    import FileSelect from './FileSelect.svelte';
+    import UrlPreview from '../../common/ui/UrlPreview.svelte';
     import DictTable from './DictTable.svelte';
     import ListItems from '../areas/ListItems.svelte';
     import MapItems from '../areas/MapItems.svelte';
-    import { inputKind, toDateInputValue } from '../../../utils/property-type';
+    import { toPreview } from '../../../utils/string.helper';
+    import { toStoredChoice, toStoredDate, toStoredNumber, inputKind, toDateInputValue } from '../../../utils/property-type';
 
     /** The input for one value, chosen by the schema. It has no label and reports the complete new value. */
     interface Props {
@@ -24,6 +29,11 @@
     }
 
     let { name, property, value, placeholder, onchanged }: Props = $props();
+
+    const depth = getNestingDepth();
+    setNestingDepth(depth + 1);
+    // decided once: a container must not collapse while it is being filled
+    const isOpen = untrack(() => startsOpen(depth, property, value));
 
     const disabled = $derived(!$currentClientUser$ || property.editable === false);
 
@@ -48,7 +58,7 @@
 
 {#if kind === 'mismatch'}
 <div>
-    <Expand>
+    <Expand open={isOpen}>
         {#snippet header()}<span class="emphasis" title="Not implemented">
             Missing '{property.dataType}' for {typeof value} type
         </span>{/snippet}
@@ -60,7 +70,7 @@
     </Expand>
 </div>
 {:else if kind === 'keyValue'}
-<DictTable record={value} title={property.name ?? name} columns={options.keyValue}
+<DictTable open={isOpen} record={value} title={property.name ?? name} columns={options.keyValue}
     onupdate={(map) => changed(map, false)}
 />
 {:else if kind === 'map'}
@@ -75,28 +85,36 @@
 <MarkdownEditor value={value ?? ''} {disabled} placeholder={placeholder ?? property.name} onchanged={(next) => changed(next)} />
 {:else if kind === 'image'}
 <ImageSelect {value} alt={name} storage={options.storage} {disabled} onchanged={(next) => changed(next)} />
+{:else if kind === 'file'}
+<FileSelect id={name} {placeholder} value={value ?? ''} storage={options.storage} type={options.preview} {disabled}
+    onchanged={(next) => changed(next)} />
 {:else if kind === 'choice'}
-<Select id={name} value={value ?? ''} {disabled} options={options.enumValues} onchanged={(next) => changed(next)} />
+<Select id={name} value={String(value ?? '')} {disabled} options={options.enumValues} onchanged={(id) => changed(toStoredChoice(property, id))} />
 {:else if kind === 'checkbox'}
 <input type="checkbox" id={name} {disabled} checked={value ?? false}
     oninput={(event) => changed(event.currentTarget.checked)} />
 {:else if kind === 'url'}
-<div class="url">
-    <Input type="url" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
+<div>
+    <div class="url">
+        <Input type="url" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
+        {#if link}
+        <a href={link} target="_blank" rel="noopener noreferrer" title="Open link"><i class="bx bx-link-external"></i></a>
+        {/if}
+    </div>
     {#if link}
-    <a href={link} target="_blank" rel="noopener noreferrer" title="Open link"><i class="bx bx-link-external"></i></a>
+    <UrlPreview url={link} type={typeof options.url === 'string' ? options.url : undefined} />
     {/if}
 </div>
 {:else if kind === 'text'}
 <Input type="text" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)}
     multiline={property.dataType === 'string' && options.multiline} />
 {:else if kind === 'number'}
-<Input type="number" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
+<Input type="number" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(text) => onchanged?.(toStoredNumber(text), true)} />
 {:else if kind === 'date'}
 <Input type="datetime-local" id={name} value={toDateInputValue(value, name) ?? ''} disabled={disabled || !!options.autoValue}
-    onchanged={(next) => changed(next)} />
+    onchanged={(local) => onchanged?.(toStoredDate(local), true)} />
 {:else}
-<Expand>
+<Expand open={isOpen} preview={toPreview(value)}>
     {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? name}</span>{/snippet}
     <CodeEditor {value} onchanged={(next) => changed(next, false)} />
 </Expand>

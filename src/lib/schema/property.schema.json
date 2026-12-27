@@ -104,7 +104,6 @@
                 "maxSize": { "type": "number", "description": "Maximum size in bytes. No effect in the app." },
                 "metadata": { "type": "object", "description": "Upload metadata. No effect in the app." }
             },
-            "required": ["storagePath"],
             "additionalProperties": false
         },
         "string": {
@@ -161,7 +160,7 @@
                 "validation": { "$ref": "#/definitions/c_validation" },
                 "enumValues": {
                     "type": ["array", "object"],
-                    "description": "Fixed choice of values. No effect in the app.",
+                    "description": "Fixed choice of values: a list of values or of `id` and `label`, or `value: label` pairs.",
                     "items": {
                         "type": ["string", "number", "object"],
                         "properties": {

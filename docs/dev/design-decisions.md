@@ -14,7 +14,21 @@
   `list-keys.ts`. It is not only for the animation: it makes equal items distinct, so that changing their order
   changes the stored data. Items without it (strings, numbers, objects not created in the UI) cannot be told apart,
   swapping equal ones changes neither the stored data nor the view.
-- Document view: nesting must not break the layout.
+- Document view: nesting must not break the layout. Full width, label above the input, a narrow indent per level.
+  Containers are open. Only a large container within another one (more than 8 entries) starts collapsed with a
+  preview, elements added in the view always start open.
+- URLs and files of a document have a preview of a fixed size (`UrlPreview`), decided by the address and then the
+  schema. Websites get a tile with their domain, a preview image would need a server. The table shows thumbnails for
+  images and YouTube, otherwise an icon with the name, as a link.
+- Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side by the size of
+  their content, inputs share the free space of their line, running text (markdown, multiline) takes the whole line.
+- Leaving the settings (back arrow, login) goes back in the history if they were opened within the app. The
+  `return` url is only the fallback for a reload or a bookmark.
+- Numbers are stored as numbers, a cleared number or date as `null`. Text which was saved before is not converted.
+- Dates are Firestore timestamps, form and table show them in local time. The YAML export writes them as ISO text, the
+  import turns the text of date properties back into timestamps.
+- `autoValue: on_update` is set on every change in the document view and in the table, for top-level properties only.
+  An import keeps the values of the file.
 - Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,
   `previewProperties`, `spreadChildren`, `pickOnlySomeKeys`, `expanded`. To discuss: the same for
   `storage.acceptedFiles`, `storage.maxSize`, `storage.fileName`, `storage.metadata`, `previewAsTag`, `email`, `mode` of

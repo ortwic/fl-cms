@@ -1,11 +1,9 @@
 <script lang="ts">
     import { DEFAULT_STORAGE_PATH } from '../../../schema/property-snippets';
-    import { from, of } from "rxjs";
     import type { StorageConfig } from "../../../packages/firecms_core/types/properties.simple";
     import type { StorageFile } from "../../../models/storage.type";
-    import { currentStorage$ } from "../../../stores/storage/storage.service";
-    import { isRelativeUrl } from "../../../utils/string.helper";
-    import ImageDialog from "../../media/ImageDialog.svelte";
+    import { resolveFileUrl$ } from "../../../stores/storage/storage.service";
+    import MediaDialog from "../../media/MediaDialog.svelte";
     import Input from "../../common/ui/Input.svelte";
     
     interface Props {
@@ -22,7 +20,7 @@
     let shown = $derived(value);
     let open = $state(false);
 
-    const url$ = $derived(isRelativeUrl(shown) ? from($currentStorage$.getFileUrl(shown)) : of(shown));
+    const url$ = $derived(resolveFileUrl$(shown));
     
     function showDialog() {
         if (!disabled) {
@@ -61,7 +59,7 @@
     {/if}
 </button>
 
-<ImageDialog {open} path={storage?.storagePath || DEFAULT_STORAGE_PATH} value={$url$} onclose={() => open = false}
+<MediaDialog {open} accept="image/*" path={storage?.storagePath || DEFAULT_STORAGE_PATH} value={$url$} onclose={() => open = false}
     onselect={(item) => select(storage, item)} onurl={applyUrl} onremove={() => select(storage)}/>
 {:else}
 <span>

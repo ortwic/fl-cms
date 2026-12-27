@@ -1,4 +1,5 @@
 import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty } from '../packages/firecms_core/types/properties.simple';
+import { DateTime } from 'luxon';
 import { timestampToIsoDate } from '../stores/db/firestore.helper';
 
 /** What a property of the schema is, and which input its value gets. */
@@ -34,8 +35,8 @@ export const isBlockSetProperty = (prop?: AnyProperty): prop is BlockSetProperty
 
 type Matcher = (property: AnyProperty, value: unknown) => boolean;
 
-/** `yyyy-MM-ddTHH:mm`, the format of a `datetime-local` input. */
-const dateInputLength = 16;
+/** The format of a `datetime-local` input, it has no time zone. */
+const DATE_INPUT_FORMAT = "yyyy-MM-dd'T'HH:mm";
 
 const isText = (value: unknown) => typeof value === 'string';
 
@@ -59,7 +60,10 @@ const matchers = {
     list: (property, value) => isArrayProperty(property) || isBlockSetProperty(property) || Array.isArray(value),
     markdown: (property) => property.dataType === 'string' && property.markdown === true,
     image: (property) => isFileType(property, 'image'),
-    choice: (property) => property.dataType === 'string' && property.enumValues !== undefined,
+    file: (property, value) =>
+        (property as FileProperty).storage !== undefined && (value === null || value === undefined || isText(value)),
+    choice: (property) => ['string', 'number'].includes(property.dataType)
+        && (property as any).enumValues !== undefined,
     checkbox: (property) => property.dataType === 'boolean',
     url: (property) => isUrlProperty(property),
     text: (property, value) =>
@@ -77,12 +81,45 @@ export function inputKind(property: AnyProperty, value: unknown): InputKind {
     return kinds.find((kind) => matchers[kind](property, value)) ?? 'json';
 }
 
+/** A stored date in the local time of the user. */
 export function toDateInputValue(value: unknown, name: string) {
     let inputValue: string | undefined;
     try {
-        inputValue = (timestampToIsoDate(value) as string | undefined)?.slice(0, dateInputLength);
+        const iso = value instanceof Date ? value.toISOString() : timestampToIsoDate(value);
+        const date = DateTime.fromISO(String(iso));
+        inputValue = date.isValid ? date.toFormat(DATE_INPUT_FORMAT) : undefined;
     } catch (error: any) {
         console.warn(`error parsing timestamp for field '${name}'`, error.message);
     }
     return inputValue;
+}
+
+/** A map with fields of its own, unlike a key-value map which is shown as a table. */
+export function isFieldMap(property: AnyProperty | undefined): boolean {
+    return isMapProperty(property) && !property.keyValue;
+}
+
+// an input reports text, the stored value keeps the type of the property; a cleared field is `null`
+export const toStoredNumber = (text: string) => text === '' ? null : Number(text);
+
+export const toStoredDate = (local: string) => local === '' ? null : new Date(local);
+
+export const toStoredChoice = (property: AnyProperty, id: string) => property.dataType === 'number' ? Number(id) : id;
+
+const compactKinds: InputKind[] = ['text', 'number', 'date', 'choice', 'checkbox', 'url', 'image', 'file'];
+
+/** Running text, also somewhere within a map or list, needs the whole width. */
+export function isLongText(property: AnyProperty | undefined): boolean {
+    const item = property as any;
+    const children: AnyProperty[] = Object.values(item?.properties ?? item?.oneOf?.properties ?? {});
+    if (item?.of) {
+        children.push(item.of);
+    }
+    return !!(item?.markdown || item?.multiline) || children.some(isLongText);
+}
+
+/** Whether a value fits into one column, e.g. long texts and nested values need the whole row. */
+export function isCompactValue(property: AnyProperty, value: unknown): boolean {
+    const isMultiline = property.dataType === 'string' && !!property.multiline;
+    return !isMultiline && compactKinds.includes(inputKind(property, value));
 }

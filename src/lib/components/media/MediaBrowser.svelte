@@ -21,9 +21,11 @@
         path?: Observable<string>;
         onfolderchange?: (path: string) => void;
         onfileselect?: (file: StorageFile) => void;
+        /** The file types an upload takes, every type by default. */
+        accept?: string;
     }
 
-    let { path = of(''), onfolderchange, onfileselect }: Props = $props();
+    let { path = of(''), onfolderchange, onfileselect, accept }: Props = $props();
 
     const disabled = $derived(!$currentClientUser$);
 
@@ -161,7 +163,7 @@
         onkeyup={(ev) => confirmed(ev) && createFolder(ev)} />
 </Modal>
 
-<input type="file" bind:this={upload} onchange={uploadFile} accept="image/*" />
+<input type="file" bind:this={upload} onchange={uploadFile} {accept} />
 
 <style lang="scss">
 

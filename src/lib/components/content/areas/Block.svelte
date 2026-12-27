@@ -8,12 +8,13 @@
         title: string;
         commands?: Snippet;
         children: Snippet;
+        preview?: string;
     }
 
-    let { open = true, title, commands, children }: Props = $props();
+    let { open = true, title, commands, children, preview }: Props = $props();
 </script>
 
-<Expand {open}>
+<Expand {open} {preview}>
     {#snippet header()}
     <span class="x-flex-full">
         <span class="clear small emphasis">{title}</span>

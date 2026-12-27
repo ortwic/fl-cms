@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeAll } from 'vitest';
-import { fireEvent } from '@testing-library/svelte';
+import { fireEvent, screen } from '@testing-library/svelte';
 import { stubDomApis } from '../../../../tests/dom.stubs';
 import { renderRune } from '../../../../tests/render';
 import '../../../extensions/array.extension';
@@ -53,5 +53,33 @@ describe('ListItems', () => {
         await view.rerender({ items: next, property });
 
         expect(document.querySelectorAll('input[type=text]')[position]).toBe(card);
+    });
+});
+
+describe('ListItems with key-value maps', () => {
+    beforeAll(stubDomApis);
+
+    it('has one header for a table', () => {
+        const property = { dataType: 'array', of: { dataType: 'map', keyValue: true } };
+
+        renderRune(ListItems as any, { items: [{ a: 'b' }], property });
+
+        expect(screen.getAllByRole('button', { name: /^(Collapse|Expand)$/ })).toHaveLength(1);
+        expect(screen.getByRole('button', { name: 'Move up' })).toBeTruthy();
+        // one of the table and one of the list
+        expect(screen.getAllByRole('button', { name: 'Add element' })).toHaveLength(2);
+    });
+});
+
+describe('ListItems with dates', () => {
+    beforeAll(stubDomApis);
+
+    it('adds an empty date and keeps it a value', async () => {
+        const onchanged = vi.fn();
+        renderRune(ListItems as any, { items: [], property: { dataType: 'array', of: { dataType: 'date' } }, onchanged });
+
+        await fireEvent.click(screen.getByRole('button', { name: 'Add element' }));
+
+        expect(onchanged).toHaveBeenCalledWith({ data: [null], merge: true });
     });
 });

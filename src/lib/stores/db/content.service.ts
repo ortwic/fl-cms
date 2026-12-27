@@ -3,7 +3,7 @@ import type { AnyProperty, Properties } from "../../packages/firecms_core/types/
 import type { DocumentContract } from "../../contracts/document.contract";
 import { CONTENT_KEY, HELPER_ID, type Content, type SectionType } from "../../models/content.type";
 import type { Collection, UpdateArgs } from "../../models/schema.type";
-import { arrayPropertyToMapProperty, defaultValueByType, mergeObject } from "../../utils/content.helper";
+import { arrayPropertyToMapProperty, createUpdateValues, defaultValueByType, mergeObject } from "../../utils/content.helper";
 import { showError, showInfo } from "../notification.store";
 
 type SaveOptions = { index?: number, merge?: boolean };
@@ -96,6 +96,7 @@ export class ContentService {
 
     private async saveChanges(data: Content, { index, merge }: SaveOptions) {
         try {
+            Object.assign(data, createUpdateValues(this.schema));
             if (await this.store.setDocument(data, merge)) {
                 if (index !== undefined) {
                     const section = data && data[CONTENT_KEY][index];

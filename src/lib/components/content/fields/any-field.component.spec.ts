@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeAll } from 'vitest';
-import { fireEvent } from '@testing-library/svelte';
+import { fireEvent, screen } from '@testing-library/svelte';
 import { stubDomApis } from '../../../../tests/dom.stubs';
 import { renderRune } from '../../../../tests/render';
 import '../../../extensions/array.extension';
@@ -57,5 +57,51 @@ describe('AnyField with a missing value', () => {
         await fireEvent.click(document.querySelector('.popup-menu button')!);
 
         expect(onchanged).toHaveBeenCalledWith([{ type: 'memo', value: '', [HELPER_ID]: expect.any(Number) }], true);
+    });
+});
+
+describe('AnyField with nested containers', () => {
+    beforeAll(stubDomApis);
+
+    it.each([
+        ['open', 'Collapse', 8],
+        ['collapsed', 'Expand', 9],
+    ])('shows an inner map %s with %s fields', (_, caption, count) => {
+        const fields = Object.fromEntries(Array.from({ length: count }, (_, i) => [`n${i}`, { dataType: 'string' }]));
+        const property = { dataType: 'map', properties: { inner: { dataType: 'map', properties: fields } } };
+
+        renderRune(AnyField as any, { name: 'field', property, value: { inner: { n0: 'abc' } }, onchanged: vi.fn() });
+
+        expect(screen.getByRole('button', { name: caption })).toBeTruthy();
+    });
+});
+
+describe('AnyField stores the type of the property', () => {
+    beforeAll(stubDomApis);
+
+    it.each([
+        [{ dataType: 'number' }, 'input[type=number]', '42', 42],
+        [{ dataType: 'number' }, 'input[type=number]', '', null],
+        [{ dataType: 'date' }, 'input[type=datetime-local]', '2026-01-02T10:11', new Date('2026-01-02T10:11Z')],
+    ])('reports %o from %s', async (property, selector, text, expected) => {
+        const onchanged = vi.fn();
+        const value = property.dataType === 'number' ? 1 : null;
+        renderRune(AnyField as any, { name: 'field', property, value: text ? value : 1, onchanged });
+        const input = element(selector) as HTMLInputElement;
+
+        await fireEvent.input(input, { target: { value: text } });
+        await fireEvent.blur(input);
+
+        expect(onchanged).toHaveBeenCalledWith(expected, true);
+    });
+
+    it('reports the choice of a number as number', async () => {
+        const onchanged = vi.fn();
+        const property = { dataType: 'number', enumValues: [{ id: 1, label: 'one' }, { id: 2, label: 'two' }] };
+        renderRune(AnyField as any, { name: 'field', property, value: 1, onchanged });
+
+        await fireEvent.change(screen.getByRole('combobox'), { target: { value: '2' } });
+
+        expect(onchanged).toHaveBeenCalledWith(2, true);
     });
 });

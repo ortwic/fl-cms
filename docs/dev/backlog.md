@@ -3,28 +3,15 @@
 What is in work, open and noticed. Items are numbered (`#n`). Numbers stay stable: finished items are deleted, the others
 are not renumbered (history: git).
 
-→ [WIP](#wip) | [Feature branches](#feature-branches) | [Backlog](#backlog-1) | [To verify](#to-verify)
+→ [WIP](#wip) | [Backlog](#backlog-1) | [To verify](#to-verify)
 
 ## WIP
 
-Next in the queue, in this order, on `develop/list-keys` (PR #14). Same format as the open items; a finished item
-is deleted.
+Next branch:
 
-- #C24 | C | S? | F — `autoValue: on_update` does not set the value again when a document is changed.
-- #C13 | B | M? | D — UX: Refactoring of the document view, step 6: layout. Full width, label above the input, a narrow
-  indent per level. From the second level on, containers are collapsed and show a short preview. Check in the browser,
-  in particular on a phone. Nested values as their own view with breadcrumb are possible later, not part of this.
-
-## Feature branches
-
-Planned packages with a branch of their own, after the WIP queue.
-
-### `develop/url-media-preview`
-
-- #C23 | B | L? | D — UX: URLs and files have no preview (includes the former #C27, a plain link to open a URL exists).
-  Video, audio and other files have no selection either, the upload accepts images only. Idea: one component
-  `UrlPreview` with thumbnails of a fixed size: the image itself, the first frame of a video file, the preview image of
-  YouTube, a tile with icon (and player) for audio, a tile with domain for websites (no preview image without a server).
+- #S17 | B | M | D — UX: Navigate (index, media) without the way over the settings, which combine settings and
+  navigation. The navigation has to stay very discreet and must not disturb the layout of the main page, e.g. a
+  drawer. Needs a design decision and a UX concept first.
 
 ## Backlog
 
@@ -49,19 +36,16 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C4 | B | L | D — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned: `cellEdited`
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
+- #C35 | B | M? | F — Table: date columns cannot be edited.
 - #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view.
-  Known so far: date columns cannot be edited and
-  show "undefined" if empty, fixed choices show the id instead of the label, locked fields and references can be
-  overwritten, some contents are inserted unfiltered (possible XSS).
 - #C11 | C | M? | D — DX: Text lists are tags in detail fields but cards in sections (`LabeledField`). A property of
   the array should decide instead: sortable elements (cards) or a bag of values without order (tags). Prefer an
   existing setting; none found in this repo or in the FireCMS 1.0.5 types, newer FireCMS versions are not checked.
 - #C21 | B | M? | D — Locked fields can still be changed: `editable: false` does not reach the fields of a map, list
   items, key-value maps and tags, `readOnly` is ignored in the document view. Without login, list commands and tags
-  stay active. One meaning of "locked" is enough: does `editable` or `readOnly` stay?
-- #C22 | B | S? | F — Fixed choices (`enumValues`) have no effect on numbers.
-- #C17 | B | S? | F — Numbers are saved as text. Other apps then sort, calculate and filter them wrongly.
-- #C18 | B | S? | F — Dates in the form are shown in UTC instead of local time and saved as text.
+  stay active. One meaning of "locked" is enough: does `editable` or `readOnly` stay? In the table, locked
+  fields and references can be overwritten.
+- #C36 | C | S? | F — Table: fixed choices show the id instead of the label.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
@@ -70,8 +54,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 
 Collections and properties. So far mainly the YAML editor, little else.
 
-- #D18 | B | S | F — `storage.storagePath` should be optional: the JSON schema (`property.schema.json`) and the type
-  require it. `ImageSelect` copes without it, checked by the owner, already in productive use.
 - #D16 | C | M? | D — UX: The type menu of the schema editor has too many entries. Show only the most used data types
   and move the others behind a submenu or a separate popup.
 - #D17 | C | S? | E — UX: Edit the settings of a collection (at least `name`) in a dialog opened from the toolbar of the
@@ -117,6 +99,10 @@ UI components, settings, notifications.
 
 Noticed, but deliberately not fixed. Change nothing for them unless the owner moves one to the bugs.
 
+- #C37 — YouTube thumbnails are built from the address of the link (`url-preview.ts`). No official guarantee for this
+  image address or the link formats is known, so it may break. Fallback: an unknown format is treated like any other
+  address, an image which does not load becomes a tile with the domain. Not verified what YouTube returns for a
+  deleted video.
 
 ## Missing tests
 
@@ -129,4 +115,3 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
 - `pnpm test:once` with the emulator.
 - With real Firebase: login including redirect back, file upload, create folder, remove in the image dialog,
   show/hide columns, bulk edit, lazy loading of large collections.
-- Node version for build and deployment (≥ 22, because of `@keenmate/svelte-spa-router`).

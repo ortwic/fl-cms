@@ -2,7 +2,7 @@
     import 'bytemd/dist/index.css';
     import { untrack } from 'svelte';
     import { Editor, Viewer } from 'bytemd'
-    import ImageSelectDialog from '../../media/ImageDialog.svelte';
+    import MediaDialog from '../../media/MediaDialog.svelte';
     import { currentStorage$ } from '../../../stores/storage/storage.service';
     import { imageSelectPlugin, resolveImagesPlugin } from '../../../extensions/bytemd-images.plugins';
     import { purgeHtmlPlugin } from '../../../extensions/bytemd-turndown.plugin';
@@ -64,7 +64,7 @@
     plugins={editorPlugins} 
     on:change={({ detail }) => handleChange(detail['value'])}/>
 
-<ImageSelectDialog open={showImageSelector} path={mediaPath}
+<MediaDialog open={showImageSelector} path={mediaPath}
     onselect={(item) => finishSelection(storeUrl ? item.url : item.path)}
     onclose={() => finishSelection('')} />
 {/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
     import { link, location, querystring } from "@keenmate/svelte-spa-router";
     import { settingsStore } from '../../stores/settings.store';
+    import { leaveSettings, rememberSettingsOpened } from '../../utils/navigation';
   
     const { settings$ } = settingsStore;
 
@@ -11,13 +12,13 @@
 
 <header>
     {#if pathStartsWith !== 'settings' || !$settings$.selectedProjectId}
-        <a use:link href="/settings?return={location()}" title="Settings">
+        <a use:link href="/settings?return={location()}" title="Settings" onclick={rememberSettingsOpened}>
             <i class="bx bx-cog"></i>
         </a>
     {:else}
-        <a use:link href="{targetUrl}" title="Back">
+        <button type="button" title="Back" onclick={() => leaveSettings(targetUrl)}>
             <i class="bx {targetIcon}"></i>
-        </a>
+        </button>
     {/if}
 </header>
 
@@ -33,7 +34,10 @@
         text-align: center;
     }
 
-    a {
+    a, button {
+        border: 0;
+        background: none;
+        cursor: pointer;
         display: flex;
         height: 100%;
         align-items: center;

@@ -5,7 +5,8 @@ export interface DocumentSource<T extends Entity> extends Observable<T[]> {
     readonly isLoading: Observable<boolean>;
     readonly hasMore: Observable<boolean>;
     loadNextPage(): Promise<void>;
-    updateEntries(ids: string[], field: keyof T, value: unknown): Promise<void>;
+    /** `updateValues` are saved along with the edited field, an edited field wins over them. */
+    updateEntries(ids: string[], field: keyof T, value: unknown, updateValues?: Record<string, unknown>): Promise<void>;
     destroy(): void;
 }
 

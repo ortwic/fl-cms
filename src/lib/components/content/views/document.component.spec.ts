@@ -332,7 +332,7 @@ describe('Document', () => {
         await fireEvent.input(input, { target: { value: '2026-03-04T05:06' } });
         await fireEvent.blur(input);
 
-        expect(saved().content[0].value).toBe('2026-03-04T05:06');
+        expect(saved().content[0].value).toEqual(new Date('2026-03-04T05:06'));
     });
 
     describe('key-value maps', () => {
@@ -398,6 +398,15 @@ describe('Document', () => {
             await fireEvent.click(screen.getAllByTitle('Remove element')[0]);
 
             await waitFor(() => expect(saved()?.list).toEqual([{ b: 'two' }]));
+        });
+
+        it('has one header for a block which is a key-value map', async () => {
+            const content = [{ type: 'box', value: { a: 'one' }, [HELPER_ID]: 1 }];
+            renderWith({ content: block(dict) }, { content });
+            await screen.findByText('one');
+
+            // one of the details and one of the table
+            expect(screen.getAllByRole('button', { name: /^(Collapse|Expand)$/ })).toHaveLength(2);
         });
 
         it('keeps the other fields of a map when its key-value map changes', async () => {

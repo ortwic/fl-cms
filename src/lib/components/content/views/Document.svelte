@@ -11,6 +11,8 @@
     import Block from '../areas/Block.svelte';
     import MapItems from '../areas/MapItems.svelte';
     import AnyField from '../fields/AnyField.svelte';
+    import DictTable from '../fields/DictTable.svelte';
+    import { inputKind } from '../../../utils/property-type';
     import { sortByOrder } from '../../../utils/content.helper';
     import { createListKeys } from '../../../utils/list-keys';
 
@@ -51,6 +53,27 @@
     }
 </script>
 
+{#snippet commandsOfSection(service: ContentService, doc: any, i: number)}
+    <span>
+        <button class="icon clear" {disabled} title="Add section"
+            onclick={(ev) => showPopupMenu(ev, 'add', i + 1)}>
+            <i class="bx bx-plus"></i>
+        </button>
+        <button class="icon clear" {disabled} title="Move up"
+            onclick={() => service.section(i).moveUp(doc)}>
+            <i class="bx bx-up-arrow"></i>
+        </button>
+        <button class="icon clear" {disabled} title="Move down"
+            onclick={() => service.section(i).moveDown(doc)}>
+            <i class="bx bx-down-arrow"></i>
+        </button>
+        <button class="icon clear" {disabled} title="Edit section"
+            onclick={(ev) => showPopupMenu(ev, 'edit', i)}>
+            <i class="bx bx-dots-vertical"></i> <!-- ⋮ -->
+        </button>
+    </span>
+{/snippet}
+
 <header>
     <Toolbar showNav={true}>
         {@render commands?.()}
@@ -62,7 +85,7 @@
     </Toolbar>
 </header>
 
-<section class="content-64">
+<section class="content-80 document-fields">
     {#if $view$}
         {@const { service, doc, content } = $view$}
         <Block open={!content.length} title="Details of {service.name}">
@@ -83,30 +106,19 @@
         {#each listKeys(content) as { item: { type, value }, key }, i (`${doc.id}:${key}`)}
         <div animate:flip={{ duration: 300 }}>
         {#if service.types[type]}
-        <Block title={type}>
-            {#snippet commands()}
-            <span>
-                <button class="icon clear" {disabled} title="Add section"
-                    onclick={(ev) => showPopupMenu(ev, 'add', i + 1)}>
-                    <i class="bx bx-plus"></i>
-                </button>
-                <button class="icon clear" {disabled} title="Move up"
-                    onclick={() => service.section(i).moveUp(doc)}>
-                    <i class="bx bx-up-arrow"></i>
-                </button>
-                <button class="icon clear" {disabled} title="Move down"
-                    onclick={() => service.section(i).moveDown(doc)}>
-                    <i class="bx bx-down-arrow"></i>
-                </button>
-                <button class="icon clear" {disabled} title="Edit section"
-                    onclick={(ev) => showPopupMenu(ev, 'edit', i)}>
-                    <i class="bx bx-dots-vertical"></i> <!-- ⋮ -->
-                </button>
-            </span>
-            {/snippet}
-            <AnyField name={type} placeholder={type} property={service.types[type]} {value}
+        {@const property = service.types[type]}
+        {#snippet sectionCommands()}{@render commandsOfSection(service, doc, i)}{/snippet}
+        {#if inputKind(property, value) === 'keyValue'}
+        <!-- the table has a header of its own, it takes the commands of the section -->
+        <DictTable title={property.name ?? type} record={value as any} columns={(property as any).keyValue}
+            commands={sectionCommands}
+            onupdate={(map) => service.section(i).update(doc, { data: map, merge: false })} />
+        {:else}
+        <Block title={type} commands={sectionCommands}>
+            <AnyField name={type} placeholder={type} {property} {value}
                 onchanged={(data, merge) => service.section(i).update(doc, { data, merge })} />
         </Block>
+        {/if}
         {:else}
         <h2 class="input">Property definition for <span class="emphasis">'{type}'</span> not found!</h2>
         {/if}

@@ -564,3 +564,22 @@ describe('destroy()', () => {
         expect(() => source.destroy()).not.toThrow();
     });
 });
+
+describe('updateEntries with values set on every change', () => {
+    it('saves them together with the edited field', async () => {
+        // Arrange
+        const { mock } = createStoreMock(5);
+        vi.mocked(mock.setDocuments).mockResolvedValue(true);
+        const options = { pageSize: 10, realtimeThreshold: 30, idField: 'id' as const };
+        const source = await firstValueFrom(createDocumentSource(of(mock), options));
+        const changed = new Date();
+
+        // Act
+        await source.updateEntries(['1', '2'], 'name', 'Beta', { changed });
+
+        // Assert
+        expect(mock.setDocuments).toHaveBeenCalledWith(
+            { id: '1', name: 'Beta', changed },
+            { id: '2', name: 'Beta', changed });
+    });
+});

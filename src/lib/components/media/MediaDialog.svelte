@@ -6,19 +6,22 @@
     import type { StorageFile } from "../../models/storage.type";
     import { confirmed } from "../../utils/input.helper";
     import MediaBrowser from "./MediaBrowser.svelte";
+    import UrlPreview from "../common/ui/UrlPreview.svelte";
 
     interface Props {
         path: string | undefined;
         value?: string | null;
         name?: string;
         open?: boolean;
+        accept?: string;
+        urlTitle?: string;
         onselect?: (file: StorageFile) => void;
         onurl?: (url: string) => void;
         onremove?: () => void;
         onclose?: () => void;
     }
 
-    let { path, value = '', name = '', open = false, onselect, onurl, onremove, onclose }: Props = $props();
+    let { path, value = '', name = '', open = false, accept, urlTitle = 'Image URL', onselect, onurl, onremove, onclose }: Props = $props();
 
     const urlSubject = new BehaviorSubject(untrack(() => path) ?? '');
     const url$ = urlSubject.asObservable();
@@ -35,7 +38,7 @@
 <Modal {open} onclose={() => onclose?.()}>
     <div class="x-grid">
         {#if value}
-        <img src="{value}" class="preview" alt="{name}" />
+        <UrlPreview url={value} type="image" alt={name} />
         {:else}
         <button class="preview">None</button>
         {/if}
@@ -45,13 +48,13 @@
                     <i class="bx bx-trash"></i>
                 </button>
                 {#snippet title()}
-                <span>Select image from library</span>
+                <span>Select from library</span>
                 {/snippet}
             </Toolbar>
-            <textarea title="Image URL" onkeyup={applyUrl}>{value}</textarea>
+            <textarea title={urlTitle} onkeyup={applyUrl}>{value}</textarea>
         </span>
         <div class="colspan">
-            <MediaBrowser path={url$} 
+            <MediaBrowser path={url$} {accept}
                 onfileselect={(file) => onselect?.(file)}
                 onfolderchange={(url) => urlSubject.next(url)} />
         </div>

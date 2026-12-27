@@ -1,6 +1,8 @@
+import { isPlainObject } from './string.helper';
+import { showError } from '../stores/notification.store';
 import type { Collection } from "../models/schema.type";
 import type { AnyProperty, CMSType, EnumValueConfig, EnumValues } from "../packages/firecms_core/types/properties.simple";
-import type { SectionType } from "../models/content.type";
+import { HELPER_ID, type SectionType } from "../models/content.type";
 import { isMapProperty, isBlockSetProperty } from "./property-type";
 
 export function createDefault<T extends Record<string, unknown>>(collection: Pick<Collection, 'properties'> | null) {
@@ -10,6 +12,25 @@ export function createDefault<T extends Record<string, unknown>>(collection: Pic
         obj[field] = defaultValueByType(prop);
     });
     return obj as T;
+}
+
+const MAX_OPEN_ENTRIES = 8;
+
+/** A container with many fields, rows or elements, which would push its neighbours out of sight. */
+export function isLargeContainer(property: AnyProperty | undefined, value: unknown): boolean {
+    const names = (item: unknown) => item && typeof item === 'object'
+        ? Object.keys(item).filter((key) => key !== HELPER_ID)
+        : [];
+    const fields = (property as { properties?: object } | undefined)?.properties;
+    return Math.max(names(fields).length, names(value).length) > MAX_OPEN_ENTRIES;
+}
+
+/** The values which every change of a document sets again. */
+export function createUpdateValues(collection: Pick<Collection, 'properties'> | null): Record<string, Date> {
+    const properties = Object.entries(collection?.properties as Record<string, AnyProperty> ?? {});
+    return Object.fromEntries(properties
+        .filter(([, property]) => property.dataType === 'date' && property.autoValue === 'on_update')
+        .map(([field]) => [field, new Date()]));
 }
 
 export function defaultValueByType(property: AnyProperty): CMSType | null {
@@ -132,10 +153,49 @@ export function objectToIterableArray(
     }, [] as Array<Record<string, unknown>>) : [];
 }
 
+/** An export writes dates as text, this turns them back into dates, following the schema. */
+export function toImportedDocument<T extends object>(collection: Pick<Collection, 'properties'> | null, document: T): T {
+    return toImportedMap(collection?.properties as Record<string, AnyProperty> | undefined, document);
+}
+
+function toImportedMap<T extends object>(properties: Record<string, AnyProperty> | undefined, map: T): T {
+    return Object.fromEntries(Object.entries(map)
+        .map(([key, value]) => [key, toImportedValue(properties?.[key], value)])) as T;
+}
+
+function toImportedValue(property: any, value: unknown): unknown {
+    let imported = value;
+    if (property?.dataType === 'date' && typeof value === 'string' && value !== '') {
+        imported = toImportedDate(value);
+    } else if (Array.isArray(value)) {
+        imported = value.map((item) => property?.oneOf
+            ? toImportedBlock(property.oneOf.properties, item)
+            : toImportedValue(property?.of, item));
+    } else if (property?.properties && isPlainObject(value)) {
+        imported = toImportedMap(property.properties, value);
+    }
+    return imported;
+}
+
+function toImportedDate(text: string): Date | string {
+    let imported: Date | string = text;
+    if (Number.isNaN(Date.parse(text))) {
+        showError(`'${text}' is not a date, it is imported as text.`);
+    } else {
+        imported = new Date(text);
+    }
+    return imported;
+}
+
+/** A block names the property of its value in `type`. */
+function toImportedBlock(properties: Record<string, AnyProperty> | undefined, block: any): unknown {
+    return isPlainObject(block) ? toImportedMap({ value: properties?.[(block as any).type] as AnyProperty }, block) : block;
+}
+
 /** Merges two objects, everything else is replaced: spreading a text would save its single characters. */
 export function mergeObject<T>(old: T, value: T) {
-    const isObject = (item: unknown) => !!item && typeof item === 'object' && !Array.isArray(item);
-    return isObject(old) && isObject(value) ? { ...old, ...value } : value;
+    // only maps are merged, merging two dates would result in an empty object
+    return isPlainObject(old) && isPlainObject(value) ? { ...old, ...value } as T : value;
 }
 
 /** The choices of `enumValues` in one form. Besides the forms of the type a list of plain values is allowed. */

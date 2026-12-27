@@ -45,3 +45,16 @@ describe('ContentService.update', () => {
         expect(message.message).toContain('Missing or insufficient permissions.');
     });
 });
+
+describe('ContentService.update with an on_update date', () => {
+    it('saves the date of the change', async () => {
+        const store = { getDocument: () => of(null), setDocument: vi.fn(() => Promise.resolve(true)) };
+        const schema = { name: 'Pages', properties: { changed: { dataType: 'date', autoValue: 'on_update' } } };
+        const service = new ContentService(store as never, schema as never, 'a');
+
+        service.update({ id: 'a' } as never, { data: { image: 'new.png' }, merge: true });
+
+        await vi.waitFor(() => expect(store.setDocument).toHaveBeenCalledWith(
+            { id: 'a', image: 'new.png', changed: expect.any(Date) }, true));
+    });
+});

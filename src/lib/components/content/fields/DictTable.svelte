@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { untrack } from 'svelte';
+    import { untrack, type Snippet } from 'svelte';
     import { BehaviorSubject } from "rxjs";
     import yaml from 'js-yaml';
     import objectHash from 'object-hash';
@@ -10,22 +10,29 @@
     import { arrayToNestedRecord, arrayToRecord, objectToIterableArray } from "../../../utils/content.helper";
     import Expand from "../../common/ui/Expand.svelte";
     import { HELPER_ID } from '../../../models/content.type';
+    import { toKeyPreview } from '../../../utils/string.helper';
     import { showError, showWarn } from '../../../stores/notification.store';
 
     interface Props {
         record: Record<string, string | Record<string, string>>;
         columns: boolean | string[];
         title: string;
+        open?: boolean;
+        /** Commands of the frame around the table, shown in its header. */
+        commands?: Snippet;
         onupdate?: (map: Record<string, CMSType>) => void;
     }
 
-    let { record, columns, title, onupdate }: Props = $props();
+    let { record, columns, title, open = true, commands, onupdate }: Props = $props();
+
+    let isOpen = $state(untrack(() => open));
 
     const disabled = $derived(!$currentClientUser$);
     
     let currentTable: Tabulator | undefined;
 
     const KEY_NAME = 'key';
+    const UNFOLD_DELAY_MS = 500;
     const VAL_NAME = 'value';
     const data$ = new BehaviorSubject<Record<string, unknown>[]>([]);
     const recordHash = $derived(objectHash(record ?? null));
@@ -91,6 +98,18 @@
         setTimeout(() => row?.getCell(KEY_NAME).getElement().focus());
     }
 
+    /** The new row has to be seen, so a collapsed table unfolds first. */
+    function addVisibleElement() {
+        const table = currentTable;
+        if (table && isOpen) {
+            addElement(table);
+        } else if (table) {
+            isOpen = true;
+            // the table redraws while it unfolds, which would cancel the editor of the new row
+            setTimeout(() => addElement(table), UNFOLD_DELAY_MS);
+        }
+    }
+
     function removeItemElement(cell: CellComponent) {
         const div = document.createElement('div');
         const button = document.createElement('button');
@@ -123,16 +142,20 @@
 
 </script>
 
-<Expand>
+<Expand bind:open={isOpen} preview={toKeyPreview(record)}>
     {#snippet header()}
     <span class="x-flex-full">
-        <span class="emphasis no-wrap center">{title}</span>
-        <button class="icon clear" {disabled} title="Add element" onclick={() => currentTable && addElement(currentTable)}>
-            <i class="bx bx-plus"></i>
-        </button>
+        <span class={commands ? 'clear small emphasis' : 'emphasis no-wrap center'}>{title}</span>
+        <div>
+            <button class="icon clear" {disabled} title="Add element" onclick={() => addVisibleElement()}>
+                <!-- next to the commands of the frame a plain plus would be ambiguous -->
+                <i class="bx {commands ? 'bx-list-plus' : 'bx-plus'}"></i>
+            </button>
+            {@render commands?.()}
+        </div>
     </span>
     {/snippet}
-    <div class="input">
+    <div>
         <div use:createTable={{
             idField: KEY_NAME,
             index: KEY_NAME,

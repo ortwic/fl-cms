@@ -19,7 +19,11 @@
 
   function emit() {
     list = list.filter(tag => tag.trim());
-    onchange?.($state.snapshot(list));
+    const tags = $state.snapshot(list);
+    // leaving a tag without editing it is no change
+    if (tags.length !== labels.length || tags.some((tag, i) => tag !== labels[i])) {
+      onchange?.(tags);
+    }
   }
 
   async function add() {
