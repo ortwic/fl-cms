@@ -8,9 +8,8 @@
     import { EMULATOR_HOSTNAME } from '../../utils/app.helper';
     import { leaveSettings, rememberSettingsOpened } from '../../utils/navigation';
 
-    const RADIUS = 130;
-    const FIRST_ANGLE = 11.25;
-    const ANGLE_STEP = 22.5;
+    const RADIUS = 60;
+    const ANGLE_STEP = 30;
     const CLOSE_DELAY_MS = 400;
 
     const { settings$ } = settingsStore;
@@ -45,7 +44,7 @@
     let closeTimer: ReturnType<typeof setTimeout>;
 
     function position(index: number) {
-        const angle = (FIRST_ANGLE + index * ANGLE_STEP) * Math.PI / 180;
+        const angle = (index * ANGLE_STEP) * Math.PI / 180;
         return { x: RADIUS * Math.cos(angle), y: RADIUS * Math.sin(angle) };
     }
 
@@ -141,7 +140,7 @@
                 <i class="bx bx-cog"></i>
             </a>
         {:else}
-            <button type="button" class="center" title="Back" aria-label="Back" inert={!isOpen} onclick={goBack}>
+            <button type="button" class="center clear" title="Back" aria-label="Back" inert={!isOpen} onclick={goBack}>
                 <i class="bx {targetIcon}"></i>
             </button>
         {/if}
@@ -149,7 +148,7 @@
         <ul inert={!isOpen}>
             {#each items as item, index}
                 <li style:--index={index} style:--x="{position(index).x}px" style:--y="{position(index).y}px">
-                    <button type="button" title={item.label} aria-label={item.label} disabled={item.isDisabled}
+                    <button type="button" class="clear" title={item.label} aria-label={item.label} disabled={item.isDisabled}
                         onclick={item.select}
                         onpointerenter={() => hint = item.label} onpointerleave={() => hint = ''}
                         onfocus={() => hint = item.label} onblur={() => hint = ''}>
@@ -175,7 +174,7 @@
 
     nav {
         --size: 48px;
-        --sector-radius: 192px;
+        --sector-radius: 92px;
         --duration: 180ms;
         position: relative;
         width: var(--size);
@@ -190,11 +189,7 @@
         width: var(--size);
         height: var(--size);
         padding: 0;
-        border: 0;
-        border-radius: 50%;
-        background: none;
-        color: var(--color-text);
-        font-size: 1.4rem;
+        font-size: 1rem;
         text-decoration: none;
         cursor: pointer;
     }
@@ -208,13 +203,6 @@
         position: absolute;
         top: 0;
         right: 0;
-        width: var(--sector-radius);
-        height: var(--sector-radius);
-        border-bottom-left-radius: 100%;
-        border: solid var(--color-theme-1);
-        border-width: 0 0 1px 1px;
-        background: var(--color-bg-1);
-        box-shadow: 0 0 .6em #00000080;
         transform-origin: top right;
         transform: scale(0);
         opacity: 0;
@@ -251,11 +239,6 @@
         right: 0;
         opacity: 0;
         pointer-events: none;
-
-        button {
-            border: 1px solid var(--color-theme-1);
-            background: var(--color-bg-2);
-        }
     }
 
     .caption {
