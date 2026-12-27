@@ -3,18 +3,15 @@
 What is in work, open and noticed. Items are numbered (`#n`). Numbers stay stable: finished items are deleted, the others
 are not renumbered (history: git).
 
-→ [WIP](#wip) | [Feature branches](#feature-branches) | [Backlog](#backlog-1) | [To verify](#to-verify)
+→ [WIP](#wip) | [Backlog](#backlog-1) | [To verify](#to-verify)
 
 ## WIP
 
-Nothing in the queue.
+Next branch:
 
-## Feature branches
-
-Planned packages with a branch of their own, after the WIP queue.
-
-### `develop/url-media-preview`
-
+- #S17 | B | M | D — UX: Navigate (index, media) without the way over the settings, which combine settings and
+  navigation. The navigation has to stay very discreet and must not disturb the layout of the main page, e.g. a
+  drawer. Needs a design decision and a UX concept first.
 
 ## Backlog
 
@@ -41,7 +38,7 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
   `setDocument` and a Firestore `writeBatch`.
 - #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view.
   Known so far: date columns cannot be edited and
-  show "undefined" if empty, fixed choices show the id instead of the label, locked fields and references can be
+  fixed choices show the id instead of the label, locked fields and references can be
   overwritten.
 - #C11 | C | M? | D — DX: Text lists are tags in detail fields but cards in sections (`LabeledField`). A property of
   the array should decide instead: sortable elements (cards) or a bag of values without order (tags). Prefer an
@@ -49,7 +46,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C21 | B | M? | D — Locked fields can still be changed: `editable: false` does not reach the fields of a map, list
   items, key-value maps and tags, `readOnly` is ignored in the document view. Without login, list commands and tags
   stay active. One meaning of "locked" is enough: does `editable` or `readOnly` stay?
-- #C18 | B | S? | F — Dates in the form are shown in UTC instead of local time and saved as text.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
@@ -79,9 +75,6 @@ Firebase config, login, roles.
 UI components, settings, notifications.
 
 - #S5 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
-- #S17 | B | L? | D — UX: Navigate (index, media) without the way over the settings, which combine settings and
-  navigation. The navigation has to stay very discreet and must not disturb the layout of the main page, e.g. a
-  drawer. Needs a design decision and a UX concept first.
 - #S3 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
   it is not a bug; maybe reevaluate later.
 - #S14 | C | M? | D — DX: Be sparing with helpers. Many `*.helper.ts` files were added in recent sessions, but helpers
@@ -118,4 +111,3 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
 - `pnpm test:once` with the emulator.
 - With real Firebase: login including redirect back, file upload, create folder, remove in the image dialog,
   show/hide columns, bulk edit, lazy loading of large collections.
-- Node version for build and deployment (≥ 22, because of `@keenmate/svelte-spa-router`).
