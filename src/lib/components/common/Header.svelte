@@ -214,6 +214,7 @@
     .trigger img {
         width: 32px;
         height: 32px;
+        border-radius: 50%;
     }
 
     .center {
