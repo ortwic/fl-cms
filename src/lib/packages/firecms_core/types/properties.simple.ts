@@ -316,6 +316,11 @@ export interface ArrayProperty<T extends ArrayT[] = any[], ArrayT extends CMSTyp
     of: Property<ArrayT>;
 
     /**
+     * Fl-CMS: the order of the items matters, so texts and numbers are cards instead of tags.
+     */
+    sortable?: boolean;
+
+    /**
      * Should the field be initially expanded. Defaults to `true`
      */
     expanded?: boolean;

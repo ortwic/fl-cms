@@ -38,7 +38,7 @@ describe('AnyField with a missing value', () => {
     });
 
     it.each([
-        ['number list', { dataType: 'array', of: { dataType: 'number' } }],
+        ['number list', { dataType: 'array', of: { dataType: 'number' }, sortable: true }],
         ['map list', { dataType: 'array', of: { dataType: 'map', properties: {} } }],
         ['block set', { dataType: 'array', oneOf: { properties: { text: { dataType: 'string' } } } }],
         ['set', { dataType: 'set', oneOf: { properties: { text: { dataType: 'string' } } } }],

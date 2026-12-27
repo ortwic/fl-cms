@@ -3,9 +3,7 @@
     import { getNestingDepth, startsOpen } from '../../../utils/nesting';
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
-    import { isArrayProperty } from '../../../utils/property-type';
     import Expand from '../../common/ui/Expand.svelte';
-    import TagEditor from '../../common/ui/TagEditor.svelte';
     import { toPreview } from '../../../utils/string.helper';
     import AnyField from './AnyField.svelte';
 
@@ -22,9 +20,6 @@
     const isOpen = untrack(() => startsOpen(getNestingDepth(), property, value));
 
     const label = $derived(property.name ?? field);
-
-    // text lists are tags here, in sections they are cards
-    const isTagList = $derived(isArrayProperty(property, 'string') && (value === undefined || value === null || Array.isArray(value)));
 
     function changed(next: unknown, merge = true) {
         onupdate?.({ data: { [field]: next }, merge });
@@ -45,13 +40,7 @@
 {:else}
     <div class="field">
         <label for={field}>{label}</label>
-        {#if isTagList}
-            {#key value}
-                <TagEditor labels={value ?? []} onchange={(tags) => changed(tags)} />
-            {/key}
-        {:else}
-            {@render input()}
-        {/if}
+        {@render input()}
     </div>
 {/if}
 

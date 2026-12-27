@@ -16,6 +16,8 @@
     import DictTable from './DictTable.svelte';
     import ListItems from '../areas/ListItems.svelte';
     import MapItems from '../areas/MapItems.svelte';
+    import TagEditor from '../../common/ui/TagEditor.svelte';
+    import { showError } from '../../../stores/notification.store';
     import { toPreview } from '../../../utils/string.helper';
     import { toStoredChoice, toStoredDate, toStoredNumber, inputKind, toDateInputValue } from '../../../utils/property-type';
 
@@ -43,6 +45,20 @@
     const link = $derived(typeof value === 'string' && webAddress.test(value) ? value : undefined);
     // the type of the property does not follow from `kind`, the template reads its options from here
     const options = $derived(property as any);
+
+    // a rejected tag must disappear again, although the value stays the same
+    let rejections = $state(0);
+
+    function changedTags(tags: string[]) {
+        const isNumberList = options.of.dataType === 'number';
+        const next = isNumberList ? tags.map(Number) : tags;
+        if (isNumberList && next.some(Number.isNaN)) {
+            showError('Only numbers are allowed');
+            rejections++;
+        } else {
+            changed(next);
+        }
+    }
 
     function changed(next: unknown, merge = true) {
         if (next !== undefined && next !== null) {
@@ -79,6 +95,12 @@
     properties={options.properties && Object.fromEntries(sortByOrder(options.properties))}
     onupdate={changedProperty}
 />
+{:else if kind === 'tags'}
+{#key value}
+    {#key rejections}
+        <TagEditor labels={(value ?? []).map(String)} onchange={changedTags} />
+    {/key}
+{/key}
 {:else if kind === 'list'}
 <ListItems {property} items={value ?? []} onchanged={({ data }) => changed(data)} />
 {:else if kind === 'markdown'}

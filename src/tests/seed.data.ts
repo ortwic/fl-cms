@@ -146,7 +146,7 @@ export const showcase = {
                     address: { dataType: 'url', url: true },
                     picture: { dataType: 'file', preview: 'image', storage },
                     box: { dataType: 'map', properties: { caption: text } },
-                    words: { dataType: 'array', of: text },
+                    words: { dataType: 'array', of: text, sortable: true },
                     rows: { dataType: 'array', of: { dataType: 'map', properties: { cell: text } } },
                     choice: { dataType: 'string', enumValues: ['first', 'second'] },
                     amount: { dataType: 'number' },

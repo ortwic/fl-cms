@@ -339,6 +339,7 @@
                         ]
                     }
                 },
+                "sortable": { "type": "boolean", "description": "Texts and numbers as cards which can be reordered instead of tags." },
                 "expanded": { "type": "boolean", "description": "Initially expanded. No effect in the app." }
             },
             "additionalProperties": false

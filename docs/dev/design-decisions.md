@@ -20,6 +20,8 @@
 - URLs and files of a document have a preview of a fixed size (`UrlPreview`), decided by the address and then the
   schema. Websites get a tile with their domain, a preview image would need a server. The table shows thumbnails for
   images and YouTube, otherwise an icon with the name, as a link.
+- Lists of texts and numbers are tags, with `sortable: true` cards which can be reordered. Lists with fixed choices or
+  long texts are always cards.
 - Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side by the size of
   their content, inputs share the free space of their line, running text (markdown, multiline) takes the whole line.
 - Navigation is a quarter circle in the top right corner (`Header`), closed only the logo is visible. The mouse opens it

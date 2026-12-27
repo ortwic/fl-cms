@@ -39,9 +39,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
   `setDocument` and a Firestore `writeBatch`.
 - #C35 | B | M? | F — Table: date columns cannot be edited.
 - #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view.
-- #C11 | C | M? | D — DX: Text lists are tags in detail fields but cards in sections (`LabeledField`). A property of
-  the array should decide instead: sortable elements (cards) or a bag of values without order (tags). Prefer an
-  existing setting; none found in this repo or in the FireCMS 1.0.5 types, newer FireCMS versions are not checked.
 - #C21 | B | M? | D — Locked fields can still be changed: `editable: false` does not reach the fields of a map, list
   items, key-value maps and tags, `readOnly` is ignored in the document view. Without login, list commands and tags
   stay active. One meaning of "locked" is enough: does `editable` or `readOnly` stay? In the table, locked
