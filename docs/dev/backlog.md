@@ -79,6 +79,9 @@ Firebase config, login, roles.
 UI components, settings, notifications.
 
 - #S5 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
+- #S17 | B | L? | D — UX: Navigate (index, media) without the way over the settings, which combine settings and
+  navigation. The navigation has to stay very discreet and must not disturb the layout of the main page, e.g. a
+  drawer. Needs a design decision and a UX concept first.
 - #S3 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
   it is not a bug; maybe reevaluate later.
 - #S14 | C | M? | D — DX: Be sparing with helpers. Many `*.helper.ts` files were added in recent sessions, but helpers
