@@ -5,6 +5,7 @@ import { arrayInputEditor, autoFilter, label, timestamp } from "./templates";
 import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
+import { showError } from "../../../stores/notification.store";
 import { currentStorage$ } from "../../../stores/storage/storage.service";
 import { arrayToSectionMap, sortByOrder, toEnumEntries } from "../../../utils/content.helper";
 import { isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
@@ -244,7 +245,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         link.rel = 'noopener noreferrer';
         link.title = text;
         if (isStoragePath) {
-            resolveFileUrl(text).then(url => link.href = url).catch(console.warn);
+            resolveFileUrl(text).then(url => link.href = url).catch(showFileError(text));
         } else {
             link.href = text;
         }
@@ -263,6 +264,10 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         return link;
     }
 
+    function showFileError(path: string) {
+        return (error: Error) => showError(`Unable to load file '${path}': ${error.message}`);
+    }
+
     function resolveFileUrl(path: string): Promise<string> {
         return Promise.resolve()
             .then(() => getCurrentValue(currentStorage$, 'currentStorage$').getFileUrl(path));
@@ -274,7 +279,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         if (isRelativeUrl(value)) {
             resolveFileUrl(value)
                 .then(url => img.setAttribute('src', url))
-                .catch(console.warn);
+                .catch(showFileError(value));
             img.setAttribute('alt', `Resolving path ${value}`);
         } else {
             img.setAttribute('src', value);

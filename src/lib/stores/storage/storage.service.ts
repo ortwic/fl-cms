@@ -18,7 +18,10 @@ export function resolveFileUrl$(value: string): Observable<string> {
     return isRelativeUrl(value)
         ? currentStorage$.pipe(
             switchMap((service) => service.getFileUrl(value)),
-            catchError(() => of(''))
+            catchError((error) => {
+                showError(`Unable to load file '${value}': ${error.message}`);
+                return of('');
+            })
         )
         : of(value);
 }

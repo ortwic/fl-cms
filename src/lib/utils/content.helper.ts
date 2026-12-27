@@ -1,4 +1,5 @@
 import { isPlainObject } from './string.helper';
+import { showError } from '../stores/notification.store';
 import type { Collection } from "../models/schema.type";
 import type { AnyProperty, CMSType, EnumValueConfig, EnumValues } from "../packages/firecms_core/types/properties.simple";
 import { HELPER_ID, type SectionType } from "../models/content.type";
@@ -164,14 +165,24 @@ function toImportedMap<T extends object>(properties: Record<string, AnyProperty>
 
 function toImportedValue(property: any, value: unknown): unknown {
     let imported = value;
-    if (property?.dataType === 'date' && typeof value === 'string' && !Number.isNaN(Date.parse(value))) {
-        imported = new Date(value);
+    if (property?.dataType === 'date' && typeof value === 'string' && value !== '') {
+        imported = toImportedDate(value);
     } else if (Array.isArray(value)) {
         imported = value.map((item) => property?.oneOf
             ? toImportedBlock(property.oneOf.properties, item)
             : toImportedValue(property?.of, item));
     } else if (property?.properties && isPlainObject(value)) {
         imported = toImportedMap(property.properties, value);
+    }
+    return imported;
+}
+
+function toImportedDate(text: string): Date | string {
+    let imported: Date | string = text;
+    if (Number.isNaN(Date.parse(text))) {
+        showError(`'${text}' is not a date, it is imported as text.`);
+    } else {
+        imported = new Date(text);
     }
     return imported;
 }
