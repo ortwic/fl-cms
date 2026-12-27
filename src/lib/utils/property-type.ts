@@ -94,6 +94,18 @@ export function toDateInputValue(value: unknown, name: string) {
     return inputValue;
 }
 
+/** A map with fields of its own, unlike a key-value map which is shown as a table. */
+export function isFieldMap(property: AnyProperty | undefined): boolean {
+    return isMapProperty(property) && !property.keyValue;
+}
+
+// an input reports text, the stored value keeps the type of the property; a cleared field is `null`
+export const toStoredNumber = (text: string) => text === '' ? null : Number(text);
+
+export const toStoredDate = (local: string) => local === '' ? null : new Date(local);
+
+export const toStoredChoice = (property: AnyProperty, id: string) => property.dataType === 'number' ? Number(id) : id;
+
 const compactKinds: InputKind[] = ['text', 'number', 'date', 'choice', 'checkbox', 'url', 'image', 'file'];
 
 /** Whether a value fits into one column, e.g. long texts and nested values need the whole row. */

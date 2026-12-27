@@ -1,21 +1,7 @@
-<script module lang="ts">
-    // only known while the app keeps running, after a reload or from a bookmark there may be no page to go back to
-    let openedFromApp = false;
-
-    /** Leaves the settings: back in the history if they were opened within the app, else to the return url. */
-    export function leaveSettings(returnUrl: string) {
-        if (openedFromApp) {
-            openedFromApp = false;
-            history.back();
-        } else {
-            push(returnUrl);
-        }
-    }
-</script>
-
 <script lang="ts">
-    import { link, location, push, querystring } from "@keenmate/svelte-spa-router";
+    import { link, location, querystring } from "@keenmate/svelte-spa-router";
     import { settingsStore } from '../../stores/settings.store';
+    import { leaveSettings, rememberSettingsOpened } from '../../utils/navigation';
   
     const { settings$ } = settingsStore;
 
@@ -26,7 +12,7 @@
 
 <header>
     {#if pathStartsWith !== 'settings' || !$settings$.selectedProjectId}
-        <a use:link href="/settings?return={location()}" title="Settings" onclick={() => openedFromApp = true}>
+        <a use:link href="/settings?return={location()}" title="Settings" onclick={rememberSettingsOpened}>
             <i class="bx bx-cog"></i>
         </a>
     {:else}

@@ -1,9 +1,10 @@
 import type { FirebaseStorage, StorageReference } from "firebase/storage";
 import { ref, listAll, getDownloadURL, uploadBytes, deleteObject } from "firebase/storage";
-import { BehaviorSubject, catchError, from, map, Observable, of, shareReplay, Subscription } from "rxjs";
+import { BehaviorSubject, catchError, from, map, Observable, of, shareReplay, Subscription, switchMap } from "rxjs";
 import { appAdapter$ } from "../app.store";
 import type { StorageItem } from "../../models/storage.type";
 import { showError } from "../notification.store";
+import { isRelativeUrl } from "../../utils/string.helper";
 
 // Subscribers share one StorageService. With refCount it is discarded after the last unsubscribe
 // (like the former derived store), so that its items$ cache never outlives the view using it.
@@ -11,6 +12,16 @@ export const currentStorage$ = appAdapter$.pipe(
     map((app) => new StorageService(app.getStorage())),
     shareReplay({ bufferSize: 1, refCount: true }),
 );
+
+/** The address of a stored value: a path in the storage is resolved, without a file it is empty. */
+export function resolveFileUrl$(value: string): Observable<string> {
+    return isRelativeUrl(value)
+        ? currentStorage$.pipe(
+            switchMap((service) => service.getFileUrl(value)),
+            catchError(() => of(''))
+        )
+        : of(value);
+}
 
 // Firebase Storage can't create empty folders
 const dummyFile = { name: '.init' } as File;

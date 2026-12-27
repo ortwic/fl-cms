@@ -3,14 +3,15 @@
     import type { AnyProperty, CMSType, Properties } from "../../../packages/firecms_core/types/properties.simple";
     import { HELPER_ID, type SectionType } from "../../../models/content.type";
     import type { UpdateArgs } from "../../../models/schema.type";
-    import { arrayPropertyToMapProperty, defaultValueByType, isLargeContainer } from "../../../utils/content.helper";
-    import { inputKind, isArrayProperty, isBlockSetProperty, isLongText } from "../../../utils/property-type";
+    import { arrayPropertyToMapProperty, defaultValueByType } from "../../../utils/content.helper";
+    import { inputKind, isArrayProperty, isFieldMap, isBlockSetProperty, isLongText } from "../../../utils/property-type";
     import { createListKeys } from "../../../utils/list-keys";
     import Loading from "../../common/ui/Loading.svelte";
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
     import Block from "./Block.svelte";
     import DictTable from "../fields/DictTable.svelte";
-    import AnyField, { getNestingDepth } from "../fields/AnyField.svelte";
+    import AnyField from "../fields/AnyField.svelte";
+    import { getNestingDepth, startsOpen } from "../../../utils/nesting";
     import { isPlainObject, toPreview } from "../../../utils/string.helper";
 
     interface Props {
@@ -24,7 +25,7 @@
     let { title = '', items, property, disabled = false, onchanged }: Props = $props();
 
     const listKeys = createListKeys();
-    const isNested = getNestingDepth() > 0;
+    const depth = getNestingDepth();
     // decided once per card: it must not collapse while it is being filled
     const openCards = new Map<number, boolean>();
     // elements added here start open, so that they can be filled in right away
@@ -43,10 +44,6 @@
         }
     }
 
-    /** A map with fields of its own, a key-value map is a table and as wide as its content. */
-    function isFieldMap(property: any): boolean {
-        return property?.dataType === 'map' && !property.keyValue;
-    }
 
     function isTyped(item: any): item is SectionType {
         return isPlainObject(item) && 'type' in item && 'value' in item;
@@ -74,10 +71,10 @@
         return id;
     }
 
-    function startsOpen(key: number, item: any): boolean {
+    function isCardOpen(key: number, item: any): boolean {
         const value = isTyped(item) ? item.value : item;
         const open = openCards.get(key)
-            ?? (!isNested || addedIds.has((item as any)?.[HELPER_ID]) || !isLargeContainer(resolveProperty(item), value));
+            ?? (addedIds.has((item as any)?.[HELPER_ID]) || startsOpen(depth, resolveProperty(item), value));
         openCards.set(key, open);
         return open;
     }
@@ -149,10 +146,10 @@
             {#if inputKind(itemProperty, value) === 'keyValue'}
             <!-- the table has a header of its own, it takes the commands of the card -->
             <DictTable title={itemProperty.name ?? name} record={value as any} columns={(itemProperty as any).keyValue}
-                open={startsOpen(key, item)} commands={itemCommands}
+                open={isCardOpen(key, item)} commands={itemCommands}
                 onupdate={(map) => updateElement(map as T, i, block?.type)} />
             {:else}
-            <Block title={title || name} open={startsOpen(key, item)} preview={toPreview(value)} commands={itemCommands}>
+            <Block title={title || name} open={isCardOpen(key, item)} preview={toPreview(value)} commands={itemCommands}>
                 <AnyField {name} placeholder={name} property={itemProperty}
                     {value} onchanged={(next) => updateElement(next, i, block?.type)} />
             </Block>

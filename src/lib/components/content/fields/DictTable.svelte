@@ -10,6 +10,7 @@
     import { arrayToNestedRecord, arrayToRecord, objectToIterableArray } from "../../../utils/content.helper";
     import Expand from "../../common/ui/Expand.svelte";
     import { HELPER_ID } from '../../../models/content.type';
+    import { toKeyPreview } from '../../../utils/string.helper';
     import { showError, showWarn } from '../../../stores/notification.store';
 
     interface Props {
@@ -141,7 +142,7 @@
 
 </script>
 
-<Expand bind:open={isOpen} preview={Object.keys(record ?? {}).filter((key) => key !== HELPER_ID).join(' | ')}>
+<Expand bind:open={isOpen} preview={toKeyPreview(record)}>
     {#snippet header()}
     <span class="x-flex-full">
         <span class={commands ? 'clear small emphasis' : 'emphasis no-wrap center'}>{title}</span>

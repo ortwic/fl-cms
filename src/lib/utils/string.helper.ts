@@ -54,3 +54,8 @@ function plainValues(value: unknown, name = ''): string[] {
 export function isPlainObject(value: unknown): value is object {
     return !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 }
+
+/** The keys of a map in one line. */
+export function toKeyPreview(record: object | null | undefined): string {
+    return Object.keys(record ?? {}).filter((key) => key !== HELPER_ID).join(' | ');
+}

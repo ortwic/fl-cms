@@ -1,17 +1,8 @@
-<script module lang="ts">
-    import { getContext, setContext } from 'svelte';
-
-    const NESTING_DEPTH = Symbol('nesting depth');
-
-    /** The number of values around the current place, large containers within a value start collapsed. */
-    export const getNestingDepth = (): number => getContext<number>(NESTING_DEPTH) ?? 0;
-</script>
-
 <script lang="ts">
     import { untrack } from 'svelte';
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
-    import { isLargeContainer, sortByOrder } from '../../../utils/content.helper';
+    import { sortByOrder } from '../../../utils/content.helper';
     import { currentClientUser$ } from '../../../stores/app.store';
     import Expand from '../../common/ui/Expand.svelte';
     import MarkdownEditor from '../../common/ui/MarkdownEditor.svelte';
@@ -19,13 +10,14 @@
     import CodeEditor from '../../common/ui/CodeEditor.svelte';
     import Select from '../../common/ui/Select.svelte';
     import ImageSelect from './ImageSelect.svelte';
+    import { getNestingDepth, setNestingDepth, startsOpen } from '../../../utils/nesting';
     import FileSelect from './FileSelect.svelte';
     import UrlPreview from '../../common/ui/UrlPreview.svelte';
     import DictTable from './DictTable.svelte';
     import ListItems from '../areas/ListItems.svelte';
     import MapItems from '../areas/MapItems.svelte';
     import { toPreview } from '../../../utils/string.helper';
-    import { inputKind, toDateInputValue } from '../../../utils/property-type';
+    import { toStoredChoice, toStoredDate, toStoredNumber, inputKind, toDateInputValue } from '../../../utils/property-type';
 
     /** The input for one value, chosen by the schema. It has no label and reports the complete new value. */
     interface Props {
@@ -39,9 +31,9 @@
     let { name, property, value, placeholder, onchanged }: Props = $props();
 
     const depth = getNestingDepth();
-    setContext(NESTING_DEPTH, depth + 1);
+    setNestingDepth(depth + 1);
     // decided once: a container must not collapse while it is being filled
-    const startsOpen = untrack(() => depth === 0 || !isLargeContainer(property, value));
+    const isOpen = untrack(() => startsOpen(depth, property, value));
 
     const disabled = $derived(!$currentClientUser$ || property.editable === false);
 
@@ -58,18 +50,6 @@
         }
     }
 
-    // an input reports text, the stored value keeps the type of the property; a cleared field is `null`
-    function changedNumber(text: string) {
-        onchanged?.(text === '' ? null : Number(text), true);
-    }
-
-    function changedDate(local: string) {
-        onchanged?.(local === '' ? null : new Date(local), true);
-    }
-
-    function changedChoice(id: string) {
-        changed(property.dataType === 'number' ? Number(id) : id);
-    }
 
     /** A map reports its complete value: the changed property replaces the old one, the others are kept. */
     function changedProperty({ data, merge = true }: UpdateArgs) {
@@ -79,7 +59,7 @@
 
 {#if kind === 'mismatch'}
 <div>
-    <Expand open={startsOpen}>
+    <Expand open={isOpen}>
         {#snippet header()}<span class="emphasis" title="Not implemented">
             Missing '{property.dataType}' for {typeof value} type
         </span>{/snippet}
@@ -91,7 +71,7 @@
     </Expand>
 </div>
 {:else if kind === 'keyValue'}
-<DictTable open={startsOpen} record={value} title={property.name ?? name} columns={options.keyValue}
+<DictTable open={isOpen} record={value} title={property.name ?? name} columns={options.keyValue}
     onupdate={(map) => changed(map, false)}
 />
 {:else if kind === 'map'}
@@ -110,7 +90,7 @@
 <FileSelect id={name} {placeholder} value={value ?? ''} storage={options.storage} type={options.preview} {disabled}
     onchanged={(next) => changed(next)} />
 {:else if kind === 'choice'}
-<Select id={name} value={String(value ?? '')} {disabled} options={options.enumValues} onchanged={changedChoice} />
+<Select id={name} value={String(value ?? '')} {disabled} options={options.enumValues} onchanged={(id) => changed(toStoredChoice(property, id))} />
 {:else if kind === 'checkbox'}
 <input type="checkbox" id={name} {disabled} checked={value ?? false}
     oninput={(event) => changed(event.currentTarget.checked)} />
@@ -130,12 +110,12 @@
 <Input type="text" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)}
     multiline={property.dataType === 'string' && options.multiline} />
 {:else if kind === 'number'}
-<Input type="number" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={changedNumber} />
+<Input type="number" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(text) => onchanged?.(toStoredNumber(text), true)} />
 {:else if kind === 'date'}
 <Input type="datetime-local" id={name} value={toDateInputValue(value, name) ?? ''} disabled={disabled || !!options.autoValue}
-    onchanged={changedDate} />
+    onchanged={(local) => onchanged?.(toStoredDate(local), true)} />
 {:else}
-<Expand open={startsOpen} preview={toPreview(value)}>
+<Expand open={isOpen} preview={toPreview(value)}>
     {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? name}</span>{/snippet}
     <CodeEditor {value} onchanged={(next) => changed(next, false)} />
 </Expand>

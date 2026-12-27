@@ -1,13 +1,13 @@
 <script lang="ts">
     import { untrack } from 'svelte';
-    import { isLargeContainer } from '../../../utils/content.helper';
+    import { getNestingDepth, startsOpen } from '../../../utils/nesting';
     import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
     import type { UpdateArgs } from '../../../models/schema.type';
     import { isArrayProperty } from '../../../utils/property-type';
     import Expand from '../../common/ui/Expand.svelte';
     import TagEditor from '../../common/ui/TagEditor.svelte';
     import { toPreview } from '../../../utils/string.helper';
-    import AnyField, { getNestingDepth } from './AnyField.svelte';
+    import AnyField from './AnyField.svelte';
 
     /** A field of a map: label and layout around the input. */
     interface Props {
@@ -19,7 +19,7 @@
 
     let { field, property, value, onupdate }: Props = $props();
 
-    const isOpen = untrack(() => getNestingDepth() === 0 || !isLargeContainer(property, value));
+    const isOpen = untrack(() => startsOpen(getNestingDepth(), property, value));
 
     const label = $derived(property.name ?? field);
 

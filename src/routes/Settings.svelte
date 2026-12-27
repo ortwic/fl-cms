@@ -1,7 +1,7 @@
 <script lang="ts">
     import { push, querystring } from '@keenmate/svelte-spa-router';
     import { APP_FUNDING, APP_TITLE } from '../app.info';
-    import { leaveSettings } from '../lib/components/common/Header.svelte';
+    import { leaveSettings } from '../lib/utils/navigation';
     import Login from '../lib/components/common/Login.svelte';
     import Logout from '../lib/components/common/Logout.svelte';
     import Expand from '../lib/components/common/ui/Expand.svelte';
