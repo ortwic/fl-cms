@@ -7,11 +7,7 @@ are not renumbered (history: git).
 
 ## WIP
 
-Next branch:
-
-- #S17 | B | M | D — UX: Navigate (index, media) without the way over the settings, which combine settings and
-  navigation. The navigation has to stay very discreet and must not disturb the layout of the main page, e.g. a
-  drawer. Needs a design decision and a UX concept first.
+Nothing planned.
 
 ## Backlog
 
@@ -29,6 +25,11 @@ Items are grouped by area and sorted by priority, then effort, so the first item
 
 Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
+- #C1 | C | L? | E — UX: Breadcrumbs and reference select popups show document IDs instead of names, which
+  can be difficult to read. Displaying document names would require identifying the name property, either explicitly
+  through a schema property or by inferring common names such as `name` or `title`. This also raises a performance
+  concern: resolving names may require loading documents in advance, which can be problematic for large collections
+  and conflicts with the paginated data source. Evaluate possible solutions and their impact on performance.
 - #C2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
   Solution open.
 - #C3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
