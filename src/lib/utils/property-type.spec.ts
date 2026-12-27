@@ -81,3 +81,9 @@ describe('isCompactValue', () => {
         expect(inputKind(property, 'docs/a.pdf')).toBe('file');
     });
 });
+
+it('offers the choices of a number', () => {
+    const kind = inputKind({ dataType: 'number', enumValues: [{ id: 1, label: 'one' }] } as AnyProperty, 1);
+
+    expect(kind).toBe('choice');
+});

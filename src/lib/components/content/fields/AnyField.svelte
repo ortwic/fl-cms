@@ -58,6 +58,15 @@
         }
     }
 
+    // an input reports text, the stored value keeps the type of the property; a cleared field is `null`
+    function changedNumber(text: string) {
+        onchanged?.(text === '' ? null : Number(text), true);
+    }
+
+    function changedChoice(id: string) {
+        changed(property.dataType === 'number' ? Number(id) : id);
+    }
+
     /** A map reports its complete value: the changed property replaces the old one, the others are kept. */
     function changedProperty({ data, merge = true }: UpdateArgs) {
         changed({ ...value, ...(data as object) }, merge);
@@ -97,7 +106,7 @@
 <FileSelect id={name} {placeholder} value={value ?? ''} storage={options.storage} type={options.preview} {disabled}
     onchanged={(next) => changed(next)} />
 {:else if kind === 'choice'}
-<Select id={name} value={value ?? ''} {disabled} options={options.enumValues} onchanged={(next) => changed(next)} />
+<Select id={name} value={String(value ?? '')} {disabled} options={options.enumValues} onchanged={changedChoice} />
 {:else if kind === 'checkbox'}
 <input type="checkbox" id={name} {disabled} checked={value ?? false}
     oninput={(event) => changed(event.currentTarget.checked)} />
@@ -117,7 +126,7 @@
 <Input type="text" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)}
     multiline={property.dataType === 'string' && options.multiline} />
 {:else if kind === 'number'}
-<Input type="number" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)} />
+<Input type="number" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={changedNumber} />
 {:else if kind === 'date'}
 <Input type="datetime-local" id={name} value={toDateInputValue(value, name) ?? ''} disabled={disabled || !!options.autoValue}
     onchanged={(next) => changed(next)} />

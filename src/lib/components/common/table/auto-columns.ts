@@ -88,7 +88,9 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                     cellEdited(cell: CellComponent) {
                         if (options?.updateHandler) {
                             const ids = getAffectedRowIds(cell, options.idField);
-                            options.updateHandler(ids, field as keyof T, cell.getValue());
+                            // the number editor reports a cleared cell as empty text
+                            const isCleared = prop.dataType === 'number' && cell.getValue() === '';
+                            options.updateHandler(ids, field as keyof T, isCleared ? null : cell.getValue());
                         }
                     }
                 };
@@ -102,6 +104,10 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
 
             case 'number':
                 // the plain input editor would hand over the typed text, the number editor converts it
+                if (prop.enumValues) {
+                    const numbers = toEnumEntries(prop.enumValues).map((entry) => Number(entry.id));
+                    return { formatter: previewFormatter, ...editor('list', numbers) };
+                }
                 return { formatter: previewFormatter, ...editor('number') };
 
             case 'date':

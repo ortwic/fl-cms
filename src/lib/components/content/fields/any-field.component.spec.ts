@@ -75,3 +75,32 @@ describe('AnyField with nested containers', () => {
         expect(element('.card')?.getAttribute('aria-expanded')).toBe(expanded);
     });
 });
+
+describe('AnyField stores the type of the property', () => {
+    beforeAll(stubDomApis);
+
+    it.each([
+        [{ dataType: 'number' }, 'input[type=number]', '42', 42],
+        [{ dataType: 'number' }, 'input[type=number]', '', null],
+    ])('reports %o from %s', async (property, selector, text, expected) => {
+        const onchanged = vi.fn();
+        const value = property.dataType === 'number' ? 1 : null;
+        renderRune(AnyField as any, { name: 'field', property, value: text ? value : 1, onchanged });
+        const input = element(selector) as HTMLInputElement;
+
+        await fireEvent.input(input, { target: { value: text } });
+        await fireEvent.blur(input);
+
+        expect(onchanged).toHaveBeenCalledWith(expected, true);
+    });
+
+    it('reports the choice of a number as number', async () => {
+        const onchanged = vi.fn();
+        const property = { dataType: 'number', enumValues: [{ id: 1, label: 'one' }, { id: 2, label: 'two' }] };
+        renderRune(AnyField as any, { name: 'field', property, value: 1, onchanged });
+
+        await fireEvent.change(element('select')!, { target: { value: '2' } });
+
+        expect(onchanged).toHaveBeenCalledWith(2, true);
+    });
+});

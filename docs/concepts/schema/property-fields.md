@@ -23,7 +23,7 @@ not see, e.g. a field read through a spread (_not verified_).
 | `columnWidth`           | all         | column width (`column.helper.ts`)                                    |
 | `multiline`             | `string`    | multi-line input (`Section.svelte`)                                  |
 | `markdown`              | `string`    | markdown editor (`AnyField.svelte`, `property-type.ts`)          |
-| `enumValues`            | `string`    | select in the form and in the table (`AnyField.svelte`, `column.helper.ts`) |
+| `enumValues`            | `string`, `number` | select in the form and in the table (`AnyField.svelte`, `column.helper.ts`) |
 | `url`                   | `url`       | link, or preview type (`property-type.ts`)                          |
 | `keyValue`              | `map`       | key-value table with columns (`AnyField.svelte`, `Section.svelte`) |
 | `autoValue`             | `date`      | value set on create or update, field disabled (`AnyField.svelte`, `content.helper.ts`) |
@@ -59,7 +59,6 @@ not see, e.g. a field read through a spread (_not verified_).
 ## Not checked
 
 - `description`.
-- `enumValues` on `number`.
 - `reference` (`path`, `previewProperties`) and `geopoint`. Both are not in the `dataType` enum of the editor schema.
 - `propertiesOrder`: dropped with #D6, but still in the types and in the editor schema.
 

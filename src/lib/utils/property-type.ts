@@ -61,7 +61,8 @@ const matchers = {
     image: (property) => isFileType(property, 'image'),
     file: (property, value) =>
         (property as FileProperty).storage !== undefined && (value === null || value === undefined || isText(value)),
-    choice: (property) => property.dataType === 'string' && property.enumValues !== undefined,
+    choice: (property) => ['string', 'number'].includes(property.dataType)
+        && (property as any).enumValues !== undefined,
     checkbox: (property) => property.dataType === 'boolean',
     url: (property) => isUrlProperty(property),
     text: (property, value) =>
