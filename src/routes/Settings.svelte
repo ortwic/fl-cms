@@ -1,6 +1,7 @@
 <script lang="ts">
     import { push, querystring } from '@keenmate/svelte-spa-router';
     import { APP_FUNDING, APP_TITLE } from '../app.info';
+    import { leaveSettings } from '../lib/components/common/Header.svelte';
     import Login from '../lib/components/common/Login.svelte';
     import Logout from '../lib/components/common/Logout.svelte';
     import Expand from '../lib/components/common/ui/Expand.svelte';
@@ -34,7 +35,7 @@
         {#if $currentClientUser$}
         <Logout user={$currentClientUser$} />
         {:else}
-        <Login onlogin={() => push(returnUrl())} />
+        <Login onlogin={() => leaveSettings(returnUrl())} />
         {/if}
         <button onclick={() => push('/')} disabled={!$appAdapter$.validConfig}>
             <i class="bx bxs-grid"></i> Index

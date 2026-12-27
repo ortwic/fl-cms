@@ -1,0 +1,58 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { fireEvent } from '@testing-library/svelte';
+import { renderRune } from '../../../tests/render';
+import Header from './Header.svelte';
+
+const router = vi.hoisted(() => ({ path: '/page/a', query: '', push: vi.fn() }));
+
+vi.mock('@keenmate/svelte-spa-router', () => ({
+    link: () => {},
+    location: () => router.path,
+    querystring: () => router.query,
+    push: router.push,
+}));
+vi.mock('../../stores/settings.store', async () => {
+    const { of } = await import('rxjs');
+    return { settingsStore: { settings$: of({ selectedProjectId: 'p' }) } };
+});
+
+async function click(title: string) {
+    await fireEvent.click(document.querySelector(`[title="${title}"]`)!);
+}
+
+function showSettings() {
+    document.body.innerHTML = '';
+    router.path = '/settings';
+    router.query = 'return=/page/a';
+    renderRune(Header as any, {});
+}
+
+describe('Header back from the settings', () => {
+    beforeEach(() => {
+        document.body.innerHTML = '';
+        router.path = '/page/a';
+        router.query = '';
+        router.push.mockClear();
+        vi.spyOn(history, 'back').mockImplementation(() => {});
+    });
+
+    it('goes back in the history when the settings were opened in the app', async () => {
+        renderRune(Header as any, {});
+        await click('Settings');
+        showSettings();
+
+        await click('Back');
+
+        expect(history.back).toHaveBeenCalledOnce();
+        expect(router.push).not.toHaveBeenCalled();
+    });
+
+    it('uses the return url when the settings are the first page', async () => {
+        showSettings();
+
+        await click('Back');
+
+        expect(router.push).toHaveBeenCalledWith('/page/a');
+        expect(history.back).not.toHaveBeenCalled();
+    });
+});
