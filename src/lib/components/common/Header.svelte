@@ -3,7 +3,7 @@
     import { location } from "@keenmate/svelte-spa-router";
     import { appAdapter$, currentClientUser$ } from '../../stores/app.store';
     import { colorScheme } from '../../stores/media.store';
-    import { NavigationService } from '../../stores/navigation.service';
+    import { NavigationService, type NavigationItem } from '../../stores/navigation.service';
 
     const RADIUS = 60;
     const CLOSE_DELAY_MS = 400;
@@ -13,7 +13,7 @@
         colorScheme: $colorScheme,
         authentication: $appAdapter$,
         isLoggedIn: !!$currentClientUser$,
-    }, closeMenu));
+    }));
     const primary = $derived(navigation.primary);
     const secondary = $derived(navigation.secondary);
 
@@ -21,6 +21,8 @@
     let hint = $state('');
     let root = $state<HTMLElement>();
     let trigger = $state<HTMLButtonElement>();
+    let primaryButton = $state<HTMLButtonElement>();
+    let activeElement = $state<Element | null>(null);
     let closeTimer: ReturnType<typeof setTimeout>;
 
     function position(index: number) {
@@ -40,18 +42,25 @@
         hint = '';
     }
 
+    function select(item: NavigationItem) {
+        if (!item.isToggle) {
+            closeMenu();
+        }
+        item.select();
+    }
+
     async function openByClick(event: MouseEvent) {
         openMenu();
         const isKeyboard = event.detail === 0;
         if (isKeyboard) {
             await tick();
-            root?.querySelector<HTMLElement>('.primary')?.focus();
+            primaryButton?.focus();
         }
     }
 
     async function dismiss(event: KeyboardEvent) {
         if (isOpen && event.key === 'Escape') {
-            const hadFocus = root?.contains(document.activeElement);
+            const hadFocus = root?.contains(activeElement);
             closeMenu();
             if (hadFocus) {
                 await tick();
@@ -79,6 +88,7 @@
     }
 </script>
 
+<svelte:document bind:activeElement />
 <svelte:window onkeydown={dismiss} onpointerdown={(event) => closeOnOutside(event.target)} />
 
 <header>
@@ -86,14 +96,14 @@
         onfocusout={(event) => closeOnOutside(event.relatedTarget)}>
         <div class="sector"></div>
 
-        <button type="button" class="trigger clear" class:replaced={primary} aria-label="Menu" aria-expanded={isOpen} inert={isOpen}
+        <button type="button" class="trigger clear" class:replaced={primary} aria-label="Menu" aria-expanded={isOpen} inert={isOpen && !!primary}
             bind:this={trigger} onclick={openByClick}>
             <img src="icon.svg" alt="" />
         </button>
 
         {#if primary}
             <button type="button" class="primary clear" title={primary.label} aria-label={primary.label}
-                inert={!isOpen} onclick={primary.select}>
+                inert={!isOpen} bind:this={primaryButton} onclick={() => select(primary)}>
                 <i class="bx {primary.icon}"></i>
             </button>
         {/if}
@@ -102,7 +112,7 @@
             {#each secondary as item, index}
                 <li style:--index={index} style:--x="{position(index).x}px" style:--y="{position(index).y}px">
                     <button type="button" class="clear" title={item.label} aria-label={item.label}
-                        onclick={item.select}
+                        onclick={() => select(item)}
                         onpointerenter={() => hint = item.label} onpointerleave={() => hint = ''}
                         onfocus={() => hint = item.label} onblur={() => hint = ''}>
                         <i class="bx {item.icon}"></i>

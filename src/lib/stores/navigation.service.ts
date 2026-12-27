@@ -8,6 +8,7 @@ export type NavigationItem = {
     icon: string;
     isVisible: boolean;
     isPrimary: boolean;
+    isToggle?: boolean;
     select: () => void;
 };
 
@@ -28,7 +29,7 @@ export type NavigationState = {
 export class NavigationService {
     private readonly items: NavigationItem[];
 
-    constructor(private state: NavigationState, private onleave: () => void) {
+    constructor(private state: NavigationState) {
         this.items = this.createItems().filter(item => item.isVisible);
     }
 
@@ -55,6 +56,7 @@ export class NavigationService {
                 icon: colorScheme === 'light' ? 'bx-moon' : 'bx-sun',
                 isVisible: true,
                 isPrimary: false,
+                isToggle: true,
                 select: toggleTheme,
             },
             {
@@ -62,21 +64,21 @@ export class NavigationService {
                 icon: 'bx-cog',
                 isVisible: !isSettings,
                 isPrimary: !isConfigured || (isLoggedIn && isMain),
-                select: () => this.open('/settings'),
+                select: () => push('/settings'),
             },
             {
                 label: 'Media',
                 icon: 'bx-folder-open',
                 isVisible: isConfigured && !isMedia,
                 isPrimary: false,
-                select: () => this.open('/media'),
+                select: () => push('/media'),
             },
             {
                 label: 'Index',
                 icon: 'bxs-grid',
                 isVisible: isConfigured && !isMain && !isSettings,
                 isPrimary: isLoggedIn,
-                select: () => this.open('/'),
+                select: () => push('/'),
             },
             {
                 label: 'Back',
@@ -102,13 +104,7 @@ export class NavigationService {
         ];
     }
 
-    private open(path: string) {
-        this.onleave();
-        push(path);
-    }
-
     private goBack() {
-        this.onleave();
         if (history.length > 1) {
             history.back();
         } else {
@@ -117,7 +113,6 @@ export class NavigationService {
     }
 
     private async authenticate(action: () => Promise<void>) {
-        this.onleave();
         try {
             await action();
         } catch (error) {
