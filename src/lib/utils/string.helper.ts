@@ -51,6 +51,13 @@ function plainValues(value: unknown, name = ''): string[] {
     return values;
 }
 
+const HTML_ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+/** For places which read a text as HTML, e.g. a table formatter returning a string. */
+export function escapeHtml(text: string): string {
+    return text.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
+}
+
 export function isPlainObject(value: unknown): value is object {
     return !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 }

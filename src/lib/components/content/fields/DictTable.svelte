@@ -10,7 +10,7 @@
     import { arrayToNestedRecord, arrayToRecord, objectToIterableArray } from "../../../utils/content.helper";
     import Expand from "../../common/ui/Expand.svelte";
     import { HELPER_ID } from '../../../models/content.type';
-    import { toKeyPreview } from '../../../utils/string.helper';
+    import { escapeHtml, toKeyPreview } from '../../../utils/string.helper';
     import { showError, showWarn } from '../../../stores/notification.store';
 
     interface Props {
@@ -72,9 +72,9 @@
                 formatter: (cell: CellComponent) => {
                     const value = cell.getValue();
                     if (typeof value === 'object' && !Array.isArray(value)) {
-                        return yaml.dump(value).replace(/\n/g, '<br>');
+                        return escapeHtml(yaml.dump(value)).replace(/\n/g, '<br>');
                     }
-                    return value ? value : '';
+                    return value ? escapeHtml(String(value)) : '';
                 }
             }))
         ];
