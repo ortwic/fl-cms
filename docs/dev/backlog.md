@@ -43,7 +43,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
   items, key-value maps and tags, `readOnly` is ignored in the document view. Without login, list commands and tags
   stay active. One meaning of "locked" is enough: does `editable` or `readOnly` stay? In the table, locked
   fields and references can be overwritten.
-- #C36 | C | S? | F — Table: fixed choices show the id instead of the label.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.

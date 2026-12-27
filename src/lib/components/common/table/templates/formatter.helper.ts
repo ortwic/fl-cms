@@ -44,7 +44,7 @@ export function length(): Partial<ColumnDefinition> {
     }; 
 };
 
-export function label(): Partial<ColumnDefinition> { 
+export function label(toText: (item: unknown) => string = String): Partial<ColumnDefinition> { 
     return {
         formatter(cell: CellComponent) {
             const element = cell.getElement();
@@ -52,13 +52,15 @@ export function label(): Partial<ColumnDefinition> {
             element.style.lineHeight = '150%';
 
             const value = cell.getValue();
-            if (value?.length) {
-                return value
-                    .toString()
-                    .split(',')
-                    .map((v: unknown) => `<span class='label'>${v}</span> `)
-                    .join('');
+            const items: unknown[] = Array.isArray(value) ? value : String(value ?? '').split(',').filter(Boolean);
+            const tags = document.createElement('span');
+            for (const item of items) {
+                const tag = document.createElement('span');
+                tag.classList.add('label');
+                tag.textContent = toText(item);
+                tags.append(tag, ' ');
             }
+            return tags;
         },
     } as Partial<ColumnDefinition>; 
 };
