@@ -1,6 +1,5 @@
 import { DateTime } from 'luxon';
 import type { CellComponent, ColumnDefinition } from 'tabulator-tables';
-import { escapeHtml } from '../../../../utils/string.helper';
 
 export function image(): Partial<ColumnDefinition> { 
     return {
@@ -57,7 +56,7 @@ export function label(): Partial<ColumnDefinition> {
                 return value
                     .toString()
                     .split(',')
-                    .map((v: unknown) => `<span class='label'>${escapeHtml(String(v))}</span> `)
+                    .map((v: unknown) => `<span class='label'>${v}</span> `)
                     .join('');
             }
         },
@@ -81,7 +80,7 @@ export function timestamp(): Partial<ColumnDefinition> {
                     return DateTime.fromSeconds(+value.seconds).toFormat('yyyy-MM-dd HH:mm:ss');
                 }
             }
-            return escapeHtml(`${value ?? ''}`);
+            return `${value ?? ''}`;
         },
     }; 
 };
