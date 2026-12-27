@@ -1,28 +1,20 @@
 <script lang="ts">
-    import { push, querystring } from '@keenmate/svelte-spa-router';
+    import { querystring } from '@keenmate/svelte-spa-router';
     import { APP_FUNDING, APP_TITLE } from '../app.info';
     import { leaveSettings } from '../lib/utils/navigation';
     import Login from '../lib/components/common/Login.svelte';
     import Logout from '../lib/components/common/Logout.svelte';
     import Expand from '../lib/components/common/ui/Expand.svelte';
     import { appAdapter$, currentClientUser$ } from '../lib/stores/app.store';
-    import { colorScheme } from '../lib/stores/media.store';
     import { settingsStore } from '../lib/stores/settings.store';
     import SelectProject from '../lib/components/settings/SelectProject.svelte';
     import FirebaseConfigEditForm from '../lib/components/settings/FirebaseConfigEditForm.svelte';
     import TermsOfUseDialog from '../lib/components/common/TermsOfUseDialog.svelte'; 
     
-    const themeIcon = $derived($colorScheme === 'light' ? 'bx-moon' : 'bx-sun');
     let disabled = $state(!settingsStore.anySettings());
 
     function returnUrl() {
         return querystring()?.split('=')[1] ?? '/';
-    }
-
-    function toggleTheme() {
-        document.documentElement.classList.remove($colorScheme);
-        colorScheme.set($colorScheme === 'light' ? 'dark' : 'light');
-        document.documentElement.classList.add($colorScheme);
     }
 </script>
 
@@ -37,15 +29,6 @@
         {:else}
         <Login onlogin={() => leaveSettings(returnUrl())} />
         {/if}
-        <button onclick={() => push('/')} disabled={!$appAdapter$.validConfig}>
-            <i class="bx bxs-grid"></i> Index
-        </button>
-        <button onclick={() => push('/media')} disabled={!$appAdapter$.validConfig}>
-            <i class="bx bx-folder-open"></i> Media
-        </button>
-        <button class="" title="Switch Theme" onclick={() => toggleTheme()}>
-            <i class="bx {themeIcon}"></i> {$colorScheme === 'light' ? 'Dark' : 'Light'}
-        </button>
     </p>
     <p>
         <Expand>

@@ -7,11 +7,7 @@ are not renumbered (history: git).
 
 ## WIP
 
-Next branch:
-
-- #S17 | B | M | D — UX: Navigate (index, media) without the way over the settings, which combine settings and
-  navigation. The navigation has to stay very discreet and must not disturb the layout of the main page, e.g. a
-  drawer. Needs a design decision and a UX concept first.
+Nothing planned.
 
 ## Backlog
 

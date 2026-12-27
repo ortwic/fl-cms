@@ -27,6 +27,16 @@ function showSettings() {
     renderRune(Header as any, {});
 }
 
+vi.mock('../../stores/app.store', async () => {
+    const { of } = await import('rxjs');
+    return { appAdapter$: of({ validConfig: true }), currentClientUser$: of(null) };
+});
+
+vi.mock('../../stores/media.store', async () => {
+    const { of } = await import('rxjs');
+    return { colorScheme: of('dark'), toggleTheme: () => {} };
+});
+
 describe('Header back from the settings', () => {
     beforeEach(() => {
         document.body.innerHTML = '';
