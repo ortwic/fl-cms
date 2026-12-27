@@ -1,36 +1,61 @@
 <script lang="ts">
     import { tick } from "svelte";
-    import { link, location, push, querystring } from "@keenmate/svelte-spa-router";
+    import { location, push } from "@keenmate/svelte-spa-router";
     import { appAdapter$, currentClientUser$ } from '../../stores/app.store';
     import { colorScheme, toggleTheme } from '../../stores/media.store';
     import { showError } from '../../stores/notification.store';
-    import { settingsStore } from '../../stores/settings.store';
     import { EMULATOR_HOSTNAME } from '../../utils/app.helper';
 
     const RADIUS = 60;
     const CLOSE_DELAY_MS = 400;
 
-    const { settings$ } = settingsStore;
-
     const pathStartsWith = $derived(location().split('/').filter(Boolean).at(0));
     const isConfigured = $derived(!!$appAdapter$?.validConfig);
     const loginLabel = $derived($appAdapter$?.authEmulated ? `Login ${EMULATOR_HOSTNAME}` : 'Login with Google');
 
-    const account = $derived($currentClientUser$
-        ? { label: 'Logout', icon: 'bx-log-out', isDisabled: false, select: () => run($appAdapter$.signOut()) }
-        : { label: loginLabel, icon: 'bx-log-in', isDisabled: !isConfigured, select: () => run($appAdapter$.signIn()) });
+    const isLoggedIn = $derived(!!$currentClientUser$);
+    const isIndex = $derived(location() === '/' || location() === '/page');
+    const isSettings = $derived(pathStartsWith === 'settings');
+    const isMedia = $derived(pathStartsWith === 'media');
 
-    const items = $derived([
-        {
-            label: $colorScheme === 'light' ? 'Dark theme' : 'Light theme',
-            icon: $colorScheme === 'light' ? 'bx-moon' : 'bx-sun',
-            isDisabled: false,
-            select: toggleTheme,
-        },
-        { label: 'Settings', icon: 'bx-cog', isDisabled: !isConfigured, select: () => open(`/settings?return=${location()}`) },
-        { label: 'Media', icon: 'bx-folder-open', isDisabled: !isConfigured, select: () => open('/media') },
-        account,
-    ]);
+    const theme = $derived({
+        label: $colorScheme === 'light' ? 'Dark theme' : 'Light theme',
+        icon: $colorScheme === 'light' ? 'bx-moon' : 'bx-sun',
+        select: toggleTheme,
+    });
+    const settings = $derived(isSettings
+        ? undefined
+        : { label: 'Settings', icon: 'bx-cog', select: () => open('/settings') });
+    const media = $derived(isConfigured && !isMedia
+        ? { label: 'Media', icon: 'bx-folder-open', select: () => open('/media') }
+        : undefined);
+    const index = $derived(isConfigured && !isIndex && !isSettings
+        ? { label: 'Index', icon: 'bxs-grid', select: () => open('/') }
+        : undefined);
+    const back = $derived(isConfigured && isSettings
+        ? { label: 'Back', icon: 'bx-arrow-back', select: goBack }
+        : undefined);
+    const account = $derived.by(() => {
+        if (isLoggedIn) {
+            return { label: 'Logout', icon: 'bx-log-out', select: () => run($appAdapter$.signOut()) };
+        } else if (isConfigured) {
+            return { label: loginLabel, icon: 'bx-log-in', select: () => run($appAdapter$.signIn()) };
+        }
+    });
+
+    // the most likely next step: set up the project, log in, return or switch between index and settings
+    const primary = $derived.by(() => {
+        if (!isConfigured) {
+            return settings;
+        } else if (!isLoggedIn) {
+            return account;
+        } else {
+            return back ?? index ?? settings;
+        }
+    });
+    const items = $derived([theme, settings, media, index, back, account]
+        .filter(action => action !== undefined)
+        .filter(action => action !== primary));
 
     let isOpen = $state(false);
     let hint = $state('');
@@ -39,7 +64,8 @@
     let closeTimer: ReturnType<typeof setTimeout>;
 
     function position(index: number) {
-        const angle = (index * 90 / (items.length - 1)) * Math.PI / 180;
+        const degrees = items.length > 1 ? index * 90 / (items.length - 1) : 45;
+        const angle = degrees * Math.PI / 180;
         return { x: RADIUS * Math.cos(angle), y: RADIUS * Math.sin(angle) };
     }
 
@@ -59,7 +85,7 @@
         const isKeyboard = event.detail === 0;
         if (isKeyboard) {
             await tick();
-            root?.querySelector<HTMLElement>('.index')?.focus();
+            root?.querySelector<HTMLElement>('.primary')?.focus();
         }
     }
 
@@ -106,14 +132,12 @@
         }
     }
 
-    function returnBack() {
-        // TODO should be logic from Settings component
-        if (history.length) {
+    function goBack() {
+        closeMenu();
+        if (history.length > 1) {
             history.back();
         } else {
-            // Clearify: Is a returnUrl really needed at this point?
-            const url = querystring()?.split('return=')[1] ?? '/';
-            push(url);
+            push('/');
         }
     }
 </script>
@@ -125,26 +149,22 @@
         onfocusout={(event) => closeOnOutside(event.relatedTarget)}>
         <div class="sector"></div>
 
-        <button type="button" class="trigger clear" aria-label="Menu" aria-expanded={isOpen} inert={isOpen}
+        <button type="button" class="trigger clear" class:replaced={primary} aria-label="Menu" aria-expanded={isOpen} inert={isOpen}
             bind:this={trigger} onclick={openByClick}>
             <img src="icon.svg" alt="" />
         </button>
 
-        {#if pathStartsWith !== 'settings'}
-            <a class="index" use:link href="/" title="Index" aria-label="Index"
-                inert={!isOpen}>
-                <i class="bx bxs-grid"></i>
-            </a>
-        {:else}
-            <button type="button" class="clear" title="Back" aria-label="Back" onclick={returnBack}>
-                <i class="bx bx-arrow-back"></i>
+        {#if primary}
+            <button type="button" class="primary clear" title={primary.label} aria-label={primary.label}
+                inert={!isOpen} onclick={primary.select}>
+                <i class="bx {primary.icon}"></i>
             </button>
         {/if}
 
         <ul inert={!isOpen}>
             {#each items as item, index}
                 <li style:--index={index} style:--x="{position(index).x}px" style:--y="{position(index).y}px">
-                    <button type="button" class="clear" title={item.label} aria-label={item.label} disabled={item.isDisabled}
+                    <button type="button" class="clear" title={item.label} aria-label={item.label}
                         onclick={item.select}
                         onpointerenter={() => hint = item.label} onpointerleave={() => hint = ''}
                         onfocus={() => hint = item.label} onblur={() => hint = ''}>
@@ -177,7 +197,7 @@
         height: var(--size);
     }
 
-    a, button {
+    button {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -189,16 +209,8 @@
         font-size: 1rem;
         text-decoration: none;
         cursor: pointer;
-
-        &:disabled {
-            color: var(--color-text-disabled);
-        }
     }
 
-    a:hover {
-        font-size: 1.7rem;
-    }
-    
     button:hover {
         font-size: 1.6rem;
     }
@@ -229,7 +241,11 @@
         }
     }
 
-    .index {
+    .primary:hover {
+        font-size: 1.7rem;
+    }
+
+    .primary {
         position: absolute;
         top: .4rem;
         right: .4rem;
@@ -266,7 +282,7 @@
         pointer-events: none;
     }
 
-    .sector, .trigger, .index, li, .caption {
+    .sector, .trigger, .primary, li, .caption {
         transition: transform var(--duration) ease-out, opacity var(--duration) ease-out;
     }
 
@@ -277,13 +293,13 @@
             pointer-events: auto;
         }
 
-        .trigger {
+        .trigger.replaced {
             transform: rotate(90deg) scale(.4);
             opacity: 0;
             pointer-events: none;
         }
 
-        .index {
+        .primary {
             transform: none;
             opacity: 1;
             pointer-events: auto;
@@ -302,11 +318,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .sector, .trigger, .index, li {
+        .sector, .trigger, .primary, li {
             transition: opacity var(--duration);
         }
 
-        .sector, .trigger, .index {
+        .sector, .trigger.replaced, .primary {
             transform: none;
         }
 

@@ -23,10 +23,10 @@
 - Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side by the size of
   their content, inputs share the free space of their line, running text (markdown, multiline) takes the whole line.
 - Navigation is a quarter circle in the top right corner (`Header`), closed only the logo is visible. The mouse opens it
-  on hover, touch and keyboard with the logo. The center leads to the settings. Icons only, the line below names the
-  hovered one, else the user. The settings page has no menu, only the back arrow.
-- Leaving the settings (back arrow, login) goes back in the history if they were opened within the app. The
-  `return` url is only the fallback for a reload or a bookmark.
+  on hover, touch and keyboard with the logo. The center is the most likely next step: settings without a project, else
+  login when logged out, else back on the settings page, index on other pages and settings on the index. Actions which
+  are not available or lead to the current page are hidden.
+- Back from the settings goes back in the history, without one to the index.
 - Numbers are stored as numbers, a cleared number or date as `null`. Text which was saved before is not converted.
 - Dates are Firestore timestamps, form and table show them in local time. The YAML export writes them as ISO text, the
   import turns the text of date properties back into timestamps.
