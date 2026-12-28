@@ -81,7 +81,7 @@
         {@render commands?.()}
         {#snippet title()}
         <span>
-            <Breadcrumb {path} {titles} {rootPath} onnavigate={(path) => push(`/${path}`)} />
+            <Breadcrumb {path} {titles} isDocumentPath {rootPath} onnavigate={(path) => push(`/${path}`)} />
         </span>
         {/snippet}
     </Toolbar>

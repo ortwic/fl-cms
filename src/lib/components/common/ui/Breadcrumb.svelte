@@ -5,13 +5,15 @@
     path: string;
     /** Shown instead of the segment at the same position, which stays as tooltip. */
     titles?: string[];
+    /** The segments alternate between collection and document ids. */
+    isDocumentPath?: boolean;
     rootLabel?: string;
     rootPath?: string;
     separator?: string;
     onnavigate?: (path: string) => void;
   }
 
-  let { path, titles = [], rootLabel = 'Index', rootPath = '', separator = '/', onnavigate }: Props = $props();
+  let { path, titles = [], isDocumentPath = false, rootLabel = 'Index', rootPath = '', separator = '/', onnavigate }: Props = $props();
 
   const segments = $derived(normalizePath(path)?.split('/').filter(Boolean) ?? []);
 
@@ -47,12 +49,12 @@
       <li class="crumb">
         {#if i < segments.length - 1}
           <a href={hrefs[i]} onclick={e => navigate(e, hrefs[i])}
-            class:titled={titles[i]} title={titles[i] ? decodeURIComponent(seg) : undefined}>
+            class:titled={titles[i]} class:collection={isDocumentPath && i % 2 === 0} title={titles[i] ? decodeURIComponent(seg) : undefined}>
             {titles[i] || decodeURIComponent(seg)}
           </a>
         {:else}
           <span class="current" aria-current="page"
-            class:titled={titles[i]} title={titles[i] ? decodeURIComponent(seg) : undefined}>
+            class:titled={titles[i]} class:collection={isDocumentPath && i % 2 === 0} title={titles[i] ? decodeURIComponent(seg) : undefined}>
             {titles[i] || decodeURIComponent(seg)}
           </span>
         {/if}
@@ -87,6 +89,12 @@
     max-width: 24ch;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* smaller, so the capitals do not take more room */
+  .collection {
+    font-size: .85em;
+    text-transform: uppercase;
   }
 
   .current {

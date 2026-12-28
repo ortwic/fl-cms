@@ -220,7 +220,7 @@
         </button>
         {#snippet title()}
         <span>
-            <Breadcrumb path={$documentStore$.path ?? ''} {titles} rootPath="/page" onnavigate={(path) => push(`/${path}`)} />
+            <Breadcrumb path={$documentStore$.path ?? ''} {titles} isDocumentPath rootPath="/page" onnavigate={(path) => push(`/${path}`)} />
         </span>
         {/snippet}
         <span class="no-wrap">
