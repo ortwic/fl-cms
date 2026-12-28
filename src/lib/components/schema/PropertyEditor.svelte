@@ -1,7 +1,7 @@
 <script lang="ts">
     import { untrack } from 'svelte';
     import type { EnumValues, PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
-    import { DEFAULT_STORAGE_PATH, checkKey, formatValues, loadProperty, parseValues } from '../../schema/property-snippets';
+    import { DEFAULT_STORAGE_PATH, checkKey, formatValues, loadProperty, suggestPreview, parseValues } from '../../schema/property-snippets';
     import type { EditedProperty, SnippetDataType } from '../../schema/property-snippets.type';
     import labels from '../../schema/property-labels.json';
     import { focusWhenDialogShown, preventDefault } from '../../utils/event.helper';
@@ -31,7 +31,11 @@
 
     const { descriptions, choices: options } = labels;
 
-    let property = $state(untrack(() => loadProperty(existing, dataType, siblings ?? {})));
+    // only new properties of the top level can name a document
+    let property = $state(untrack(() => {
+        const loaded = loadProperty(existing, dataType, siblings ?? {});
+        return existing || breadcrumb.length ? loaded : suggestPreview(loaded, siblings ?? {});
+    }));
     let key = $state(untrack(() => existing?.key ?? ''));
 
     // the levels above the new property, so it is clear where it goes: `New content > seo > string`
@@ -159,6 +163,7 @@
         <div class="flags">
             {@render flag(property, 'multiline', 'Multiline')}
             {@render flag(property, 'markdown', 'Markdown')}
+            {@render flag(property, 'showInPreview', 'Show in document preview')}
         </div>
         {/if}
     </Expand>

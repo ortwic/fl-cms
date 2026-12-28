@@ -118,6 +118,7 @@
                 "disabled": { "$ref": "#/definitions/c_disabled" },
                 "validation": { "$ref": "#/definitions/c_validation" },
                 "multiline": { "type": "boolean", "description": "Multi-line input." },
+                "showInPreview": { "type": "boolean", "description": "The value names the document in its preview, top level only." },
                 "markdown": { "type": "boolean", "description": "Markdown editor." },
                 "enumValues": {
                     "type": ["array", "object"],

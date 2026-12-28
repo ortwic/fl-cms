@@ -230,6 +230,9 @@ export interface StringProperty extends BaseProperty<string> {
      */
     multiline?: boolean;
 
+    /** The value names the document in its preview, top level only. */
+    showInPreview?: boolean;
+
     /**
      * Should this string property be displayed as a markdown field. If true,
      * the field is rendered as a text editors that supports markdown highlight

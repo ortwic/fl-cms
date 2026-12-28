@@ -5,6 +5,8 @@ import type { Entity } from '../models/schema.type';
 import type { DocumentSource, DocumentSourceOptions } from './data-source.types';
 import { showError, showInfo } from './notification.store';
 
+export const DOCUMENT_PAGING = { pageSize: 100, realtimeThreshold: 250 };
+
 export function createDocumentSource<T extends Entity>(
     documentStore$: Observable<DocumentStore<T>>,
     options: DocumentSourceOptions<T>
@@ -47,6 +49,8 @@ export function createDocumentSource<T extends Entity>(
                     if (result.docs.length > 0) {
                         docs.next([...docs.getValue(), ...result.docs]);
                     }
+                } catch (error: any) {
+                    showError(`Cannot read documents: ${error?.message}`);
                 } finally {
                     isLoading.next(false);
                 }
@@ -117,6 +121,6 @@ export function createDocumentSource<T extends Entity>(
                 )
             )
         ),
-        shareReplay(1)
+        shareReplay({ bufferSize: 1, refCount: true })
     );
 }

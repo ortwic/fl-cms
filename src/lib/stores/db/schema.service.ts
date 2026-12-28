@@ -78,7 +78,6 @@ export class SchemaStore {
             const subcollections = segments.length > 0 ? [createTree(segments, [...parentIds, id])] : [];
             return {
                 id,
-                name: id,
                 path: [...parentIds, id].join('/'),
                 subcollections
             };

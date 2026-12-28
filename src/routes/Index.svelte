@@ -119,7 +119,7 @@
     </div>
 </section>
 
-<Modal open={showSelectCollection} width="14em" onclose={() => (showSelectCollection = false)}>
+<Modal open={showSelectCollection} width="max-content" onclose={() => (showSelectCollection = false)}>
     {#if showSelectCollection && currentSubScheme}
     <SelectCollection item={currentSubScheme} path={currentSubSchemePath} />
     {/if}

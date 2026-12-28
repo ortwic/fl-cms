@@ -13,7 +13,7 @@
     import { currentClientUser$ } from '../../../stores/app.store';
     import { DocumentStore } from '../../../stores/db/document.service';
     import { timestampToIsoDate } from '../../../stores/db/firestore.helper';
-    import { createDocumentSource } from '../../../stores/data-source.store';
+    import { createDocumentSource, DOCUMENT_PAGING } from '../../../stores/data-source.store';
     import type { DocumentSourceOptions } from '../../../stores/data-source.types';
     import { showError, showInfo } from '../../../stores/notification.store';
     import { prepareColumnDefinitions } from '../../common/table/auto-columns';
@@ -27,10 +27,11 @@
     interface Props {
         schema$?: Observable<Collection | null>;
         documentStore$: Observable<DocumentStore<Entity>>;
+        titles?: string[];
         commands?: Snippet;
     }
 
-    let { schema$ = of<Collection | null>(null), documentStore$, commands }: Props = $props();
+    let { schema$ = of<Collection | null>(null), documentStore$, titles, commands }: Props = $props();
 
     // both streams are wired up once, later values arrive through them
     const schemaSource$ = untrack(() => schema$);
@@ -55,8 +56,7 @@
     const idField = 'id';
     const dsOptions: DocumentSourceOptions = { 
         idField,
-        pageSize: 100,
-        realtimeThreshold: 250,
+        ...DOCUMENT_PAGING,
         bulkEditUpdateSameValuesOnly: false,
     };
     const source$ = createDocumentSource(storeSource$, dsOptions);
@@ -220,7 +220,7 @@
         </button>
         {#snippet title()}
         <span>
-            <Breadcrumb path={$documentStore$.path ?? ''} rootPath="/page" onnavigate={(path) => push(`/${path}`)} />
+            <Breadcrumb path={$documentStore$.path ?? ''} {titles} isDocumentPath rootPath="/page" onnavigate={(path) => push(`/${path}`)} />
         </span>
         {/snippet}
         <span class="no-wrap">
@@ -255,7 +255,7 @@
 </Loading>
 
 <Modal open={showAddEntry} width="0" onclose={() => showAddEntry = false}>
-    <p>Enter unique id for {schema?.name}</p>
+    <p>Enter unique id for {schema?.id}</p>
     <input id="entry-id" type="text" required placeholder="documentId" pattern="\w+"
         bind:value={newEntryId} onkeydown={(e) => e.key === 'Enter' && addEntry(schema)} />
     <br/>

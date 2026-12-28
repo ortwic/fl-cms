@@ -25,11 +25,8 @@ Items are grouped by area and sorted by priority, then effort, so the first item
 
 Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
-- #C1 | C | L? | E — UX: Breadcrumbs and reference select popups show document IDs instead of names, which
-  can be difficult to read. Displaying document names would require identifying the name property, either explicitly
-  through a schema property or by inferring common names such as `name` or `title`. This also raises a performance
-  concern: resolving names may require loading documents in advance, which can be problematic for large collections
-  and conflicts with the paginated data source. Evaluate possible solutions and their impact on performance.
+- #C39 | C | L? | E — Identical images in an array cannot be reordered (from the code): only objects which were added
+  here get an `__id`, a text like an image address cannot carry one. Swapping equal values leaves the array as it was.
 - #C2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
   Solution open.
 - #C3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
@@ -47,11 +44,6 @@ Collections and properties. So far mainly the YAML editor, little else.
 
 - #D16 | C | M? | D — UX: The type menu of the schema editor has too many entries. Show only the most used data types
   and move the others behind a submenu or a separate popup.
-- #D17 | C | S? | E — UX: Edit the settings of a collection (at least `name`) in a dialog opened from the toolbar of the
-  schema editor. Very low priority. Depends on #D12, and the subcollection links in `Page.svelte` use `name` as the path
-  segment instead of `id`.
-- #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
-  name is not used anywhere yet. Covered by a test marked `it.fails`.
 
 ### Interop and users
 
