@@ -15,7 +15,7 @@ export class ContentService {
     }
 
     get name() {
-        return this.schema?.name;
+        return this.schema?.name ?? this.schema?.id;
     }
 
     get properties(): Record<string, AnyProperty> {

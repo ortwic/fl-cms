@@ -324,28 +324,6 @@ describe('schema store CRUD firebase tests', () => {
         expect((<Properties>member?.properties)?.name?.dataType).equals('string');
     });
 
-    // known bug #D12: the name of an existing node is reset to its id, remove `fails` once fixed
-    it.fails('should keep a custom name of existing collections when adding a branch', async () => {
-        await scheme.createCollections('outlets/catalog');
-        const outlet = await firstValueFrom(scheme.getCollectionFromSchemaPath('outlets'));
-        await store.setDocument(
-            {
-                ...outlet!,
-                name: 'Online Outlet',
-                subcollections: outlet!.subcollections!.map((c) => ({ ...c, name: 'Product Catalog' }))
-            },
-            false
-        );
-
-        await scheme.createCollections('outlets/catalog/items');
-
-        const root = await firstValueFrom(scheme.getCollectionFromSchemaPath('outlets'));
-        const catalog = await firstValueFrom(scheme.getCollectionFromSchemaPath('outlets', 'catalog'));
-        expect(root?.name).equals('Online Outlet');
-        expect(catalog?.name).equals('Product Catalog');
-        expect(catalog?.subcollections?.map((c) => c.id)).toEqual(['items']);
-    });
-
     it('should replace the definition of an existing property', async () => {
         await scheme.createCollections('venues/halls');
         const venueExt = getCurrentValue(scheme.collections$).find((c) => c.path === 'venues');

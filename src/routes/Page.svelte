@@ -104,12 +104,12 @@
         {#each $schema$?.subcollections || [] as col}
             <a
                 role="button"
-                href="/page/{$pathInfo$.path}/{$pathInfo$?.id}/{col.name}"
-                use:link={`/page/${$pathInfo$.path}/${$pathInfo$?.id}/${col.name}`}
+                href="/page/{$pathInfo$.path}/{$pathInfo$?.id}/{col.id}"
+                use:link={`/page/${$pathInfo$.path}/${$pathInfo$?.id}/${col.id}`}
                 class="icon clear"
                 title="Edit schema"
             >
-                <i class="bx bx-right-arrow-alt"></i> <span class="emphasis">{col.name}</span>
+                <i class="bx bx-right-arrow-alt"></i> <span class="emphasis">{col.id}</span>
             </a>
         {/each}
         </div>

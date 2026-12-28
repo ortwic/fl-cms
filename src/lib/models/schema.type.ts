@@ -4,7 +4,7 @@ import type { EntityCollection } from "../packages/firecms_core/types/collection
 type PartialBy<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 type PureCollection = Omit<EntityCollection<{}>, 'subcollections' | 'path' | 'id'>;
 
-export type Collection = PartialBy<PureCollection, 'properties'> & {
+export type Collection = PartialBy<PureCollection, 'name' | 'properties'> & {
     get id(): string;
     get path(): string;
     pathSegments?: readonly string[];

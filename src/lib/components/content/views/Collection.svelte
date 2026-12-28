@@ -255,7 +255,7 @@
 </Loading>
 
 <Modal open={showAddEntry} width="0" onclose={() => showAddEntry = false}>
-    <p>Enter unique id for {schema?.name}</p>
+    <p>Enter unique id for {schema?.id}</p>
     <input id="entry-id" type="text" required placeholder="documentId" pattern="\w+"
         bind:value={newEntryId} onkeydown={(e) => e.key === 'Enter' && addEntry(schema)} />
     <br/>
