@@ -25,6 +25,8 @@ Items are grouped by area and sorted by priority, then effort, so the first item
 
 Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
+- #C39 | B | S? | V — Arrays with identical images can no longer be reordered. Expected to be handled by the
+  invisible `__id`.
 - #C2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
   Solution open.
 - #C3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
@@ -33,6 +35,8 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
 - #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view.
+- #C40 | C | S? | V — List items: the icons for sorting and adding of the dictionary are in two lines instead of one.
+  Regression of an earlier PR, since duplicate expand bars are avoided.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
 
