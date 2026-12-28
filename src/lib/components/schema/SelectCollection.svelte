@@ -115,6 +115,14 @@
         margin: .5rem 1rem;
     }
 
+    /* a box which limits the label, the negative margin keeps the line as high as that of a text link */
+    li a {
+        display: inline-block;
+        box-sizing: border-box;
+        max-width: 100%;
+        margin-block: calc(-.6em - 1px);
+    }
+
     .document-label {
         display: flex;
         gap: .4em;
