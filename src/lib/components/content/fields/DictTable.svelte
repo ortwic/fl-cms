@@ -150,7 +150,7 @@
     {#snippet header()}
     <span class="x-flex-full">
         <span><span class={commands ? 'clear small emphasis' : 'emphasis no-wrap center'}>{title}</span><InfoIcon text={description} /></span>
-        <div>
+        <div class="commands">
             <button class="icon clear" {disabled} title="Add element" onclick={() => addVisibleElement()}>
                 <!-- next to the commands of the frame a plain plus would be ambiguous -->
                 <i class="bx {commands ? 'bx-list-plus' : 'bx-plus'}"></i>
@@ -173,4 +173,8 @@
 </Expand>
 
 <style lang="scss">
+    /* the commands of the frame come in a block of their own */
+    .commands {
+        display: flex;
+    }
 </style>
