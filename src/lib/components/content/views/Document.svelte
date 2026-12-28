@@ -19,11 +19,12 @@
     interface Props {
         contentService$: Observable<ContentService>;
         path: string;
+        titles?: string[];
         rootPath?: string;
         commands?: Snippet;
     }
 
-    let { contentService$, path, rootPath = '/page', commands }: Props = $props();
+    let { contentService$, path, titles, rootPath = '/page', commands }: Props = $props();
 
     /**
      * Service, document and content as one consistent snapshot.
@@ -80,7 +81,7 @@
         {@render commands?.()}
         {#snippet title()}
         <span>
-            <Breadcrumb {path} {rootPath} onnavigate={(path) => push(`/${path}`)} />
+            <Breadcrumb {path} {titles} {rootPath} onnavigate={(path) => push(`/${path}`)} />
         </span>
         {/snippet}
     </Toolbar>

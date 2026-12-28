@@ -25,8 +25,6 @@ Items are grouped by area and sorted by priority, then effort, so the first item
 
 Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
-- #C1 | C | M? | E — UX: Breadcrumbs show document IDs instead of names. `showInPreview` names the documents, one
-  document per ID in the path has to be read.
 - #C2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
   Solution open.
 - #C3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table

@@ -3,13 +3,15 @@
 
   interface Props {
     path: string;
+    /** Shown instead of the segment at the same position, which stays as tooltip. */
+    titles?: string[];
     rootLabel?: string;
     rootPath?: string;
     separator?: string;
     onnavigate?: (path: string) => void;
   }
 
-  let { path, rootLabel = 'Index', rootPath = '', separator = '/', onnavigate }: Props = $props();
+  let { path, titles = [], rootLabel = 'Index', rootPath = '', separator = '/', onnavigate }: Props = $props();
 
   const segments = $derived(normalizePath(path)?.split('/').filter(Boolean) ?? []);
 
@@ -44,11 +46,15 @@
     {#each segments as seg, i}
       <li class="crumb">
         {#if i < segments.length - 1}
-          <a href={hrefs[i]} onclick={e => navigate(e, hrefs[i])}>
-            {decodeURIComponent(seg)}
+          <a href={hrefs[i]} onclick={e => navigate(e, hrefs[i])}
+            class:titled={titles[i]} title={titles[i] ? decodeURIComponent(seg) : undefined}>
+            {titles[i] || decodeURIComponent(seg)}
           </a>
         {:else}
-          <span class="current" aria-current="page">{decodeURIComponent(seg)}</span>
+          <span class="current" aria-current="page"
+            class:titled={titles[i]} title={titles[i] ? decodeURIComponent(seg) : undefined}>
+            {titles[i] || decodeURIComponent(seg)}
+          </span>
         {/if}
 
         {#if i < segments.length - 1}
@@ -75,6 +81,12 @@
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
+  }
+
+  .titled {
+    max-width: 24ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .current {

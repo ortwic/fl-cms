@@ -27,10 +27,11 @@
     interface Props {
         schema$?: Observable<Collection | null>;
         documentStore$: Observable<DocumentStore<Entity>>;
+        titles?: string[];
         commands?: Snippet;
     }
 
-    let { schema$ = of<Collection | null>(null), documentStore$, commands }: Props = $props();
+    let { schema$ = of<Collection | null>(null), documentStore$, titles, commands }: Props = $props();
 
     // both streams are wired up once, later values arrive through them
     const schemaSource$ = untrack(() => schema$);
@@ -219,7 +220,7 @@
         </button>
         {#snippet title()}
         <span>
-            <Breadcrumb path={$documentStore$.path ?? ''} rootPath="/page" onnavigate={(path) => push(`/${path}`)} />
+            <Breadcrumb path={$documentStore$.path ?? ''} {titles} rootPath="/page" onnavigate={(path) => push(`/${path}`)} />
         </span>
         {/snippet}
         <span class="no-wrap">

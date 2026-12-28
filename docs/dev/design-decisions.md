@@ -24,6 +24,7 @@
   long texts are always cards.
 - The preview of a document shows the values of all top-level text properties with `showInPreview: true`, in their
   `order`. Only this explicit setting counts. The property dialog suggests it for the first top-level text property.
+- Breadcrumbs show the title instead of the document id, shortened to a fixed width, the id as tooltip.
 - No collection settings for now, so no dialog for them. `titleProperty` of FireCMS is not used.
 - Fields are editable unless the schema says `readOnly: true`, which also locks everything inside of them.
 - Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side by the size of

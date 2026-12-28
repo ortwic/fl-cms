@@ -4,7 +4,7 @@
     import type { Content } from '../lib/models/content.type';
     import { ContentService } from '../lib/stores/db/content.service';
     import { APP_TITLE } from "../app.info";
-    import { createDocumentStore, createSchemaStore } from '../lib/stores/db/firestore.helper';
+    import { createDocumentStore, createPathTitles, createSchemaStore } from '../lib/stores/db/firestore.helper';
     import { fromRune } from '../lib/utils/rune.svelte';
     import List from '../lib/components/content/views/Collection.svelte';
     import Details from '../lib/components/content/views/Document.svelte';
@@ -27,6 +27,10 @@
     );
     const contentService$ = combineLatest([documentStore$, schema$, pathInfo$]).pipe(
         map(([store, schema, path]) => new ContentService(store, schema, path?.id)),
+    );
+
+    const titles$ = pathInfo$.pipe(
+        switchMap((info) => createPathTitles([info?.path, info?.id].filter(Boolean).join('/'))),
     );
 
     let selectCollectionMenu = $state<PopupMenu>();
@@ -57,7 +61,7 @@
 </svelte:head>
 
 {#if $pathInfo$?.type === 'Collection'}
-    <List schema$={schema$} {documentStore$}>
+    <List schema$={schema$} {documentStore$} titles={$titles$}>
         {#snippet commands()}
         <span>
             <a
@@ -73,7 +77,7 @@
         {/snippet}
     </List>
 {:else if $pathInfo$?.type === 'Document'}
-    <Details {contentService$} path={`${$pathInfo$.path}/${$pathInfo$.id}`}>
+    <Details {contentService$} titles={$titles$} path={`${$pathInfo$.path}/${$pathInfo$.id}`}>
         {#snippet commands()}
         <span>
             <a
