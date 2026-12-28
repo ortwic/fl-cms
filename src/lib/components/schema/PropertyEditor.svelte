@@ -193,11 +193,13 @@
             {@render flag(property, 'spreadChildren', 'Children as columns')}
             {@render flag(property, 'pickOnlySomeKeys', 'Pick only some keys')}
             {/if}
+            {#if dataType === 'array'}
+            {@render flag(property, 'sortable', 'Sortable')}
+            {/if}
             {#if ['array', 'map', 'dict', 'set'].includes(dataType)}
             {@render flag(property, 'expanded', 'Initially expanded')}
             {/if}
             {@render flag(property, 'readOnly', 'Read only')}
-            {@render flag(property, 'editable', 'Editable')}
             {@render flag(property, 'hideFromCollection', 'Hide from table')}
         </div>
     </Expand>

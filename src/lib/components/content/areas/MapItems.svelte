@@ -11,9 +11,10 @@
         properties: Record<string, AnyProperty> | undefined;
         onupdate?: (args: UpdateArgs) => void;
         commands?: Snippet;
+        disabled?: boolean;
     }
 
-    let { document, properties, onupdate, commands }: Props = $props();
+    let { document, properties, onupdate, commands, disabled = false }: Props = $props();
 </script>
 
 <!-- a map that is missing in the document is shown like an empty one -->
@@ -23,7 +24,7 @@
         {#each Object.entries(properties) as [field, prop]}
             <li title={prop.dataType} class:input-field={isCompactValue(prop, document?.[field]) && inputKind(prop, document?.[field]) !== 'image'}
                 class:full-row={isLongText(prop)}>
-                <LabeledField {field} property={prop} value={document?.[field]} {onupdate} />
+                <LabeledField {field} property={prop} value={document?.[field]} {disabled} {onupdate} />
             </li>
         {/each}
     </ul>

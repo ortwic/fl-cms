@@ -9,6 +9,7 @@
     import { currentClientUser$ } from "../../../stores/app.store";
     import { arrayToNestedRecord, arrayToRecord, objectToIterableArray } from "../../../utils/content.helper";
     import Expand from "../../common/ui/Expand.svelte";
+    import InfoIcon from "../../common/ui/InfoIcon.svelte";
     import { HELPER_ID } from '../../../models/content.type';
     import { toKeyPreview } from '../../../utils/string.helper';
     import { showError, showWarn } from '../../../stores/notification.store';
@@ -20,14 +21,16 @@
         open?: boolean;
         /** Commands of the frame around the table, shown in its header. */
         commands?: Snippet;
+        disabled?: boolean;
+        description?: string;
         onupdate?: (map: Record<string, CMSType>) => void;
     }
 
-    let { record, columns, title, open = true, commands, onupdate }: Props = $props();
+    let { record, columns, title, open = true, commands, disabled: locked = false, description, onupdate }: Props = $props();
 
     let isOpen = $state(untrack(() => open));
 
-    const disabled = $derived(!$currentClientUser$);
+    const disabled = $derived(locked || !$currentClientUser$);
     
     let currentTable: Tabulator | undefined;
 
@@ -60,14 +63,14 @@
             column(KEY_NAME, {
                 editor: 'input',
                 editable(cell: CellComponent) {
-                    return !cell.getValue();
+                    return !disabled && !cell.getValue();
                 },
                 cellEdited: rejectReservedKey
             }),
             ...valueMap.map(key => column(key, { 
                 width,
                 editor: 'input',
-                editable: (cell) => hasValidKey(cell) && typeof cell.getValue() !== 'object',
+                editable: (cell) => !disabled && hasValidKey(cell) && typeof cell.getValue() !== 'object',
                 cellEdited: (cell: CellComponent) => update(cell.getTable()),
                 formatter: (cell: CellComponent) => {
                     const value = cell.getValue();
@@ -115,6 +118,7 @@
         const button = document.createElement('button');
         button.classList.add('icon', 'clear');
         button.title = 'Remove element';
+        button.disabled = disabled;
         button.innerHTML = `<i class="bx bx-trash"></i>`;
         button.addEventListener('click', () => {
             cell.getRow().delete();
@@ -145,7 +149,7 @@
 <Expand bind:open={isOpen} preview={toKeyPreview(record)}>
     {#snippet header()}
     <span class="x-flex-full">
-        <span class={commands ? 'clear small emphasis' : 'emphasis no-wrap center'}>{title}</span>
+        <span><span class={commands ? 'clear small emphasis' : 'emphasis no-wrap center'}>{title}</span><InfoIcon text={description} /></span>
         <div>
             <button class="icon clear" {disabled} title="Add element" onclick={() => addVisibleElement()}>
                 <!-- next to the commands of the frame a plain plus would be ambiguous -->

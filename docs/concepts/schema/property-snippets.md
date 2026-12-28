@@ -60,7 +60,7 @@ One general description per data type is shown on top: what it is for and what i
 - _General_: key (focused when the dialog is shown), name, order and the main settings of the type.
 - _Specific_: settings of the complex types `string` (multiline, markdown), `file`, `reference`, `dict` and `set`. The
   section is only there if the type has some.
-- _Advanced_ (collapsed): description, column width and the switches of the type, `readOnly`, `editable`,
+- _Advanced_ (collapsed): description, column width and the switches of the type, `readOnly`,
   `hideFromCollection`.
 
 Other rules:

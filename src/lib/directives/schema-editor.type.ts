@@ -86,6 +86,7 @@ export interface EditorHandle {
 export type EditorParams<T> = {
     value: T;
     theme: 'dark' | 'light';
+    readOnly?: boolean;
     schema: {};
     extensions: Extension[];
     debounceInMs?: number;

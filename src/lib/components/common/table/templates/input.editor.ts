@@ -1,5 +1,6 @@
 
 import type { Editor } from "tabulator-tables";
+import { toDateInputValue, toStoredDate } from "../../../../utils/property-type";
 
 export const arrayInputEditor: Editor = (cell, onRendered, success, cancel) => {
     const initialValue = (cell.getValue() as string[] | undefined) ?? [];
@@ -39,6 +40,45 @@ export const arrayInputEditor: Editor = (cell, onRendered, success, cancel) => {
         if (e.key === 'Enter') {
             onChange();
         } else if (e.key === 'Escape') {
+            cancel(undefined);
+        }
+    });
+
+    return input;
+};
+
+export const dateInputEditor: Editor = (cell, onRendered, success, cancel) => {
+    const value = cell.getValue();
+    let initialText = (value ? toDateInputValue(value, cell.getField()) : undefined) ?? '';
+
+    const input = document.createElement('input');
+    input.setAttribute('type', 'datetime-local');
+    input.style.padding = '4px';
+    input.style.width = '100%';
+    input.style.boxSizing = 'border-box';
+    input.value = initialText;
+
+    onRendered(() => {
+        input.focus();
+    });
+
+    // not on change: a typed date is already complete after the first digit of the year
+    function commit() {
+        if (input.value === initialText) {
+            cancel(undefined);
+        } else if (success(toStoredDate(input.value))) {
+            // prevent multiple blur-Event invokations from tabulator
+            initialText = input.value;
+        }
+    }
+
+    input.addEventListener('blur', commit);
+    input.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            commit();
+        } else if (e.key === 'Escape') {
+            // the blur of the removed input must not save the discarded date
+            input.value = initialText;
             cancel(undefined);
         }
     });

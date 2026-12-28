@@ -6,7 +6,7 @@ describe('inputKind', () => {
     it.each([
         ['keyValue', { dataType: 'map', keyValue: true }, {}],
         ['map', { dataType: 'map', properties: {} }, {}],
-        ['list', { dataType: 'array', of: { dataType: 'string' } }, []],
+        ['list', { dataType: 'array', of: { dataType: 'string' }, sortable: true }, []],
         ['list', { dataType: 'set', oneOf: { properties: {} } }, []],
         ['list', { dataType: 'reference' }, ['a']],
         ['markdown', { dataType: 'string', markdown: true }, 'a'],
@@ -68,7 +68,7 @@ describe('isCompactValue', () => {
         [false, { dataType: 'string', multiline: true }, 'a'],
         [false, { dataType: 'string', markdown: true }, 'a'],
         [false, { dataType: 'map', properties: {} }, {}],
-        [false, { dataType: 'array', of: { dataType: 'string' } }, []],
+        [false, { dataType: 'array', of: { dataType: 'string' }, sortable: true }, []],
     ])('is %s for %o', (expected, property, value) => {
         const compact = isCompactValue(property as AnyProperty, value);
 

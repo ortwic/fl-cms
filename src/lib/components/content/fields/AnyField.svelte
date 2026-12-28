@@ -16,6 +16,8 @@
     import DictTable from './DictTable.svelte';
     import ListItems from '../areas/ListItems.svelte';
     import MapItems from '../areas/MapItems.svelte';
+    import TagEditor from '../../common/ui/TagEditor.svelte';
+    import { showError } from '../../../stores/notification.store';
     import { toPreview } from '../../../utils/string.helper';
     import { toStoredChoice, toStoredDate, toStoredNumber, inputKind, toDateInputValue } from '../../../utils/property-type';
 
@@ -25,17 +27,19 @@
         property: AnyProperty;
         value: any;
         placeholder?: string;
+        /** Set by a locked parent, its fields are locked as well. */
+        disabled?: boolean;
         onchanged?: (value: any, merge: boolean) => void;
     }
 
-    let { name, property, value, placeholder, onchanged }: Props = $props();
+    let { name, property, value, placeholder, disabled: locked = false, onchanged }: Props = $props();
 
     const depth = getNestingDepth();
     setNestingDepth(depth + 1);
     // decided once: a container must not collapse while it is being filled
     const isOpen = untrack(() => startsOpen(depth, property, value));
 
-    const disabled = $derived(!$currentClientUser$ || property.editable === false);
+    const disabled = $derived(locked || !$currentClientUser$ || !!property.readOnly);
 
     const kind = $derived(inputKind(property, value));
     // only web addresses become a link, e.g. a `javascript:` address must not be executable
@@ -43,6 +47,20 @@
     const link = $derived(typeof value === 'string' && webAddress.test(value) ? value : undefined);
     // the type of the property does not follow from `kind`, the template reads its options from here
     const options = $derived(property as any);
+
+    // a rejected tag must disappear again, although the value stays the same
+    let rejections = $state(0);
+
+    function changedTags(tags: string[]) {
+        const isNumberList = options.of.dataType === 'number';
+        const next = isNumberList ? tags.map(Number) : tags;
+        if (isNumberList && next.some(Number.isNaN)) {
+            showError('Only numbers are allowed');
+            rejections++;
+        } else {
+            changed(next);
+        }
+    }
 
     function changed(next: unknown, merge = true) {
         if (next !== undefined && next !== null) {
@@ -62,25 +80,32 @@
         {#snippet header()}<span class="emphasis" title="Not implemented">
             Missing '{property.dataType}' for {typeof value} type
         </span>{/snippet}
-        <CodeEditor {value} onchanged={(next) => changed(next, false)} />
+        <CodeEditor {value} readOnly={disabled} onchanged={(next) => changed(next, false)} />
     </Expand>
     <Expand open={false}>
         {#snippet header()}<span class="emphasis">Details of '{property.dataType}'</span>{/snippet}
-        <CodeEditor value={property} />
+        <CodeEditor value={property} readOnly />
     </Expand>
 </div>
 {:else if kind === 'keyValue'}
-<DictTable open={isOpen} record={value} title={property.name ?? name} columns={options.keyValue}
+<DictTable open={isOpen} {disabled} description={property.description} record={value} title={property.name ?? name} columns={options.keyValue}
     onupdate={(map) => changed(map, false)}
 />
 {:else if kind === 'map'}
 <MapItems
+    {disabled}
     document={value}
     properties={options.properties && Object.fromEntries(sortByOrder(options.properties))}
     onupdate={changedProperty}
 />
+{:else if kind === 'tags'}
+{#key value}
+    {#key rejections}
+        <TagEditor labels={(value ?? []).map(String)} {disabled} onchange={changedTags} />
+    {/key}
+{/key}
 {:else if kind === 'list'}
-<ListItems {property} items={value ?? []} onchanged={({ data }) => changed(data)} />
+<ListItems {property} {disabled} items={value ?? []} onchanged={({ data }) => changed(data)} />
 {:else if kind === 'markdown'}
 <MarkdownEditor value={value ?? ''} {disabled} placeholder={placeholder ?? property.name} onchanged={(next) => changed(next)} />
 {:else if kind === 'image'}
@@ -116,7 +141,7 @@
 {:else}
 <Expand open={isOpen} preview={toPreview(value)}>
     {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? name}</span>{/snippet}
-    <CodeEditor {value} onchanged={(next) => changed(next, false)} />
+    <CodeEditor {value} readOnly={disabled} onchanged={(next) => changed(next, false)} />
 </Expand>
 {/if}
 

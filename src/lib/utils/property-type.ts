@@ -33,6 +33,15 @@ export const isBlockSetProperty = (prop?: AnyProperty): prop is BlockSetProperty
     // backward compatibility to FireCMS
     || prop?.dataType === "array" && (prop as any)?.oneOf !== undefined;
 
+/** Texts and numbers without an order are a bag of tags, fixed choices and long texts need their own inputs. */
+function isTagList(property: AnyProperty, value: unknown): boolean {
+    const item = isArrayProperty(property) && !property.sortable ? property.of as any : undefined;
+    return ['string', 'number'].includes(item?.dataType)
+        && !item.enumValues
+        && !isLongText(item)
+        && (value === null || value === undefined || Array.isArray(value));
+}
+
 type Matcher = (property: AnyProperty, value: unknown) => boolean;
 
 /** The format of a `datetime-local` input, it has no time zone. */
@@ -57,6 +66,7 @@ const matchers = {
         value !== null && value !== undefined && valueChecks[property.dataType]?.(value) === false,
     keyValue: (property) => property.dataType === 'map' && !!property.keyValue,
     map: (property) => property.dataType === 'map',
+    tags: isTagList,
     list: (property, value) => isArrayProperty(property) || isBlockSetProperty(property) || Array.isArray(value),
     markdown: (property) => property.dataType === 'string' && property.markdown === true,
     image: (property) => isFileType(property, 'image'),

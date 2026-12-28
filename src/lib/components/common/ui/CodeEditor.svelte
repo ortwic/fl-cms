@@ -20,6 +20,7 @@
         debounceInMs?: number;
         extensions?: Extension[];
         schema?: {};
+        readOnly?: boolean;
         onchanged?: (value: T) => void;
         onerror?: (error: string) => void;
         onready?: (editor: EditorHandle) => void;
@@ -32,6 +33,7 @@
         debounceInMs = 500,
         extensions = [],
         schema = anyJsonSchema,
+        readOnly = false,
         onchanged,
         onerror,
         onready,
@@ -52,6 +54,7 @@
         value,
         theme: $colorScheme,
         schema,
+        readOnly,
         extensions,
         debounceInMs,
         onChanged,

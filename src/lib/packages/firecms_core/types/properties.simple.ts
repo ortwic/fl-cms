@@ -105,11 +105,6 @@ export interface BaseProperty<T extends CMSType> {
     propertyConfig?: string;
 
     /**
-     * Longer description of a field, displayed under a popover
-     */
-    longDescription?: string;
-
-    /**
      * Width in pixels of this column in the collection view. If not set
      * the width is inferred based on the other configurations
      */
@@ -144,12 +139,6 @@ export interface BaseProperty<T extends CMSType> {
      * This value will be set by default for new entities.
      */
     defaultValue?: T;
-
-    /**
-     * Should this property be editable. If set to true, the user will be able to modify the property and
-     * save the new config. The saved config will then become the source of truth.
-     */
-    editable?: boolean;
 }
 
 /**
@@ -314,6 +303,11 @@ export interface ArrayProperty<T extends ArrayT[] = any[], ArrayT extends CMSTyp
      * or using the `oneOf` prop, otherwise an error will be thrown.
      */
     of: Property<ArrayT>;
+
+    /**
+     * Fl-CMS: the order of the items matters, so texts and numbers are cards instead of tags.
+     */
+    sortable?: boolean;
 
     /**
      * Should the field be initially expanded. Defaults to `true`

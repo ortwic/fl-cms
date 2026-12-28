@@ -1,7 +1,7 @@
 import { getProcessor } from "bytemd";
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
-import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty } from "../../../packages/firecms_core/types/properties.simple";
-import { arrayInputEditor, autoFilter, label, timestamp } from "./templates";
+import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty, StringProperty } from "../../../packages/firecms_core/types/properties.simple";
+import { arrayInputEditor, autoFilter, dateInputEditor, label, timestamp } from "./templates";
 import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
@@ -98,6 +98,22 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             return {};
         }
 
+        const toChoices = (enumValues: Parameters<typeof toEnumEntries>[0]) => toEnumEntries(enumValues)
+            .map(({ id, label }) => ({ label, value: prop.dataType === 'number' ? Number(id) : String(id) }));
+        const labelOfChoice = (choices: ReturnType<typeof toChoices>, value: unknown) =>
+            choices.find((choice) => String(choice.value) === String(value))?.label ?? String(value ?? '');
+        /** Cells hold the id, everything the user reads is the label. */
+        const choiceColumn = (enumValues: Parameters<typeof toEnumEntries>[0]): Partial<ColumnDefinition> => {
+            const choices = toChoices(enumValues);
+            return {
+                formatter: (cell: CellComponent) => createPlainText(labelOfChoice(choices, previewFormatter(cell))),
+                headerFilter: 'list',
+                headerFilterParams: { values: choices, clearable: true },
+                headerFilterFunc: '=',
+                ...editor('list', choices)
+            };
+        };
+
         switch (prop.dataType) {
             case 'boolean':
                 return { formatter: 'tickCross', ...editor('tickCross') };
@@ -105,18 +121,22 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             case 'number':
                 // the plain input editor would hand over the typed text, the number editor converts it
                 if (prop.enumValues) {
-                    const numbers = toEnumEntries(prop.enumValues).map((entry) => Number(entry.id));
-                    return { formatter: previewFormatter, ...editor('list', numbers) };
+                    return choiceColumn(prop.enumValues);
                 }
                 return { formatter: previewFormatter, ...editor('number') };
 
+            // a reference is an object, the text editor would replace it
+            case 'reference':
+                return { formatter: previewFormatter };
+
             case 'date':
-                return timestamp();
+                return { ...timestamp(), ...(prop.autoValue ? {} : editor(dateInputEditor)) };
             
             case 'array':
                 if (prop.of?.dataType === 'string') {
+                    const choices = toChoices((prop.of as StringProperty).enumValues);
                     return {
-                        ...label(),
+                        ...label((item) => labelOfChoice(choices, item)),
                         ...editor(arrayInputEditor),
                     };
                 }
@@ -168,11 +188,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         
             default:
                 if (prop.dataType === 'string' && prop.enumValues) {
-                    const values = toEnumEntries(prop.enumValues).map((entry) => entry.id);
-                    return {
-                        formatter: previewFormatter,
-                        ...editor('list', values)
-                    };
+                    return choiceColumn(prop.enumValues);
                 }
 
                 return { 

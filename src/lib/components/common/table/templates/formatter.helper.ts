@@ -44,7 +44,7 @@ export function length(): Partial<ColumnDefinition> {
     }; 
 };
 
-export function label(): Partial<ColumnDefinition> { 
+export function label(toText: (item: unknown) => string = String): Partial<ColumnDefinition> { 
     return {
         formatter(cell: CellComponent) {
             const element = cell.getElement();
@@ -56,7 +56,7 @@ export function label(): Partial<ColumnDefinition> {
                 return value
                     .toString()
                     .split(',')
-                    .map((v: unknown) => `<span class='label'>${v}</span> `)
+                    .map((v: unknown) => `<span class='label'>${toText(v)}</span> `)
                     .join('');
             }
         },

@@ -25,8 +25,6 @@
 
     let { contentService$, path, rootPath = '/page', commands }: Props = $props();
 
-    const disabled = $derived(!$currentClientUser$);
-
     /**
      * Service, document and content as one consistent snapshot.
      * Emits only when all parts are available, so the template never sees a partial state.
@@ -36,6 +34,9 @@
             map(([doc, content]) => doc ? { service, doc, content } : undefined)
         ))
     );
+
+    // the commands of the sections follow the lock of the content
+    const disabled = $derived(!$currentClientUser$ || !!$view$?.service.isContentLocked);
 
     const listKeys = createListKeys();
 
@@ -110,12 +111,13 @@
         {#snippet sectionCommands()}{@render commandsOfSection(service, doc, i)}{/snippet}
         {#if inputKind(property, value) === 'keyValue'}
         <!-- the table has a header of its own, it takes the commands of the section -->
-        <DictTable title={property.name ?? type} record={value as any} columns={(property as any).keyValue}
+        <DictTable title={property.name ?? type} description={property.description} record={value as any} columns={(property as any).keyValue}
             commands={sectionCommands}
+            disabled={disabled || !!property.readOnly}
             onupdate={(map) => service.section(i).update(doc, { data: map, merge: false })} />
         {:else}
-        <Block title={type} commands={sectionCommands}>
-            <AnyField name={type} placeholder={type} {property} {value}
+        <Block title={type} description={property.description} commands={sectionCommands}>
+            <AnyField name={type} placeholder={type} {property} {value} {disabled}
                 onchanged={(data, merge) => service.section(i).update(doc, { data, merge })} />
         </Block>
         {/if}
