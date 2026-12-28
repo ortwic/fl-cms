@@ -35,7 +35,7 @@
   import turns the text of date properties back into timestamps.
 - `autoValue: on_update` is set on every change in the document view and in the table, for top-level properties only.
   An import keeps the values of the file.
-- Not planned, FireCMS features Fl-CMS does not need: `editable` (`readOnly` says it), `hideFromCollection`, `disabled`, `clearable`,
+- Not planned, FireCMS features Fl-CMS does not need: `editable` (`readOnly` says it), `longDescription` (`description` is enough), `hideFromCollection`, `disabled`, `clearable`,
   `previewProperties`, `spreadChildren`, `pickOnlySomeKeys`, `expanded`. To discuss: the same for
   `storage.acceptedFiles`, `storage.maxSize`, `storage.fileName`, `storage.metadata`, `previewAsTag`, `email`, `mode` of
   `date` and `disabled` of enum values.

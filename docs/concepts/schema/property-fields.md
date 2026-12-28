@@ -38,7 +38,6 @@ not see, e.g. a field read through a spread (_not verified_).
 | `pickOnlySomeKeys`                     | nowhere                                                              |
 | `spreadChildren`                       | nowhere                                                              |
 | `previewProperties`                    | nowhere                                                              |
-| `longDescription`                      | nowhere                                                              |
 | `propertyConfig`                       | nowhere                                                              |
 | `storage.maxSize`                      | nowhere                                                              |
 | `validation.uniqueInArray`             | nowhere                                                              |

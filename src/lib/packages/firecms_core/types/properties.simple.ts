@@ -105,11 +105,6 @@ export interface BaseProperty<T extends CMSType> {
     propertyConfig?: string;
 
     /**
-     * Longer description of a field, displayed under a popover
-     */
-    longDescription?: string;
-
-    /**
      * Width in pixels of this column in the collection view. If not set
      * the width is inferred based on the other configurations
      */
