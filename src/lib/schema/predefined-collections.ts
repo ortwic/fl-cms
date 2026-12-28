@@ -31,6 +31,7 @@ export const templates: Record<string, EntityCollection> = {
             },
             title: {
                 order: 2,
+                showInPreview: true,
                 validation: {
                     required: true,
                 },
@@ -200,6 +201,7 @@ export const templates: Record<string, EntityCollection> = {
             },
             title: {
                 order: 2,
+                showInPreview: true,
                 dataType: 'string',
                 name: 'Title',
                 validation: {
@@ -231,6 +233,7 @@ export const templates: Record<string, EntityCollection> = {
             },
             title: {
                 order: 1,
+                showInPreview: true,
                 name: 'Page Title',
                 validation: {
                     required: true,
