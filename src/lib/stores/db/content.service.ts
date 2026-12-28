@@ -32,7 +32,7 @@ export class ContentService {
     }
 
     get isContentLocked(): boolean {
-        return (this.schema?.properties as Properties)?.[CONTENT_KEY]?.editable === false;
+        return (this.schema?.properties as Properties)?.[CONTENT_KEY]?.readOnly === true;
     }
 
     get hasContentDefinition(): boolean {

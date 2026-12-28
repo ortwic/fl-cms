@@ -144,12 +144,6 @@ export interface BaseProperty<T extends CMSType> {
      * This value will be set by default for new entities.
      */
     defaultValue?: T;
-
-    /**
-     * Should this property be editable. If set to true, the user will be able to modify the property and
-     * save the new config. The saved config will then become the source of truth.
-     */
-    editable?: boolean;
 }
 
 /**

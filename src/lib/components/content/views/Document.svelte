@@ -113,7 +113,7 @@
         <!-- the table has a header of its own, it takes the commands of the section -->
         <DictTable title={property.name ?? type} record={value as any} columns={(property as any).keyValue}
             commands={sectionCommands}
-            disabled={disabled || property.editable === false}
+            disabled={disabled || !!property.readOnly}
             onupdate={(map) => service.section(i).update(doc, { data: map, merge: false })} />
         {:else}
         <Block title={type} commands={sectionCommands}>

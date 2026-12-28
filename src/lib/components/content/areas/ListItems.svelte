@@ -146,7 +146,7 @@
             <!-- the table has a header of its own, it takes the commands of the card -->
             <DictTable title={itemProperty.name ?? name} record={value as any} columns={(itemProperty as any).keyValue}
                 open={decideCardOpenOnce(key, item)} commands={itemCommands}
-                disabled={disabled || itemProperty.editable === false}
+                disabled={disabled || !!itemProperty.readOnly}
                 onupdate={(map) => updateElement(map as T, i, block?.type)} />
             {:else}
             <Block title={title || name} open={decideCardOpenOnce(key, item)} preview={toPreview(value)} commands={itemCommands}>

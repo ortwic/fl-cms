@@ -22,7 +22,7 @@
   images and YouTube, otherwise an icon with the name, as a link.
 - Lists of texts and numbers are tags, with `sortable: true` cards which can be reordered. Lists with fixed choices or
   long texts are always cards.
-- Fields are editable unless the schema says `editable: false`, which also locks everything inside of them.
+- Fields are editable unless the schema says `readOnly: true`, which also locks everything inside of them.
 - Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side by the size of
   their content, inputs share the free space of their line, running text (markdown, multiline) takes the whole line.
 - Navigation is a quarter circle in the top right corner (`Header`), closed only the logo is visible. The mouse opens it
@@ -35,7 +35,7 @@
   import turns the text of date properties back into timestamps.
 - `autoValue: on_update` is set on every change in the document view and in the table, for top-level properties only.
   An import keeps the values of the file.
-- Not planned, FireCMS features Fl-CMS does not need: `hideFromCollection`, `disabled`, `clearable`,
+- Not planned, FireCMS features Fl-CMS does not need: `editable` (`readOnly` says it), `hideFromCollection`, `disabled`, `clearable`,
   `previewProperties`, `spreadChildren`, `pickOnlySomeKeys`, `expanded`. To discuss: the same for
   `storage.acceptedFiles`, `storage.maxSize`, `storage.fileName`, `storage.metadata`, `previewAsTag`, `email`, `mode` of
   `date` and `disabled` of enum values.

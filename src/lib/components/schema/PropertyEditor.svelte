@@ -200,7 +200,6 @@
             {@render flag(property, 'expanded', 'Initially expanded')}
             {/if}
             {@render flag(property, 'readOnly', 'Read only')}
-            {@render flag(property, 'editable', 'Editable')}
             {@render flag(property, 'hideFromCollection', 'Hide from table')}
         </div>
     </Expand>

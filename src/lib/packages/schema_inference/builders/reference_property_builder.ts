@@ -11,7 +11,6 @@ export function buildReferenceProperty({
     const property: Property = {
         dataType: "reference",
         path: findCommonInitialStringInPath(valuesResult) ?? "!!!FIX_ME!!!",
-        editable: true
     };
 
     return property;

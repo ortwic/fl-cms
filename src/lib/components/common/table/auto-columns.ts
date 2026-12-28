@@ -79,7 +79,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             return rows.map(row => row.getData()[idField]);
         };
         const editor = <TValue>(editor: Editor, values?: TValue[]): Partial<ColumnDefinition> => {
-            if (!prop.readOnly && prop.editable !== false) {
+            if (!prop.readOnly) {
                 return {
                     editor,
                     editorParams: {

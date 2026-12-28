@@ -18,8 +18,7 @@ not see, e.g. a field read through a spread (_not verified_).
 | `name`                  | all         | label, e.g. title of a key-value map (`AnyField.svelte`)          |
 | `order`                 | all         | sort order of the properties, sorted in `SchemaStore` on load        |
 | `defaultValue`          | all         | initial value of a new entry (`content.helper.ts`)                   |
-| `readOnly`              | all         | table cell is not editable (`column.helper.ts`)                      |
-| `editable`              | all         | form field is disabled if `false` (`AnyField.svelte`)             |
+| `readOnly`              | all         | value and everything inside is locked, in form and table            |
 | `columnWidth`           | all         | column width (`column.helper.ts`)                                    |
 | `multiline`             | `string`    | multi-line input (`Section.svelte`)                                  |
 | `markdown`              | `string`    | markdown editor (`AnyField.svelte`, `property-type.ts`)          |

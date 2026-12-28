@@ -77,7 +77,6 @@ export function buildStringProperty({
             stringProperty = {
                 ...stringProperty,
                 ...config,
-                editable: true
             };
     }
 

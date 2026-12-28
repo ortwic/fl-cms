@@ -290,7 +290,6 @@ function buildPropertyFromCount(key: string, totalDocsCount: number, mostProbabl
 
     return {
         ...result!,
-        editable: true
     };
 }
 

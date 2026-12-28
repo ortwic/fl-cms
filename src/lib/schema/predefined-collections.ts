@@ -9,7 +9,6 @@ export const templates: Record<string, EntityCollection> = {
         properties: {
             id: {
                 order: 0,
-                editable: false,
                 dataType: 'string',
                 name: 'Id',
                 readOnly: true,
@@ -184,7 +183,6 @@ export const templates: Record<string, EntityCollection> = {
         properties: {
             id: {
                 order: 0,
-                editable: false,
                 dataType: 'string',
                 name: 'Id',
                 readOnly: true,
@@ -224,7 +222,6 @@ export const templates: Record<string, EntityCollection> = {
         properties: {
             id: {
                 order: 0,
-                editable: false,
                 dataType: 'string',
                 name: 'Id',
                 readOnly: true,
@@ -530,7 +527,6 @@ export const templates: Record<string, EntityCollection> = {
         properties: {
             id: {
                 order: 0,
-                editable: false,
                 dataType: 'string',
                 name: 'Id',
                 readOnly: true,

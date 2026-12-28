@@ -39,7 +39,7 @@
     // decided once: a container must not collapse while it is being filled
     const isOpen = untrack(() => startsOpen(depth, property, value));
 
-    const disabled = $derived(locked || !$currentClientUser$ || property.editable === false);
+    const disabled = $derived(locked || !$currentClientUser$ || !!property.readOnly);
 
     const kind = $derived(inputKind(property, value));
     // only web addresses become a link, e.g. a `javascript:` address must not be executable
