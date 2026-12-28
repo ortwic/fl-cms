@@ -37,7 +37,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C4 | B | L | D — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned: `cellEdited`
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
-- #C35 | B | M? | F — Table: date columns cannot be edited.
 - #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view.
 - #C21 | B | M? | D — Locked fields can still be changed: `editable: false` does not reach the fields of a map, list
   items, key-value maps and tags, `readOnly` is ignored in the document view. Without login, list commands and tags

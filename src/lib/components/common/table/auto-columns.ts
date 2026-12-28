@@ -1,7 +1,7 @@
 import { getProcessor } from "bytemd";
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
 import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty, StringProperty } from "../../../packages/firecms_core/types/properties.simple";
-import { arrayInputEditor, autoFilter, label, timestamp } from "./templates";
+import { arrayInputEditor, autoFilter, dateInputEditor, label, timestamp } from "./templates";
 import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
@@ -126,7 +126,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 return { formatter: previewFormatter, ...editor('number') };
 
             case 'date':
-                return timestamp();
+                return { ...timestamp(), ...(prop.autoValue ? {} : editor(dateInputEditor)) };
             
             case 'array':
                 if (prop.of?.dataType === 'string') {
