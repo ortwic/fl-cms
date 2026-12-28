@@ -52,15 +52,13 @@ export function label(toText: (item: unknown) => string = String): Partial<Colum
             element.style.lineHeight = '150%';
 
             const value = cell.getValue();
-            const items: unknown[] = Array.isArray(value) ? value : String(value ?? '').split(',').filter(Boolean);
-            const tags = document.createElement('span');
-            for (const item of items) {
-                const tag = document.createElement('span');
-                tag.classList.add('label');
-                tag.textContent = toText(item);
-                tags.append(tag, ' ');
+            if (value?.length) {
+                return value
+                    .toString()
+                    .split(',')
+                    .map((v: unknown) => `<span class='label'>${toText(v)}</span> `)
+                    .join('');
             }
-            return tags;
         },
     } as Partial<ColumnDefinition>; 
 };
