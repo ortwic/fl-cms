@@ -62,11 +62,14 @@
 </script>
 
 {#snippet label(id: string, title: string)}
-    {#if title}
-    {title} <span class="document-id" title={id}>(<span class="shortened">{id}</span>)</span>
-    {:else}
-    {id}
-    {/if}
+    <span class="document-label">
+        {#if title}
+        <span class="document-title" {title}>{title}</span>
+        <span class="document-id" title={id}>(<span class="shortened">{id}</span>)</span>
+        {:else}
+        {id}
+        {/if}
+    </span>
 {/snippet}
 
 <Toolbar>
@@ -84,7 +87,7 @@
         <a role="button" onclick={preventDefault(() => lastSelectedId = nav.id)} class="pointer">
             {@render label(nav.id, nav.title)}
         </a>
-        <Modal open={lastSelectedId === nav.id} width="{nav.path.length + 4}em" onclose={() => (lastSelectedId = '')}>
+        <Modal open={lastSelectedId === nav.id} width="max-content" onclose={() => (lastSelectedId = '')}>
             {#if lastSelectedId === nav.id}
             <SelectCollection {item} path={nav.path} />
             {/if}
@@ -112,8 +115,20 @@
         margin: .5rem 1rem;
     }
 
+    .document-label {
+        display: flex;
+        gap: .4em;
+        white-space: nowrap;
+    }
+
+    .document-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
     .document-id {
         display: inline-flex;
+        flex-shrink: 0;
         color: var(--color-text-disabled);
     }
 
