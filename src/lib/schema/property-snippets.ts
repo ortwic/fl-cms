@@ -83,6 +83,13 @@ function prune<T extends Record<string, any>>(node: T): T {
     return node;
 }
 
+/** A new property, the first text of a level is suggested for the preview. */
+export function suggestPreview(property: Record<string, any>, siblings: PropertyRecord): Record<string, any> {
+    const isText = (other: Record<string, any>) => other?.dataType === 'string' && !other.url && !other.storage;
+    const isFirstText = isText(property) && !Object.values(siblings).some(isText);
+    return isFirstText ? { ...property, showInPreview: true } : property;
+}
+
 export function loadProperty(existing: EditedProperty | undefined, type: SnippetDataType, siblings: PropertyRecord): Record<string, any> {
     const property: Record<string, any> = existing?.property ?? createProperty(type, siblings);
     // the fields of the dialog write into these objects

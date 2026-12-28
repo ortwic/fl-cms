@@ -13,7 +13,7 @@
     import { currentClientUser$ } from '../../../stores/app.store';
     import { DocumentStore } from '../../../stores/db/document.service';
     import { timestampToIsoDate } from '../../../stores/db/firestore.helper';
-    import { createDocumentSource } from '../../../stores/data-source.store';
+    import { createDocumentSource, DOCUMENT_PAGING } from '../../../stores/data-source.store';
     import type { DocumentSourceOptions } from '../../../stores/data-source.types';
     import { showError, showInfo } from '../../../stores/notification.store';
     import { prepareColumnDefinitions } from '../../common/table/auto-columns';
@@ -55,8 +55,7 @@
     const idField = 'id';
     const dsOptions: DocumentSourceOptions = { 
         idField,
-        pageSize: 100,
-        realtimeThreshold: 250,
+        ...DOCUMENT_PAGING,
         bulkEditUpdateSameValuesOnly: false,
     };
     const source$ = createDocumentSource(storeSource$, dsOptions);

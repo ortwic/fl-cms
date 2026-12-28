@@ -23,7 +23,7 @@
 - Lists of texts and numbers are tags, with `sortable: true` cards which can be reordered. Lists with fixed choices or
   long texts are always cards.
 - The preview of a document shows the values of all top-level text properties with `showInPreview: true`, in their
-  `order`. Without any, `title`, `name` or `label` of the document, which is not written to the schema.
+  `order`. Only this explicit setting counts. The property dialog suggests it for the first top-level text property.
 - No collection settings for now, so no dialog for them. `titleProperty` of FireCMS is not used.
 - Fields are editable unless the schema says `readOnly: true`, which also locks everything inside of them.
 - Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side by the size of

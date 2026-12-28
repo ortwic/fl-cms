@@ -1,11 +1,13 @@
 <script lang="ts">
     import { link } from "@keenmate/svelte-spa-router";
     import { untrack } from "svelte";
-    import { map } from "rxjs";
+    import { catchError, map, of, switchMap } from "rxjs";
     import type { Collection, Entity } from "../../models/schema.type";
     import Modal from "../common/ui/Modal.svelte";
     import Toolbar from "../common/ui/Toolbar.svelte";
     import { createDocumentStore } from "../../stores/db/firestore.helper";
+    import { createDocumentSource, DOCUMENT_PAGING } from "../../stores/data-source.store";
+    import { showError } from "../../stores/notification.store";
 
     import SelectCollection from "./SelectCollection.svelte";
     import { preventDefault } from "../../utils/event.helper";
@@ -20,8 +22,18 @@
 
     let lastSelectedId = $state('');
     const contentStore$ = createDocumentStore(untrack(() => path));
-    const navigation$ = $contentStore$.documents$.pipe(
-        map(documents => documents.map(d => navigationInfo(d)))
+    const source$ = createDocumentSource(contentStore$, { idField: 'id', ...DOCUMENT_PAGING });
+    const navigation$ = source$.pipe(
+        switchMap(source => source),
+        map(documents => documents.map(d => navigationInfo(d))),
+        catchError((error) => {
+            showError(`Cannot read "${path}": ${error.message}`);
+            return of([]);
+        })
+    );
+    const hasMore$ = source$.pipe(
+        switchMap(source => source.hasMore),
+        catchError(() => of(false))
     );
 
     /** The collection of the listed documents, an ancestor of `item`. */
@@ -87,6 +99,9 @@
     {/if}
     {/each}
 </ul>
+{#if $hasMore$}
+<button class="btn" onclick={() => $source$.loadNextPage()}>Load more</button>
+{/if}
 
 <style>
     ul {
