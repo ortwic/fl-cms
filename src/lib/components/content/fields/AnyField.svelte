@@ -98,7 +98,7 @@
 {:else if kind === 'tags'}
 {#key value}
     {#key rejections}
-        <TagEditor labels={(value ?? []).map(String)} onchange={changedTags} />
+        <TagEditor labels={(value ?? []).map(String)} {disabled} onchange={changedTags} />
     {/key}
 {/key}
 {:else if kind === 'list'}

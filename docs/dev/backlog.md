@@ -38,10 +38,8 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
 - #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view.
-- #C21 | B | M? | D — Locked fields can still be changed: `editable: false` does not reach the fields of a map, list
-  items, key-value maps and tags, `readOnly` is ignored in the document view. Without login, list commands and tags
-  stay active. One meaning of "locked" is enough: does `editable` or `readOnly` stay? In the table, locked
-  fields and references can be overwritten.
+- #C21 | B | M? | F — Locked fields can still be changed: `editable: false` does not reach the fields of a map, list
+  items and key-value maps. Without login, list commands stay active. In the table, references can be overwritten.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
@@ -99,6 +97,7 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
   image address or the link formats is known, so it may break. Fallback: an unknown format is treated like any other
   address, an image which does not load becomes a tile with the domain. Not verified what YouTube returns for a
   deleted video.
+- #C38 — Table: a list with fixed choices shows the labels, but it is edited and filtered by the ids.
 
 ## Missing tests
 
