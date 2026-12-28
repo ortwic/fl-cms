@@ -25,8 +25,6 @@ Items are grouped by area and sorted by priority, then effort, so the first item
 
 Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
-- #C39 | C | L? | E — Identical images in an array cannot be reordered (from the code): only objects which were added
-  here get an `__id`, a text like an image address cannot carry one. Swapping equal values leaves the array as it was.
 - #C2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
   Solution open.
 - #C3 | B | M? | E — Option "Only update same values in bulk edit mode" is not implemented: while checked, no table
@@ -68,12 +66,6 @@ UI components, settings, notifications.
   holds schema property functions (order, defaults, block sets) and key-value row conversions, its name
   says who uses it, not what it provides. Tiny files to merge: `event.helper.ts`, `id.helper.ts`, `app.helper.ts`,
   `inference.helper.ts`, `string.helper.ts`. Until decided: no new helper file without asking.
-
-- #S15 | C | M? | D — DX: Changelog. Enter finished items there instead of only deleting them, build it initially from
-  the git history. Open, to clarify then: when are the major and minor version raised?
-- #S13 | C | L? | V — Test: for later. Reconsider the tests the agent added or changed in PR #1 (merged 2026-12-16,
-  `70cb049`, 8 `*.spec.ts` files): do they add value, verify the intended behaviour and follow the rules of the [style guide](../shared/style-guide.md) under "Tests"?
-  Deliver a change report to the owner first, change nothing before his OK.
 - #S16 | C | S? | V — DX: Research what `devOptions.enabled` of `vite-plugin-pwa` (`vite.config.ts`) implies. It was
   `true` since the first PWA commit (`web-apps` `95915ac`), the reason is not documented. Set to `false` in PR #13,
   because the service worker of the dev server serves cached files while testing.
@@ -86,16 +78,4 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
   image address or the link formats is known, so it may break. Fallback: an unknown format is treated like any other
   address, an image which does not load becomes a tile with the domain. Not verified what YouTube returns for a
   deleted video.
-- #C38 — Table: a list with fixed choices shows the labels, but it is edited and filtered by the ids.
 
-## Missing tests
-
-- Known gaps are listed in the areas above with the prefix `Test:`. Otherwise none known. Real Firebase and lazy
-  loading in a real browser stay manual checks (see "To verify"), jsdom has no layout: see the comments in
-  `collection.component.spec.ts` and `dict-table.component.spec.ts`.
-
-## To verify
-
-- `pnpm test:once` with the emulator.
-- With real Firebase: login including redirect back, file upload, create folder, remove in the image dialog,
-  show/hide columns, bulk edit, lazy loading of large collections.

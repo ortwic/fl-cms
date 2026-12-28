@@ -4,6 +4,19 @@ It describes changes reachable from the `main` branch in the supplied repository
 
 From version `0.2.12` onward, the patch component follows the GitHub pull request number where applicable. 
 
+## [0.2.21] - 2026-12-28
+
+### Changed
+- Document titles are displayed in subcollection popups, breadcrumbs and templates, using the `showInPreview` property.
+- Subcollection popups support paginated loading of large collections.
+- Collection identification is based on IDs and paths rather than names.
+- Breadcrumbs display document titles and collection IDs with consistent formatting.
+
+### Fixed
+- Prevented document titles from wrapping in subcollection popups.
+- Restored consistent popup row heights.
+- Fixed inline layout of dictionary commands.
+
 ## [0.2.20] - 2026-12-28
 
 ### Added
