@@ -88,7 +88,7 @@
     </Expand>
 </div>
 {:else if kind === 'keyValue'}
-<DictTable open={isOpen} {disabled} record={value} title={property.name ?? name} columns={options.keyValue}
+<DictTable open={isOpen} {disabled} description={property.description} record={value} title={property.name ?? name} columns={options.keyValue}
     onupdate={(map) => changed(map, false)}
 />
 {:else if kind === 'map'}

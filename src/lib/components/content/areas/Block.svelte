@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
     import Expand from '../../common/ui/Expand.svelte';
+    import InfoIcon from '../../common/ui/InfoIcon.svelte';
 
     /** The frame of a block: title and commands around the content. */
     interface Props {
@@ -9,15 +10,16 @@
         commands?: Snippet;
         children: Snippet;
         preview?: string;
+        description?: string;
     }
 
-    let { open = true, title, commands, children, preview }: Props = $props();
+    let { open = true, title, commands, children, preview, description }: Props = $props();
 </script>
 
 <Expand {open} {preview}>
     {#snippet header()}
     <span class="x-flex-full">
-        <span class="clear small emphasis">{title}</span>
+        <span><span class="clear small emphasis">{title}</span><InfoIcon text={description} /></span>
         <div class="commands">
             {@render commands?.()}
         </div>

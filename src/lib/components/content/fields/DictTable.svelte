@@ -9,6 +9,7 @@
     import { currentClientUser$ } from "../../../stores/app.store";
     import { arrayToNestedRecord, arrayToRecord, objectToIterableArray } from "../../../utils/content.helper";
     import Expand from "../../common/ui/Expand.svelte";
+    import InfoIcon from "../../common/ui/InfoIcon.svelte";
     import { HELPER_ID } from '../../../models/content.type';
     import { toKeyPreview } from '../../../utils/string.helper';
     import { showError, showWarn } from '../../../stores/notification.store';
@@ -21,10 +22,11 @@
         /** Commands of the frame around the table, shown in its header. */
         commands?: Snippet;
         disabled?: boolean;
+        description?: string;
         onupdate?: (map: Record<string, CMSType>) => void;
     }
 
-    let { record, columns, title, open = true, commands, disabled: locked = false, onupdate }: Props = $props();
+    let { record, columns, title, open = true, commands, disabled: locked = false, description, onupdate }: Props = $props();
 
     let isOpen = $state(untrack(() => open));
 
@@ -147,7 +149,7 @@
 <Expand bind:open={isOpen} preview={toKeyPreview(record)}>
     {#snippet header()}
     <span class="x-flex-full">
-        <span class={commands ? 'clear small emphasis' : 'emphasis no-wrap center'}>{title}</span>
+        <span><span class={commands ? 'clear small emphasis' : 'emphasis no-wrap center'}>{title}</span><InfoIcon text={description} /></span>
         <div>
             <button class="icon clear" {disabled} title="Add element" onclick={() => addVisibleElement()}>
                 <!-- next to the commands of the frame a plain plus would be ambiguous -->

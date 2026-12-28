@@ -5,6 +5,7 @@
     import type { UpdateArgs } from '../../../models/schema.type';
     import Expand from '../../common/ui/Expand.svelte';
     import { toPreview } from '../../../utils/string.helper';
+    import InfoIcon from '../../common/ui/InfoIcon.svelte';
     import AnyField from './AnyField.svelte';
 
     /** A field of a map: label and layout around the input. */
@@ -35,12 +36,15 @@
     {@render input()}
 {:else if property.dataType === 'map'}
 <Expand open={isOpen} preview={toPreview(value)}>
-    {#snippet header()}<span class="emphasis no-wrap">{label}</span>{/snippet}
+    {#snippet header()}<span><span class="emphasis no-wrap">{label}</span><InfoIcon text={property.description} /></span>{/snippet}
     {@render input()}
 </Expand>
 {:else}
     <div class="field">
-        <label for={field}>{label}</label>
+        <span>
+            <label for={field}>{label}</label>
+            <InfoIcon text={property.description} />
+        </span>
         {@render input()}
     </div>
 {/if}

@@ -144,12 +144,12 @@
             {#snippet itemCommands()}{@render commands(i)}{/snippet}
             {#if inputKind(itemProperty, value) === 'keyValue'}
             <!-- the table has a header of its own, it takes the commands of the card -->
-            <DictTable title={itemProperty.name ?? name} record={value as any} columns={(itemProperty as any).keyValue}
+            <DictTable title={itemProperty.name ?? name} description={itemProperty.description} record={value as any} columns={(itemProperty as any).keyValue}
                 open={decideCardOpenOnce(key, item)} commands={itemCommands}
                 disabled={disabled || !!itemProperty.readOnly}
                 onupdate={(map) => updateElement(map as T, i, block?.type)} />
             {:else}
-            <Block title={title || name} open={decideCardOpenOnce(key, item)} preview={toPreview(value)} commands={itemCommands}>
+            <Block title={title || name} description={itemProperty.description} open={decideCardOpenOnce(key, item)} preview={toPreview(value)} commands={itemCommands}>
                 <AnyField {name} placeholder={name} property={itemProperty}
                     {value} {disabled} onchanged={(next) => updateElement(next, i, block?.type)} />
             </Block>
