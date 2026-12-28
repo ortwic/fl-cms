@@ -107,6 +107,7 @@ export class SchemaStore {
                 const id = segments.shift();
                 if (!segments.length && target.id === id) {
                     node.properties = target.properties;
+                    assignTitleProperty(node);
                 } else if (node.subcollections) {
                     const sub = node.subcollections.find(c => c.id === segments[0]);
                     setProperties(sub);
@@ -151,6 +152,23 @@ export class SchemaStore {
         } else if (segments.length) {
             await this.store.removeDocuments(segments[0]);
         }
+    }
+}
+
+const TYPICAL_TITLE_PROPERTIES = ['title', 'name', 'label'];
+
+// a title property which still is a text stays, it may have been chosen by hand
+function assignTitleProperty(collection: Collection): void {
+    const properties = (collection.properties ?? {}) as Record<string, { dataType?: string }>;
+    const isText = (key: string) => properties[key]?.dataType === 'string';
+    const current = collection.titleProperty as string | undefined;
+    const titleProperty = current && isText(current) ? current : TYPICAL_TITLE_PROPERTIES.find(isText);
+
+    // firebase doesn't like undefined values
+    if (titleProperty) {
+        (collection as { titleProperty?: string }).titleProperty = titleProperty;
+    } else {
+        delete collection.titleProperty;
     }
 }
 

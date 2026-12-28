@@ -2,7 +2,7 @@
     import { link } from "@keenmate/svelte-spa-router";
     import { untrack } from "svelte";
     import { map } from "rxjs";
-    import type { Collection } from "../../models/schema.type";
+    import type { Collection, Entity } from "../../models/schema.type";
     import Modal from "../common/ui/Modal.svelte";
     import Toolbar from "../common/ui/Toolbar.svelte";
     import { createDocumentStore } from "../../stores/db/firestore.helper";
@@ -20,20 +20,45 @@
     let lastSelectedId = $state('');
     const contentStore$ = createDocumentStore(untrack(() => path));
     const navigation$ = $contentStore$.documents$.pipe(
-        map(documents => documents.map(d => navigationInfo(d.id)))
+        map(documents => documents.map(d => navigationInfo(d)))
     );
 
-    function navigationInfo(id: string) {
+    /** The collection of the listed documents, an ancestor of `item`. */
+    function listedCollection(depth: number): Collection | undefined {
+        let collection: Collection | undefined = item;
+        while (collection && (collection.pathSegments?.length ?? 0) > depth) {
+            collection = collection.parent;
+        }
+        return collection;
+    }
+
+    function readTitle(document: Entity, titleProperty?: string): string {
+        const title = titleProperty ? document[titleProperty] : undefined;
+        return typeof title === 'string' ? title.trim() : '';
+    }
+
+    function navigationInfo(document: Entity) {
+        const { id } = document;
         const segments = item.pathSegments || item.path.split('/');
         const current = segments.indexOf(path.split('/').pop()!) + 1;
+        const titleProperty = listedCollection(current)?.titleProperty as string | undefined;
         return {
             id,
+            title: readTitle(document, titleProperty),
             nested: segments.length > current + 1,
             path: `${path}/${id}/${segments[current]}`
         };
     }
 
 </script>
+
+{#snippet label(id: string, title: string)}
+    {#if title}
+    {title} <span class="document-id" title={id}>(<span class="shortened">{id}</span>)</span>
+    {:else}
+    {id}
+    {/if}
+{/snippet}
 
 <Toolbar>
     {#snippet title()}
@@ -48,7 +73,7 @@
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <!-- svelte-ignore a11y_missing_attribute -->
         <a role="button" onclick={preventDefault(() => lastSelectedId = nav.id)} class="pointer">
-            {nav.id}
+            {@render label(nav.id, nav.title)}
         </a>
         <Modal open={lastSelectedId === nav.id} width="{nav.path.length + 4}em" onclose={() => (lastSelectedId = '')}>
             {#if lastSelectedId === nav.id}
@@ -59,7 +84,7 @@
     {:else}
     <li>
         <a role="button" use:link href='/page/{nav.path}'>
-            {nav.id}
+            {@render label(nav.id, nav.title)}
         </a>
     </li>
     {/if}
@@ -73,5 +98,17 @@
 
     li {
         margin: .5rem 1rem;
+    }
+
+    .document-id {
+        display: inline-flex;
+        color: var(--color-text-disabled);
+    }
+
+    .shortened {
+        max-width: 8ch;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
 </style>
