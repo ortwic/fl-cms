@@ -22,8 +22,9 @@
   images and YouTube, otherwise an icon with the name, as a link.
 - Lists of texts and numbers are tags, with `sortable: true` cards which can be reordered. Lists with fixed choices or
   long texts are always cards.
-- `titleProperty` of a collection names its documents. Saving the properties sets it to the first text property
-  `title`, `name` or `label`, a chosen one which still is a text stays.
+- The preview of a document shows the values of all top-level text properties with `showInPreview: true`, in their
+  `order`. Without any, `title`, `name` or `label` of the document, which is not written to the schema.
+- No collection settings for now, so no dialog for them. `titleProperty` of FireCMS is not used.
 - Fields are editable unless the schema says `readOnly: true`, which also locks everything inside of them.
 - Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side by the size of
   their content, inputs share the free space of their line, running text (markdown, multiline) takes the whole line.

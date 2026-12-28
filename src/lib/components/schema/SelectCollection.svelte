@@ -9,6 +9,7 @@
 
     import SelectCollection from "./SelectCollection.svelte";
     import { preventDefault } from "../../utils/event.helper";
+    import { readDocumentTitle, sortPropertiesByOrder } from "../../utils/content.helper";
 
     interface Props {
         item: Collection;
@@ -32,19 +33,15 @@
         return collection;
     }
 
-    function readTitle(document: Entity, titleProperty?: string): string {
-        const title = titleProperty ? document[titleProperty] : undefined;
-        return typeof title === 'string' ? title.trim() : '';
-    }
-
     function navigationInfo(document: Entity) {
         const { id } = document;
         const segments = item.pathSegments || item.path.split('/');
         const current = segments.indexOf(path.split('/').pop()!) + 1;
-        const titleProperty = listedCollection(current)?.titleProperty as string | undefined;
+        // parents keep the stored key order of their properties
+        const properties = sortPropertiesByOrder(listedCollection(current)?.properties ?? {});
         return {
             id,
-            title: readTitle(document, titleProperty),
+            title: readDocumentTitle(properties, document),
             nested: segments.length > current + 1,
             path: `${path}/${id}/${segments[current]}`
         };

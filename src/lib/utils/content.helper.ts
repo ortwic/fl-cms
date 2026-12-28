@@ -66,6 +66,23 @@ export const sortByOrder = (props: Record<string, AnyProperty>): [string, AnyPro
  * in their given sequence. Nothing is added: without `order` the properties stay as they are.
  * Firestore does not keep the key order of maps, so the sequence has to be restored after loading.
  */
+const TYPICAL_TITLE_KEYS = ['title', 'name', 'label'];
+
+/** The texts of the properties marked with `showInPreview`, without any marked one a typical title of the document. */
+export function readDocumentTitle(properties: Collection['properties'], document: Record<string, unknown>): string {
+    const readText = (key: string) => {
+        const value = document[key];
+        return typeof value === 'string' ? value.trim() : '';
+    };
+    const markedKeys = Object.entries((properties ?? {}) as Record<string, { showInPreview?: boolean }>)
+        .filter(([, property]) => property.showInPreview)
+        .map(([key]) => key);
+
+    return markedKeys.length
+        ? markedKeys.map(readText).filter(Boolean).join(', ')
+        : TYPICAL_TITLE_KEYS.map(readText).find(Boolean) ?? '';
+}
+
 export function sortPropertiesByOrder<T>(props: T): T {
     return Object.fromEntries(
         sortByOrder(props as Record<string, AnyProperty>).map(([key, prop]) => [key, sortNestedProperties(prop)]),

@@ -25,7 +25,7 @@ Items are grouped by area and sorted by priority, then effort, so the first item
 
 Documents and table: editing, import and export, bulk edit, media browser, markdown editor.
 
-- #C1 | C | M? | E — UX: Breadcrumbs show document IDs instead of names. `titleProperty` names the documents, one
+- #C1 | C | M? | E — UX: Breadcrumbs show document IDs instead of names. `showInPreview` names the documents, one
   document per ID in the path has to be read.
 - #C2 | B | L | D — Paginated collections (> 250 docs) keep showing the unsaved value after a rejected table edit.
   Solution open.
@@ -44,9 +44,6 @@ Collections and properties. So far mainly the YAML editor, little else.
 
 - #D16 | C | M? | D — UX: The type menu of the schema editor has too many entries. Show only the most used data types
   and move the others behind a submenu or a separate popup.
-- #D17 | C | S? | E — UX: Edit the settings of a collection (at least `name`) in a dialog opened from the toolbar of the
-  schema editor. Very low priority. Depends on #D12, and the subcollection links in `Page.svelte` use `name` as the path
-  segment instead of `id`.
 - #D12 | C | S | E — `createCollections` resets the name of an existing node to its id when a branch is added. The
   name is not used anywhere yet. Covered by a test marked `it.fails`.
 

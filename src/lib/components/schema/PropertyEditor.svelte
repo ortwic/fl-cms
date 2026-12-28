@@ -159,6 +159,7 @@
         <div class="flags">
             {@render flag(property, 'multiline', 'Multiline')}
             {@render flag(property, 'markdown', 'Markdown')}
+            {@render flag(property, 'showInPreview', 'Show in document preview')}
         </div>
         {/if}
     </Expand>
