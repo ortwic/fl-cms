@@ -27,17 +27,19 @@
         property: AnyProperty;
         value: any;
         placeholder?: string;
+        /** Set by a locked parent, its fields are locked as well. */
+        disabled?: boolean;
         onchanged?: (value: any, merge: boolean) => void;
     }
 
-    let { name, property, value, placeholder, onchanged }: Props = $props();
+    let { name, property, value, placeholder, disabled: locked = false, onchanged }: Props = $props();
 
     const depth = getNestingDepth();
     setNestingDepth(depth + 1);
     // decided once: a container must not collapse while it is being filled
     const isOpen = untrack(() => startsOpen(depth, property, value));
 
-    const disabled = $derived(!$currentClientUser$ || property.editable === false);
+    const disabled = $derived(locked || !$currentClientUser$ || property.editable === false);
 
     const kind = $derived(inputKind(property, value));
     // only web addresses become a link, e.g. a `javascript:` address must not be executable
@@ -78,19 +80,20 @@
         {#snippet header()}<span class="emphasis" title="Not implemented">
             Missing '{property.dataType}' for {typeof value} type
         </span>{/snippet}
-        <CodeEditor {value} onchanged={(next) => changed(next, false)} />
+        <CodeEditor {value} readOnly={disabled} onchanged={(next) => changed(next, false)} />
     </Expand>
     <Expand open={false}>
         {#snippet header()}<span class="emphasis">Details of '{property.dataType}'</span>{/snippet}
-        <CodeEditor value={property} />
+        <CodeEditor value={property} readOnly />
     </Expand>
 </div>
 {:else if kind === 'keyValue'}
-<DictTable open={isOpen} record={value} title={property.name ?? name} columns={options.keyValue}
+<DictTable open={isOpen} {disabled} record={value} title={property.name ?? name} columns={options.keyValue}
     onupdate={(map) => changed(map, false)}
 />
 {:else if kind === 'map'}
 <MapItems
+    {disabled}
     document={value}
     properties={options.properties && Object.fromEntries(sortByOrder(options.properties))}
     onupdate={changedProperty}
@@ -102,7 +105,7 @@
     {/key}
 {/key}
 {:else if kind === 'list'}
-<ListItems {property} items={value ?? []} onchanged={({ data }) => changed(data)} />
+<ListItems {property} {disabled} items={value ?? []} onchanged={({ data }) => changed(data)} />
 {:else if kind === 'markdown'}
 <MarkdownEditor value={value ?? ''} {disabled} placeholder={placeholder ?? property.name} onchanged={(next) => changed(next)} />
 {:else if kind === 'image'}
@@ -138,7 +141,7 @@
 {:else}
 <Expand open={isOpen} preview={toPreview(value)}>
     {#snippet header()}<span class="emphasis no-wrap center">{property.name ?? name}</span>{/snippet}
-    <CodeEditor {value} onchanged={(next) => changed(next, false)} />
+    <CodeEditor {value} readOnly={disabled} onchanged={(next) => changed(next, false)} />
 </Expand>
 {/if}
 

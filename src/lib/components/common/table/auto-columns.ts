@@ -125,6 +125,10 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 }
                 return { formatter: previewFormatter, ...editor('number') };
 
+            // a reference is an object, the text editor would replace it
+            case 'reference':
+                return { formatter: previewFormatter };
+
             case 'date':
                 return { ...timestamp(), ...(prop.autoValue ? {} : editor(dateInputEditor)) };
             

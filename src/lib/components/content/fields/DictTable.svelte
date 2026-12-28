@@ -20,14 +20,15 @@
         open?: boolean;
         /** Commands of the frame around the table, shown in its header. */
         commands?: Snippet;
+        disabled?: boolean;
         onupdate?: (map: Record<string, CMSType>) => void;
     }
 
-    let { record, columns, title, open = true, commands, onupdate }: Props = $props();
+    let { record, columns, title, open = true, commands, disabled: locked = false, onupdate }: Props = $props();
 
     let isOpen = $state(untrack(() => open));
 
-    const disabled = $derived(!$currentClientUser$);
+    const disabled = $derived(locked || !$currentClientUser$);
     
     let currentTable: Tabulator | undefined;
 
@@ -60,14 +61,14 @@
             column(KEY_NAME, {
                 editor: 'input',
                 editable(cell: CellComponent) {
-                    return !cell.getValue();
+                    return !disabled && !cell.getValue();
                 },
                 cellEdited: rejectReservedKey
             }),
             ...valueMap.map(key => column(key, { 
                 width,
                 editor: 'input',
-                editable: (cell) => hasValidKey(cell) && typeof cell.getValue() !== 'object',
+                editable: (cell) => !disabled && hasValidKey(cell) && typeof cell.getValue() !== 'object',
                 cellEdited: (cell: CellComponent) => update(cell.getTable()),
                 formatter: (cell: CellComponent) => {
                     const value = cell.getValue();
@@ -115,6 +116,7 @@
         const button = document.createElement('button');
         button.classList.add('icon', 'clear');
         button.title = 'Remove element';
+        button.disabled = disabled;
         button.innerHTML = `<i class="bx bx-trash"></i>`;
         button.addEventListener('click', () => {
             cell.getRow().delete();

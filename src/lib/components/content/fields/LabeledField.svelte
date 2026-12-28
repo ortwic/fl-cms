@@ -12,10 +12,11 @@
         field: string;
         property: AnyProperty;
         value: any;
+        disabled?: boolean;
         onupdate?: (args: UpdateArgs) => void;
     }
 
-    let { field, property, value, onupdate }: Props = $props();
+    let { field, property, value, disabled = false, onupdate }: Props = $props();
 
     const isOpen = untrack(() => startsOpen(getNestingDepth(), property, value));
 
@@ -27,7 +28,7 @@
 </script>
 
 {#snippet input()}
-<AnyField name={field} {property} {value} onchanged={changed} />
+<AnyField name={field} {property} {value} {disabled} onchanged={changed} />
 {/snippet}
 
 {#if property.dataType === 'map' && property.keyValue}

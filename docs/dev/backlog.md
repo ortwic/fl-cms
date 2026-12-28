@@ -38,8 +38,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
 - #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view.
-- #C21 | B | M? | F — Locked fields can still be changed: `editable: false` does not reach the fields of a map, list
-  items and key-value maps. Without login, list commands stay active. In the table, references can be overwritten.
 - #C26 | C | S? | E — UX: Help texts (`description`, `longDescription`) are not shown.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.

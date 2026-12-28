@@ -65,7 +65,7 @@
 <span>
     {#if shown}
     <img src={shown} {alt} class="preview" />
-    <Input type="url" value={shown} placeholder={alt} onchanged={(detail) => update(detail)}/>
+    <Input type="url" value={shown} placeholder={alt} {disabled} onchanged={(detail) => update(detail)}/>
     {:else}
     <span>None</span>
     {/if}

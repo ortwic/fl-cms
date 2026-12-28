@@ -17,9 +17,11 @@ import { createPropertyWidgets } from './schemaWidgets';
 
 export function codemirror<T>(
     parent: HTMLElement,
-    { value, theme, schema, extensions, debounceInMs, onChanged, onError, onReady, widgets }: EditorParams<T>,
-): ActionReturn<Pick<EditorParams<T>, 'value' | 'theme'>> {
+    { value, theme, schema, readOnly = false, extensions, debounceInMs, onChanged, onError, onReady, widgets }: EditorParams<T>,
+): ActionReturn<Pick<EditorParams<T>, 'value' | 'theme' | 'readOnly'>> {
     const themeCompartment = new Compartment();
+    const readOnlyCompartment = new Compartment();
+    const readOnlyExtension = (locked: boolean) => [EditorState.readOnly.of(locked), EditorView.editable.of(!locked)];
     const themeExtension = (theme: EditorParams<T>['theme']) => (theme === 'dark' ? oneDark : []);
 
     // An empty object is shown as an empty document: `yaml.dump({})` would give `{}`, a leftover of the JSON editor.
@@ -65,6 +67,7 @@ export function codemirror<T>(
             EditorView.lineWrapping,
             EditorView.updateListener.of(({ state, docChanged }) => (docChanged ? handleChange(state) : null)),
             themeCompartment.of(themeExtension(theme)),
+            readOnlyCompartment.of(readOnlyExtension(readOnly)),
             ...(widgets ? [createPropertyWidgets(widgets)] : []),
             ...extensions,
         ],
@@ -76,6 +79,15 @@ export function codemirror<T>(
             theme = newTheme;
             editor.dispatch({
                 effects: themeCompartment.reconfigure(themeExtension(theme)),
+            });
+        }
+    }
+
+    function updateReadOnly(locked: boolean) {
+        if (readOnly !== locked) {
+            readOnly = locked;
+            editor.dispatch({
+                effects: readOnlyCompartment.reconfigure(readOnlyExtension(readOnly)),
             });
         }
     }
@@ -121,9 +133,10 @@ export function codemirror<T>(
     });
 
     return {
-        update({ value, theme }: Pick<EditorParams<T>, 'value' | 'theme'>) {
+        update({ value, theme, readOnly: locked = false }: Pick<EditorParams<T>, 'value' | 'theme' | 'readOnly'>) {
             updateValue(value);
             updateTheme(theme);
+            updateReadOnly(locked);
         },
         destroy() {
             editor.destroy();

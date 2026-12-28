@@ -31,6 +31,10 @@ export class ContentService {
         return this.store.getDocument(this.id);
     }
 
+    get isContentLocked(): boolean {
+        return (this.schema?.properties as Properties)?.[CONTENT_KEY]?.editable === false;
+    }
+
     get hasContentDefinition(): boolean {
         return Object.keys(this.types).length > 0;
     }
