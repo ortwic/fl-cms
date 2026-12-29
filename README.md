@@ -1,6 +1,6 @@
 <a name="readme-top"></a>
 
-# 🔥 Fl-CMS (aka Firelighter CMS) 🔥
+# <img src="public/icon.svg" alt="" height="32" align="top"> Fl-CMS
 
 A minimal and lean browser-based headless CMS for [Firebase](https://firebase.google.com/) simular to [FireCMS](https://app.firecms.co) Firestore --- built
 with Svelte 5 and delivered as a PWA.
