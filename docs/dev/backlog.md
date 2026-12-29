@@ -46,7 +46,16 @@ Collections and properties. So far mainly the YAML editor, little else.
 
 Firebase config, login, roles.
 
-Nothing open.
+- #I2 | B | M? | D — Replace `scripts/set-admin.mjs`: get the first admin of a project without script and key file.
+- #I3 | C | L? | D — Permissions per area (users, schema, media, content) instead of single roles, roles only as bundles
+  of them. Open: which areas are needed. `editor` can be assigned but has no effect yet.
+- #I4 | C | M? | D — Activation of the user management per project.
+- #I5 | C | L? | D — Invite contributors to a project by e-mail. Sending mail needs a server.
+- #I6 | C | L? | E — Where central data lives (clients, their projects, activation, permissions). A client can have
+  several projects, a single content manager may need none of it.
+- #I7 | C | L? | E — List the projects of the signed-in user instead of entering each config by hand. Possible from the
+  app with the [Firebase Management API](https://firebase.google.com/docs/reference/firebase-management/rest/v1beta1/projects.webApps/getConfig)
+  and a Google OAuth token, functions are not required. Open: the OAuth client of Fl-CMS and Google's verification.
 
 ### Shared
 
