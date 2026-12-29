@@ -46,7 +46,23 @@ Collections and properties. So far mainly the YAML editor, little else.
 
 Firebase config, login, roles.
 
-Nothing open.
+Fl-CMS is the central place for managing projects and their users. Nothing has to be deployed per configured
+project. A first attempt with functions per project was dropped (PR #23).
+
+- #I7 | B | L? | V — List the projects of the signed-in user instead of entering each config by hand. To verify: the
+  [Firebase Management API](https://firebase.google.com/docs/reference/firebase-management/rest/v1beta1/projects.webApps/getConfig)
+  with a Google token, called from the app (OAuth client of Fl-CMS, Google's verification).
+- #I2 | B | L? | V — List the users of the selected project and assign roles, replacing `scripts/set-admin.mjs`. Likely
+  the same mechanism as #I7. To verify: the
+  [Identity Toolkit API](https://docs.cloud.google.com/identity-platform/docs/reference/rest/v1/projects.accounts/query)
+  with a Google token (needs IAM permission in the project). Alternative: central functions of Fl-CMS, the project
+  grants their service account access.
+- #I3 | C | L? | D — Permissions per area (users, schema, media, content), roles only as bundles of them. Open: which
+  areas are needed.
+- #I4 | C | M? | D — Activation of the user management per project. Only enforceable by something Fl-CMS controls.
+- #I5 | C | L? | D — Invite contributors to a project by e-mail. Sending own mails needs a server.
+- #I6 | C | L? | E — Where central data lives (clients, their projects, activation, permissions). A client can have
+  several projects, a single content manager may need none of it.
 
 ### Shared
 
