@@ -7,7 +7,7 @@ import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
 import { currentStorage$ } from "../../../stores/storage/storage.service";
 import { sortByOrder, toEnumEntries } from "../../../utils/content.helper";
-import { isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
+import { isBlockSetProperty, isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
 import { getCurrentValue } from "../../../utils/rx.helper";
 import { isRelativeUrl } from "../../../utils/string.helper";
 import { ICONS, isLoadable, kindOf, labelOf, youtubeThumbnail, type Kind } from "../../../utils/url-preview";
@@ -114,6 +114,21 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             };
         };
 
+        const itemColumn = (itemProperty: AnyProperty): Partial<ColumnDefinition> => ({
+            formatter(cell: CellComponent) {
+                const items = previewFormatter(cell) as object;
+                return aggregateReduce(itemProperty, items);
+            }
+        });
+        const blockColumn = (blockSetProperty: AnyProperty): Partial<ColumnDefinition> => ({
+            formatter(cell: CellComponent) {
+                const blocks = (previewFormatter(cell) ?? []) as SectionType[];
+                // one record per block, so that every block is shown by the property of its type
+                const blocksByType = blocks.map((block) => ({ [block.type]: block.value }));
+                return aggregateReduce(blockSetProperty, blocksByType);
+            }
+        });
+
         switch (prop.dataType) {
             case 'boolean':
                 return { formatter: 'tickCross', ...editor('tickCross') };
@@ -143,18 +158,10 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                     };
                 }
 
-                return {
-                    formatter(cell: CellComponent) {
-                        return aggregateReduce(prop.of as AnyProperty, previewFormatter(cell) as object);
-                    }
-                }
+                return isBlockSetProperty(prop) ? blockColumn(prop) : itemColumn(prop.of as AnyProperty);
             
             case 'set':
-                return {
-                    formatter(cell: CellComponent) {
-                        return blockPreview(prop as BlockSetProperty, previewFormatter(cell) as SectionType[]);
-                    }
-                }
+                return blockColumn(prop);
                 
             case 'map':
                 return {
@@ -207,23 +214,14 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
     }
 
     function aggregateReduce(prop: AnyProperty, value: object): HTMLElement {
-        return toRow(aggregate(prop, value));
-    }
-
-    /** Every block in the order of the content, each by the property of its type. */
-    function blockPreview(prop: BlockSetProperty, blocks: SectionType[] | undefined): HTMLElement {
-        const props = prop.oneOf?.properties as Record<string, AnyProperty> | undefined;
-        return toRow([blocks ?? []]
-            .flat()
-            .flatMap((block) => aggregate(props?.[block?.type] as AnyProperty, block?.value as object, block?.type)));
-    }
-
-    function toRow(elements: HTMLElement[]): HTMLElement {
-        const row = document.createElement('div');
-        row.classList.add('x-flex');
-        row.style.gap = '.1em';
-        row.append(...elements);
-        return row;
+        const span = document.createElement('div');
+        span.classList.add('x-flex');
+        span.style.gap = '.1em';
+        return aggregate(prop, value)
+            .reduce((acc, e) => {
+                acc.appendChild(e);
+                return acc;
+            }, span);
     }
 
     function aggregate(prop: AnyProperty, value: object, key?: string): HTMLElement[] {
