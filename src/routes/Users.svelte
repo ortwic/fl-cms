@@ -32,13 +32,9 @@
     </Toolbar>
 </header>
 
-{#if !$currentClientUser$}
-    <p>Please log in to manage users.</p>
-{:else if !$userList$}
-    <Loading title="users" />
-{:else}
-    <UserTable {users$} ownUid={$currentClientUser$.uid} onrolechanged={setUserRole} />
-    {#if $userList$.hasMore}
+<Loading title="users" isLoading={!!$currentClientUser$ && !$userList$}>
+    <UserTable {users$} ownUid={$currentClientUser$?.uid ?? ''} onrolechanged={setUserRole} />
+    {#if $userList$?.hasMore}
         <p>Only the first {$userList$.users.length} users are shown.</p>
     {/if}
-{/if}
+</Loading>
