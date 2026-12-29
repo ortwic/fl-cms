@@ -193,9 +193,15 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
 
                 return { 
                     formatter: previewFormatter,
-                    ...editor('input')
+                    ...editor('input'),
+                    // the single line input would remove the line breaks
+                    editable: (cell: CellComponent) => !hasLineBreak(cell.getValue())
                 };
         }
+    }
+
+    function hasLineBreak(value: unknown): boolean {
+        return /[\r\n]/.test(String(value ?? ''));
     }
 
     function aggregateReduce(prop: AnyProperty, value: Record<string, unknown>): HTMLElement {
