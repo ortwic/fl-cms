@@ -1,0 +1,5 @@
+# makes functions its own pnpm project with its own lockfile, which the deployment needs
+packages: []
+allowBuilds:
+  "@firebase/util": false
+  protobufjs: false

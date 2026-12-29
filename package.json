@@ -23,7 +23,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "fbem": "node scripts/setup-localstore.mjs",
+    "fbem": "pnpm --dir functions build && node scripts/setup-localstore.mjs",
     "dev:local": "pnpm fbem & pnpm dev",
     "build": "pnpm test:once && vite build",
     "build:host": "pnpm build && pnpm host:prod",

@@ -38,9 +38,9 @@
 - The center action represents the most likely next step: settings without a project, login when logged out, back on the settings page, index on other pages and settings on the index. Actions which are unavailable or lead to the current page are hidden.
 - Back from the settings goes back in the history, without one to the index.
 
-## User management (proof of concept)
+## User management
 
-- Listing users and setting roles needs the Admin SDK, so `functions/` holds two callable functions which only admins may call. Install once with `npm --prefix functions install`, deploy with `firebase deploy --only functions` (requires the Blaze plan).
+- Listing users and setting roles needs the Admin SDK, so `functions/` holds two callable functions which only admins may call. Install once with `pnpm --dir functions install`, deploy with `firebase deploy --only functions` (requires the Blaze plan).
 - The first admin is still set with `pnpm setup:admin`. Admins cannot change their own role.
 
 ## References

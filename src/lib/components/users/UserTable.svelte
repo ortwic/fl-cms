@@ -1,6 +1,6 @@
 <script lang="ts">
     import Select from '../common/ui/Select.svelte';
-    import type { ManagedUser } from '../../stores/user.store';
+    import type { ManagedUser } from '../../../../functions/src/managed-user';
 
     interface Props {
         users: ManagedUser[];

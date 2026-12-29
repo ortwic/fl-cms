@@ -1,24 +1,12 @@
 import type { FirebaseApp } from "firebase/app";
 import { getFunctions, connectFunctionsEmulator, httpsCallable, type Functions } from "firebase/functions";
 import { BehaviorSubject, catchError, combineLatest, firstValueFrom, from, map, of, shareReplay, startWith, switchMap } from "rxjs";
+import type { UserList } from "../../../functions/src/managed-user";
 import { EMULATOR_HOSTNAME } from "../utils/app.helper";
 import { appAdapter$, currentClientUser$ } from "./app.store";
 import { showError, showInfo } from "./notification.store";
 
 const FUNCTIONS_EMULATOR_PORT = 5001;
-
-export type ManagedUser = {
-    uid: string;
-    email: string | null;
-    displayName: string | null;
-    disabled: boolean;
-    role: string | null;
-};
-
-export type UserList = {
-    users: ManagedUser[];
-    hasMore: boolean;
-};
 
 const emulatedFunctions = new WeakSet<Functions>();
 const reload = new BehaviorSubject<void>(undefined);
