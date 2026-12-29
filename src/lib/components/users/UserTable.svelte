@@ -8,10 +8,11 @@
 
     interface Props {
         users$: Observable<ManagedUser[]>;
+        ownUid: string;
         onrolechanged: (uid: string, role: string | null) => void;
     }
 
-    let { users$, onrolechanged }: Props = $props();
+    let { users$, ownUid, onrolechanged }: Props = $props();
 
     const KEY_NAME = 'uid';
 
@@ -26,6 +27,8 @@
                 resizable: true, 
                 sorter: 'string', 
                 editor: 'list', 
+                // nobody changes their own role, the function rejects it
+                editable: (cell: CellComponent) => cell.getRow().getData()['uid'] !== ownUid,
                 editorParams: {
                     values: roleOptions()
                 },
