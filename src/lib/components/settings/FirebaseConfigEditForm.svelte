@@ -5,7 +5,7 @@
     import { querystring } from '@keenmate/svelte-spa-router';
     import { settingsStore } from '../../stores/settings.store';
     import type { AppConfig } from '../../stores/settings.type';
-    import { showError, showInfo } from '../../stores/notification.store';
+    import { showError, showInfo, showWarn } from '../../stores/notification.store';
     import { preventDefault } from "../../utils/event.helper";
 
     interface Props {
@@ -74,7 +74,7 @@
     function save() {
         if (config?.projectId && valid) {
             settingsStore.saveFirebaseConfig(config);
-            showInfo(`Firebase config added for ${config.projectId}`);
+            showWarn(`Firebase config saved for ${config.projectId}. If you changed an existing config, reload the page.`, 10);
         }
     }
 
