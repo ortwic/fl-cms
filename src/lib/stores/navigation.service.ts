@@ -48,6 +48,7 @@ export class NavigationService {
         const isMain = !section || section === 'page';
         const isSettings = section === 'settings';
         const isMedia = section === 'media';
+        const isUsers = section === 'users';
         const isConfigured = !!authentication?.validConfig;
 
         return [
@@ -72,6 +73,13 @@ export class NavigationService {
                 isVisible: isConfigured && !isMedia,
                 isPrimary: false,
                 select: () => push('/media'),
+            },
+            {
+                label: 'Users',
+                icon: 'bx-group',
+                isVisible: isLoggedIn && !isUsers,
+                isPrimary: false,
+                select: () => push('/users'),
             },
             {
                 label: 'Index',

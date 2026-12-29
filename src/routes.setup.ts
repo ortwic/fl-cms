@@ -6,6 +6,7 @@ import Media from './routes/Media.svelte';
 import NotFound from './routes/NotFound.svelte';
 import Page from './routes/Page.svelte';
 import Settings from './routes/Settings.svelte';
+import Users from './routes/Users.svelte';
 
 const { routes, nav, paths } = defineRoutes({
     root: { path: '/', component: Index },
@@ -14,6 +15,7 @@ const { routes, nav, paths } = defineRoutes({
     page: { path: '/page/*', component: Page },
     media: { path: '/media', component: Media },
     mediaFolder: { path: '/media/*', component: Media },
+    users: { path: '/users', component: Users },
     settings: { path: '/settings', component: Settings },
     notFound: { path: '*', component: NotFound },
 });

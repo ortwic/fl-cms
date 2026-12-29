@@ -19,7 +19,7 @@ const authHost = `127.0.0.1:${firebaseJson.emulators?.auth?.port ?? 9099}`;
 // Extra arguments are passed to the Firebase CLI, e.g. `pnpm fbem --only auth`
 const args = [
     'emulators:start',
-    '--only', 'auth,firestore,storage',
+    '--only', 'auth,firestore,storage,functions',
     '--project', PROJECT_ID,
     '--import', 'firestore.local',
     '--export-on-exit',

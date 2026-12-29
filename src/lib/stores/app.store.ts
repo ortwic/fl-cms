@@ -22,7 +22,7 @@ const userForEmulator = {
 } as const;
 
 class FirebaseAppAdapter {
-    private app: FirebaseApp | null;
+    app: FirebaseApp | null;
     private readonly config: AppConfig;
     private readonly editRole: string | undefined;
     readonly authEmulated: boolean;
