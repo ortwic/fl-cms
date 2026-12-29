@@ -1,3 +1,7 @@
+export const NO_ROLE = '';
+export const EDITOR_ROLE = 'editor';
+export const ADMIN_ROLE = 'admin';
+
 export type ManagedUser = {
     uid: string;
     email: string | null;

@@ -1,7 +1,7 @@
 import type { FirebaseApp } from "firebase/app";
 import { getFunctions, connectFunctionsEmulator, httpsCallable, type Functions } from "firebase/functions";
 import { BehaviorSubject, catchError, combineLatest, firstValueFrom, from, map, of, shareReplay, startWith, switchMap } from "rxjs";
-import type { UserList } from "../../../functions/src/managed-user";
+import type { UserList } from "../../../functions/src/types/managed-user.type";
 import { EMULATOR_HOSTNAME } from "../utils/app.helper";
 import { appAdapter$, currentClientUser$ } from "./app.store";
 import { showError, showInfo } from "./notification.store";

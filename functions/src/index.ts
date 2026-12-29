@@ -1,7 +1,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { onCall } from 'firebase-functions/v2/https';
-import type { RoleAssignment } from './managed-user.js';
+import type { RoleAssignment } from './types/managed-user.type.js';
 import { UserManagement } from './user-management.js';
 
 initializeApp();

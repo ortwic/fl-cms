@@ -1,10 +1,10 @@
 import type { Auth, UserRecord } from 'firebase-admin/auth';
 import { HttpsError, type CallableRequest } from 'firebase-functions/v2/https';
-import type { ManagedUser, RoleAssignment, UserList } from './managed-user.js';
+import type { ManagedUser, RoleAssignment, UserList } from './types/managed-user.type.js';
+import { ADMIN_ROLE, EDITOR_ROLE, NO_ROLE } from './types/managed-user.type.js';
 
-const ADMIN_ROLE = 'admin';
 // null removes the role
-const ASSIGNABLE_ROLES: (string | null)[] = [ADMIN_ROLE, null];
+const ASSIGNABLE_ROLES: (string | null)[] = [ADMIN_ROLE, EDITOR_ROLE, NO_ROLE];
 const MAX_USERS = 1000;
 
 export class UserManagement {
