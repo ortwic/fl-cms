@@ -30,6 +30,31 @@
     background-color: var(--color-bg-2) !important;
 }
 
+.tabulator .tabulator-row.tabulator-group,
+.tabulator .tabulator-row.tabulator-group.tabulator-row-even {
+    color: var(--color-text);
+    background-color: var(--color-bg-1) !important;
+    border-color: var(--color-bg-0);
+}
+
+.tabulator .tabulator-row.tabulator-group .group-header {
+    display: inline;
+}
+
+.tabulator .tabulator-row.tabulator-group span {
+    color: var(--color-theme-2);
+    font-weight: normal;
+}
+
+.tabulator .tabulator-row.tabulator-group .tabulator-arrow {
+    border-left-color: var(--color-text);
+}
+
+.tabulator .tabulator-row.tabulator-group.tabulator-group-visible .tabulator-arrow {
+    border-left-color: transparent;
+    border-top-color: var(--color-text);
+}
+
 .tabulator-cell {
     overflow: scroll;
     align-content: center;

@@ -25,11 +25,11 @@ export function createSettingsStore() {
     function load(): AppSettings {
         const value = localStorage.getItem(CONFIG_KEY);
         try {
-            return value && json.parse<AppSettings>(value) || DefaultAppSettings;
+            return value && json.parse<AppSettings>(value) || structuredClone(DefaultAppSettings);
         } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
             showError(`The saved settings cannot be read, defaults are used: ${reason}`, 10);
-            return DefaultAppSettings;
+            return structuredClone(DefaultAppSettings);
         }
     }
 

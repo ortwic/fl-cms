@@ -1,4 +1,5 @@
 import type { CellComponent, ColumnDefinition, EmptyCallback, FilterType, NumberParams, ValueBooleanCallback, ValueVoidCallback } from 'tabulator-tables';
+import { createPlainText } from './text-elements';
 
 export const autoFilter = (operator: FilterType = 'like'): Partial<ColumnDefinition> => {
     return {
@@ -10,6 +11,8 @@ export const autoFilter = (operator: FilterType = 'like'): Partial<ColumnDefinit
             allowEmpty: true,
             listOnEmpty: true,
             freetext: true,
+            // the default puts the cell values as HTML into the list
+            itemFormatter: createPlainText,
         },
         headerFilterFunc: operator as FilterType,
     };

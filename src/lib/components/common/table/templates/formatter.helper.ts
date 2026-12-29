@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import type { CellComponent, ColumnDefinition } from 'tabulator-tables';
+import { createPlainText } from './text-elements';
 
 export function image(): Partial<ColumnDefinition> { 
     return {
@@ -52,20 +53,23 @@ export function label(toText: (item: unknown) => string = String): Partial<Colum
             element.style.lineHeight = '150%';
 
             const value = cell.getValue();
+            const tags = document.createElement('span');
             if (value?.length) {
-                return value
-                    .toString()
-                    .split(',')
-                    .map((v: unknown) => `<span class='label'>${toText(v)}</span> `)
-                    .join('');
+                for (const item of [value].flat()) {
+                    const text = toText(item);
+                    const tag = createPlainText(text);
+                    tag.classList.add('label');
+                    tags.append(tag, ' ');
+                }
             }
+            return tags;
         },
     } as Partial<ColumnDefinition>; 
 };
 
 export function timestamp(): Partial<ColumnDefinition> { 
     return {
-        formatter(cell: CellComponent): string {
+        formatter(cell: CellComponent): string | HTMLElement {
             const value = cell.getValue();
             // set locally before the stored timestamp is read back
             if (value instanceof Date) {
@@ -80,7 +84,16 @@ export function timestamp(): Partial<ColumnDefinition> {
                     return DateTime.fromSeconds(+value.seconds).toFormat('yyyy-MM-dd HH:mm:ss');
                 }
             }
-            return `${value ?? ''}`;
+            return createPlainText(value);
         },
     }; 
 };
+
+/** Like the default of Tabulator, but with the value as text. Only the count is a `span`, the theme styles those. */
+export function createGroupHeader(value: unknown, count: number): HTMLElement {
+    const header = document.createElement('div');
+    header.classList.add('group-header');
+    const itemCount = createPlainText(`(${count} ${count === 1 ? 'item' : 'items'})`);
+    header.append(String(value ?? ''), itemCount);
+    return header;
+}

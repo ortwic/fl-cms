@@ -28,6 +28,7 @@ import * as luxon from 'luxon';
 import type { ColumnDefinition } from './tabulator.types';
 import { Observable } from 'rxjs';
 import { orientation, type Orientation } from '../../../stores/media.store';
+import { createGroupHeader, createPlainText } from './templates';
 
 window['luxon'] = luxon;
 
@@ -92,7 +93,7 @@ export function createTable<T extends {}>(node: HTMLElement, params: TableParams
         clipboard: true,
         movableColumns: true,
         groupBy: params.groupBy,
-        groupHeader: params.groupFormatter as Options['groupHeader'],
+        groupHeader: (params.groupFormatter ?? createGroupHeader) as Options['groupHeader'],
         groupStartOpen: params.groupStartOpen,
         groupToggleElement: 'header',
         groupUpdateOnCellEdit: true,
@@ -184,7 +185,8 @@ export function createTable<T extends {}>(node: HTMLElement, params: TableParams
                 }
                 if (Array.isArray(c.headerMenu)) {
                     c.headerMenu.push({
-                        label: `${params.groupByLabel} ${c.title}`,
+                        // Tabulator reads a text label as HTML
+                        label: createPlainText(`${params.groupByLabel} ${c.title}`),
                         action: (ev: Event, column: ColumnComponent) => toggleGroup(table, c.field),
                     });
                 }
