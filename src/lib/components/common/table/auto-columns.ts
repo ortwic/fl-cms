@@ -6,7 +6,7 @@ import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
 import { currentStorage$ } from "../../../stores/storage/storage.service";
-import { arrayToSectionMap, sortByOrder, toEnumEntries } from "../../../utils/content.helper";
+import { sortByOrder, toEnumEntries } from "../../../utils/content.helper";
 import { isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
 import { getCurrentValue } from "../../../utils/rx.helper";
 import { isRelativeUrl } from "../../../utils/string.helper";
@@ -145,18 +145,14 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
 
                 return {
                     formatter(cell: CellComponent) {
-                        const value = previewFormatter(cell) as SectionType[];
-                        const map = arrayToSectionMap(value);
-                        return aggregateReduce(prop.of, map);
+                        return aggregateReduce(prop.of as AnyProperty, previewFormatter(cell) as object);
                     }
                 }
             
             case 'set':
                 return {
                     formatter(cell: CellComponent) {
-                        const value = previewFormatter(cell) as SectionType[];
-                        const map = arrayToSectionMap(value);
-                        return aggregateReduce(prop, map);
+                        return blockPreview(prop as BlockSetProperty, previewFormatter(cell) as SectionType[]);
                     }
                 }
                 
@@ -210,15 +206,24 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         return [values].flat().some((value) => String(value ?? '').includes(',') || hasLineBreak(value));
     }
 
-    function aggregateReduce(prop: AnyProperty, value: Record<string, unknown>): HTMLElement {
-        const span = document.createElement('div');
-        span.classList.add('x-flex');
-        span.style.gap = '.1em';
-        return aggregate(prop, value)
-            .reduce((acc, e) => {
-                acc.appendChild(e);
-                return acc;
-            }, span);
+    function aggregateReduce(prop: AnyProperty, value: object): HTMLElement {
+        return toRow(aggregate(prop, value));
+    }
+
+    /** Every block in the order of the content, each by the property of its type. */
+    function blockPreview(prop: BlockSetProperty, blocks: SectionType[] | undefined): HTMLElement {
+        const props = prop.oneOf?.properties as Record<string, AnyProperty> | undefined;
+        return toRow([blocks ?? []]
+            .flat()
+            .flatMap((block) => aggregate(props?.[block?.type] as AnyProperty, block?.value as object, block?.type)));
+    }
+
+    function toRow(elements: HTMLElement[]): HTMLElement {
+        const row = document.createElement('div');
+        row.classList.add('x-flex');
+        row.style.gap = '.1em';
+        row.append(...elements);
+        return row;
     }
 
     function aggregate(prop: AnyProperty, value: object, key?: string): HTMLElement[] {
@@ -250,6 +255,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             const fields = (prop as MapProperty)?.properties as Record<string, AnyProperty> | undefined;
             const orderOf = (name: string) => fields?.[name]?.order ?? Number.MAX_SAFE_INTEGER;
             return Object.entries(value)
+                .filter(([name]) => name !== '__id')
                 .sort(([a], [b]) => orderOf(a) - orderOf(b))
                 .reduce((acc, [k, v]) => {
                     acc.push(...aggregate(props?.[k] as AnyProperty, v, k));
