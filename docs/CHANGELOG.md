@@ -4,6 +4,17 @@ It describes changes reachable from the `main` branch in the supplied repository
 
 From version `0.2.12` onward, the patch component follows the GitHub pull request number where applicable. 
 
+## [0.2.22] - 2026-12-29
+
+### Changed
+- Saving a Firebase config hints at reloading the page if an existing config was changed.
+- Table cells whose input would change the value (line breaks, commas in list values) are not editable inline.
+
+### Fixed
+- Lists of numbers, URLs and maps and repeated blocks are shown in the table.
+- Tags are no longer split at commas, number columns sort by value.
+- Saving settings no longer changes the default settings.
+
 ## [0.2.21] - 2026-12-28
 
 ### Changed
