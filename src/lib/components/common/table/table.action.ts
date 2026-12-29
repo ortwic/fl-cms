@@ -89,10 +89,12 @@ function createText(text: string): HTMLElement {
     return element;
 }
 
-/** Like the default of Tabulator, but with the value as text. */
+/** Like the default of Tabulator, but with the value as text. Only the count is a `span`, the theme styles those. */
 function formatGroupHeader(value: unknown, count: number): HTMLElement {
-    const header = createText(String(value ?? ''));
-    header.append(createText(`(${count} ${count === 1 ? 'item' : 'items'})`));
+    const header = document.createElement('div');
+    header.classList.add('group-header');
+    const itemCount = createText(`(${count} ${count === 1 ? 'item' : 'items'})`);
+    header.append(String(value ?? ''), itemCount);
     return header;
 }
 
