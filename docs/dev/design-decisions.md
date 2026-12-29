@@ -20,6 +20,10 @@
 - Desktop first: the document view is at most 80rem wide. Values and list cards flow side by side according to their content size, inputs share the free space of their line, running text (Markdown, multiline) takes the whole line.
 - Lists of texts and numbers are tags by default. With `sortable: true`, they are reorderable cards. Lists with fixed choices or long texts are always cards.
 
+## Table editing
+
+- Not every field is editable in the table. A cell is only edited inline if its input can hold the value without changing it: no text with line breaks, no list value with a comma. Everything else is edited in the document view.
+
 ## Media previews
 
 - URLs and files of a document have a fixed-size preview (`UrlPreview`), decided by the address and then the schema. Websites get a tile with their domain; a preview image would need a server.

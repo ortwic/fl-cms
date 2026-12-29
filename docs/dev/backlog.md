@@ -32,7 +32,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
 - #C4 | B | L | D — Redesign of bulk edit: one cell edit is applied to all selected rows. Planned: `cellEdited`
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
-- #C10 | B | M? | V — Analyse the collection view (inline edit, previews) like the document view.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
 - #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
 
@@ -47,15 +46,12 @@ Collections and properties. So far mainly the YAML editor, little else.
 
 Firebase config, login, roles.
 
-- #I1 | C | S? | E — UX: Changed config with the same `projectId`: the old Firebase app stays active until reload
-  (from the code). Probably won't fix, since changing single settings of a config is rare. Alternative: tell the user
-  in the UI.
+Nothing open.
 
 ### Shared
 
 UI components, settings, notifications.
 
-- #S5 | B | S | V — `settingsStore.load()` returns the default object itself on empty storage, `save*()` mutates it.
 - #S3 | C | S? | E — DX: Snackbar: an expiring timer removes the oldest message, not its own. This may be intended, so
   it is not a bug; maybe reevaluate later.
 - #S14 | C | M? | D — DX: Be sparing with helpers. Many `*.helper.ts` files were added in recent sessions, but helpers
@@ -78,4 +74,5 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
   image address or the link formats is known, so it may break. Fallback: an unknown format is treated like any other
   address, an image which does not load becomes a tile with the domain. Not verified what YouTube returns for a
   deleted video.
-
+- #C38 — Table cells render text values and tags as HTML (`auto-columns.ts`, `label` formatter), so stored markup is
+  interpreted. Left out on purpose by the owner when the other table findings were fixed.
