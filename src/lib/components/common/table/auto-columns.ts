@@ -138,6 +138,8 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                     return {
                         ...label((item) => labelOfChoice(choices, item)),
                         ...editor(arrayInputEditor),
+                        // the input separates the values by commas
+                        editable: (cell: CellComponent) => !hasSeparator(cell.getValue())
                     };
                 }
 
@@ -202,6 +204,10 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
 
     function hasLineBreak(value: unknown): boolean {
         return /[\r\n]/.test(String(value ?? ''));
+    }
+
+    function hasSeparator(values: unknown): boolean {
+        return [values].flat().some((value) => String(value ?? '').includes(',') || hasLineBreak(value));
     }
 
     function aggregateReduce(prop: AnyProperty, value: Record<string, unknown>): HTMLElement {

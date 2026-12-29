@@ -53,9 +53,8 @@ export function label(toText: (item: unknown) => string = String): Partial<Colum
 
             const value = cell.getValue();
             if (value?.length) {
-                return value
-                    .toString()
-                    .split(',')
+                return [value]
+                    .flat()
                     .map((v: unknown) => `<span class='label'>${toText(v)}</span> `)
                     .join('');
             }
