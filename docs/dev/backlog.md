@@ -7,7 +7,8 @@ are not renumbered (history: git).
 
 ## WIP
 
-Nothing planned.
+- `features/project-selection`: #I7. First the feasibility of a single login through a central function
+  (`scripts/check-delegated-login.ts`), nothing is built before its result.
 
 ## Backlog
 
