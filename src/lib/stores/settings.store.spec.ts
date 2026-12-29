@@ -40,6 +40,17 @@ function readLocalStorage(): AppSettings {
 beforeEach(() => localStorage.clear());
 
 describe('load()', () => {
+    it('should keep the defaults unchanged when settings are saved on empty storage', () => {
+        // Arrange
+        const defaultKeys = Object.keys(DefaultAppSettings.firebaseConfigs);
+
+        // Act
+        settingsStore.saveFirebaseConfig(makeConfig('unsaved-default'));
+
+        // Assert
+        expect(Object.keys(DefaultAppSettings.firebaseConfigs)).toEqual(defaultKeys);
+    });
+
     it('should return DefaultAppSettings when localStorage is empty', () => {
         // Arrange: localStorage is empty (cleared in beforeEach)
 
