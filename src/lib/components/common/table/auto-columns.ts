@@ -121,9 +121,9 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             case 'number':
                 // the plain input editor would hand over the typed text, the number editor converts it
                 if (prop.enumValues) {
-                    return choiceColumn(prop.enumValues);
+                    return { sorter: 'number', ...choiceColumn(prop.enumValues) };
                 }
-                return { formatter: previewFormatter, ...editor('number') };
+                return { formatter: previewFormatter, sorter: 'number', ...editor('number') };
 
             // a reference is an object, the text editor would replace it
             case 'reference':
