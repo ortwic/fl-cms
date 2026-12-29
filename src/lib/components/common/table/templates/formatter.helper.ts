@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import type { CellComponent, ColumnDefinition } from 'tabulator-tables';
+import { createText } from './text-elements';
 
 export function image(): Partial<ColumnDefinition> { 
     return {
@@ -55,9 +56,9 @@ export function label(toText: (item: unknown) => string = String): Partial<Colum
             const tags = document.createElement('span');
             if (value?.length) {
                 for (const item of [value].flat()) {
-                    const tag = document.createElement('span');
+                    const text = toText(item);
+                    const tag = createText(text);
                     tag.classList.add('label');
-                    tag.textContent = toText(item);
                     tags.append(tag, ' ');
                 }
             }
@@ -83,9 +84,16 @@ export function timestamp(): Partial<ColumnDefinition> {
                     return DateTime.fromSeconds(+value.seconds).toFormat('yyyy-MM-dd HH:mm:ss');
                 }
             }
-            const text = document.createElement('span');
-            text.textContent = `${value ?? ''}`;
-            return text;
+            return createText(value);
         },
     }; 
 };
+
+/** Like the default of Tabulator, but with the value as text. Only the count is a `span`, the theme styles those. */
+export function groupHeader(value: unknown, count: number): HTMLElement {
+    const header = document.createElement('div');
+    header.classList.add('group-header');
+    const itemCount = createText(`(${count} ${count === 1 ? 'item' : 'items'})`);
+    header.append(String(value ?? ''), itemCount);
+    return header;
+}

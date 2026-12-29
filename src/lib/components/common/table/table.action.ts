@@ -28,6 +28,7 @@ import * as luxon from 'luxon';
 import type { ColumnDefinition } from './tabulator.types';
 import { Observable } from 'rxjs';
 import { orientation, type Orientation } from '../../../stores/media.store';
+import { createText, groupHeader } from './templates';
 
 window['luxon'] = luxon;
 
@@ -83,21 +84,6 @@ export interface TableParams<T> extends Options, Partial<TableViewParams> {
     onError?: (error: string | Error) => void;
 }
 
-function createText(text: string): HTMLElement {
-    const element = document.createElement('span');
-    element.textContent = text;
-    return element;
-}
-
-/** Like the default of Tabulator, but with the value as text. Only the count is a `span`, the theme styles those. */
-function formatGroupHeader(value: unknown, count: number): HTMLElement {
-    const header = document.createElement('div');
-    header.classList.add('group-header');
-    const itemCount = createText(`(${count} ${count === 1 ? 'item' : 'items'})`);
-    header.append(String(value ?? ''), itemCount);
-    return header;
-}
-
 export function createTable<T extends {}>(node: HTMLElement, params: TableParams<T>) {
     const rowGroups: Record<string, GroupArg> = {};
     let lastData: T[] | undefined;
@@ -107,7 +93,7 @@ export function createTable<T extends {}>(node: HTMLElement, params: TableParams
         clipboard: true,
         movableColumns: true,
         groupBy: params.groupBy,
-        groupHeader: (params.groupFormatter ?? formatGroupHeader) as Options['groupHeader'],
+        groupHeader: (params.groupFormatter ?? groupHeader) as Options['groupHeader'],
         groupStartOpen: params.groupStartOpen,
         groupToggleElement: 'header',
         groupUpdateOnCellEdit: true,

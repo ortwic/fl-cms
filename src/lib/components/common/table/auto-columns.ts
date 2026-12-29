@@ -1,7 +1,6 @@
-import { getProcessor } from "bytemd";
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
 import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty, StringProperty } from "../../../packages/firecms_core/types/properties.simple";
-import { arrayInputEditor, asTextItem, autoFilter, dateInputEditor, label, timestamp } from "./templates";
+import { arrayInputEditor, asTextItem, autoFilter, createMarkdown, createText, dateInputEditor, fitsArrayInput, fitsTextInput, label, timestamp } from "./templates";
 import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
@@ -108,7 +107,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         const choiceColumn = (enumValues: Parameters<typeof toEnumEntries>[0]): Partial<ColumnDefinition> => {
             const choices = toChoices(enumValues);
             return {
-                formatter: (cell: CellComponent) => createPlainText(labelOfChoice(choices, previewFormatter(cell))),
+                formatter: (cell: CellComponent) => createText(labelOfChoice(choices, previewFormatter(cell))),
                 headerFilter: 'list',
                 headerFilterParams: { values: choices, clearable: true, itemFormatter: asTextItem },
                 headerFilterFunc: '=',
@@ -119,7 +118,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         const textFormatter = (cell: CellComponent) => {
             const value = previewFormatter(cell);
             // objects such as references have no text to show
-            return createPlainText(typeof value === 'object' ? '' : value);
+            return createText(typeof value === 'object' ? '' : value);
         };
         const markdownFormatter = (cell: CellComponent) => {
             const value = previewFormatter(cell);
@@ -164,8 +163,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                     return {
                         ...label((item) => labelOfChoice(choices, item)),
                         ...editor(arrayInputEditor),
-                        // the input separates the values by commas
-                        editable: (cell: CellComponent) => !hasSeparator(cell.getValue())
+                        editable: fitsArrayInput
                     };
                 }
 
@@ -210,18 +208,9 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 return { 
                     formatter: isMarkdown(prop) ? markdownFormatter : textFormatter,
                     ...editor('input'),
-                    // the single line input would remove the line breaks
-                    editable: (cell: CellComponent) => !hasLineBreak(cell.getValue())
+                    editable: fitsTextInput
                 };
         }
-    }
-
-    function hasLineBreak(value: unknown): boolean {
-        return /[\r\n]/.test(String(value ?? ''));
-    }
-
-    function hasSeparator(values: unknown): boolean {
-        return [values].flat().some((value) => String(value ?? '').includes(',') || hasLineBreak(value));
     }
 
     function aggregateReduce(prop: AnyProperty, value: object): HTMLElement {
@@ -278,21 +267,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         const text = typeof value === 'string' ? value : '';
         // only a file field holds paths of the storage
         const isStoragePath = prop.dataType === 'file' && text !== '' && isRelativeUrl(text);
-        return isStoragePath || isLoadable(text) ? createLink(text, prop) : createPlainText(value);
-    }
-
-    function createMarkdown(value: unknown): HTMLElement {
-        const rendered = document.createElement('span');
-        // the processor removes scripts and event handlers from the rendered HTML
-        rendered.innerHTML = getProcessor({}).processSync(String(value ?? '')).toString();
-        return rendered;
-    }
-
-    /** Shown as text, so that it is not read as HTML. */
-    function createPlainText(value: unknown): HTMLElement {
-        const plain = document.createElement('span');
-        plain.textContent = String(value ?? '');
-        return plain;
+        return isStoragePath || isLoadable(text) ? createLink(text, prop) : createText(value);
     }
 
     /** It opens in a new tab. */
