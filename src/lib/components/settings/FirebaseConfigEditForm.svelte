@@ -3,6 +3,7 @@
     import { onMount } from 'svelte';
     import { map } from 'rxjs';
     import { querystring } from '@keenmate/svelte-spa-router';
+    import { isReloadRequired$ } from '../../stores/app.store';
     import { settingsStore } from '../../stores/settings.store';
     import type { AppConfig } from '../../stores/settings.type';
     import { showError, showInfo } from '../../stores/notification.store';
@@ -74,7 +75,7 @@
     function save() {
         if (config?.projectId && valid) {
             settingsStore.saveFirebaseConfig(config);
-            showInfo(`Firebase config saved for ${config.projectId}. If you changed an existing config, reload the page.`, 10);
+            showInfo(`Firebase config added for ${config.projectId}`);
         }
     }
 
@@ -116,6 +117,12 @@
         </span>
     </div>
     <textarea id="firebaseConfig" {disabled} bind:value={textInput} {placeholder} rows="10"></textarea>
+    {#if $isReloadRequired$}
+        <p class="info" role="status">
+            The config has changed, the connection still uses the previous one.
+            <button type="button" onclick={() => location.reload()}>Reload page</button>
+        </p>
+    {/if}
 </form>
 
 <style>

@@ -7,7 +7,7 @@ From version `0.2.12` onward, the patch component follows the GitHub pull reques
 ## [0.2.22] - 2026-12-29
 
 ### Changed
-- Saving a Firebase config hints at reloading the page if an existing config was changed.
+- The settings show a hint with a reload button when the config in use was changed.
 - Table cells whose input would change the value (line breaks, commas in list values) are not editable inline.
 
 ### Fixed
