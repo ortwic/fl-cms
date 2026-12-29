@@ -14,6 +14,7 @@ From version `0.2.12` onward, the patch component follows the GitHub pull reques
 - Lists of numbers, URLs and maps and repeated blocks are shown in the table.
 - Tags are no longer split at commas, number columns sort by value.
 - Saving settings no longer changes the default settings.
+- HTML in stored values is no longer executed by the table. Markdown cells are rendered and sanitized.
 
 ## [0.2.21] - 2026-12-28
 

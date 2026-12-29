@@ -74,6 +74,3 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
   image address or the link formats is known, so it may break. Fallback: an unknown format is treated like any other
   address, an image which does not load becomes a tile with the domain. Not verified what YouTube returns for a
   deleted video.
-- #C38 — Table cells render plain text values, tags and top-level Markdown as unsanitized HTML, so event handlers in
-  stored values are executed. Only Markdown within maps and lists goes through the ByteMD processor, which removes
-  them. Left out on purpose by the owner.

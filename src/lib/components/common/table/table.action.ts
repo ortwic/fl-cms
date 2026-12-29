@@ -83,6 +83,19 @@ export interface TableParams<T> extends Options, Partial<TableViewParams> {
     onError?: (error: string | Error) => void;
 }
 
+function createText(text: string): HTMLElement {
+    const element = document.createElement('span');
+    element.textContent = text;
+    return element;
+}
+
+/** Like the default of Tabulator, but with the value as text. */
+function formatGroupHeader(value: unknown, count: number): HTMLElement {
+    const header = createText(String(value ?? ''));
+    header.append(createText(`(${count} ${count === 1 ? 'item' : 'items'})`));
+    return header;
+}
+
 export function createTable<T extends {}>(node: HTMLElement, params: TableParams<T>) {
     const rowGroups: Record<string, GroupArg> = {};
     let lastData: T[] | undefined;
@@ -92,7 +105,7 @@ export function createTable<T extends {}>(node: HTMLElement, params: TableParams
         clipboard: true,
         movableColumns: true,
         groupBy: params.groupBy,
-        groupHeader: params.groupFormatter as Options['groupHeader'],
+        groupHeader: (params.groupFormatter ?? formatGroupHeader) as Options['groupHeader'],
         groupStartOpen: params.groupStartOpen,
         groupToggleElement: 'header',
         groupUpdateOnCellEdit: true,
@@ -184,7 +197,8 @@ export function createTable<T extends {}>(node: HTMLElement, params: TableParams
                 }
                 if (Array.isArray(c.headerMenu)) {
                     c.headerMenu.push({
-                        label: `${params.groupByLabel} ${c.title}`,
+                        // Tabulator reads a text label as HTML
+                        label: createText(`${params.groupByLabel} ${c.title}`),
                         action: (ev: Event, column: ColumnComponent) => toggleGroup(table, c.field),
                     });
                 }

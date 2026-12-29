@@ -52,19 +52,23 @@ export function label(toText: (item: unknown) => string = String): Partial<Colum
             element.style.lineHeight = '150%';
 
             const value = cell.getValue();
+            const tags = document.createElement('span');
             if (value?.length) {
-                return [value]
-                    .flat()
-                    .map((v: unknown) => `<span class='label'>${toText(v)}</span> `)
-                    .join('');
+                for (const item of [value].flat()) {
+                    const tag = document.createElement('span');
+                    tag.classList.add('label');
+                    tag.textContent = toText(item);
+                    tags.append(tag, ' ');
+                }
             }
+            return tags;
         },
     } as Partial<ColumnDefinition>; 
 };
 
 export function timestamp(): Partial<ColumnDefinition> { 
     return {
-        formatter(cell: CellComponent): string {
+        formatter(cell: CellComponent): string | HTMLElement {
             const value = cell.getValue();
             // set locally before the stored timestamp is read back
             if (value instanceof Date) {
@@ -79,7 +83,9 @@ export function timestamp(): Partial<ColumnDefinition> {
                     return DateTime.fromSeconds(+value.seconds).toFormat('yyyy-MM-dd HH:mm:ss');
                 }
             }
-            return `${value ?? ''}`;
+            const text = document.createElement('span');
+            text.textContent = `${value ?? ''}`;
+            return text;
         },
     }; 
 };

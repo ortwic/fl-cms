@@ -24,6 +24,9 @@
 
 - Not every field is editable in the table. A cell is only edited inline if its input can hold the value without changing it: no text with line breaks, no list value with a comma. Everything else is edited in the document view.
 
+- Stored values are never read as HTML. Table cells, filter lists, group headers and menus show them as text, Markdown
+  goes through the ByteMD processor which sanitizes it. No own escaping or replacing.
+
 ## Media previews
 
 - URLs and files of a document have a fixed-size preview (`UrlPreview`), decided by the address and then the schema. Websites get a tile with their domain; a preview image would need a server.

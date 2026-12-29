@@ -1,5 +1,12 @@
 import type { CellComponent, ColumnDefinition, EmptyCallback, FilterType, NumberParams, ValueBooleanCallback, ValueVoidCallback } from 'tabulator-tables';
 
+// Tabulator accepts elements here, its types only know strings
+export const asTextItem = ((label: string) => {
+    const item = document.createElement('span');
+    item.textContent = label;
+    return item;
+}) as unknown as (label: string) => string;
+
 export const autoFilter = (operator: FilterType = 'like'): Partial<ColumnDefinition> => {
     return {
         headerFilter: 'list',
@@ -10,6 +17,8 @@ export const autoFilter = (operator: FilterType = 'like'): Partial<ColumnDefinit
             allowEmpty: true,
             listOnEmpty: true,
             freetext: true,
+            // the default puts the cell values as HTML into the list
+            itemFormatter: asTextItem,
         },
         headerFilterFunc: operator as FilterType,
     };

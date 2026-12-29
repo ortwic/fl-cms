@@ -1,7 +1,7 @@
 import { getProcessor } from "bytemd";
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
 import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty, StringProperty } from "../../../packages/firecms_core/types/properties.simple";
-import { arrayInputEditor, autoFilter, dateInputEditor, label, timestamp } from "./templates";
+import { arrayInputEditor, asTextItem, autoFilter, dateInputEditor, label, timestamp } from "./templates";
 import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
@@ -21,6 +21,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             columns.push({
                 field,
                 title: field,
+                titleFormatter: 'plaintext',
                 resizable: true,
                 sorter: 'string',
                 width: prop.columnWidth,
@@ -83,7 +84,8 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 return {
                     editor,
                     editorParams: {
-                        values
+                        values,
+                        itemFormatter: asTextItem
                     },
                     cellEdited(cell: CellComponent) {
                         if (options?.updateHandler) {
@@ -108,12 +110,21 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             return {
                 formatter: (cell: CellComponent) => createPlainText(labelOfChoice(choices, previewFormatter(cell))),
                 headerFilter: 'list',
-                headerFilterParams: { values: choices, clearable: true },
+                headerFilterParams: { values: choices, clearable: true, itemFormatter: asTextItem },
                 headerFilterFunc: '=',
                 ...editor('list', choices)
             };
         };
 
+        const textFormatter = (cell: CellComponent) => {
+            const value = previewFormatter(cell);
+            // objects such as references have no text to show
+            return createPlainText(typeof value === 'object' ? '' : value);
+        };
+        const markdownFormatter = (cell: CellComponent) => {
+            const value = previewFormatter(cell);
+            return createMarkdown(value);
+        };
         const itemColumn = (itemProperty: AnyProperty): Partial<ColumnDefinition> => ({
             formatter(cell: CellComponent) {
                 const items = previewFormatter(cell) as object;
@@ -138,11 +149,11 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 if (prop.enumValues) {
                     return { sorter: 'number', ...choiceColumn(prop.enumValues) };
                 }
-                return { formatter: previewFormatter, sorter: 'number', ...editor('number') };
+                return { formatter: textFormatter, sorter: 'number', ...editor('number') };
 
             // a reference is an object, the text editor would replace it
             case 'reference':
-                return { formatter: previewFormatter };
+                return { formatter: textFormatter };
 
             case 'date':
                 return { ...timestamp(), ...(prop.autoValue ? {} : editor(dateInputEditor)) };
@@ -197,7 +208,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 }
 
                 return { 
-                    formatter: previewFormatter,
+                    formatter: isMarkdown(prop) ? markdownFormatter : textFormatter,
                     ...editor('input'),
                     // the single line input would remove the line breaks
                     editable: (cell: CellComponent) => !hasLineBreak(cell.getValue())
@@ -228,11 +239,10 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         if (typeof value === 'string' && (isUrlProperty(prop, 'image') || isFileType(prop, 'image'))) {
             return [previewImage(value, prop.name)];
         } else if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-            const span = document.createElement('span');
             if (isMarkdown(prop)) {
-                // the processor removes scripts and event handlers from the rendered HTML
-                span.innerHTML = getProcessor({}).processSync(String(value)).toString();
+                return [createMarkdown(value)];
             } else {
+                const span = document.createElement('span');
                 span.classList.add('no-wrap', 'label');
                 span.setAttribute('title', prop?.name ?? '');
                 if (key) {
@@ -242,8 +252,8 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                     span.append(caption, ' ');
                 }
                 span.append(String(value));
+                return [span];
             }
-            return [span];
         } else if (value && Array.isArray(value)) {
             return value.flatMap(item => aggregate(prop, item));
         } else if (value && typeof value === 'object') {
@@ -269,6 +279,13 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         // only a file field holds paths of the storage
         const isStoragePath = prop.dataType === 'file' && text !== '' && isRelativeUrl(text);
         return isStoragePath || isLoadable(text) ? createLink(text, prop) : createPlainText(value);
+    }
+
+    function createMarkdown(value: unknown): HTMLElement {
+        const rendered = document.createElement('span');
+        // the processor removes scripts and event handlers from the rendered HTML
+        rendered.innerHTML = getProcessor({}).processSync(String(value ?? '')).toString();
+        return rendered;
     }
 
     /** Shown as text, so that it is not read as HTML. */
