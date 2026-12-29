@@ -4,13 +4,28 @@
     import UserTable from '../lib/components/users/UserTable.svelte';
     import { setUserRole, userList$ } from '../lib/stores/user.store';
     import { currentClientUser$ } from '../lib/stores/app.store';
+    import Toolbar from '../lib/components/common/ui/Toolbar.svelte';
+    import Breadcrumb from '../lib/components/common/ui/Breadcrumb.svelte';
 </script>
 
 <svelte:head>
     <title>{APP_TITLE} | Users</title>
 </svelte:head>
 
-<h2>Users</h2>
+<header>
+    <Toolbar width="100%">
+        <span class="no-wrap">
+        
+        </span>
+        {#snippet title()}
+        <span>
+            <Breadcrumb
+                path="/"
+                rootLabel="Users"/>
+        </span>
+        {/snippet}
+    </Toolbar>
+</header>
 
 {#if !$currentClientUser$}
     <p>Please log in to manage users.</p>
