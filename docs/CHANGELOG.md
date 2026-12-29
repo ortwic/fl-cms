@@ -4,6 +4,19 @@ It describes changes reachable from the `main` branch in the supplied repository
 
 From version `0.2.12` onward, the patch component follows the GitHub pull request number where applicable. 
 
+## [0.2.22] - 2026-12-29
+
+### Changed
+- The settings show a hint with a reload button when the config in use was changed.
+- Table cells whose input would change the value (line breaks, commas in list values) are not editable inline.
+
+### Fixed
+- Lists of numbers, URLs and maps and repeated blocks are shown in the table.
+- Tags are no longer split at commas, number columns sort by value.
+- Saving settings no longer changes the default settings.
+- Group rows of the table follow the theme colors.
+- HTML in stored values is no longer executed by the table. Markdown cells are rendered and sanitized.
+
 ## [0.2.21] - 2026-12-28
 
 ### Changed

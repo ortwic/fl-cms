@@ -1,6 +1,16 @@
 
-import type { Editor } from "tabulator-tables";
+import type { CellComponent, Editor } from "tabulator-tables";
 import { toDateInputValue, toStoredDate } from "../../../../utils/property-type";
+
+const hasLineBreak = (value: unknown) => /[\r\n]/.test(String(value ?? ''));
+
+/** A single line input removes line breaks. */
+export const fitsTextInput = (cell: CellComponent) => !hasLineBreak(cell.getValue());
+
+/** The array input separates its values by commas. */
+export const fitsArrayInput = (cell: CellComponent) => [cell.getValue()]
+    .flat()
+    .every((value) => !hasLineBreak(value) && !String(value ?? '').includes(','));
 
 export const arrayInputEditor: Editor = (cell, onRendered, success, cancel) => {
     const initialValue = (cell.getValue() as string[] | undefined) ?? [];

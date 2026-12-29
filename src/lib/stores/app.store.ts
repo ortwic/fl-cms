@@ -21,11 +21,24 @@ const userForEmulator = {
     displayName: `John Doe`
 } as const;
 
+/** The config each app was started with, the Firebase app keeps it until the page is reloaded. */
+const startConfigs = new Map<string, string>();
+
+function differsFromStartConfig(config: AppConfig): boolean {
+    const name = getProjectKey(config);
+    const sortedKeys = Object.keys(config).sort();
+    const serialized = JSON.stringify(config, sortedKeys);
+    const startConfig = startConfigs.get(name) ?? serialized;
+    startConfigs.set(name, startConfig);
+    return startConfig !== serialized;
+}
+
 class FirebaseAppAdapter {
     app: FirebaseApp | null;
     private readonly config: AppConfig;
     private readonly editRole: string | undefined;
     readonly authEmulated: boolean;
+    readonly isReloadRequired: boolean;
 
     constructor(settings: AppSettings) {
         const { customEditRole, ...config } = settings.firebaseConfigs[settings.selectedProjectId] || {};
@@ -33,6 +46,8 @@ class FirebaseAppAdapter {
         this.authEmulated = shouldUseEmulator(this.config.authDomain);
         this.editRole = !this.authEmulated ? customEditRole : undefined;
         this.app = this.getClientApp(this.config);
+        const selectedConfig = settings.firebaseConfigs[settings.selectedProjectId];
+        this.isReloadRequired = !!selectedConfig && differsFromStartConfig(selectedConfig);
     }
 
     get validConfig(): boolean {
@@ -170,3 +185,5 @@ export const appAdapter$ = settingsStore.settings$.pipe(
     map((settings) => new FirebaseAppAdapter(settings)),
     shareReplay({ bufferSize: 1, refCount: false }),
 );
+
+export const isReloadRequired$ = appAdapter$.pipe(map((adapter) => adapter.isReloadRequired));

@@ -1,16 +1,11 @@
-import { getProcessor } from "bytemd";
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
 import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty, StringProperty } from "../../../packages/firecms_core/types/properties.simple";
-import { arrayInputEditor, autoFilter, dateInputEditor, label, timestamp } from "./templates";
+import { arrayInputEditor, autoFilter, createImagePreview, createLinkPreview, createMarkdown, createPlainText, dateInputEditor, fitsArrayInput, fitsTextInput, label, timestamp } from "./templates";
 import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
-import { currentStorage$ } from "../../../stores/storage/storage.service";
-import { arrayToSectionMap, sortByOrder, toEnumEntries } from "../../../utils/content.helper";
-import { isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
-import { getCurrentValue } from "../../../utils/rx.helper";
-import { isRelativeUrl } from "../../../utils/string.helper";
-import { ICONS, isLoadable, kindOf, labelOf, youtubeThumbnail, type Kind } from "../../../utils/url-preview";
+import { sortByOrder, toEnumEntries } from "../../../utils/content.helper";
+import { isBlockSetProperty, isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
 
 export function prepareColumnDefinitions<T>(schema: Collection | null, options: ColumnOptions<T>): ColumnDefinition[] {
     const columns = actionColumns(options);
@@ -21,6 +16,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             columns.push({
                 field,
                 title: field,
+                titleFormatter: 'plaintext',
                 resizable: true,
                 sorter: 'string',
                 width: prop.columnWidth,
@@ -83,7 +79,8 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 return {
                     editor,
                     editorParams: {
-                        values
+                        values,
+                        itemFormatter: createPlainText
                     },
                     cellEdited(cell: CellComponent) {
                         if (options?.updateHandler) {
@@ -108,11 +105,35 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             return {
                 formatter: (cell: CellComponent) => createPlainText(labelOfChoice(choices, previewFormatter(cell))),
                 headerFilter: 'list',
-                headerFilterParams: { values: choices, clearable: true },
+                headerFilterParams: { values: choices, clearable: true, itemFormatter: createPlainText },
                 headerFilterFunc: '=',
                 ...editor('list', choices)
             };
         };
+
+        const textFormatter = (cell: CellComponent) => {
+            const value = previewFormatter(cell);
+            // objects such as references have no text to show
+            return createPlainText(typeof value === 'object' ? '' : value);
+        };
+        const markdownFormatter = (cell: CellComponent) => {
+            const value = previewFormatter(cell);
+            return createMarkdown(value);
+        };
+        const itemColumn = (itemProperty: AnyProperty): Partial<ColumnDefinition> => ({
+            formatter(cell: CellComponent) {
+                const items = previewFormatter(cell) as object;
+                return aggregateReduce(itemProperty, items);
+            }
+        });
+        const blockColumn = (blockSetProperty: AnyProperty): Partial<ColumnDefinition> => ({
+            formatter(cell: CellComponent) {
+                const blocks = (previewFormatter(cell) ?? []) as SectionType[];
+                // one record per block, so that every block is shown by the property of its type
+                const blocksByType = blocks.map((block) => ({ [block.type]: block.value }));
+                return aggregateReduce(blockSetProperty, blocksByType);
+            }
+        });
 
         switch (prop.dataType) {
             case 'boolean':
@@ -121,13 +142,13 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             case 'number':
                 // the plain input editor would hand over the typed text, the number editor converts it
                 if (prop.enumValues) {
-                    return choiceColumn(prop.enumValues);
+                    return { sorter: 'number', ...choiceColumn(prop.enumValues) };
                 }
-                return { formatter: previewFormatter, ...editor('number') };
+                return { formatter: textFormatter, sorter: 'number', ...editor('number') };
 
             // a reference is an object, the text editor would replace it
             case 'reference':
-                return { formatter: previewFormatter };
+                return { formatter: textFormatter };
 
             case 'date':
                 return { ...timestamp(), ...(prop.autoValue ? {} : editor(dateInputEditor)) };
@@ -138,25 +159,14 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                     return {
                         ...label((item) => labelOfChoice(choices, item)),
                         ...editor(arrayInputEditor),
+                        editable: fitsArrayInput
                     };
                 }
 
-                return {
-                    formatter(cell: CellComponent) {
-                        const value = previewFormatter(cell) as SectionType[];
-                        const map = arrayToSectionMap(value);
-                        return aggregateReduce(prop.of, map);
-                    }
-                }
+                return isBlockSetProperty(prop) ? blockColumn(prop) : itemColumn(prop.of as AnyProperty);
             
             case 'set':
-                return {
-                    formatter(cell: CellComponent) {
-                        const value = previewFormatter(cell) as SectionType[];
-                        const map = arrayToSectionMap(value);
-                        return aggregateReduce(prop, map);
-                    }
-                }
+                return blockColumn(prop);
                 
             case 'map':
                 return {
@@ -170,9 +180,9 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 return {
                     formatter(cell: CellComponent) {
                         if (prop.dataType === 'url' && prop.url === 'image') {
-                            return previewImage(cell.getValue(), prop.name);
+                            return createImagePreview(cell.getValue(), prop.name);
                         }
-                        return previewLink(previewFormatter(cell), prop);
+                        return createLinkPreview(previewFormatter(cell), prop);
                     }
                 };
 
@@ -180,9 +190,9 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 return {
                     formatter(cell: CellComponent) {
                         if (prop.dataType === 'file' && prop.preview === 'image') {
-                            return previewImage(cell.getValue(), prop.name);
+                            return createImagePreview(cell.getValue(), prop.name);
                         }
-                        return previewLink(previewFormatter(cell), prop);
+                        return createLinkPreview(previewFormatter(cell), prop);
                     }
                 };
         
@@ -192,13 +202,14 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 }
 
                 return { 
-                    formatter: previewFormatter,
-                    ...editor('input')
+                    formatter: isMarkdown(prop) ? markdownFormatter : textFormatter,
+                    ...editor('input'),
+                    editable: fitsTextInput
                 };
         }
     }
 
-    function aggregateReduce(prop: AnyProperty, value: Record<string, unknown>): HTMLElement {
+    function aggregateReduce(prop: AnyProperty, value: object): HTMLElement {
         const span = document.createElement('div');
         span.classList.add('x-flex');
         span.style.gap = '.1em';
@@ -211,13 +222,12 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
 
     function aggregate(prop: AnyProperty, value: object, key?: string): HTMLElement[] {
         if (typeof value === 'string' && (isUrlProperty(prop, 'image') || isFileType(prop, 'image'))) {
-            return [previewImage(value, prop.name)];
+            return [createImagePreview(value, prop.name)];
         } else if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-            const span = document.createElement('span');
             if (isMarkdown(prop)) {
-                // the processor removes scripts and event handlers from the rendered HTML
-                span.innerHTML = getProcessor({}).processSync(String(value)).toString();
+                return [createMarkdown(value)];
             } else {
+                const span = document.createElement('span');
                 span.classList.add('no-wrap', 'label');
                 span.setAttribute('title', prop?.name ?? '');
                 if (key) {
@@ -227,8 +237,8 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                     span.append(caption, ' ');
                 }
                 span.append(String(value));
+                return [span];
             }
-            return [span];
         } else if (value && Array.isArray(value)) {
             return value.flatMap(item => aggregate(prop, item));
         } else if (value && typeof value === 'object') {
@@ -238,6 +248,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             const fields = (prop as MapProperty)?.properties as Record<string, AnyProperty> | undefined;
             const orderOf = (name: string) => fields?.[name]?.order ?? Number.MAX_SAFE_INTEGER;
             return Object.entries(value)
+                .filter(([name]) => name !== '__id')
                 .sort(([a], [b]) => orderOf(a) - orderOf(b))
                 .reduce((acc, [k, v]) => {
                     acc.push(...aggregate(props?.[k] as AnyProperty, v, k));
@@ -247,75 +258,4 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         }
         return [];
     }
-
-    function previewLink(value: unknown, prop: AnyProperty): HTMLElement {
-        const text = typeof value === 'string' ? value : '';
-        // only a file field holds paths of the storage
-        const isStoragePath = prop.dataType === 'file' && text !== '' && isRelativeUrl(text);
-        return isStoragePath || isLoadable(text) ? createLink(text, prop) : createPlainText(value);
-    }
-
-    /** Shown as text, so that it is not read as HTML. */
-    function createPlainText(value: unknown): HTMLElement {
-        const plain = document.createElement('span');
-        plain.textContent = String(value ?? '');
-        return plain;
-    }
-
-    /** It opens in a new tab. */
-    function createLink(href: string, prop: AnyProperty): HTMLElement {
-        const link = document.createElement('a');
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.title = href;
-        if (isRelativeUrl(href)) {
-            resolveFileUrl(href)
-                .then(url => link.href = url).catch(console.warn);
-        } else {
-            link.href = href;
-        }
-        link.append(...createLinkContent(href, prop));
-        return link;
-    }
-
-    /** A thumbnail for images and YouTube, otherwise an icon with a short name. */
-    function createLinkContent(url: string, prop: AnyProperty): (HTMLElement | string)[] {
-        const isStoragePath = isRelativeUrl(url);
-        const hint: unknown = prop.dataType === 'url' ? prop.url : (prop as FileProperty).preview;
-        const fallback: Kind = isStoragePath ? 'file' : 'website';
-        const kind = kindOf(url, typeof hint === 'string' ? hint as Kind : fallback);
-        let content: (HTMLElement | string)[];
-        if (kind === 'image') {
-            content = [previewImage(url)];
-        } else if (kind === 'youtube') {
-            content = [previewImage(youtubeThumbnail(url), 'YouTube preview')];
-        } else {
-            const icon = document.createElement('i');
-            icon.className = `bx bx-${ICONS[kind] ?? (kind === 'video' ? 'video' : 'file')}`;
-            content = [icon, ` ${isStoragePath ? url.split('/').pop() : labelOf(url, kind)}`];
-        }
-        return content;
-    }
-
-    async function resolveFileUrl(path: string): Promise<string> {
-        return getCurrentValue(currentStorage$, 'currentStorage$')
-            .getFileUrl(path);
-    }
-
-    function previewImage(value: string, alt?: string): HTMLElement {
-        const img = document.createElement('img');
-        img.classList.add('preview');
-        if (isRelativeUrl(value)) {
-            resolveFileUrl(value)
-                .then(url => img.setAttribute('src', url))
-                .catch(console.warn);
-            img.setAttribute('alt', `Resolving path ${value}`);
-        } else {
-            img.setAttribute('src', value);
-            img.setAttribute('alt', alt ?? '');
-        }
-        return img;
-    }
 }
-
-
