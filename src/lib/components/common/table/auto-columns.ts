@@ -1,15 +1,11 @@
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
 import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty, StringProperty } from "../../../packages/firecms_core/types/properties.simple";
-import { arrayInputEditor, asTextItem, autoFilter, createMarkdown, createText, dateInputEditor, fitsArrayInput, fitsTextInput, label, timestamp } from "./templates";
+import { arrayInputEditor, autoFilter, createImagePreview, createLinkPreview, createMarkdown, createPlainText, dateInputEditor, fitsArrayInput, fitsTextInput, label, timestamp } from "./templates";
 import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
-import { currentStorage$ } from "../../../stores/storage/storage.service";
 import { sortByOrder, toEnumEntries } from "../../../utils/content.helper";
 import { isBlockSetProperty, isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
-import { getCurrentValue } from "../../../utils/rx.helper";
-import { isRelativeUrl } from "../../../utils/string.helper";
-import { ICONS, isLoadable, kindOf, labelOf, youtubeThumbnail, type Kind } from "../../../utils/url-preview";
 
 export function prepareColumnDefinitions<T>(schema: Collection | null, options: ColumnOptions<T>): ColumnDefinition[] {
     const columns = actionColumns(options);
@@ -84,7 +80,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                     editor,
                     editorParams: {
                         values,
-                        itemFormatter: asTextItem
+                        itemFormatter: createPlainText
                     },
                     cellEdited(cell: CellComponent) {
                         if (options?.updateHandler) {
@@ -107,9 +103,9 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         const choiceColumn = (enumValues: Parameters<typeof toEnumEntries>[0]): Partial<ColumnDefinition> => {
             const choices = toChoices(enumValues);
             return {
-                formatter: (cell: CellComponent) => createText(labelOfChoice(choices, previewFormatter(cell))),
+                formatter: (cell: CellComponent) => createPlainText(labelOfChoice(choices, previewFormatter(cell))),
                 headerFilter: 'list',
-                headerFilterParams: { values: choices, clearable: true, itemFormatter: asTextItem },
+                headerFilterParams: { values: choices, clearable: true, itemFormatter: createPlainText },
                 headerFilterFunc: '=',
                 ...editor('list', choices)
             };
@@ -118,7 +114,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         const textFormatter = (cell: CellComponent) => {
             const value = previewFormatter(cell);
             // objects such as references have no text to show
-            return createText(typeof value === 'object' ? '' : value);
+            return createPlainText(typeof value === 'object' ? '' : value);
         };
         const markdownFormatter = (cell: CellComponent) => {
             const value = previewFormatter(cell);
@@ -184,9 +180,9 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 return {
                     formatter(cell: CellComponent) {
                         if (prop.dataType === 'url' && prop.url === 'image') {
-                            return previewImage(cell.getValue(), prop.name);
+                            return createImagePreview(cell.getValue(), prop.name);
                         }
-                        return previewLink(previewFormatter(cell), prop);
+                        return createLinkPreview(previewFormatter(cell), prop);
                     }
                 };
 
@@ -194,9 +190,9 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 return {
                     formatter(cell: CellComponent) {
                         if (prop.dataType === 'file' && prop.preview === 'image') {
-                            return previewImage(cell.getValue(), prop.name);
+                            return createImagePreview(cell.getValue(), prop.name);
                         }
-                        return previewLink(previewFormatter(cell), prop);
+                        return createLinkPreview(previewFormatter(cell), prop);
                     }
                 };
         
@@ -226,7 +222,7 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
 
     function aggregate(prop: AnyProperty, value: object, key?: string): HTMLElement[] {
         if (typeof value === 'string' && (isUrlProperty(prop, 'image') || isFileType(prop, 'image'))) {
-            return [previewImage(value, prop.name)];
+            return [createImagePreview(value, prop.name)];
         } else if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
             if (isMarkdown(prop)) {
                 return [createMarkdown(value)];
@@ -262,68 +258,4 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
         }
         return [];
     }
-
-    function previewLink(value: unknown, prop: AnyProperty): HTMLElement {
-        const text = typeof value === 'string' ? value : '';
-        // only a file field holds paths of the storage
-        const isStoragePath = prop.dataType === 'file' && text !== '' && isRelativeUrl(text);
-        return isStoragePath || isLoadable(text) ? createLink(text, prop) : createText(value);
-    }
-
-    /** It opens in a new tab. */
-    function createLink(href: string, prop: AnyProperty): HTMLElement {
-        const link = document.createElement('a');
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.title = href;
-        if (isRelativeUrl(href)) {
-            resolveFileUrl(href)
-                .then(url => link.href = url).catch(console.warn);
-        } else {
-            link.href = href;
-        }
-        link.append(...createLinkContent(href, prop));
-        return link;
-    }
-
-    /** A thumbnail for images and YouTube, otherwise an icon with a short name. */
-    function createLinkContent(url: string, prop: AnyProperty): (HTMLElement | string)[] {
-        const isStoragePath = isRelativeUrl(url);
-        const hint: unknown = prop.dataType === 'url' ? prop.url : (prop as FileProperty).preview;
-        const fallback: Kind = isStoragePath ? 'file' : 'website';
-        const kind = kindOf(url, typeof hint === 'string' ? hint as Kind : fallback);
-        let content: (HTMLElement | string)[];
-        if (kind === 'image') {
-            content = [previewImage(url)];
-        } else if (kind === 'youtube') {
-            content = [previewImage(youtubeThumbnail(url), 'YouTube preview')];
-        } else {
-            const icon = document.createElement('i');
-            icon.className = `bx bx-${ICONS[kind] ?? (kind === 'video' ? 'video' : 'file')}`;
-            content = [icon, ` ${isStoragePath ? url.split('/').pop() : labelOf(url, kind)}`];
-        }
-        return content;
-    }
-
-    async function resolveFileUrl(path: string): Promise<string> {
-        return getCurrentValue(currentStorage$, 'currentStorage$')
-            .getFileUrl(path);
-    }
-
-    function previewImage(value: string, alt?: string): HTMLElement {
-        const img = document.createElement('img');
-        img.classList.add('preview');
-        if (isRelativeUrl(value)) {
-            resolveFileUrl(value)
-                .then(url => img.setAttribute('src', url))
-                .catch(console.warn);
-            img.setAttribute('alt', `Resolving path ${value}`);
-        } else {
-            img.setAttribute('src', value);
-            img.setAttribute('alt', alt ?? '');
-        }
-        return img;
-    }
 }
-
-

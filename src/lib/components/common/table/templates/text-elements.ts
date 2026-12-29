@@ -1,10 +1,13 @@
 import { getProcessor } from 'bytemd';
 
-/** The value as text, it is never read as HTML. */
-export function createText(value: unknown): HTMLElement {
+/**
+ * The value as text, it is never read as HTML.
+ * Typed as string too: Tabulator also takes elements where its types only know strings.
+ */
+export function createPlainText(value: unknown): HTMLElement & string {
     const element = document.createElement('span');
     element.textContent = String(value ?? '');
-    return element;
+    return element as HTMLElement & string;
 }
 
 export function createMarkdown(value: unknown): HTMLElement {
@@ -13,6 +16,3 @@ export function createMarkdown(value: unknown): HTMLElement {
     element.innerHTML = getProcessor({}).processSync(String(value ?? '')).toString();
     return element;
 }
-
-// Tabulator accepts elements as list items, its types only know strings
-export const asTextItem = createText as unknown as (label: string) => string;
