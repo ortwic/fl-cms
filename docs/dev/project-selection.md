@@ -21,7 +21,9 @@ with it succeeds.
 3. On selection the function `connectProject`
    - writes the IAM policy of the Admin SDK account with the role above for the backend account, on every call, even
      without a change: Google rejects a user who may not do it (`testIamPermissions` is not meant for authorization),
-   - reads the web app config, creating a web app if there is none, and returns it.
+   - reads the web app config, creating a web app if there is none,
+   - adds `lightercms.web.app` and `ltbetacms.web.app` to the authorized domains, a failure is shown as a warning,
+   - returns the config.
 4. The app saves the configs like manual ones and then, without waiting, asks the function `createProjectToken` for
    the first project. It writes the IAM policy in the same way, and
    - takes the uid of the user with the same e-mail in the project, creating the user if there is none,

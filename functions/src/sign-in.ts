@@ -6,6 +6,9 @@ import { callAsUser } from './google-api.js';
 
 const USER_INFO_API = 'https://openidconnect.googleapis.com/v1/userinfo';
 const AUTH_API = 'https://identitytoolkit.googleapis.com/v1';
+const AUTH_ADMIN_API = 'https://identitytoolkit.googleapis.com/admin/v2';
+/** Where LighterCMS is hosted, the sign in popup of a project works on these domains only. */
+const APP_DOMAINS = ['lightercms.web.app', 'ltbetacms.web.app'];
 const OWNER_CLAIMS = { role: 'admin', owner: true };
 /** A new role takes a while until it is effective. */
 const SIGNING_RETRY_DELAYS_MS = [2000, 4000, 8000, 16000];
@@ -32,6 +35,21 @@ export async function findOrCreateUser(googleAccessToken: string, projectId: str
         { ...request, body: { email, emailVerified: true } },
     );
     return localId;
+}
+
+/** Adds the domains of LighterCMS to the authorized domains of the project, the existing ones are kept. */
+export async function authorizeAppDomains(googleAccessToken: string, projectId: string): Promise<void> {
+    const url = `${AUTH_ADMIN_API}/projects/${projectId}/config`;
+    const request = { googleAccessToken, quotaProject: projectId };
+    const { authorizedDomains = [] } = await callAsUser<{ authorizedDomains?: string[] }>(url, request);
+    const missing = APP_DOMAINS.filter((domain) => !authorizedDomains.includes(domain));
+    if (missing.length > 0) {
+        await callAsUser(`${url}?updateMask=authorizedDomains`, {
+            ...request,
+            method: 'PATCH',
+            body: { authorizedDomains: [...authorizedDomains, ...missing] },
+        });
+    }
 }
 
 function getSigner(serviceAccountId: string) {

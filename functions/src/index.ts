@@ -2,7 +2,7 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { BACKEND_ACCOUNT_ID, grantSigning } from './access.js';
 import { listFirebaseProjects, readWebConfig } from './firebase-project.js';
-import { createOwnerToken, findOrCreateUser } from './sign-in.js';
+import { authorizeAppDomains, createOwnerToken, findOrCreateUser } from './sign-in.js';
 
 const PROJECT_ID_PATTERN = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
 
@@ -42,7 +42,11 @@ export const connectProject = onCall<ProjectRequest>({ timeoutSeconds: 120 }, as
     const projectId = requireProjectId(data ?? {});
     // first, because it rejects users without access to the project
     await grantSigning(googleAccessToken, projectId);
-    return { config: await readWebConfig(googleAccessToken, projectId) };
+    const config = await readWebConfig(googleAccessToken, projectId);
+    // a project without Firebase Authentication is added nevertheless
+    const domainError = await authorizeAppDomains(googleAccessToken, projectId)
+        .then(() => undefined, (error: Error) => error.message);
+    return { config, domainError };
 });
 
 export const createProjectToken = onCall<ProjectRequest>({ timeoutSeconds: 120 }, async ({ data }) => {

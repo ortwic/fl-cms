@@ -31,6 +31,8 @@ export interface ProjectFailure {
 
 interface ProjectConnection {
     config: AppConfig;
+    /** Why the domains of LighterCMS could not be authorized in the project. */
+    domainError?: string;
 }
 
 interface TokenSignIn {
@@ -61,7 +63,11 @@ export class GoogleAccountService {
         const failures: ProjectFailure[] = [];
         for (const projectId of projectIds) {
             try {
-                connections.push(await this.callFunction<ProjectConnection>('connectProject', { projectId }));
+                const connection = await this.callFunction<ProjectConnection>('connectProject', { projectId });
+                if (connection.domainError) {
+                    showWarn(`${projectId}: the domains are not authorized: ${connection.domainError}`, 10);
+                }
+                connections.push(connection);
             } catch (error) {
                 const reason = error instanceof Error ? error.message : String(error);
                 failures.push({ projectId, reason });
