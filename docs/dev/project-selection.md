@@ -61,3 +61,12 @@ projects. Costs are limited by `maxInstances`, a budget alert only warns.
 
 The rules accept `role == "admin"` for writing, so they stay unchanged. `owner` marks a user who may set the IAM
 policy of the project, not the first user of it.
+
+## Setup of lighter-cms
+
+Once, in Cloud Shell with Node 22, `pnpm` and the Firebase CLI. Requires Blaze.
+
+    gcloud services enable firebase.googleapis.com --project=lighter-cms
+    gcloud iam service-accounts create fl-cms-backend --project=lighter-cms
+    pnpm --dir functions install
+    firebase deploy -P lighter-cms --only functions
