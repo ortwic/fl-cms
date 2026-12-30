@@ -2,7 +2,7 @@
     import { APP_FUNDING, APP_TITLE } from '../app.info';
     import Expand from '../lib/components/common/ui/Expand.svelte';
     import { querystring } from '@keenmate/svelte-spa-router';
-    import { settingsSource$ } from '../lib/services/account/lightercms-settings.service';
+    import { settingsSource$ } from '../lib/services/account/account-settings.service';
     import { settingsStore } from '../lib/stores/settings.store';
     import ConnectGoogle from '../lib/components/settings/ConnectGoogle.svelte';
     import SelectProject from '../lib/components/settings/SelectProject.svelte';

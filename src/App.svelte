@@ -6,7 +6,7 @@
     import { APP_AUTHOR, APP_DESCRIPTION, APP_ISSUES, APP_KEYWORDS, APP_LICENSE, APP_TITLE, APP_URL, APP_VERSION } from './app.info';
     import { startSessionRestore } from './lib/stores/app.store';
     import { settingsStore } from './lib/stores/settings.store';
-    import { settingsSource$, startSettingsSync } from './lib/services/account/lightercms-settings.service';
+    import { settingsSource$, startSettingsSync } from './lib/services/account/account-settings.service';
     import Loading from './lib/components/common/ui/Loading.svelte';
     import Header from './lib/components/common/Header.svelte';
     import Snackbar from './lib/components/common/Snackbar.svelte';

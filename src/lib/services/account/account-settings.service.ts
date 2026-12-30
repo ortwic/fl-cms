@@ -5,7 +5,7 @@ import { showError } from '../../stores/notification.store';
 import { settingsStore } from '../../stores/settings.store';
 import type { AppConfig, AppSettings, RemoteSettings } from '../../stores/settings.type';
 import { shouldUseEmulator } from '../../utils/app.helper';
-import { accountUser$, getAccountApp } from './lightercms-account.service';
+import { accountUser$, getAccountApp } from './account.service';
 
 /** Where the settings come from. `unreachable`: signed in, but the settings of the account cannot be read. */
 export type SettingsSource = 'loading' | 'local' | 'cloud' | 'unreachable';

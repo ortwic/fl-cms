@@ -5,8 +5,8 @@ import { showWarn } from '../../stores/notification.store';
 import { settingsStore } from '../../stores/settings.store';
 import type { AppConfig } from '../../stores/settings.type';
 import { getProjectKey } from '../../utils/app.helper';
-import { getAccountApp, signInWithGoogle, signOutAccount } from './lightercms-account.service';
-import { syncSettings } from './lightercms-settings.service';
+import { getAccountApp, signInWithGoogle, signOutAccount } from './account.service';
+import { syncSettings } from './account-settings.service';
 
 const FUNCTIONS_REGION = 'europe-west1';
 

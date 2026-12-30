@@ -2,8 +2,8 @@
     import { FirebaseError } from 'firebase/app';
     import Modal from '../common/ui/Modal.svelte';
     import { googleAccountService } from '../../services/account/google-account.service';
-    import { accountUser$ } from '../../services/account/lightercms-account.service';
-    import { settingsSource$ } from '../../services/account/lightercms-settings.service';
+    import { accountUser$ } from '../../services/account/account.service';
+    import { settingsSource$ } from '../../services/account/account-settings.service';
     import { showError, showInfo } from '../../stores/notification.store';
     import { settingsStore } from '../../stores/settings.store';
     import Toolbar from '../common/ui/Toolbar.svelte';

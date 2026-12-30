@@ -2,7 +2,7 @@ import { assertFails, initializeTestEnvironment, type RulesTestEnvironment } fro
 import { doc, getDoc, setDoc, type Firestore } from 'firebase/firestore';
 import { readFileSync } from 'fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createAccountSettings } from './lightercms-settings.service';
+import { createAccountSettings } from './account-settings.service';
 
 const config = { apiKey: 'k', authDomain: 'p.example', projectId: 'p', appId: '1' };
 
