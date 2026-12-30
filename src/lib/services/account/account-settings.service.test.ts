@@ -1,4 +1,5 @@
 import { assertFails, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import type { User } from 'firebase/auth';
 import { doc, getDoc, setDoc, type Firestore } from 'firebase/firestore';
 import { readFileSync } from 'fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -50,6 +51,24 @@ describe('settings of an account with the rules of LighterCMS', () => {
         await settings.saveProject('p', { ...config, appId: '1:2:localhost:4' });
 
         expect((await settings.read()).firebaseConfigs).toEqual({});
+    });
+
+    it('creates the account from the profile of the user, only once', async () => {
+        const settings = settingsOf('alice');
+        const profile = {
+            displayName: 'Alice',
+            email: 'alice@example.com',
+            photoURL: null,
+            metadata: { creationTime: 'Thu, 01 Oct 2026 10:00:00 GMT' },
+        } as unknown as User;
+        await settings.selectProject('p');
+
+        await settings.read(profile);
+        await settings.read({ ...profile, displayName: 'Bob' } as User);
+
+        const account = (await getDoc(doc(firestoreOf('alice'), 'users/alice'))).data()!;
+        expect(account).toMatchObject({ selectedProjectId: 'p', displayName: 'Alice', email: 'alice@example.com', photoURL: '' });
+        expect(account.createdAt.toDate()).toEqual(new Date('2026-10-01T10:00:00Z'));
     });
 
     it('denies other users and visitors any access', async () => {

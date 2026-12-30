@@ -1,5 +1,5 @@
 import type { User } from 'firebase/auth';
-import { collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, getFirestore, setDoc, type DocumentData, type Firestore } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, getFirestore, setDoc, type DocumentData, type DocumentReference, type Firestore } from 'firebase/firestore';
 import { BehaviorSubject, type Subscription } from 'rxjs';
 import type { UserAccount } from '../../models/user.type';
 import { showError } from '../../stores/notification.store';
@@ -12,21 +12,42 @@ import { accountUser$, getAccountApp } from './account.service';
 export type SettingsSource = 'loading' | 'local' | 'cloud' | 'unreachable';
 
 interface AccountSettings extends RemoteSettings {
-    read(): Promise<AppSettings>;
+    /** With the signed in user, a missing account is created from its profile. */
+    read(user?: User): Promise<AppSettings>;
+}
+
+async function createAccount(userDocument: DocumentReference, user: User, selectedProjectId = ''): Promise<void> {
+    const account: UserAccount = {
+        selectedProjectId,
+        displayName: user.displayName ?? '',
+        email: user.email ?? '',
+        photoURL: user.photoURL ?? '',
+        createdAt: new Date(user.metadata.creationTime ?? Date.now()),
+    };
+    try {
+        await setDoc(userDocument, account, { merge: true });
+    } catch (error) {
+        // the settings can be used without it, the next sign in tries again
+        showError(`Could not save your account: ${error instanceof Error ? error.message : error}`, 10);
+    }
 }
 
 /** The settings of one user: `users/{uid}` with a `projects` collection. */
 export function createAccountSettings(firestore: Firestore, uid: string): AccountSettings {
-    const userDocument = doc(firestore, 'users', uid); // TODO use type UserAccount and init values
+    const userDocument = doc(firestore, 'users', uid);
     const projects = collection(userDocument, 'projects'); // TODO use type AppConfig
 
     return {
-        async read() {
-            const [user, snapshot] = await Promise.all([getDocFromServer(userDocument), getDocsFromServer(projects)]);
+        async read(user) {
+            const [account, snapshot] = await Promise.all([getDocFromServer(userDocument), getDocsFromServer(projects)]);
+            // a selection may have created the document before, without the profile
+            if (user && !account.data()?.createdAt) {
+                await createAccount(userDocument, user, account.data()?.selectedProjectId);
+            }
             const firebaseConfigs = Object.fromEntries(
                 snapshot.docs.map((project) => [project.id, project.data() as AppConfig]),
             );
-            const storedId: string = user.data()?.selectedProjectId ?? '';
+            const storedId: string = account.data()?.selectedProjectId ?? '';
             const selectedProjectId = storedId in firebaseConfigs ? storedId : Object.keys(firebaseConfigs).at(0) ?? '';
             return { selectedProjectId, firebaseConfigs };
         },
@@ -55,13 +76,14 @@ function useLocalSettings(nextSource: SettingsSource): void {
     source.next(nextSource);
 }
 
-async function loadSettings(uid: string | null): Promise<void> {
-    if (uid) {
+async function loadSettings(user: User | null): Promise<void> {
+    const uid = user?.uid;
+    if (user && uid) {
         try {
             const app = getAccountApp();
             const store = getFirestore(app);
             const account = createAccountSettings(store, uid);
-            const settings = await account.read();
+            const settings = await account.read(user);
             // the user may have signed out in the meantime
             if (currentSync?.uid === uid) {
                 settingsStore.useRemote(account, settings);
@@ -88,7 +110,7 @@ export function syncSettings(user: User | null): Promise<void> {
     const uid = user?.uid ?? null;
     if (!currentSync || currentSync.uid !== uid) {
         currentSync = { uid, done: Promise.resolve() };
-        currentSync.done = loadSettings(uid);
+        currentSync.done = loadSettings(user);
     }
     return currentSync.done;
 }
