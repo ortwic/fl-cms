@@ -1,5 +1,5 @@
 {
-  "name": "Fl-CMS",
+  "name": "Lighter CMS",
   "private": true,
   "version": "0.2.22",
   "description": "A minimal and lean browser-based headless CMS for Firebase",
@@ -29,8 +29,8 @@
     "build:host": "pnpm build && pnpm host:prod",
     "build:icons": "node scripts/export-icons.mjs",
     "preview": "vite preview",
-    "host:beta": "firebase deploy -P firelighter-cms --only hosting:beta",
-    "host:prod": "firebase -P firelighter-cms deploy --only hosting:prod",
+    "host:beta": "firebase deploy -P lighter-cms --only hosting:beta",
+    "host:prod": "firebase -P lighter-cms deploy --only hosting:prod",
     "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.node.json",
     "spec": "pnpm vitest spec --testTimeout 0",
     "test": "firebase emulators:exec --only firestore 'pnpm vitest'",

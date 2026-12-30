@@ -31,7 +31,7 @@
     <div class="important">
         <ul>
             <li>
-                <img src="icon.svg" alt="logo" style:width="16px"> Fl-CMS is provided “as is”, without any warranties of any kind.  <br/>
+                <img src="icon.svg" alt="logo" style:width="16px"> Lighter CMS is provided “as is”, without any warranties of any kind.  <br/>
             </li>
             <li>
                 Because the app works directly with your Firestore project, you are solely responsible for creating and maintaining 
@@ -41,7 +41,7 @@
                 No liability is accepted for data loss, misconfigurations, or any other damages resulting from the use of this application. 
             </li>
             <li>
-                Use of <img src="icon.svg" alt="logo" style:width="16px"> Fl-CMS implies acknowledgment of these limitations.
+                Use of <img src="icon.svg" alt="logo" style:width="16px"> Lighter CMS implies acknowledgment of these limitations.
             </li>
         </ul>
     </div>

@@ -1,7 +1,7 @@
 # Property fields and their effect in the app
 
 Which fields of the property types (`src/lib/packages/firecms_core/types/properties.simple.ts`) the app evaluates and
-which it does not. This is the base for a later thinning of the schema, it does not decide anything. Fl-CMS is meant to
+which it does not. This is the base for a later thinning of the schema, it does not decide anything. Lighter CMS is meant to
 be light and lean: a field that only describes and changes nothing adds no value.
 
 How it was checked (2026-12-20, `main` at `f47031a`): `grep` for the field names over `src`, without `firecms_core`,
@@ -76,6 +76,6 @@ Nothing here is decided. Ideas and questions for a later clean-up:
 - Idea, also for this clean-up (then more a refactoring than a thinning): split the type `map`. The `keyValue` mode is
   very special (a key-value table with arbitrary keys, shown by `DictBlock`), it has little in common with a map that
   has fixed child `properties`. It could become its own type, e.g. `table` or `dictionary`. This follows the rule of
-  thumb of `schema-editor.md`: where FireCMS puts a flag on an existing property, Fl-CMS prefers an explicit data type.
+  thumb of `schema-editor.md`: where FireCMS puts a flag on an existing property, Lighter CMS prefers an explicit data type.
   It would touch the types, the editor schema, `AnyField.svelte`, `Section.svelte` and the existing schemas in
   Firestore (migration). Not decided and not part of the property dialog task.

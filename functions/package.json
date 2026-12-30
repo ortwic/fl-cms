@@ -1,5 +1,5 @@
 {
-  "name": "fl-cms-functions",
+  "name": "lighter-cms-functions",
   "private": true,
   "type": "module",
   "main": "lib/index.js",

@@ -5,7 +5,7 @@ export async function buildEntityProperties<T extends {}>(data: T[]) {
     return adaptProperties(await buildEntityPropertiesFromData(data, defaultTypeBuilder));
 }
 
-/** Adapts the inferred FireCMS properties to the Fl-CMS schema, which has own data types for URLs and files. */
+/** Adapts the inferred FireCMS properties to the Lighter CMS schema, which has own data types for URLs and files. */
 function adaptProperties(properties: Record<string, any>): Record<string, any> {
     return Object.fromEntries(Object.entries(properties).map(([key, property]) => [key, adaptProperty(property)]));
 }

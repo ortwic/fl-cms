@@ -10,7 +10,7 @@ const sizes = [192, 512];
 if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
 
 async function generateIcons() {
-  console.log("🔥 Generating Firelighter-CMS icons...");
+  console.log("🔥 Generating Lighter CMS icons...");
 
   for (const size of sizes) {
     const baseName = `icon-${size}.png`;

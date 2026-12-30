@@ -1,5 +1,5 @@
 /**
- * Feasibility check (#I7): can a service account of the Fl-CMS project sign a user in to another project,
+ * Feasibility check (#I7): can a service account of the Lighter CMS project sign a user in to another project,
  * without any key file and without deploying to that project?
  *
  * Run: node scripts/check-delegated-login.ts <backendAccount> <targetAccount> <targetApiKey>
@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 const TOKEN_AUDIENCE = 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit';
 const SIGNING_API = 'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts';
 const SIGN_IN_API = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken';
-const TEST_UID = 'fl-cms-feasibility-check';
+const TEST_UID = 'lighter-cms-feasibility-check';
 const TOKEN_LIFETIME_SECONDS = 600;
 
 interface SigningRequest {

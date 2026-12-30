@@ -10,7 +10,7 @@ Approved concept. Nothing of it is built except the feasibility check.
 
 ## Verified
 
-`scripts/check-delegated-login.ts`: a service account of the Fl-CMS project (tested with `firelighter-cms`) with the role Service Account Token
+`scripts/check-delegated-login.ts`: a service account of the Lighter CMS project (tested with `firelighter-cms`) with the role Service Account Token
 Creator on the Admin SDK account of another project signs a custom token there without any key, and the sign in
 with it succeeds.
 
@@ -67,6 +67,8 @@ policy of the project, not the first user of it.
 Once, in Cloud Shell with Node 22, `pnpm` and the Firebase CLI. Requires Blaze.
 
     gcloud services enable firebase.googleapis.com --project=lighter-cms
-    gcloud iam service-accounts create fl-cms-backend --project=lighter-cms
+    gcloud iam service-accounts create lighter-cms-backend --project=lighter-cms
     pnpm --dir functions install
     firebase deploy -P lighter-cms --only functions
+
+The beta hosting site is created once with `firebase hosting:sites:create lighter-cms-beta -P lighter-cms`.
