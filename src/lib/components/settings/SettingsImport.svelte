@@ -47,14 +47,14 @@
     }
 </script>
 
+<button class="no-wrap" type="button" onclick={openProjectSelection} disabled={disabled || isAdding}>
 {#if isAdding}
-    <span role="status"><i class="bx bx-loader bx-spin"></i> Applying settings ...</span>
+    <i class="bx bx-loader bx-spin"></i> Applying settings ...
 {:else}
-    <button class="no-wrap" type="button" onclick={openProjectSelection} disabled={disabled || isAdding}>
-        <i class="bx bxl-google"></i> {caption}
-    </button>
+    <i class="bx bxl-google"></i> {caption}
 {/if}
-
+</button>
+        
 <Modal open={isOpen} width="min(48rem, calc(100% - 2rem))" onclose={() => isOpen = false}>
     <Toolbar>Select your projects</Toolbar>
     <ul class="card-grid">
