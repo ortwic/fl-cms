@@ -99,10 +99,6 @@
 </Modal>
 
 <style lang="scss">
-    h3 {
-        margin: 0 0 1rem;
-    }
-
     .card-grid {
         list-style: none;
         margin: 0;
