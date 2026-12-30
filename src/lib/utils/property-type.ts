@@ -1,6 +1,6 @@
 import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty } from '../packages/firecms_core/types/properties.simple';
 import { DateTime } from 'luxon';
-import { timestampToIsoDate } from '../services/db/firestore.helper';
+import { timestampToIsoDate } from '../services/project/firestore.helper';
 
 /** What a property of the schema is, and which input its value gets. */
 

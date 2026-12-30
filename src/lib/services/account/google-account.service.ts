@@ -1,12 +1,12 @@
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
-import { appAdapter$ } from '../stores/app.store';
-import { showWarn } from '../stores/notification.store';
-import { settingsStore } from '../stores/settings.store';
-import type { AppConfig } from '../stores/settings.type';
-import { getProjectKey } from '../utils/app.helper';
-import { getAccountApp, signInWithGoogle, signOutAccount } from './lightercms/lightercms-account.service';
-import { syncSettings } from './lightercms/lightercms-settings.service';
+import { appAdapter$ } from '../../stores/app.store';
+import { showWarn } from '../../stores/notification.store';
+import { settingsStore } from '../../stores/settings.store';
+import type { AppConfig } from '../../stores/settings.type';
+import { getProjectKey } from '../../utils/app.helper';
+import { getAccountApp, signInWithGoogle, signOutAccount } from './lightercms-account.service';
+import { syncSettings } from './lightercms-settings.service';
 
 const FUNCTIONS_REGION = 'europe-west1';
 

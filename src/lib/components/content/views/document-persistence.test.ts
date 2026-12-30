@@ -7,8 +7,8 @@ import { stubDomApis } from '../../../../tests/dom.stubs';
 import { setupTestEnvironment } from '../../../../tests/firebase.setup';
 import { renderRune } from '../../../../tests/render';
 import '../../../extensions/array.extension';
-import { ContentService } from '../../../services/db/content.service';
-import { DocumentStore } from '../../../services/db/document.service';
+import { ContentService } from '../../../services/project/content.service';
+import { DocumentStore } from '../../../services/project/document.service';
 
 vi.mock('../../../stores/app.store', async () => {
     const { of } = await import('rxjs');

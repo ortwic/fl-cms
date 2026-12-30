@@ -10,7 +10,7 @@ const items = [
 ];
 
 vi.mock('../../stores/app.store', () => ({ currentClientUser$: of({ uid: 'u' }) }));
-vi.mock('../../services/storage/storage.service', () => ({
+vi.mock('../../services/project/storage.service', () => ({
     currentStorage$: of({
         listAll: () => of(items),
         getFileUrl: async (path: string) => `https://files.example/${path}`,
