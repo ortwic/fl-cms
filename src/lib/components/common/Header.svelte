@@ -25,9 +25,7 @@
     let secondaryButtons = $state<HTMLButtonElement[]>([]);
     let activeElement = $state<Element | null>(null);
     // a disabled button gets no pointer events, so its reason is shown right away
-    const caption = $derived(hint
-        || (!primary.select && primary.label)
-        || ($currentClientUser$?.displayName && `Hello ${$currentClientUser$.displayName}!`));
+    const caption = $derived(hint || (!primary.select && primary.label));
     let closeTimer: ReturnType<typeof setTimeout>;
 
     function position(index: number) {
