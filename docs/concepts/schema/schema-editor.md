@@ -1,6 +1,6 @@
 # Schema and schema editor
 
-Notes on the schema model of Lighter CMS, how schema changes are stored and which questions are open for a property editor
+Notes on the schema model of LighterCMS, how schema changes are stored and which questions are open for a property editor
 UI. Statements marked _not verified_ come from reading the code or from memory and have not been run or tested.
 
 ## Based on FireCMS
@@ -11,14 +11,14 @@ from FireCMS and adapted, see `src/lib/packages/firecms_core/types/` (`propertie
 
 Only a fraction of the FireCMS features is implemented. Advanced features such as validation are not supported yet,
 and the `geopoint` type is defined but not supported (comment in `properties.simple.ts`). Everything that is not
-defined in `properties.simple.ts` is not part of the Lighter CMS schema.
+defined in `properties.simple.ts` is not part of the LighterCMS schema.
 
 ### Differences to FireCMS
 
-Rule of thumb: where FireCMS puts a flag on an existing property, Lighter CMS prefers an explicit data type. Properties
+Rule of thumb: where FireCMS puts a flag on an existing property, LighterCMS prefers an explicit data type. Properties
 overloaded with flags are hard to read and to validate.
 
-| Lighter CMS                                | FireCMS                                                    |
+| LighterCMS                                | FireCMS                                                    |
 | ------------------------------------- | ---------------------------------------------------------- |
 | `url` (`UrlProperty`), with `url: boolean \| PreviewType` and `email` | flags `url` and `email` of the `string` property |
 | `file` (`FileProperty`), with `storage` and `preview` | flag `storage` of the `string` property      |
@@ -28,7 +28,7 @@ overloaded with flags are hard to read and to validate.
 
 Only the first two rows were checked against the FireCMS docs
 ([string property](https://firecms.co/docs/properties/config/string/)). The other rows are taken from the README of
-Lighter CMS and from the types. A short version of this list is in the data models section of the README.
+LighterCMS and from the types. A short version of this list is in the data models section of the README.
 
 The code editor of the collection editor validates against `src/lib/schema/property.schema.json` (hand written, draft-07
 with `if`/`then` per `dataType`). The linter of `codemirror-json-schema` is hardcoded to draft-04, which ignores
@@ -37,7 +37,7 @@ with `if`/`then` per `dataType`). The linter of `codemirror-json-schema` is hard
 ## Schema definition
 
 - `property.schema.json` is written by hand. Generating it from the type definitions did not work well.
-- Lighter CMS deviates from the FireCMS types and does not need all of them. The goal is a lighter CMS.
+- LighterCMS deviates from the FireCMS types and does not need all of them. The goal is a LighterCMS.
 - The replaced schemas and the generator are still available in commit `b4b5329`.
 
 ## Storage

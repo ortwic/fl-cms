@@ -1,5 +1,5 @@
 /**
- * Feasibility check (#I7): can a service account of the Lighter CMS project sign a user in to another project,
+ * Feasibility check (#I7): can a service account of the LighterCMS project sign a user in to another project,
  * without any key file and without deploying to that project?
  *
  * Run: node scripts/check-delegated-login.ts <backendAccount> <targetAccount> <targetApiKey>

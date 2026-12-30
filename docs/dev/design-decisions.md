@@ -4,7 +4,7 @@
 
 - One field component (`AnyField`) chooses the input by the schema only. A value that does not fit goes to the JSON editor. Recursion always goes through it.
 - A field reports its complete new value upwards, the parent only replaces it. The document details save only the changed field.
-- Documents may be changed outside of Lighter CMS or be older than the schema: tolerant in reading, explicit in writing. A missing field is shown like an empty one; only what is entered gets saved, no data is added silently.
+- Documents may be changed outside of LighterCMS or be older than the schema: tolerant in reading, explicit in writing. A missing field is shown like an empty one; only what is entered gets saved, no data is added silently.
 
 ## Data handling
 

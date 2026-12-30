@@ -10,7 +10,7 @@ Approved concept. Nothing of it is built except the feasibility check.
 
 ## Verified
 
-`scripts/check-delegated-login.ts`: a service account of the Lighter CMS project (tested with `firelighter-cms`) with the role Service Account Token
+`scripts/check-delegated-login.ts`: a service account of the LighterCMS project (tested with `firelighter-cms`) with the role Service Account Token
 Creator on the Admin SDK account of another project signs a custom token there without any key, and the sign in
 with it succeeds.
 

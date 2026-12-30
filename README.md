@@ -1,6 +1,6 @@
 <a name="readme-top"></a>
 
-# <img src="public/icon.svg" alt="" height="32" align="top"> Lighter CMS
+# <img src="public/icon.svg" alt="" height="32" align="top"> LighterCMS
 
 A minimal and lean browser-based headless CMS for [Firebase](https://firebase.google.com/) simular to [FireCMS](https://app.firecms.co) Firestore --- built
 with Svelte 5 and delivered as a PWA.
@@ -15,7 +15,7 @@ with Svelte 5 and delivered as a PWA.
 - [Known bugs and limitations](#known-bugs-and-limitations)
 - [Local test environment](#local-test-environment-firebase-emulator)
 
-## Why Lighter CMS?
+## Why LighterCMS?
 
 I wanted a Firestore CMS that is:
 
@@ -29,7 +29,7 @@ and the complexity for smaller projects. I also preferred a non-React
 stack and wanted better handling for sub-collections and simpler content
 editing as well a simple access to images on the firebase storage.
 
-Lighter CMS tries to solve this by focusing on:
+LighterCMS tries to solve this by focusing on:
 
 -   minimalism
 -   intuitive editing
@@ -76,7 +76,7 @@ pnpm dev
 Then open the app in your browser:
 http://localhost:5000
 
-Want to try out or test Lighter CMS without touching real data? See [Local Test Environment](#local-test-environment-firebase-emulator).
+Want to try out or test LighterCMS without touching real data? See [Local Test Environment](#local-test-environment-firebase-emulator).
 
 ### Firebase Setup
 
@@ -96,7 +96,7 @@ const firebaseConfig = {
 };
 ```
 
-**Please note that editRole is an additional feature of Lighter CMS.**
+**Please note that editRole is an additional feature of LighterCMS.**
 
 ![settings](docs/images/fl-cms_settings.png)
 
@@ -139,14 +139,14 @@ Work with [collections](docs/images/fl-cms_list.png), [documents](docs/images/fl
 
 ### 4. Data models
 
-Lighter CMS uses mostly the same datamodels as those defined in the [FireCMS API](https://firecms.co/docs/collections/). There are some differences though, see [docs/concepts/schema/schema-editor.md](docs/concepts/schema/schema-editor.md).
+LighterCMS uses mostly the same datamodels as those defined in the [FireCMS API](https://firecms.co/docs/collections/). There are some differences though, see [docs/concepts/schema/schema-editor.md](docs/concepts/schema/schema-editor.md).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
 ## Local Test Environment (Firebase Emulator)
 
-Lighter CMS has no Firestore of its own, it always works on the Firestore of *your* project. The Firebase emulator is only a local sandbox to try out and test Lighter CMS itself without touching real data.
+LighterCMS has no Firestore of its own, it always works on the Firestore of *your* project. The Firebase emulator is only a local sandbox to try out and test LighterCMS itself without touching real data.
 
 `pnpm fbem` runs it under the demo project `demo-lighter-cms`. The `demo-` prefix is Firebase's convention for projects without real resources, so the emulators never access a real project.
 
@@ -198,11 +198,11 @@ Click login. No Google popup opens in emulator mode: the app signs in as the emu
 
 ### Emulator of another project
 
-To test Lighter CMS against the emulator of a project you manage (e.g. `song-repo`), start the emulators of that project instead of `pnpm fbem`, with its project ID and its security rules. Then:
+To test LighterCMS against the emulator of a project you manage (e.g. `song-repo`), start the emulators of that project instead of `pnpm fbem`, with its project ID and its security rules. Then:
 
-1. In the Lighter CMS settings use the `localhost` entry with `projectId` set to that project ID. Adjust `authDomain`, `databaseURL` and `storageBucket` if its emulators use other ports than 9099, 8080 and 8188.
+1. In the LighterCMS settings use the `localhost` entry with `projectId` set to that project ID. Adjust `authDomain`, `databaseURL` and `storageBucket` if its emulators use other ports than 9099, 8080 and 8188.
 2. Log in once. This creates the emulator user in the Auth emulator of that project.
-3. In the `.env.local` of Lighter CMS set `PROJECT_ID` to that project ID and `FIREBASE_AUTH_EMULATOR_HOST` to host and port of its Auth emulator:
+3. In the `.env.local` of LighterCMS set `PROJECT_ID` to that project ID and `FIREBASE_AUTH_EMULATOR_HOST` to host and port of its Auth emulator:
 
    ```env
    FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
@@ -225,9 +225,9 @@ To test Lighter CMS against the emulator of a project you manage (e.g. `song-rep
 
 ## Access Control (RBAC)
 
-Lighter CMS relies on your Firebase project's own Firestore and Storage Security Rules to restrict write access. By default, any authenticated user can read and write data. To limit write access to specific users, Firebase [Custom Claims](https://firebase.google.com/docs/auth/admin/custom-claims) are used. 
+LighterCMS relies on your Firebase project's own Firestore and Storage Security Rules to restrict write access. By default, any authenticated user can read and write data. To limit write access to specific users, Firebase [Custom Claims](https://firebase.google.com/docs/auth/admin/custom-claims) are used. 
 
-**Lighter CMS checks the `admin` role by default to grant write access.**
+**LighterCMS checks the `admin` role by default to grant write access.**
 
 ### Prerequisites
 
@@ -273,7 +273,7 @@ Or paste the rules manually in **Firebase Console → Firestore → Rules** and 
 
 ### Note
 
-Since Lighter CMS runs fully in the browser without a backend, role assignment is done once via a local script. The Security Rules are the actual enforcement layer — the UI only reflects the permissions already granted by Firebase.
+Since LighterCMS runs fully in the browser without a backend, role assignment is done once via a local script. The Security Rules are the actual enforcement layer — the UI only reflects the permissions already granted by Firebase.
 
 ## Known Bugs and Limitations
 
