@@ -32,15 +32,6 @@ const type = (value: string) => fireEvent.input(screen.getByRole('textbox'), { t
 describe('FirebaseConfigEditForm', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        url.query = '';
-    });
-
-    it('shows the config passed in the URL', async () => {
-        url.query = 'projectId=p&apiKey=k';
-        renderRune(SettingsEditForm as any, {});
-
-        await vi.waitFor(() => expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toContain('p.firebaseapp.com'));
-        expect(buttons().some((button) => button.disabled)).toBe(false);
     });
 
     it('enables the actions only for a complete config and saves it', async () => {
@@ -50,7 +41,7 @@ describe('FirebaseConfigEditForm', () => {
         await type(`const firebaseConfig = ${JSON.stringify(config)};`);
         expect(buttons().some((button) => button.disabled)).toBe(false);
 
-        await fireEvent.click(buttons()[1]);
+        await fireEvent.click(buttons()[0]);
         expect(mocks.saveFirebaseConfig).toHaveBeenCalledWith(config);
     });
 
@@ -69,7 +60,7 @@ describe('FirebaseConfigEditForm', () => {
         renderRune(SettingsEditForm as any, {});
         await type(JSON.stringify(config));
 
-        await fireEvent.click(buttons()[2]);
+        await fireEvent.click(buttons()[1]);
 
         expect(mocks.removeFirebaseConfig).toHaveBeenCalledWith(config);
         expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('');
