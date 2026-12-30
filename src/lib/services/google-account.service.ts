@@ -19,41 +19,39 @@ export interface GoogleProject {
     displayName?: string;
 }
 
-export function createGoogleAccountStore() {
-    const projects = new BehaviorSubject<GoogleProject[]>([]);
-    let app: FirebaseApp | undefined;
+export class GoogleAccountService {
+    private readonly projects = new BehaviorSubject<GoogleProject[]>([]);
+    private app: FirebaseApp | undefined;
 
-    function getAccountApp(): FirebaseApp {
-        app ??= initializeApp(LIGHTERCMS_CONFIG, APP_NAME);
-        return app;
+    readonly projects$ = this.projects.asObservable();
+
+    /** Signs in with Google and publishes the Firebase projects of this account. */
+    async connect(): Promise<GoogleProject[]> {
+        const googleAccessToken = await this.requestAccessToken();
+        const listProjects = httpsCallable<{ googleAccessToken: string }, { projects: GoogleProject[] }>(
+            getFunctions(this.getAccountApp(), FUNCTIONS_REGION),
+            'listProjects',
+        );
+        const { data } = await listProjects({ googleAccessToken });
+        this.projects.next(data.projects);
+        return data.projects;
     }
 
-    async function requestAccessToken(): Promise<string> {
+    private getAccountApp(): FirebaseApp {
+        this.app ??= initializeApp(LIGHTERCMS_CONFIG, APP_NAME);
+        return this.app;
+    }
+
+    private async requestAccessToken(): Promise<string> {
         const provider = new GoogleAuthProvider();
         provider.addScope(GOOGLE_CLOUD_SCOPE);
-        const result = await signInWithPopup(getAuth(getAccountApp()), provider);
+        const result = await signInWithPopup(getAuth(this.getAccountApp()), provider);
         const accessToken = GoogleAuthProvider.credentialFromResult(result)?.accessToken;
         if (!accessToken) {
             throw new Error('Google did not return an access token.');
         }
         return accessToken;
     }
-
-    return {
-        projects$: projects.asObservable(),
-
-        /** Signs in with Google and publishes the Firebase projects of this account. */
-        async connect(): Promise<GoogleProject[]> {
-            const googleAccessToken = await requestAccessToken();
-            const listProjects = httpsCallable<{ googleAccessToken: string }, { projects: GoogleProject[] }>(
-                getFunctions(getAccountApp(), FUNCTIONS_REGION),
-                'listProjects',
-            );
-            const { data } = await listProjects({ googleAccessToken });
-            projects.next(data.projects);
-            return data.projects;
-        },
-    };
 }
 
-export const googleAccountStore = createGoogleAccountStore();
+export const googleAccountService = new GoogleAccountService();

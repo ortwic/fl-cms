@@ -5,7 +5,7 @@
     import type { Collection, Entity } from "../../models/schema.type";
     import Modal from "../common/ui/Modal.svelte";
     import Toolbar from "../common/ui/Toolbar.svelte";
-    import { createDocumentStore } from "../../stores/db/firestore.helper";
+    import { createDocumentStore } from "../../services/db/firestore.helper";
     import { createDocumentSource, DOCUMENT_PAGING } from "../../stores/data-source.store";
     import { showError } from "../../stores/notification.store";
 

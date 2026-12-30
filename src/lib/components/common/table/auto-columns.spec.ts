@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { within } from '@testing-library/svelte';
 import { prepareColumnDefinitions } from './auto-columns';
 
-vi.mock('../../../stores/storage/storage.service', async () => {
+vi.mock('../../../services/storage/storage.service', async () => {
     const { of } = await import('rxjs');
     return { currentStorage$: of({ getFileUrl: async (path: string) => `https://files.test/${path}` }) };
 });

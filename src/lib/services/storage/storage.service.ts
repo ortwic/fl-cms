@@ -1,9 +1,9 @@
 import type { FirebaseStorage, StorageReference } from "firebase/storage";
 import { ref, listAll, getDownloadURL, uploadBytes, deleteObject } from "firebase/storage";
 import { BehaviorSubject, catchError, from, map, Observable, of, shareReplay, Subscription, switchMap } from "rxjs";
-import { appAdapter$ } from "../app.store";
+import { appAdapter$ } from "../../stores/app.store";
 import type { StorageItem } from "../../models/storage.type";
-import { showError } from "../notification.store";
+import { showError } from "../../stores/notification.store";
 import { isRelativeUrl } from "../../utils/string.helper";
 
 // Subscribers share one StorageService. With refCount it is discarded after the last unsubscribe

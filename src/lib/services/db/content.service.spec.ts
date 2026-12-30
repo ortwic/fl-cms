@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
-import { messageStack } from '../notification.store';
+import { messageStack } from '../../stores/notification.store';
 import { ContentService } from './content.service';
 
 function createService(setDocument: () => Promise<boolean>) {

@@ -11,7 +11,7 @@
     import { CONTENT_KEY } from '../../models/content.type';
     import type { Collection, Entity } from '../../models/schema.type';
     import { currentClientUser$ } from '../../stores/app.store';
-    import { createSchemaStore, createDocumentStore } from '../../stores/db/firestore.helper';
+    import { createSchemaStore, createDocumentStore } from '../../services/db/firestore.helper';
     import { showError, showInfo } from '../../stores/notification.store';
     import Expand from '../common/ui/Expand.svelte';
     import PopupMenu from '../common/ui/PopupMenu.svelte';

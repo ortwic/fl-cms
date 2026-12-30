@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { messageStack } from '../notification.store';
+import { messageStack } from '../../stores/notification.store';
 
 const fb = vi.hoisted(() => ({
     onSnapshot: vi.fn(),

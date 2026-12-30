@@ -6,7 +6,7 @@ const createCollections = vi.hoisted(() => vi.fn());
 const removeCollections = vi.hoisted(() => vi.fn());
 
 vi.mock('../lib/stores/app.store', () => ({ currentClientUser$: of({ uid: 'u' }) }));
-vi.mock('../lib/stores/db/firestore.helper', () => ({
+vi.mock('../lib/services/db/firestore.helper', () => ({
     createSchemaStore: () => of({ collections$: of([{ id: 'pages', path: 'pages', name: 'pages' }]), createCollections, removeCollections }),
 }));
 vi.mock('../lib/stores/notification.store', () => ({ showError: vi.fn(), showWarn: vi.fn() }));

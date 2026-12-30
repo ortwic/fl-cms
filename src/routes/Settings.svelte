@@ -3,13 +3,13 @@
     import Expand from '../lib/components/common/ui/Expand.svelte';
     import { currentClientUser$ } from '../lib/stores/app.store';
     import { settingsStore } from '../lib/stores/settings.store';
-    import { googleAccountStore } from '../lib/stores/google-account.store';
+    import { googleAccountService } from '../lib/services/google-account.service';
     import { showError, showInfo } from '../lib/stores/notification.store';
     import SelectProject from '../lib/components/settings/SelectProject.svelte';
     import FirebaseConfigEditForm from '../lib/components/settings/FirebaseConfigEditForm.svelte';
     import TermsOfUseDialog from '../lib/components/common/TermsOfUseDialog.svelte'; 
     
-    const { projects$ } = googleAccountStore;
+    const { projects$ } = googleAccountService;
 
     let disabled = $state(!settingsStore.anySettings());
     let isConnecting = $state(false);
@@ -17,7 +17,7 @@
     async function connectGoogleAccount() {
         isConnecting = true;
         try {
-            const projects = await googleAccountStore.connect();
+            const projects = await googleAccountService.connect();
             if (projects.length === 0) {
                 showInfo('This Google account has no Firebase projects');
             }

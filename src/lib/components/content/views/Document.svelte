@@ -6,7 +6,7 @@
     import Toolbar from '../../common/ui/Toolbar.svelte';
     import PopupMenu from '../../common/ui/PopupMenu.svelte';
     import { currentClientUser$ } from '../../../stores/app.store';
-    import type { ContentService } from '../../../stores/db/content.service';
+    import type { ContentService } from '../../../services/db/content.service';
     import Breadcrumb from '../../common/ui/Breadcrumb.svelte';
     import Block from '../areas/Block.svelte';
     import MapItems from '../areas/MapItems.svelte';

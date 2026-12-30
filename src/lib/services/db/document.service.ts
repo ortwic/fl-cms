@@ -5,7 +5,7 @@ import { of, Observable } from 'rxjs';
 import { shareReplay, startWith } from 'rxjs/operators';
 import type { DocumentContract } from '../../contracts/document.contract';
 import type { Entity } from '../../models/schema.type';
-import { showError } from '../notification.store';
+import { showError } from '../../stores/notification.store';
 
 export interface PageResult<T, TCursor> {
     docs: T[];

@@ -2,9 +2,9 @@
     import { link, routeParams } from '@keenmate/svelte-spa-router';
     import { combineLatest, map, shareReplay, switchMap } from 'rxjs';
     import type { Content } from '../lib/models/content.type';
-    import { ContentService } from '../lib/stores/db/content.service';
+    import { ContentService } from '../lib/services/db/content.service';
     import { APP_TITLE } from "../app.info";
-    import { createDocumentStore, createPathTitles, createSchemaStore } from '../lib/stores/db/firestore.helper';
+    import { createDocumentStore, createPathTitles, createSchemaStore } from '../lib/services/db/firestore.helper';
     import { fromRune } from '../lib/utils/rune.svelte';
     import List from '../lib/components/content/views/Collection.svelte';
     import Details from '../lib/components/content/views/Document.svelte';

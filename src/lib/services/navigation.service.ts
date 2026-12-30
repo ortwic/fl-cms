@@ -1,7 +1,7 @@
 import { push } from "@keenmate/svelte-spa-router";
 import { EMULATOR_HOSTNAME } from "../utils/app.helper";
-import { toggleTheme, type ColorScheme } from "./media.store";
-import { showError } from "./notification.store";
+import { toggleTheme, type ColorScheme } from "../stores/media.store";
+import { showError } from "../stores/notification.store";
 
 export type NavigationItem = {
     label: string;
