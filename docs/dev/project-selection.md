@@ -71,4 +71,4 @@ Once, in Cloud Shell with Node 22, `pnpm` and the Firebase CLI. Requires Blaze.
     pnpm --dir functions install
     firebase deploy -P lighter-cms --only functions
 
-The beta hosting site is created once with `firebase hosting:sites:create lighter-cms-beta -P lighter-cms`.
+The beta hosting site is created once with `firebase hosting:sites:create ltb-cms -P lighter-cms`.

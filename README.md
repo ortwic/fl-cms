@@ -7,7 +7,7 @@ with Svelte 5 and delivered as a PWA.
 
 **Live Demo:** 
 - Prod: [lighter-cms.web.app](https://lighter-cms.web.app)
-- Beta: [lighter-cms-beta.web.app](https://lighter-cms-beta.web.app)
+- Beta: [ltb-cms.web.app](https://ltb-cms.web.app)
 
 **Contents:**
 - [Open items](docs/dev/backlog.md)
@@ -110,7 +110,7 @@ Currently Google is supported only. (Contribute others if you like)
 <span style="font-size: large;text-transform: uppercase;
     letter-spacing: .15rem;">**Important Detail**</span>
 
-If you like to use the app online via [lighter-cms.web.app](https://lighter-cms.web.app) or [lighter-cms-beta.web.app](https://lighter-cms-beta.web.app), 
+If you like to use the app online via [lighter-cms.web.app](https://lighter-cms.web.app) or [ltb-cms.web.app](https://ltb-cms.web.app), 
 you have to allow those domains for authentication!
 
 ![firebase auth config](docs/images/firebase_auth-config.png)
