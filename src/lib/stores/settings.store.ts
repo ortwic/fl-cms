@@ -12,7 +12,7 @@ export const DefaultAppSettings: AppSettings = {
             apiKey: 'default',
             authDomain: `http://${EMULATOR_HOSTNAME}:9099`,
             databaseURL: `http://${EMULATOR_HOSTNAME}:8080`,
-            projectId: 'your-project-id',
+            projectId: 'demo-lightercms',
             storageBucket: `http://${EMULATOR_HOSTNAME}:8188`,
             messagingSenderId: 'default',
             appId: `1:2:${EMULATOR_HOSTNAME}:4`
