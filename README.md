@@ -1,13 +1,13 @@
 <a name="readme-top"></a>
 
-# <img src="public/icon.svg" alt="" height="32" align="top"> Fl-CMS
+# <img src="public/icon.svg" alt="" height="32" align="top"> LighterCMS
 
 A minimal and lean browser-based headless CMS for [Firebase](https://firebase.google.com/) simular to [FireCMS](https://app.firecms.co) Firestore --- built
 with Svelte 5 and delivered as a PWA.
 
 **Live Demo:** 
-- Prod: [fl-cms.web.app](https://fl-cms.web.app)
-- Beta: [firelighter-cms.web.app](https://firelighter-cms.web.app)
+- Prod: [lightercms.web.app](https://lightercms.web.app)
+- Beta: [ltbetacms.web.app](https://ltbetacms.web.app)
 
 **Contents:**
 - [Open items](docs/dev/backlog.md)
@@ -15,7 +15,7 @@ with Svelte 5 and delivered as a PWA.
 - [Known bugs and limitations](#known-bugs-and-limitations)
 - [Local test environment](#local-test-environment-firebase-emulator)
 
-## Why Fl-CMS?
+## Why LighterCMS?
 
 I wanted a Firestore CMS that is:
 
@@ -29,7 +29,7 @@ and the complexity for smaller projects. I also preferred a non-React
 stack and wanted better handling for sub-collections and simpler content
 editing as well a simple access to images on the firebase storage.
 
-Fl-CMS tries to solve this by focusing on:
+LighterCMS tries to solve this by focusing on:
 
 -   minimalism
 -   intuitive editing
@@ -76,7 +76,7 @@ pnpm dev
 Then open the app in your browser:
 http://localhost:5000
 
-Want to try out or test Fl-CMS without touching real data? See [Local Test Environment](#local-test-environment-firebase-emulator).
+Want to try out or test LighterCMS without touching real data? See [Local Test Environment](#local-test-environment-firebase-emulator).
 
 ### Firebase Setup
 
@@ -96,7 +96,7 @@ const firebaseConfig = {
 };
 ```
 
-**Please note that editRole is an additional feature of Fl-CMS.**
+**Please note that editRole is an additional feature of LighterCMS.**
 
 ![settings](docs/images/fl-cms_settings.png)
 
@@ -110,7 +110,7 @@ Currently Google is supported only. (Contribute others if you like)
 <span style="font-size: large;text-transform: uppercase;
     letter-spacing: .15rem;">**Important Detail**</span>
 
-If you like to use the app online via [fl-cms.web.app](https://fl-cms.web.app) or [firelighter-cms.web.app](https://firelighter-cms.web.app), 
+If you like to use the app online via [lightercms.web.app](https://lightercms.web.app) or [ltbetacms.web.app](https://ltbetacms.web.app), 
 you have to allow those domains for authentication!
 
 ![firebase auth config](docs/images/firebase_auth-config.png)
@@ -139,16 +139,16 @@ Work with [collections](docs/images/fl-cms_list.png), [documents](docs/images/fl
 
 ### 4. Data models
 
-Fl-CMS uses mostly the same datamodels as those defined in the [FireCMS API](https://firecms.co/docs/collections/). There are some differences though, see [docs/concepts/schema/schema-editor.md](docs/concepts/schema/schema-editor.md).
+LighterCMS uses mostly the same datamodels as those defined in the [FireCMS API](https://firecms.co/docs/collections/). There are some differences though, see [docs/concepts/schema/schema-editor.md](docs/concepts/schema/schema-editor.md).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
 ## Local Test Environment (Firebase Emulator)
 
-Fl-CMS has no Firestore of its own, it always works on the Firestore of *your* project. The Firebase emulator is only a local sandbox to try out and test Fl-CMS itself without touching real data.
+LighterCMS has no Firestore of its own, it always works on the Firestore of *your* project. The Firebase emulator is only a local sandbox to try out and test LighterCMS itself without touching real data.
 
-`pnpm fbem` runs it under the demo project `demo-fl-cms`. The `demo-` prefix is Firebase's convention for projects without real resources, so the emulators never access a real project.
+`pnpm fbem` runs it under the demo project `demo-lightercms`. The `demo-` prefix is Firebase's convention for projects without real resources, so the emulators never access a real project.
 
 ### Prerequisites
 
@@ -163,7 +163,7 @@ Fl-CMS has no Firestore of its own, it always works on the Firestore of *your* p
 pnpm fbem
 ```
 
-This starts the Auth, Firestore and Storage emulators under the project ID `demo-fl-cms` and makes sure that the emulator user `john.doe@example.com` (password `password`) exists and has the custom claim `role: "admin"`. The rules in `firebase/` require this claim for **reading** Firestore (`firestore.rules`) and for **writing** to Storage (`storage.rules`), so without it the CMS can't read content and uploads are denied.
+This starts the Auth, Firestore and Storage emulators under the project ID `demo-lightercms` and makes sure that the emulator user `john.doe@example.com` (password `password`) exists and has the custom claim `role: "admin"`. The rules in `firebase/` require this claim for **reading** Firestore (`firestore.rules`) and for **writing** to Storage (`storage.rules`), so without it the CMS can't read content and uploads are denied.
 
 | Service      | Port                                     |
 | ------------ | ---------------------------------------- |
@@ -183,7 +183,7 @@ const firebaseConfig = {
     apiKey: 'default',
     authDomain: 'http://localhost:9099',
     databaseURL: 'http://localhost:8080',
-    projectId: 'demo-fl-cms',
+    projectId: 'demo-lightercms',
     storageBucket: 'http://localhost:8188',
     messagingSenderId: 'default',
     appId: '1:2:localhost:4'
@@ -198,11 +198,11 @@ Click login. No Google popup opens in emulator mode: the app signs in as the emu
 
 ### Emulator of another project
 
-To test Fl-CMS against the emulator of a project you manage (e.g. `song-repo`), start the emulators of that project instead of `pnpm fbem`, with its project ID and its security rules. Then:
+To test LighterCMS against the emulator of a project you manage (e.g. `song-repo`), start the emulators of that project instead of `pnpm fbem`, with its project ID and its security rules. Then:
 
-1. In the Fl-CMS settings use the `localhost` entry with `projectId` set to that project ID. Adjust `authDomain`, `databaseURL` and `storageBucket` if its emulators use other ports than 9099, 8080 and 8188.
+1. In the LighterCMS settings use the `localhost` entry with `projectId` set to that project ID. Adjust `authDomain`, `databaseURL` and `storageBucket` if its emulators use other ports than 9099, 8080 and 8188.
 2. Log in once. This creates the emulator user in the Auth emulator of that project.
-3. In the `.env.local` of Fl-CMS set `PROJECT_ID` to that project ID and `FIREBASE_AUTH_EMULATOR_HOST` to host and port of its Auth emulator:
+3. In the `.env.local` of LighterCMS set `PROJECT_ID` to that project ID and `FIREBASE_AUTH_EMULATOR_HOST` to host and port of its Auth emulator:
 
    ```env
    FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
@@ -225,9 +225,9 @@ To test Fl-CMS against the emulator of a project you manage (e.g. `song-repo`), 
 
 ## Access Control (RBAC)
 
-Fl-CMS relies on your Firebase project's own Firestore and Storage Security Rules to restrict write access. By default, any authenticated user can read and write data. To limit write access to specific users, Firebase [Custom Claims](https://firebase.google.com/docs/auth/admin/custom-claims) are used. 
+LighterCMS relies on your Firebase project's own Firestore and Storage Security Rules to restrict write access. By default, any authenticated user can read and write data. To limit write access to specific users, Firebase [Custom Claims](https://firebase.google.com/docs/auth/admin/custom-claims) are used. 
 
-**Fl-CMS checks the `admin` role by default to grant write access.**
+**LighterCMS checks the `admin` role by default to grant write access.**
 
 ### Prerequisites
 
@@ -273,7 +273,7 @@ Or paste the rules manually in **Firebase Console → Firestore → Rules** and 
 
 ### Note
 
-Since Fl-CMS runs fully in the browser without a backend, role assignment is done once via a local script. The Security Rules are the actual enforcement layer — the UI only reflects the permissions already granted by Firebase.
+Since LighterCMS runs fully in the browser without a backend, role assignment is done once via a local script. The Security Rules are the actual enforcement layer — the UI only reflects the permissions already granted by Firebase.
 
 ## Known Bugs and Limitations
 

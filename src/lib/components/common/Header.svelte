@@ -3,7 +3,7 @@
     import { location } from "@keenmate/svelte-spa-router";
     import { appAdapter$, currentClientUser$ } from '../../stores/app.store';
     import { colorScheme } from '../../stores/media.store';
-    import { NavigationService, type NavigationItem } from '../../stores/navigation.service';
+    import { NavigationService, type NavigationItem } from '../../services/navigation.service';
 
     const RADIUS = 60;
     const CLOSE_DELAY_MS = 400;

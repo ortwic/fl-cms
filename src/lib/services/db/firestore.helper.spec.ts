@@ -13,7 +13,7 @@ vi.mock('firebase/firestore', () => {
 });
 vi.mock('rxfire/firestore', () => ({}));
 
-import { settingsStore } from '../settings.store';
+import { settingsStore } from '../../stores/settings.store';
 import { createDocumentStore, createSchemaStore } from './firestore.helper';
 
 function watch<T>(source$: Observable<T>) {

@@ -76,7 +76,7 @@ Other rules:
 
 ### Type descriptions
 
-Shown in the dialog, in the words of Fl-CMS. `geopoint` is not offered (defined but not supported).
+Shown in the dialog, in the words of LighterCMS. `geopoint` is not offered (defined but not supported).
 
 | Type        | Description in the dialog |
 | ----------- | ------------------------- |

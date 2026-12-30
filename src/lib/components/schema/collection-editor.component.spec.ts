@@ -17,7 +17,7 @@ vi.mock('../../stores/app.store', async () => {
     const { of } = await import('rxjs');
     return { currentClientUser$: of({ uid: 'u' }), appAdapter$: of({ getFirestore: () => null }) };
 });
-vi.mock('../../stores/db/firestore.helper', async (importOriginal) => {
+vi.mock('../../services/db/firestore.helper', async (importOriginal) => {
     const { of } = await import('rxjs');
     return {
         ...(await importOriginal<object>()),

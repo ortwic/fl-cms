@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CONFIG_KEY, settingsStore } from '../settings.store';
-import type { AppConfig, AppSettings } from '../settings.type';
+import { CONFIG_KEY, settingsStore } from '../../stores/settings.store';
+import type { AppConfig, AppSettings } from '../../stores/settings.type';
 import { getCurrentValue } from '../../utils/rx.helper';
 import { currentStorage$, type StorageService } from './storage.service';
 

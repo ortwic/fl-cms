@@ -3,7 +3,7 @@
     import { combineLatest, of, switchMap } from "rxjs";
     import CollectionEditor from "../lib/components/schema/CollectionEditor.svelte";
     import { APP_TITLE } from "../app.info";
-    import { createSchemaStore } from "../lib/stores/db/firestore.helper";
+    import { createSchemaStore } from "../lib/services/db/firestore.helper";
     import { fromRune } from "../lib/utils/rune.svelte";
 
     const schemaStore$ = createSchemaStore();

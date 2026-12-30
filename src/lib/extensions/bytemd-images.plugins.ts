@@ -1,5 +1,5 @@
 import type { BytemdPlugin } from "bytemd";
-import type { StorageService } from "../stores/storage/storage.service";
+import type { StorageService } from "../services/storage/storage.service";
 import { isRelativeUrl } from "../utils/string.helper";
 
 export const resolveImagesPlugin = (storage: StorageService): BytemdPlugin => ({

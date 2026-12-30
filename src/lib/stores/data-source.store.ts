@@ -1,6 +1,6 @@
 import type { QueryDocumentSnapshot } from 'firebase/firestore';
 import { BehaviorSubject, Observable, distinctUntilChanged, map, of, shareReplay, switchMap } from 'rxjs';
-import type { DocumentStore } from '../stores/db/document.service';
+import type { DocumentStore } from '../services/db/document.service';
 import type { Entity } from '../models/schema.type';
 import type { DocumentSource, DocumentSourceOptions } from './data-source.types';
 import { showError, showInfo } from './notification.store';

@@ -11,9 +11,11 @@ node_modules
 dist
 dist-ssr
 dev-dist
+functions/lib
 *.local
 *.tar.gz
 *.7z
+*.cache
 
 # Editor directories and files
 .vscode/*

@@ -1,4 +1,4 @@
-# FL CMS: Agent working notes
+# LighterCMS: Agent working notes
 
 Only what is specific for agents. Everything else is in these files:
 

@@ -30,8 +30,8 @@ export default defineConfig({
             registerType: 'autoUpdate',
             includeAssets: [],
             manifest: {
-                name: 'Fl-CMS',
-                short_name: 'Fl-CMS',
+                name: 'LighterCMS',
+                short_name: 'LighterCMS',
                 start_url: '/',
                 description: 'Simple Firebase Content Management System.',
                 display: 'fullscreen',

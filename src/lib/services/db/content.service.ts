@@ -4,7 +4,7 @@ import type { DocumentContract } from "../../contracts/document.contract";
 import { CONTENT_KEY, HELPER_ID, type Content, type SectionType } from "../../models/content.type";
 import type { Collection, UpdateArgs } from "../../models/schema.type";
 import { arrayPropertyToMapProperty, createUpdateValues, defaultValueByType, mergeObject } from "../../utils/content.helper";
-import { showError, showInfo } from "../notification.store";
+import { showError, showInfo } from "../../stores/notification.store";
 
 type SaveOptions = { index?: number, merge?: boolean };
 

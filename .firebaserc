@@ -1,26 +1,26 @@
 {
   "projects": {
-    "default": "firelighter-cms"
+    "default": "lightercms"
   },
   "targets": {
-    "firelighter-cms": {
+    "lightercms": {
       "hosting": {
         "beta": [
-          "firelighter-cms"
+          "ltbetacms"
         ],
         "prod": [
-          "fl-cms"
+          "lightercms"
         ]
       },
       "storage": {
-        "demo-fl-cms": [
+        "demo-lightercms": [
           "firebase/storage.rules"
         ]
       }
     },
-    "demo-fl-cms": {
+    "demo-lightercms": {
       "storage": {
-        "demo-fl-cms": [
+        "demo-lightercms": [
           "firebase/storage.rules"
         ]
       }

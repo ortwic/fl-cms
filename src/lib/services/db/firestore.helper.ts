@@ -1,9 +1,9 @@
 import { Timestamp } from 'firebase/firestore';
 import { catchError, combineLatest, map, Observable, of, shareReplay, startWith, switchMap } from 'rxjs';
-import { appAdapter$ } from '../app.store';
+import { appAdapter$ } from '../../stores/app.store';
 import { DocumentStore } from './document.service';
 import { SchemaStore } from './schema.service';
-import { showError } from '../notification.store';
+import { showError } from '../../stores/notification.store';
 import { readDocumentTitle } from '../../utils/content.helper';
 import type { Collection, Entity } from '../../models/schema.type';
 
