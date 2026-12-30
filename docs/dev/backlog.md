@@ -53,6 +53,10 @@ project. A first attempt with functions per project was dropped (PR #23).
 - #I7 | B | L? | V — List the projects of the signed-in user instead of entering each config by hand. To verify: the
   [Firebase Management API](https://firebase.google.com/docs/reference/firebase-management/rest/v1beta1/projects.webApps/getConfig)
   with a Google token, called from the app (OAuth client of LighterCMS, Google's verification).
+- #I8 | B | M? | D — UX: "Connect with Google" is only technically working. Design the button properly and require the
+  consent first, as a checkbox: "By signing in you agree to our Terms and Conditions and our Privacy policy", each
+  linked. LighterCMS needs its own pages for both, FireCMS shows the pattern with
+  [terms](https://firecms.co/policy/terms_conditions) and [privacy](https://firecms.co/policy/privacy_policy).
 - #I2 | B | L? | V — List the users of the selected project and assign roles, replacing `scripts/set-admin.mjs`. Likely
   the same mechanism as #I7. To verify: the
   [Identity Toolkit API](https://docs.cloud.google.com/identity-platform/docs/reference/rest/v1/projects.accounts/query)
