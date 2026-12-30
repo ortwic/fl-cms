@@ -26,6 +26,11 @@ export const accountUser$ = new Observable<User | null>((subscriber) => onAuthSt
     (error) => subscriber.error(error),
 )).pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
+/** Signs in to the account only, without access to the Google projects. */
+export async function signInAccount(): Promise<void> {
+    await signInWithPopup(getAuth(getAccountApp()), new GoogleAuthProvider());
+}
+
 /** The access token allows to manage the Google projects of the user, it is not stored. */
 export async function signInWithGoogle(): Promise<{ user: User; accessToken: string }> {
     const provider = new GoogleAuthProvider();

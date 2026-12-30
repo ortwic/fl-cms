@@ -4,22 +4,14 @@
 
   interface Props {
     open?: boolean;
-    onaccept?: () => void;
   }
 
-  let { open = $bindable(false), onaccept }: Props = $props();
-
-  let agreed = $state(false);
-
-  function accept() {
-    onaccept?.();
-    open = false;
-  }
+  let { open = $bindable(false) }: Props = $props();
 </script>
 
 
 
-<Modal {open} onclose={() => open = false} closable={false} width="80%">
+<Modal {open} onclose={() => open = false} width="80%">
     <Toolbar>
         {#snippet title()}Terms of Use{/snippet}
     </Toolbar>
@@ -49,12 +41,8 @@
     <p>
         💾 By saving your first Firestore configuration, you'll be in the wonderland.
     </p>
-    <p class="no-wrap">
-        <input id="agreed" type="checkbox" bind:checked={agreed}> 
-        <label for="agreed">I've read and understood the above. I'll accept 'em.</label>
-    </p>
     <footer class="x-flex-full">
-        <button disabled={!agreed} onclick={accept} class="w-100">
+        <button onclick={() => open = false} class="w-100">
             Got it &nbsp; <i class="bx bx-check"></i>
         </button>
     </footer>

@@ -27,7 +27,8 @@
             <option {value}>{value}</option>
         {/each}
     </select>
-    <SettingsImport {disabled} caption={$settingsSource$ === 'cloud' ? 'Import settings' : 'Sign in with Google'} />
+    <!-- without the settings of the account, imported projects would stay in this browser -->
+    <SettingsImport disabled={disabled || $settingsSource$ !== 'cloud'} caption="Import settings" />
 </div>
 
 <style lang="scss">

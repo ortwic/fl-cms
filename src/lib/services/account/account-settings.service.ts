@@ -117,11 +117,24 @@ export function syncSettings(user: User | null): Promise<void> {
 
 /** Follows the sign in and sign out of the user. */
 export function startSettingsSync(): Subscription {
-    return accountUser$.subscribe({
-        next: (user) => void syncSettings(user),
+    let user: User | null = null;
+    const retry = () => {
+        if (source.value === 'unreachable') {
+            void syncSettings(user);
+        }
+    };
+    window.addEventListener('online', retry);
+
+    const subscription = accountUser$.subscribe({
+        next: (current) => {
+            user = current;
+            void syncSettings(current);
+        },
         error: (error) => {
             showError(`Could not restore your sign in: ${error?.message ?? error}`, 10);
             useLocalSettings('local');
         },
     });
+    subscription.add(() => window.removeEventListener('online', retry));
+    return subscription;
 }

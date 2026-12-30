@@ -4,14 +4,11 @@
     import { APP_FUNDING, APP_TITLE } from '../app.info';
     import Expand from '../lib/components/common/ui/Expand.svelte';
     import { settingsSource$ } from '../lib/services/account/account-settings.service';
-    import { settingsStore } from '../lib/stores/settings.store';
-    import TermsOfUseDialog from '../lib/components/common/TermsOfUseDialog.svelte'; 
+    import { accountUser$ } from '../lib/services/account/account.service';
+    import AccountSignIn from '../lib/components/settings/AccountSignIn.svelte';
     import SelectProject from '../lib/components/settings/SelectProject.svelte';
     import SettingsEditForm from '../lib/components/settings/SettingsEditForm.svelte';
     import UserGreetings from '../lib/components/settings/UserGreetings.svelte';
-    
-    // signed in users have accepted the terms before, also on a new device
-    let disabled = $state(!settingsStore.anySettings() && $settingsSource$ === 'local');
 
     onMount(() => setPageMenu({ primary: 'back', secondary: ['media'] }));
 </script>
@@ -23,6 +20,9 @@
 <UserGreetings />
 
 <section class="text-column">
+    {#if !$accountUser$}
+        <AccountSignIn />
+    {/if}
     <Expand>
         {#snippet header()}
         <span class="x-flex-full emphasis">
@@ -30,17 +30,17 @@
         </span>
         {/snippet}
         <div class="content">
-            <SelectProject width="100%" {disabled} />
+            <SelectProject width="100%" />
             {#if $settingsSource$ === 'local'}
                 <p class="info">
                     <i class="bx bx-info-circle"></i>
                     You are not signed in: your projects are stored in this browser only.<br>
-                    Connect with Firebase to manage them in your account.
+                    Sign in with Google to manage them in your account.
                 </p>
             {:else if $settingsSource$ === 'unreachable'}
                 <p class="info" role="status">
                     <i class="bx bx-info-circle"></i>
-                    Your account cannot be reached: changes are stored in this browser only.
+                    Your account cannot be reached. Go online to load your projects.
                 </p>
             {/if}
         </div>
@@ -51,7 +51,7 @@
                 <h3>Manual configuration</h3>
             </span>{/snippet}
             <div class="content">
-                <SettingsEditForm {disabled} />
+                <SettingsEditForm />
             </div>
         </Expand>
     </p>
@@ -145,8 +145,6 @@
         </Expand>
     </p>
 </section>
-
-<TermsOfUseDialog open={disabled} onaccept={() => disabled = false} />
 
 <style lang="scss">
     h3 {

@@ -26,7 +26,6 @@
 </script>
 
 <svelte:head>
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
     <meta name="description" content={APP_DESCRIPTION} />
     <meta name="keywords" content={APP_KEYWORDS} />
 </svelte:head>
