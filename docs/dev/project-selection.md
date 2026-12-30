@@ -19,8 +19,8 @@ with it succeeds.
 1. "Sign in with Google" in the project settings, with the scope `cloud-platform`.
 2. The function lists the Firebase projects of the user.
 3. On selection the function
-   - checks that the user may set the IAM policy of the Admin SDK account (`testIamPermissions`), on every call,
-   - grants the backend account the role above, if missing,
+   - writes the IAM policy of the Admin SDK account with the role above for the backend account, on every call, even
+     without a change: Google rejects a user who may not do it (`testIamPermissions` is not meant for authorization),
    - reads the web app config, creating a web app if there is none,
    - takes the uid of the user with the same e-mail in the project, creating the user if there is none,
    - returns the config and a custom token with the claims `role: admin` and `owner: true`.
@@ -54,7 +54,7 @@ projects. Costs are limited by `maxInstances`, a budget alert only warns.
 
 ## To verify
 
-- Every step of 3 except the token, and that the APIs they need can be enabled automatically.
+- Step 3 against Google, and whether APIs have to be enabled in the selected project.
 - Whether Google requires a verification of the app for the scope.
 
 ## Claims
@@ -66,7 +66,8 @@ policy of the project, not the first user of it.
 
 Once, in Cloud Shell with Node 22, `pnpm` and the Firebase CLI. Requires Blaze.
 
-    gcloud services enable firebase.googleapis.com --project=lightercms
+    gcloud services enable firebase.googleapis.com iam.googleapis.com iamcredentials.googleapis.com \
+        identitytoolkit.googleapis.com firebasestorage.googleapis.com --project=lightercms
     gcloud iam service-accounts create lightercms-backend --project=lightercms
     pnpm --dir functions install
     firebase deploy -P lightercms --only functions
