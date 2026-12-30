@@ -1,16 +1,15 @@
 <script lang="ts">
     import { tick } from "svelte";
-    import { location } from "@keenmate/svelte-spa-router";
     import { currentClientUser$ } from '../../stores/app.store';
     import { session$ } from '../../services/account/session.service';
     import { colorScheme } from '../../stores/media.store';
-    import { NavigationService, type NavigationItem } from '../../services/navigation.service';
+    import { KEEP_OPEN, NavigationService, pageMenu$, type NavigationItem } from '../../services/navigation.service';
 
     const RADIUS = 60;
     const CLOSE_DELAY_MS = 400;
 
     const navigation = $derived(new NavigationService({
-        path: location(),
+        menu: $pageMenu$,
         colorScheme: $colorScheme,
         authentication: $session$,
         isLoggedIn: !!$currentClientUser$,
@@ -23,7 +22,12 @@
     let root = $state<HTMLElement>();
     let trigger = $state<HTMLButtonElement>();
     let primaryButton = $state<HTMLButtonElement>();
+    let secondaryButtons = $state<HTMLButtonElement[]>([]);
     let activeElement = $state<Element | null>(null);
+    // a disabled button gets no pointer events, so its reason is shown right away
+    const caption = $derived(hint
+        || (!primary.select && primary.label)
+        || ($currentClientUser$?.displayName && `Hello ${$currentClientUser$.displayName}!`));
     let closeTimer: ReturnType<typeof setTimeout>;
 
     function position(index: number) {
@@ -44,10 +48,9 @@
     }
 
     function select(item: NavigationItem) {
-        if (!item.isToggle) {
+        if (item.select?.() !== KEEP_OPEN) {
             closeMenu();
         }
-        item.select();
     }
 
     async function openByClick(event: MouseEvent) {
@@ -55,7 +58,8 @@
         const isKeyboard = event.detail === 0;
         if (isKeyboard) {
             await tick();
-            primaryButton?.focus();
+            // a disabled button cannot take the focus
+            (primary.select ? primaryButton : secondaryButtons[0])?.focus();
         }
     }
 
@@ -97,22 +101,21 @@
         onfocusout={(event) => closeOnOutside(event.relatedTarget)}>
         <div class="sector"></div>
 
-        <button type="button" class="trigger clear" class:replaced={primary} aria-label="Menu" aria-expanded={isOpen} inert={isOpen && !!primary}
+        <button type="button" class="trigger clear" aria-label="Menu" aria-expanded={isOpen} inert={isOpen}
             bind:this={trigger} onclick={openByClick}>
             <img src="icon.svg" alt="" />
         </button>
 
-        {#if primary}
-            <button type="button" class="primary clear" title={primary.label} aria-label={primary.label}
-                inert={!isOpen} bind:this={primaryButton} onclick={() => select(primary)}>
-                <i class="bx {primary.icon}"></i>
-            </button>
-        {/if}
+        <button type="button" class="primary clear" title={primary.label} aria-label={primary.label}
+            disabled={!primary.select} inert={!isOpen} bind:this={primaryButton} onclick={() => select(primary)}>
+            <i class="bx {primary.icon}"></i>
+        </button>
 
         <ul inert={!isOpen}>
             {#each secondary as item, index}
                 <li style:--index={index} style:--x="{position(index).x}px" style:--y="{position(index).y}px">
                     <button type="button" class="clear" title={item.label} aria-label={item.label}
+                        bind:this={secondaryButtons[index]}
                         onclick={() => select(item)}
                         onpointerenter={() => hint = item.label} onpointerleave={() => hint = ''}
                         onfocus={() => hint = item.label} onblur={() => hint = ''}>
@@ -122,8 +125,8 @@
             {/each}
         </ul>
 
-        {#if hint || $currentClientUser$?.displayName}
-            <span class="caption">{hint || `Hello ${$currentClientUser$?.displayName}!`}</span>
+        {#if caption}
+            <span class="caption">{caption}</span>
         {/if}
     </nav>
 </header>
@@ -203,6 +206,15 @@
         pointer-events: none;
     }
 
+    .primary:disabled {
+        font-size: 1.4rem;
+        cursor: default;
+
+        & > i {
+            color: var(--color-text-disabled) !important; // overrules the faint global style
+        }
+    }
+
     ul {
         margin: 0;
         padding: 0;
@@ -241,7 +253,7 @@
             pointer-events: auto;
         }
 
-        .trigger.replaced {
+        .trigger {
             transform: rotate(90deg) scale(.4);
             opacity: 0;
             pointer-events: none;
@@ -270,7 +282,7 @@
             transition: opacity var(--duration);
         }
 
-        .sector, .trigger.replaced, .primary {
+        .sector, .trigger, .primary {
             transform: none;
         }
 

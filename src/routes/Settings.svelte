@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { onMount } from 'svelte';
+    import { setPageMenu } from '../lib/services/navigation.service';
     import { APP_FUNDING, APP_TITLE } from '../app.info';
     import Expand from '../lib/components/common/ui/Expand.svelte';
     import { settingsSource$ } from '../lib/services/account/account-settings.service';
@@ -10,6 +12,8 @@
     
     // signed in users have accepted the terms before, also on a new device
     let disabled = $state(!settingsStore.anySettings() && $settingsSource$ === 'local');
+
+    onMount(() => setPageMenu({ primary: 'back', secondary: ['media'] }));
 </script>
 
 <svelte:head>
