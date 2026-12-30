@@ -7,8 +7,7 @@ are not renumbered (history: git).
 
 ## WIP
 
-- `features/project-selection`: #I7. First the feasibility of a single login through a central function
-  (`scripts/check-delegated-login.ts`), nothing is built before its result.
+- #I7: Persist user settings to lightercms firestore and keep login session. Current localstorage implementation will be a deprecated fallback which will still work if no user is signed in for now.
 
 ## Backlog
 
@@ -50,9 +49,6 @@ Firebase config, login, roles.
 LighterCMS is the central place for managing projects and their users. Nothing has to be deployed per configured
 project. A first attempt with functions per project was dropped (PR #23).
 
-- #I7 | B | L? | V — List the projects of the signed-in user instead of entering each config by hand. To verify: the
-  [Firebase Management API](https://firebase.google.com/docs/reference/firebase-management/rest/v1beta1/projects.webApps/getConfig)
-  with a Google token, called from the app (OAuth client of LighterCMS, Google's verification).
 - #I8 | B | M? | D — UX: "Connect with Google" is only technically working. Design the button properly and require the
   consent first, as a checkbox: "By signing in you agree to our Terms and Conditions and our Privacy policy", each
   linked. LighterCMS needs its own pages for both, FireCMS shows the pattern with

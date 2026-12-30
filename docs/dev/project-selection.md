@@ -8,12 +8,6 @@ Approved concept. Nothing of it is built except the feasibility check.
 - Everything is automated, the user does nothing by hand in a configured project.
 - A central function in the new project `lightercms` signs the user in to the selected project. Nothing is deployed there.
 
-## Verified
-
-`scripts/check-delegated-login.ts`: a service account of the LighterCMS project (tested with `firelighter-cms`) with the role Service Account Token
-Creator on the Admin SDK account of another project signs a custom token there without any key, and the sign in
-with it succeeds.
-
 ## Flow
 
 1. "Sign in with Google" in the project settings, with the scope `cloud-platform`.
