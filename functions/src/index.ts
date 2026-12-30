@@ -41,8 +41,15 @@ export const connectProject = onCall<ProjectRequest>({ timeoutSeconds: 120 }, as
     const googleAccessToken = requireAccessToken(data ?? {});
     const projectId = requireProjectId(data ?? {});
     // first, because it rejects users without access to the project
+    await grantSigning(googleAccessToken, projectId);
+    return { config: await readWebConfig(googleAccessToken, projectId) };
+});
+
+export const createProjectToken = onCall<ProjectRequest>({ timeoutSeconds: 120 }, async ({ data }) => {
+    const googleAccessToken = requireAccessToken(data ?? {});
+    const projectId = requireProjectId(data ?? {});
+    // first, because it rejects users without access to the project
     const account = await grantSigning(googleAccessToken, projectId);
-    const config = await readWebConfig(googleAccessToken, projectId);
     const uid = await findOrCreateUser(googleAccessToken, projectId);
-    return { config, customToken: await createOwnerToken(account, uid) };
+    return { customToken: await createOwnerToken(account, uid) };
 });

@@ -4,7 +4,6 @@
     import { showError, showInfo } from '../../stores/notification.store';
     import { settingsStore } from '../../stores/settings.store';
     import Toolbar from '../common/ui/Toolbar.svelte';
-    import Loading from '../common/ui/Loading.svelte';
 
     interface Props {
         disabled?: boolean;
@@ -17,6 +16,7 @@
 
     let isOpen = $state(false);
     let isBusy = $state(false);
+    let isAdding = $state(false);
     let selectedProjectIds = $state<string[]>([]);
 
     async function run(action: () => Promise<void>, failureMessage: string) {
@@ -44,11 +44,12 @@
     }
 
     function addSelectedProjects() {
+        isOpen = false;
         return run(async () => {
-            const failures = await googleAccountService.addProjects(selectedProjectIds);
-            isOpen = false;
+            isAdding = true;
+            const failures = await googleAccountService.addProjects(selectedProjectIds).finally(() => isAdding = false);
             failures.forEach(({ projectId, reason }) => showError(`Could not add ${projectId}: ${reason}`, 10));
-        }, 'Could not sign in');
+        }, 'Could not add the projects');
     }
 
     function toggleProject(projectId: string) {
@@ -62,6 +63,9 @@
     <button type="button" class="" onclick={openProjectSelection} disabled={disabled || isBusy}>
         <i class="bx bxl-google"></i> Connect with Google
     </button>
+    {#if isAdding}
+        <span role="status"><i class="bx bx-loader bx-spin"></i> Applying settings ...</span>
+    {/if}
 </p>
 
 <Modal open={isOpen} width="min(48rem, calc(100% - 2rem))" closable={!isBusy} onclose={() => isOpen = false}>
@@ -88,7 +92,6 @@
         {/each}
     </ul>
     <div class="actions">
-        <Loading isLoading={isBusy} title="Adding projects ..." />
         <button type="button" onclick={addSelectedProjects} disabled={isBusy || selectedProjectIds.length === 0}>
             <i class="bx bx-plus"></i> Add {selectedProjectIds.length || ''}
         </button>

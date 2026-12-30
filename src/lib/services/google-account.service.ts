@@ -3,6 +3,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { appAdapter$ } from '../stores/app.store';
+import { showWarn } from '../stores/notification.store';
 import { settingsStore } from '../stores/settings.store';
 import type { AppConfig } from '../stores/settings.type';
 import { getProjectKey } from '../utils/app.helper';
@@ -30,7 +31,10 @@ export interface ProjectFailure {
 
 interface ProjectConnection {
     config: AppConfig;
-    customToken: string;
+}
+
+interface TokenSignIn {
+    signInWithToken(customToken: string): Promise<void>;
 }
 
 export class GoogleAccountService {
@@ -49,8 +53,8 @@ export class GoogleAccountService {
     }
 
     /**
-     * Saves the configs of the projects and signs in to the first one. A project which cannot be connected does not
-     * stop the others, it is returned with the reason.
+     * Saves the configs of the projects and starts to sign in to the first one, without waiting for it. A project
+     * which cannot be connected does not stop the others, it is returned with the reason.
      */
     async addProjects(projectIds: string[]): Promise<ProjectFailure[]> {
         const connections: ProjectConnection[] = [];
@@ -63,17 +67,28 @@ export class GoogleAccountService {
                 failures.push({ projectId, reason });
             }
         }
-        await this.saveAndSignIn(connections);
+        await this.saveAndStartSignIn(connections);
         return failures;
     }
 
-    private async saveAndSignIn(connections: ProjectConnection[]): Promise<void> {
+    private async saveAndStartSignIn(connections: ProjectConnection[]): Promise<void> {
         const [first] = connections;
         if (first) {
             connections.forEach(({ config }) => settingsStore.saveFirebaseConfig(config));
             settingsStore.saveSelectedProjectId(getProjectKey(first.config));
             const adapter = await firstValueFrom(appAdapter$);
-            await adapter.signInWithToken(first.customToken);
+            void this.signIn(adapter, first.config.projectId);
+        }
+    }
+
+    /** A new role takes some minutes to be effective, so a failure is only a warning. */
+    private async signIn(adapter: TokenSignIn, projectId: string): Promise<void> {
+        try {
+            const { customToken } = await this.callFunction<{ customToken: string }>('createProjectToken', { projectId });
+            await adapter.signInWithToken(customToken);
+        } catch (error) {
+            const reason = error instanceof Error ? error.message : String(error);
+            showWarn(`${projectId} is added, but the sign in failed: ${reason}`, 10);
         }
     }
 

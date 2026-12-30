@@ -18,13 +18,16 @@ with it succeeds.
 
 1. "Sign in with Google" in the project settings, with the scope `cloud-platform`.
 2. The function lists the Firebase projects of the user.
-3. On selection the function
+3. On selection the function `connectProject`
    - writes the IAM policy of the Admin SDK account with the role above for the backend account, on every call, even
      without a change: Google rejects a user who may not do it (`testIamPermissions` is not meant for authorization),
-   - reads the web app config, creating a web app if there is none,
+   - reads the web app config, creating a web app if there is none, and returns it.
+4. The app saves the configs like manual ones and then, without waiting, asks the function `createProjectToken` for
+   the first project. It writes the IAM policy in the same way, and
    - takes the uid of the user with the same e-mail in the project, creating the user if there is none,
-   - returns the config and a custom token with the claims `role: admin` and `owner: true`.
-4. The app saves the config like a manual one and signs in with `signInWithCustomToken`.
+   - returns a custom token with the claims `role: admin` and `owner: true`.
+5. The app signs in with `signInWithCustomToken`. A new role takes some minutes to be effective, a failed sign in
+   does not remove the project.
 
 The Google token of the user is passed per request and never stored or logged. Reading and changing the selected
 project uses this token, the backend account only signs.
