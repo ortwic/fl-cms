@@ -5,7 +5,7 @@ import { callAsUser } from './google-api.js';
 const FIREBASE_API = 'https://firebase.googleapis.com/v1beta1';
 const STORAGE_API = 'https://firebasestorage.googleapis.com/v1beta';
 const PAGE_SIZE = '100';
-const WEB_APP_NAME = 'Lighter CMS';
+const WEB_APP_NAME = 'LighterCMS';
 const OPERATION_ATTEMPTS = 15;
 const OPERATION_DELAY_MS = 2000;
 
