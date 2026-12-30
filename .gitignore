@@ -15,6 +15,7 @@ functions/lib
 *.local
 *.tar.gz
 *.7z
+*.cache
 
 # Editor directories and files
 .vscode/*
