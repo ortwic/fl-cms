@@ -164,4 +164,15 @@ describe('StorageService without a storage bucket', () => {
         await vi.waitFor(() => expect(emitted).toHaveLength(2));
         expect(emitted[1]).toEqual([]);
     });
+
+    it('reports the missing bucket and does not ask Firebase', () => {
+        const { storageBucket, ...config } = makeConfig('p2');
+        settingsStore.saveFirebaseConfig(config as AppConfig);
+        const service = getCurrentValue(currentStorage$);
+
+        service.listAll('');
+
+        expect(service.missingBucket).toBe(true);
+        expect(fb.listAll).not.toHaveBeenCalled();
+    });
 });

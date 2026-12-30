@@ -48,9 +48,14 @@ export class StorageService {
     constructor(private storage: FirebaseStorage | null) {
     }
 
+    /** A project without a storage bucket has no media. */
+    get missingBucket(): boolean {
+        return !!this.storage && !this.storage.app.options.storageBucket;
+    }
+
     listAll(path: string): Observable<StorageItem[]> {
         const desc = <T extends StorageItem>(a: T, b: T) => b.type.localeCompare(a.type);
-        if (this.storage) {
+        if (this.storage && !this.missingBucket) {
             this.currentFolder = path;
             this.currentSub?.unsubscribe();
             
