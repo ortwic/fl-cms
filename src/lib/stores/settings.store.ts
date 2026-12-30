@@ -4,7 +4,7 @@ import { EMULATOR_HOSTNAME, getProjectKey } from '../utils/app.helper';
 import { showError } from './notification.store';
 import type { AppConfig, AppSettings } from './settings.type';
 
-export const CONFIG_KEY = 'firelighter-settings';
+export const CONFIG_KEY = 'ltcms-settings';
 export const DefaultAppSettings: AppSettings = {
     selectedProjectId: '',
     firebaseConfigs: {

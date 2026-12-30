@@ -3,6 +3,8 @@
     import { googleAccountService } from '../../services/google-account.service';
     import { showError, showInfo } from '../../stores/notification.store';
     import { settingsStore } from '../../stores/settings.store';
+    import Toolbar from '../common/ui/Toolbar.svelte';
+    import Loading from '../common/ui/Loading.svelte';
 
     interface Props {
         disabled?: boolean;
@@ -56,14 +58,14 @@
     }
 </script>
 
-<p class="center">
-    <button type="button" class="emphasis highlight" onclick={openProjectSelection} disabled={disabled || isBusy}>
+<p>
+    <button type="button" class="" onclick={openProjectSelection} disabled={disabled || isBusy}>
         <i class="bx bxl-google"></i> Connect with Google
     </button>
 </p>
 
 <Modal open={isOpen} width="min(48rem, calc(100% - 2rem))" closable={!isBusy} onclose={() => isOpen = false}>
-    <h3>Select your projects</h3>
+    <Toolbar>Select your projects</Toolbar>
     <ul class="card-grid">
         {#each $projects$ as { projectId, displayName } (projectId)}
             {@const isSelected = selectedProjectIds.includes(projectId)}
@@ -86,9 +88,7 @@
         {/each}
     </ul>
     <div class="actions">
-        {#if isBusy}
-            <span role="status">Adding projects ...</span>
-        {/if}
+        <Loading isLoading={isBusy} title="Adding projects ..." />
         <button type="button" onclick={addSelectedProjects} disabled={isBusy || selectedProjectIds.length === 0}>
             <i class="bx bx-plus"></i> Add {selectedProjectIds.length || ''}
         </button>
