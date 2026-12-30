@@ -54,7 +54,9 @@ export class StorageService {
             this.currentFolder = path;
             this.currentSub?.unsubscribe();
             
-            this.currentSub = from(listAll(ref(this.storage, path))).pipe(
+            const storage = this.storage;
+            // async, because ref() throws right away without a storage bucket
+            this.currentSub = from((async () => listAll(ref(storage, path)))()).pipe(
                 map((result) => ([
                     ...result.prefixes.map(i => toStorageItem(i, 'folder')),
                     ...result.items
@@ -85,8 +87,8 @@ export class StorageService {
 
     async createFolder(path: string, name: string) {
         if (this.storage) {
-            const fileRef = ref(this.storage, `${path}/${name}/${dummyFile.name}`);
             try {
+                const fileRef = ref(this.storage, `${path}/${name}/${dummyFile.name}`);
                 const snapshot = await uploadBytes(fileRef, dummyFile);
                 const folder: StorageItem = { 
                     name, 
@@ -104,8 +106,8 @@ export class StorageService {
 
     async uploadFile(path: string, file: File): Promise<StorageItem | null> {
         if (this.storage) {
-            const fileRef = ref(this.storage, `${path}/${file.name}`);
             try {
+                const fileRef = ref(this.storage, `${path}/${file.name}`);
                 const snapshot = await uploadBytes(fileRef, file);
                 const item = toStorageItem(snapshot.ref, 'file');
                 this.reload();
@@ -119,8 +121,8 @@ export class StorageService {
 
     async deleteFile(path: string): Promise<void> {
         if (this.storage) {
-            const fileRef = ref(this.storage, path);
             try {
+                const fileRef = ref(this.storage, path);
                 await deleteObject(fileRef);
                 this.reload();
             } catch (error: any) {
