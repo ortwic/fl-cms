@@ -1,0 +1,57 @@
+# Project selection (#I7)
+
+Concept, not yet approved. Nothing of it is built except the feasibility check.
+
+## Decided
+
+- Signing in with Google is the primary way. The manual config stays as a fallback (also for the emulator).
+- Everything is automated, the user does nothing by hand in a configured project.
+- A central function in `firelighter-cms` signs the user in to the selected project. Nothing is deployed there.
+
+## Verified
+
+`scripts/check-delegated-login.ts`: a service account of `firelighter-cms` with the role Service Account Token
+Creator on the Admin SDK account of another project signs a custom token there without any key, and the sign in
+with it succeeds.
+
+## Flow
+
+1. "Sign in with Google" in the project settings, with the scope `cloud-platform`.
+2. The function lists the Firebase projects of the user.
+3. On selection the function
+   - checks that the user may set the IAM policy of the Admin SDK account (`testIamPermissions`), on every call,
+   - grants the backend account the role above, if missing,
+   - reads the web app config, creating a web app if there is none,
+   - takes the uid of the user with the same e-mail in the project, creating the user if there is none,
+   - returns the config and a custom token with the claim `role: admin`.
+4. The app saves the config like a manual one and signs in with `signInWithCustomToken`.
+
+The Google token of the user is passed per request and never stored or logged. Reading and changing the selected
+project uses this token, the backend account only signs.
+
+## Config
+
+- `apiKey`, `authDomain`, `projectId`, `appId`: web app config of the Firebase Management API.
+- `storageBucket`: list of buckets of the Cloud Storage for Firebase API, the field in the web app config is
+  deprecated. Missing if the project has no bucket.
+- `databaseURL`: not needed, the app only uses it for the emulator.
+
+## Structure
+
+- `functions/`: TypeScript, pnpm, deployed to `firelighter-cms` only.
+- UI in the existing "Project settings" section, no new page.
+
+## Limits
+
+- A project without Firebase Authentication: enabling it through the API
+  (`identityPlatform:initializeAuth`) needs billing in that project. Such a project is shown with a hint.
+- One-time setup of `firelighter-cms` itself (deploy, backend account) is not part of the automation.
+
+## To verify
+
+- Every step of 3 except the token, and that the APIs they need can be enabled automatically.
+- Whether Google requires a verification of the app for the scope.
+
+## Open
+
+- Who may call the function? Proposal: an allow list of e-mail addresses.
