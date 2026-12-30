@@ -2,6 +2,8 @@
     import { FirebaseError } from 'firebase/app';
     import Modal from '../common/ui/Modal.svelte';
     import { googleAccountService } from '../../services/google-account.service';
+    import { accountUser$ } from '../../services/lightercms/lightercms-account.service';
+    import { settingsSource$ } from '../../services/lightercms/lightercms-settings.service';
     import { showError, showInfo } from '../../stores/notification.store';
     import { settingsStore } from '../../stores/settings.store';
     import Toolbar from '../common/ui/Toolbar.svelte';
@@ -54,6 +56,10 @@
         }, 'Could not add the projects');
     }
 
+    function signOut() {
+        return run(() => googleAccountService.signOut(), 'Could not sign out');
+    }
+
     function toggleProject(projectId: string) {
         selectedProjectIds = selectedProjectIds.includes(projectId)
             ? selectedProjectIds.filter((selected) => selected !== projectId)
@@ -61,14 +67,32 @@
     }
 </script>
 
-<p>
-    <button type="button" class="" onclick={openProjectSelection} disabled={disabled || isAdding}>
-        <i class="bx bxl-google"></i> Connect with Google
-    </button>
-    {#if isAdding}
-        <span role="status"><i class="bx bx-loader bx-spin"></i> Applying settings ...</span>
+<div class="account">
+    {#if $accountUser$}
+        <p class="signed-in">
+            <span>Signed in as <strong>{$accountUser$.email}</strong></span>
+            <button type="button" class="clear" onclick={signOut}><i class="bx bx-log-out"></i> Sign out</button>
+        </p>
     {/if}
-</p>
+    {#if $settingsSource$ === 'local'}
+        <p class="info">
+            You are not signed in: your projects are stored in this browser only.
+            Connect with Google to keep them in your account.
+        </p>
+    {:else if $settingsSource$ === 'unreachable'}
+        <p class="info" role="status">
+            Your account cannot be reached: changes are stored in this browser only.
+        </p>
+    {/if}
+    <p>
+        <button type="button" onclick={openProjectSelection} disabled={disabled || isAdding}>
+            <i class="bx bxl-google"></i> {$settingsSource$ === 'cloud' ? 'Add Google projects' : 'Connect with Google'}
+        </button>
+        {#if isAdding}
+            <span role="status"><i class="bx bx-loader bx-spin"></i> Applying settings ...</span>
+        {/if}
+    </p>
+</div>
 
 <Modal open={isOpen} width="min(48rem, calc(100% - 2rem))" onclose={() => isOpen = false}>
     <Toolbar>Select your projects</Toolbar>
@@ -101,6 +125,14 @@
 </Modal>
 
 <style lang="scss">
+    .signed-in {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
     .card-grid {
         list-style: none;
         margin: 0;

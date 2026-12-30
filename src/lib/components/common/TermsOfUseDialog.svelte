@@ -25,7 +25,8 @@
     </Toolbar>
     <h3>🍪 This app only stores the data that is absolutely necessary for its operation. 🍪</h3>
     <p>
-        This includes your Firestore configuration and layout settings, which are stored locally in your browser (local storage).<br/>
+        This includes your Firebase project configurations. If you sign in with Google, they are stored in your LighterCMS account
+        together with your e-mail address, otherwise locally in your browser (local storage). Layout settings stay in your browser.<br/>
         <b>No tracking tools, cookies for advertising purposes, or external analytics services</b> are used.    
     </p>
     <div class="important">

@@ -97,9 +97,6 @@
 </script>
 
 <form class="y-flex">
-    <p class="info">
-        Firebase project configurations are stored locally in your browser only.
-    </p>
     <div class="x-flex-full">
         <label for="firebaseConfig">
             Save <a href="https://firebase.google.com/docs/web/setup" target="_blank">Firebase</a> config by projectId

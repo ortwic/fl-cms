@@ -1,14 +1,16 @@
 <script lang="ts">
     import { APP_FUNDING, APP_TITLE } from '../app.info';
     import Expand from '../lib/components/common/ui/Expand.svelte';
-    import { currentClientUser$ } from '../lib/stores/app.store';
+    import { querystring } from '@keenmate/svelte-spa-router';
+    import { settingsSource$ } from '../lib/services/lightercms/lightercms-settings.service';
     import { settingsStore } from '../lib/stores/settings.store';
     import ConnectGoogle from '../lib/components/settings/ConnectGoogle.svelte';
     import SelectProject from '../lib/components/settings/SelectProject.svelte';
     import FirebaseConfigEditForm from '../lib/components/settings/FirebaseConfigEditForm.svelte';
     import TermsOfUseDialog from '../lib/components/common/TermsOfUseDialog.svelte'; 
     
-    let disabled = $state(!settingsStore.anySettings());
+    // signed in users have accepted the terms before, also on a new device
+    let disabled = $state(!settingsStore.anySettings() && $settingsSource$ === 'local');
 </script>
 
 <svelte:head>
@@ -16,18 +18,18 @@
 </svelte:head>
 
 <section class="text-column">
-    <ConnectGoogle disabled={disabled || !!$currentClientUser$} />
+    <ConnectGoogle {disabled} />
+    <p class="current-project">
+        <span>Current project</span>
+        <SelectProject width="100%" {disabled} />
+    </p>
     <p>
-        <Expand>
+        <!-- open for a config shared by URL -->
+        <Expand open={!!querystring()}>
             {#snippet header()}<span class="x-flex-full emphasis">
                 <h3>Manual configuration</h3>
             </span>{/snippet}
             <div class="content">
-                <div class="grid">
-                    <span>Current project</span>
-                    <SelectProject width="100%" disabled={!!$currentClientUser$} />
-                </div>
-
                 <FirebaseConfigEditForm {disabled} />
             </div>
         </Expand>
@@ -51,9 +53,9 @@
                         <p>A clean and simplified UI</p>
                     </li>
                     <li>
-                        <p>Firebase settings stored <strong>locally in the user’s browser</strong></p>
+                        <p>Sign in with Google and pick your Firebase projects</p>
                         <ul>
-                            <li>No external connection required</li>
+                            <li>Your project settings follow you to every device</li>
                             <li>No user limits</li>
                         </ul>
                     </li>
@@ -142,10 +144,12 @@
         padding: 1em;
         border: 1px solid var(--color-bg-0);
 
-        .grid {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 1rem;
-        }
+    }
+
+    .current-project {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 1rem;
     }
 </style>
