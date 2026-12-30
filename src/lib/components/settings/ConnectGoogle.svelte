@@ -144,6 +144,8 @@
 <style lang="scss">
     img.avatar {
         border-radius: 50%;
+        width: 2rem;
+        height: 2rem;
     }
 
     .card-grid {
