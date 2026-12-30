@@ -38,9 +38,7 @@
             </li>
         </ul>
     </div>
-    <p>
-        💾 By saving your first Firestore configuration, you'll be in the wonderland.
-    </p>
+    <br>
     <footer class="x-flex-full">
         <button onclick={() => open = false} class="w-100">
             Got it &nbsp; <i class="bx bx-check"></i>

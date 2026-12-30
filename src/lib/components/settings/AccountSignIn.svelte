@@ -18,7 +18,11 @@
     }
 </script>
 
-<div class="sign-in">
+<div class="sign-in content-64">
+    <span class="x-flex x-flex-full">
+        <img src="icon.svg" alt="LighterCMS" style="width:3rem">
+        <h1 class="emphasis">LighterCMS</h1>
+    </span>
     <label>
         <input type="checkbox" bind:checked={agreed} onchange={remember} />
         I agree to the <a href="#/" onclick={preventDefault(() => showTerms = true)}>Terms of Use</a>
@@ -31,6 +35,10 @@
 <TermsOfUseDialog bind:open={showTerms} />
 
 <style lang="scss">
+    h1 {
+        letter-spacing: .3rem;
+    }
+
     .sign-in {
         display: flex;
         flex-direction: column;
