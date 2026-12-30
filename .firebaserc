@@ -6,7 +6,7 @@
     "lightercms": {
       "hosting": {
         "beta": [
-          "ltb-cms"
+          "ltbetacms"
         ],
         "prod": [
           "lightercms"

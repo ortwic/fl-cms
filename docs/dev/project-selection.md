@@ -10,7 +10,7 @@ Approved concept. Nothing of it is built except the feasibility check.
 
 ## Verified
 
-`scripts/check-delegated-login.ts`: a service account of the LighterCMS project (tested with `firelightercms`) with the role Service Account Token
+`scripts/check-delegated-login.ts`: a service account of the LighterCMS project (tested with `firelighter-cms`) with the role Service Account Token
 Creator on the Admin SDK account of another project signs a custom token there without any key, and the sign in
 with it succeeds.
 
@@ -71,4 +71,4 @@ Once, in Cloud Shell with Node 22, `pnpm` and the Firebase CLI. Requires Blaze.
     pnpm --dir functions install
     firebase deploy -P lightercms --only functions
 
-The beta hosting site is created once with `firebase hosting:sites:create ltb-cms -P lightercms`.
+The beta hosting site is created once with `firebase hosting:sites:create ltbetacms -P lightercms`.
