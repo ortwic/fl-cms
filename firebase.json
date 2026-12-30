@@ -1,7 +1,6 @@
 {
   "firestore": {
-    "rules": "firebase/firestore.rules",
-    "indexes": "firebase/firestore.indexes.json"
+    "rules": "firebase/lightercms.rules"
   },
   "hosting": [
     {
@@ -41,23 +40,5 @@
   "functions": {
     "source": "functions",
     "predeploy": "pnpm --dir \"$RESOURCE_DIR\" build"
-  },
-  "emulators": {
-    "auth": {
-      "port": 9099
-    },
-    "firestore": {
-      "port": 8080
-    },
-    "hosting": {
-      "port": 8588
-    },
-    "storage": {
-      "port": 8188
-    },
-    "ui": {
-      "enabled": true
-    },
-    "singleProjectMode": false
   }
 }

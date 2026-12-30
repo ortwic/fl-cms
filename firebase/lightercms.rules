@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Rules of the Firestore of LighterCMS itself (project lightercms). The other rules files are for
+// the emulator and as an example for the projects which are managed with LighterCMS.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth.uid == userId;
+    }
+  }
+}

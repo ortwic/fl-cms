@@ -80,7 +80,9 @@ Want to try out or test LighterCMS without touching real data? See [Local Test E
 
 ### Firebase Setup
 
-Add your connection info in the settings page. They'll be stored in local storage of your browser only!
+Sign in with Google on the settings page and pick your Firebase projects, their configs are saved in your LighterCMS account.
+
+Alternatively add a config by hand (manual configuration). Without a sign in it is stored in local storage of your browser only.
 
 ``` js
 const firebaseConfig = {
@@ -264,10 +266,12 @@ After signing out and back in (or after token refresh), the new role takes effec
 
 ### 3. Deploy Firestore & Storage Security Rules
 
-The rules are located in `firestore.rules` and `storage.rules`. Deploy them via Firebase CLI:
+The rules for your project are located in `firebase/firestore.rules` and `firebase/storage.rules`. Deploy them via Firebase CLI:
 ```bash
-firebase deploy --only firestore:rules,storage
+firebase deploy -P <your-project> --config firebase.emulator.json --only firestore:rules,storage
 ```
+
+`firebase.json` without `--config` belongs to LighterCMS itself and contains `firebase/lightercms.rules`, do not deploy it to your project.
 
 Or paste the rules manually in **Firebase Console → Firestore → Rules** and **Storage → Rules**.
 
