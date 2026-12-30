@@ -51,11 +51,6 @@ projects. Costs are limited by `maxInstances`, a budget alert only warns.
   (`identityPlatform:initializeAuth`) needs billing in that project. Such a project is shown with a hint.
 - One-time setup of `lightercms` itself (deploy, backend account) is not part of the automation.
 
-## To verify
-
-- Step 3 against Google, and whether APIs have to be enabled in the selected project.
-- Whether Google requires a verification of the app for the scope.
-
 ## Claims
 
 The rules accept `role == "admin"` for writing, so they stay unchanged. `owner` marks a user who may set the IAM
@@ -71,4 +66,3 @@ Once, in Cloud Shell with Node 22, `pnpm` and the Firebase CLI. Requires Blaze.
     pnpm --dir functions install
     firebase deploy -P lightercms --only functions
 
-The beta hosting site is created once with `firebase hosting:sites:create ltbetacms -P lightercms`.
