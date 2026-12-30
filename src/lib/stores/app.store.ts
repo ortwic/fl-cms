@@ -14,7 +14,14 @@ export const currentClientUser$ = clientUser.asObservable();
 
 const emulatedFirestores = new WeakSet<Firestore>();
 const emulatedStorages = new WeakSet<FirebaseStorage>();
-const currentAuths = new WeakSet<Auth>();
+const emulatedAuths = new WeakSet<Auth>();
+/** The one auth listener which updates the client user, it belongs to the current project. */
+let authWatch: { auth: Auth; editRole?: string; stop?: () => void } | null = null;
+
+function stopWatchingAuth(): void {
+    authWatch?.stop?.();
+    authWatch = null;
+}
 const userForEmulator = {
     email: `john.doe@example.com`,
     password: 'password',
@@ -102,19 +109,39 @@ class FirebaseAppAdapter {
     getAuth(): Auth | null {
         if (this.app) {
             const auth = getAuth(this.app);
-            if (!currentAuths.has(auth)) {
-                onAuthStateChanged(auth, (user) => this.setSufficientUser(user).catch((error) => {
-                    showError(`Could not read the user claims: ${error?.message ?? error}`, 10);
-                }));
-                if (this.authEmulated) {
-                    connectAuthEmulator(auth, this.config.authDomain!, { disableWarnings: true });
-                }
-                currentAuths.add(auth);
+            if (this.authEmulated && !emulatedAuths.has(auth)) {
+                connectAuthEmulator(auth, this.config.authDomain!, { disableWarnings: true });
+                emulatedAuths.add(auth);
             }
+            this.watchAuth(auth);
             return auth;
         }
 
         return null;
+    }
+
+    private watchAuth(auth: Auth): void {
+        if (authWatch?.auth !== auth || authWatch.editRole !== this.editRole) {
+            stopWatchingAuth();
+            const stop = onAuthStateChanged(auth, (user) => this.setSufficientUser(user).catch((error) => {
+                showError(`Could not read the user claims: ${error?.message ?? error}`, 10);
+            }));
+            authWatch = { auth, editRole: this.editRole, stop };
+        }
+    }
+
+    /** Picks up the sign in which Firebase kept for the project, e.g. after a page reload. */
+    restoreSession(): void {
+        if (this.validConfig) {
+            try {
+                this.getAuth();
+            } catch (error: any) {
+                showError(`Could not restore the sign in: ${error?.message ?? error}`, 10);
+            }
+        } else {
+            stopWatchingAuth();
+            clientUser.next(null);
+        }
     }
 
     async signIn(): Promise<void> {
@@ -182,7 +209,6 @@ Set role to "${this.editRole}" with set-admin script and this uid: ${user.uid}`,
         const auth = this.getAuth();
         if (auth) {
             await signOut(auth);
-            currentAuths.delete(auth);
             showInfo('Signed out');
         }
     }
@@ -193,5 +219,9 @@ export const appAdapter$ = settingsStore.settings$.pipe(
     map((settings) => new FirebaseAppAdapter(settings)),
     shareReplay({ bufferSize: 1, refCount: false }),
 );
+
+export function startSessionRestore() {
+    return appAdapter$.subscribe((adapter) => adapter.restoreSession());
+}
 
 export const isReloadRequired$ = appAdapter$.pipe(map((adapter) => adapter.isReloadRequired));
