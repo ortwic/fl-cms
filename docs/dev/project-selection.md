@@ -1,6 +1,6 @@
 # Project selection (#I7)
 
-Concept, not yet approved. Nothing of it is built except the feasibility check.
+Concept, approved except for the open point. Nothing of it is built except the feasibility check.
 
 ## Decided
 
@@ -23,7 +23,7 @@ with it succeeds.
    - grants the backend account the role above, if missing,
    - reads the web app config, creating a web app if there is none,
    - takes the uid of the user with the same e-mail in the project, creating the user if there is none,
-   - returns the config and a custom token with the claim `role: admin`.
+   - returns the config and a custom token with the role of the user (see Open).
 4. The app saves the config like a manual one and signs in with `signInWithCustomToken`.
 
 The Google token of the user is passed per request and never stored or logged. Reading and changing the selected
@@ -41,6 +41,11 @@ project uses this token, the backend account only signs.
 - `functions/`: TypeScript, pnpm, deployed to `firelighter-cms` only.
 - UI in the existing "Project settings" section, no new page.
 
+## Access to the function
+
+No list of e-mail addresses: anyone signed in with Google may call it, the permission check limits them to their own
+projects. Costs are limited by `maxInstances`, a budget alert only warns.
+
 ## Limits
 
 - A project without Firebase Authentication: enabling it through the API
@@ -54,4 +59,5 @@ project uses this token, the backend account only signs.
 
 ## Open
 
-- Who may call the function? Proposal: an allow list of e-mail addresses.
+- Claim of an owner. The rules accept only `role == "admin"` for writing, so `role: owner` needs changed rules in
+  every project. Proposal: `role: admin` plus `owner: true`.
