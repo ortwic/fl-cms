@@ -1,8 +1,6 @@
 <script lang="ts">
     import json from 'json5';
-    import { onMount } from 'svelte';
     import { map } from 'rxjs';
-    import { querystring } from '@keenmate/svelte-spa-router';
     import { isReloadRequired$ } from '../../stores/app.store';
     import { settingsStore } from '../../stores/settings.store';
     import type { AppConfig } from '../../stores/settings.type';
@@ -34,22 +32,6 @@
     const config = $derived(parsed.config);
     const valid = $derived(!!config && 'apiKey' in config && 'authDomain' in config && 'projectId' in config);
 
-    onMount(() => setConfigFromUrl());
-
-    function setConfigFromUrl() {
-        if (querystring()) {
-            const params = new URLSearchParams(querystring());
-            const projectId = params.get('projectId');
-            const apiKey = params.get('apiKey');
-            const authDomain = params.get('authDomain') ?? `${projectId}.firebaseapp.com`;
-            const databaseURL = params.get('databaseURL') ?? undefined;
-            const storageBucket = params.get('storageBucket') ?? undefined;
-            if (projectId && apiKey) {
-                setCurrentConfig({ projectId, apiKey, authDomain, databaseURL, storageBucket });
-            }
-        }
-    }
-
     function setCurrentConfig(config: AppConfig) {
         textInput = config?.projectId ? json.stringify(config, null, 2) : '';
     }
@@ -60,15 +42,6 @@
             return { config: configString ? json.parse<AppConfig>(configString) : undefined };
         } catch {
             return { failed: true };
-        }
-    }
-
-    function share() {
-        if (config?.projectId) {
-            const url = new URL(window.location.toString().split('?').at(0)!);
-            Object.entries(config).forEach(([key, value]) => url.searchParams.append(key, value));
-            navigator.clipboard.writeText(url.toString());
-            showInfo(`Copied ${url} to clipboard`);
         }
     }
 
@@ -102,9 +75,6 @@
             Save <a href="https://firebase.google.com/docs/web/setup" target="_blank">Firebase</a> config by projectId
         </label>
         <span class="x-flex-full">
-            <button title="Share" type="button" class="clear" onclick={preventDefault(share)} disabled={!valid || disabled}>
-                <i class="bx bx-share-alt"></i>
-            </button>
             <button title="Save" type="button" class="clear" onclick={preventDefault(save)} disabled={!valid || disabled}>
                 <i class="bx bx-save"></i>
             </button>
