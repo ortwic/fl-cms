@@ -6,9 +6,10 @@
         showNav?: boolean;
         children?: Snippet;
         title?: Snippet;
+        secondary?: Snippet;
     }
 
-    let { width = 'auto', showNav = false, children, title }: Props = $props();
+    let { width = 'auto', showNav = false, children, title, secondary }: Props = $props();
 </script>
 
 <section class="toolbar x-flex-full" style:width>
@@ -23,7 +24,9 @@
     <h2 class="emphasis">
         {@render title?.()}
     </h2>
-    <span class="corner"></span>
+    <span class="corner">
+        {@render secondary?.()}
+    </span>
 </section>
 
 <style>

@@ -6,7 +6,7 @@
     import { settingsStore } from '../lib/stores/settings.store';
     import ConnectGoogle from '../lib/components/settings/ConnectGoogle.svelte';
     import SelectProject from '../lib/components/settings/SelectProject.svelte';
-    import FirebaseConfigEditForm from '../lib/components/settings/FirebaseConfigEditForm.svelte';
+    import FirebaseConfigEditForm from '../lib/components/settings/ManualSettingsForm.svelte';
     import TermsOfUseDialog from '../lib/components/common/TermsOfUseDialog.svelte'; 
     
     // signed in users have accepted the terms before, also on a new device

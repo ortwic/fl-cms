@@ -19,6 +19,7 @@
 
     let isOpen = $state(false);
     let isAdding = $state(false);
+    let imageError = $state(false);
     let selectedProjectIds = $state<string[]>([]);
 
     // the user closed the Google window or opened a new one, this is no failure
@@ -69,10 +70,26 @@
 
 <div class="account">
     {#if $accountUser$}
-        <p class="signed-in">
-            <span>Signed in as <strong>{$accountUser$.email}</strong></span>
-            <button type="button" class="clear" onclick={signOut}><i class="bx bx-log-out"></i> Sign out</button>
+    <Toolbar>
+        <button title="Sign out" type="button" class="clear" onclick={signOut}>
+            <i class="bx bx-log-out"></i> Sign out
+        </button>
+        {#snippet title()}
+        <p class="x-flex x-flex-full" title={$accountUser$.email}>
+            {#if $accountUser$.photoURL && !imageError}
+                <img
+                    class="avatar"
+                    src={$accountUser$.photoURL}
+                    alt="Avatar"
+                    onerror={() => imageError = true}
+                />
+            {:else}
+                <i class="bx bx-user-circle bx-lg"></i>
+            {/if}
+            Hello {$accountUser$.displayName}!
         </p>
+        {/snippet}
+    </Toolbar>
     {/if}
     {#if $settingsSource$ === 'local'}
         <p class="info">
@@ -84,7 +101,7 @@
             Your account cannot be reached: changes are stored in this browser only.
         </p>
     {/if}
-    <p>
+    <p class="x-flex x-flex-full">
         <button type="button" onclick={openProjectSelection} disabled={disabled || isAdding}>
             <i class="bx bxl-google"></i> {$settingsSource$ === 'cloud' ? 'Add Google projects' : 'Connect with Google'}
         </button>
@@ -125,12 +142,8 @@
 </Modal>
 
 <style lang="scss">
-    .signed-in {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
+    img.avatar {
+        border-radius: 50%;
     }
 
     .card-grid {

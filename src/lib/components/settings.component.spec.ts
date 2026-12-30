@@ -23,7 +23,7 @@ vi.mock('../stores/settings.store', async () => {
 });
 vi.mock('../stores/notification.store', () => ({ showError: mocks.showError, showInfo: vi.fn() }));
 
-import FirebaseConfigEditForm from './settings/FirebaseConfigEditForm.svelte';
+import FirebaseConfigEditForm from './settings/ManualSettingsForm.svelte';
 
 const config = { apiKey: 'k', authDomain: 'p.example', projectId: 'p' };
 const buttons = () => screen.getAllByRole('button') as HTMLButtonElement[];
