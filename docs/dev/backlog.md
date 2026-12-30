@@ -7,7 +7,7 @@ are not renumbered (history: git).
 
 ## WIP
 
-- #I7: Persist user settings to lightercms firestore and keep login session. Current localstorage implementation will be a deprecated fallback which will still work if no user is signed in for now.
+Nothing planned.
 
 ## Backlog
 
@@ -49,6 +49,8 @@ Firebase config, login, roles.
 LighterCMS is the central place for managing projects and their users. Nothing has to be deployed per configured
 project. A first attempt with functions per project was dropped (PR #23).
 
+- #I9 | B | M? | D — Only the first added project is signed in with the token of LighterCMS. For the others the login uses
+  the Google provider of the project, which may not be enabled (not tested).
 - #I8 | B | M? | D — UX: "Connect with Google" is only technically working. Design the button properly and require the
   consent first, as a checkbox: "By signing in you agree to our Terms and Conditions and our Privacy policy", each
   linked. LighterCMS needs its own pages for both, FireCMS shows the pattern with

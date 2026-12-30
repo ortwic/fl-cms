@@ -27,6 +27,14 @@
 - Stored values are never read as HTML. Table cells, filter lists, group headers and menus show them as text, Markdown
   goes through the ByteMD processor which sanitizes it. No own escaping or replacing.
 
+## Settings
+
+- Signed in with a LighterCMS account, the project configs and the selection live in `users/{uid}` of the project `lightercms`. The account has priority, the settings of the browser are neither merged nor changed.
+- localStorage is a temporary fallback for visitors without sign in and may be removed. Emulator configs are never saved to the account.
+- The account is read once after sign in, without live updates: another device does not switch the current project unnoticed.
+- `firebase.json` deploys `firebase/lightercms.rules`. The emulators and the rules of managed projects use `firebase.emulator.json`.
+- Roles (#I2 to #I6) are not stored yet. Planned: `projects/{projectId}/members/{uid}`, written by functions only.
+
 ## Media previews
 
 - URLs and files of a document have a fixed-size preview (`UrlPreview`), decided by the address and then the schema. Websites get a tile with their domain; a preview image would need a server.

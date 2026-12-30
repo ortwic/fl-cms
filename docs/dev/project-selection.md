@@ -1,6 +1,6 @@
 # Project selection (#I7)
 
-Approved concept. Nothing of it is built except the feasibility check.
+Approved concept, built. The stored settings are described in [design-decisions.md](design-decisions.md#settings).
 
 ## Decided
 
@@ -66,3 +66,5 @@ Once, in Cloud Shell with Node 22, `pnpm` and the Firebase CLI. Requires Blaze.
     pnpm --dir functions install
     firebase deploy -P lightercms --only functions
 
+
+The rules of the stored settings are deployed with `firebase deploy -P lightercms --only firestore:rules`.
