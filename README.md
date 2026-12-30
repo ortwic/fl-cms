@@ -6,7 +6,7 @@ A minimal and lean browser-based headless CMS for [Firebase](https://firebase.go
 with Svelte 5 and delivered as a PWA.
 
 **Live Demo:** 
-- Prod: [lighter-cms.web.app](https://lighter-cms.web.app)
+- Prod: [lightercms.web.app](https://lightercms.web.app)
 - Beta: [ltb-cms.web.app](https://ltb-cms.web.app)
 
 **Contents:**
@@ -110,7 +110,7 @@ Currently Google is supported only. (Contribute others if you like)
 <span style="font-size: large;text-transform: uppercase;
     letter-spacing: .15rem;">**Important Detail**</span>
 
-If you like to use the app online via [lighter-cms.web.app](https://lighter-cms.web.app) or [ltb-cms.web.app](https://ltb-cms.web.app), 
+If you like to use the app online via [lightercms.web.app](https://lightercms.web.app) or [ltb-cms.web.app](https://ltb-cms.web.app), 
 you have to allow those domains for authentication!
 
 ![firebase auth config](docs/images/firebase_auth-config.png)
@@ -148,7 +148,7 @@ LighterCMS uses mostly the same datamodels as those defined in the [FireCMS API]
 
 LighterCMS has no Firestore of its own, it always works on the Firestore of *your* project. The Firebase emulator is only a local sandbox to try out and test LighterCMS itself without touching real data.
 
-`pnpm fbem` runs it under the demo project `demo-lighter-cms`. The `demo-` prefix is Firebase's convention for projects without real resources, so the emulators never access a real project.
+`pnpm fbem` runs it under the demo project `demo-lightercms`. The `demo-` prefix is Firebase's convention for projects without real resources, so the emulators never access a real project.
 
 ### Prerequisites
 
@@ -163,7 +163,7 @@ LighterCMS has no Firestore of its own, it always works on the Firestore of *you
 pnpm fbem
 ```
 
-This starts the Auth, Firestore and Storage emulators under the project ID `demo-lighter-cms` and makes sure that the emulator user `john.doe@example.com` (password `password`) exists and has the custom claim `role: "admin"`. The rules in `firebase/` require this claim for **reading** Firestore (`firestore.rules`) and for **writing** to Storage (`storage.rules`), so without it the CMS can't read content and uploads are denied.
+This starts the Auth, Firestore and Storage emulators under the project ID `demo-lightercms` and makes sure that the emulator user `john.doe@example.com` (password `password`) exists and has the custom claim `role: "admin"`. The rules in `firebase/` require this claim for **reading** Firestore (`firestore.rules`) and for **writing** to Storage (`storage.rules`), so without it the CMS can't read content and uploads are denied.
 
 | Service      | Port                                     |
 | ------------ | ---------------------------------------- |
@@ -183,7 +183,7 @@ const firebaseConfig = {
     apiKey: 'default',
     authDomain: 'http://localhost:9099',
     databaseURL: 'http://localhost:8080',
-    projectId: 'demo-lighter-cms',
+    projectId: 'demo-lightercms',
     storageBucket: 'http://localhost:8188',
     messagingSenderId: 'default',
     appId: '1:2:localhost:4'

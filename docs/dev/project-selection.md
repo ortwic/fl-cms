@@ -6,11 +6,11 @@ Approved concept. Nothing of it is built except the feasibility check.
 
 - Signing in with Google is the primary way. The manual config stays as a fallback (also for the emulator).
 - Everything is automated, the user does nothing by hand in a configured project.
-- A central function in the new project `lighter-cms` signs the user in to the selected project. Nothing is deployed there.
+- A central function in the new project `lightercms` signs the user in to the selected project. Nothing is deployed there.
 
 ## Verified
 
-`scripts/check-delegated-login.ts`: a service account of the LighterCMS project (tested with `firelighter-cms`) with the role Service Account Token
+`scripts/check-delegated-login.ts`: a service account of the LighterCMS project (tested with `firelightercms`) with the role Service Account Token
 Creator on the Admin SDK account of another project signs a custom token there without any key, and the sign in
 with it succeeds.
 
@@ -38,7 +38,7 @@ project uses this token, the backend account only signs.
 
 ## Structure
 
-- `functions/`: TypeScript, pnpm, deployed to `lighter-cms` only.
+- `functions/`: TypeScript, pnpm, deployed to `lightercms` only.
 - UI in the existing "Project settings" section, no new page.
 
 ## Access to the function
@@ -50,7 +50,7 @@ projects. Costs are limited by `maxInstances`, a budget alert only warns.
 
 - A project without Firebase Authentication: enabling it through the API
   (`identityPlatform:initializeAuth`) needs billing in that project. Such a project is shown with a hint.
-- One-time setup of `lighter-cms` itself (deploy, backend account) is not part of the automation.
+- One-time setup of `lightercms` itself (deploy, backend account) is not part of the automation.
 
 ## To verify
 
@@ -62,13 +62,13 @@ projects. Costs are limited by `maxInstances`, a budget alert only warns.
 The rules accept `role == "admin"` for writing, so they stay unchanged. `owner` marks a user who may set the IAM
 policy of the project, not the first user of it.
 
-## Setup of lighter-cms
+## Setup of lightercms
 
 Once, in Cloud Shell with Node 22, `pnpm` and the Firebase CLI. Requires Blaze.
 
-    gcloud services enable firebase.googleapis.com --project=lighter-cms
-    gcloud iam service-accounts create lighter-cms-backend --project=lighter-cms
+    gcloud services enable firebase.googleapis.com --project=lightercms
+    gcloud iam service-accounts create lightercms-backend --project=lightercms
     pnpm --dir functions install
-    firebase deploy -P lighter-cms --only functions
+    firebase deploy -P lightercms --only functions
 
-The beta hosting site is created once with `firebase hosting:sites:create ltb-cms -P lighter-cms`.
+The beta hosting site is created once with `firebase hosting:sites:create ltb-cms -P lightercms`.

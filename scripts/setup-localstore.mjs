@@ -9,7 +9,7 @@ import { readFileSync } from 'fs';
 import { setTimeout as sleep } from 'timers/promises';
 
 // "demo-" is Firebase's convention for projects without real resources
-const PROJECT_ID = 'demo-lighter-cms';
+const PROJECT_ID = 'demo-lightercms';
 // keep in sync with userForEmulator in src/lib/stores/app.store.ts
 const USER = { email: 'john.doe@example.com', password: 'password', displayName: 'John Doe' };
 

@@ -6,7 +6,7 @@ setGlobalOptions({
     region: 'europe-west1',
     // limits the costs, anyone with a Google account may call the functions
     maxInstances: 2,
-    serviceAccount: 'lighter-cms-backend@',
+    serviceAccount: 'lightercms-backend@',
 });
 
 export const listProjects = onCall<{ googleAccessToken?: unknown }>(async (request) => {

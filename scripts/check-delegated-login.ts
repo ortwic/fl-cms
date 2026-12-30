@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 const TOKEN_AUDIENCE = 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit';
 const SIGNING_API = 'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts';
 const SIGN_IN_API = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken';
-const TEST_UID = 'lighter-cms-feasibility-check';
+const TEST_UID = 'lightercms-feasibility-check';
 const TOKEN_LIFETIME_SECONDS = 600;
 
 interface SigningRequest {
