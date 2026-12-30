@@ -1,13 +1,15 @@
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { appAdapter$ } from '../../stores/app.store';
-import { showWarn } from '../../stores/notification.store';
+import { showError, showWarn } from '../../stores/notification.store';
 import { settingsStore } from '../../stores/settings.store';
 import type { AppConfig } from '../../stores/settings.type';
 import { getProjectKey } from '../../utils/app.helper';
 import { getAccountApp, signInWithGoogle, signOutAccount } from './account.service';
 import { syncSettings } from './account-settings.service';
+import { FirebaseError } from 'firebase/app';
 
+const CANCELLED_LOGIN_CODES = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
 const FUNCTIONS_REGION = 'europe-west1';
 
 export interface GoogleProject {
@@ -30,7 +32,18 @@ interface TokenSignIn {
     signInWithToken(customToken: string): Promise<void>;
 }
 
-export class GoogleAccountService {
+export async function safeExec(action: () => Promise<void>, failureMessage: string) {
+    try {
+        await action();
+    } catch (error) {
+        if (!(error instanceof FirebaseError && CANCELLED_LOGIN_CODES.includes(error.code))) {
+            const reason = error instanceof Error ? error.message : String(error);
+            showError(`${failureMessage}: ${reason}`, 10);
+        }
+    }
+}
+
+class GoogleAccountService {
     private readonly projects = new BehaviorSubject<GoogleProject[]>([]);
     private googleAccessToken = '';
 

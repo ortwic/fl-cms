@@ -1,13 +1,12 @@
 <script lang="ts">
     import { APP_FUNDING, APP_TITLE } from '../app.info';
     import Expand from '../lib/components/common/ui/Expand.svelte';
-    import { querystring } from '@keenmate/svelte-spa-router';
     import { settingsSource$ } from '../lib/services/account/account-settings.service';
     import { settingsStore } from '../lib/stores/settings.store';
-    import ConnectGoogle from '../lib/components/settings/ConnectGoogle.svelte';
-    import SelectProject from '../lib/components/settings/SelectProject.svelte';
-    import FirebaseConfigEditForm from '../lib/components/settings/ManualSettingsForm.svelte';
     import TermsOfUseDialog from '../lib/components/common/TermsOfUseDialog.svelte'; 
+    import SelectProject from '../lib/components/settings/SelectProject.svelte';
+    import SettingsEditForm from '../lib/components/settings/SettingsEditForm.svelte';
+    import UserGreetings from '../lib/components/settings/UserGreetings.svelte';
     
     // signed in users have accepted the terms before, also on a new device
     let disabled = $state(!settingsStore.anySettings() && $settingsSource$ === 'local');
@@ -17,20 +16,38 @@
     <title>{APP_TITLE} | Settings</title>
 </svelte:head>
 
+<UserGreetings />
+
 <section class="text-column">
-    <ConnectGoogle {disabled} />
-    <p class="current-project">
-        <span>Current project</span>
-        <SelectProject width="100%" {disabled} />
-    </p>
+    <Expand>
+        {#snippet header()}
+        <span class="x-flex-full emphasis">
+            <h3>Project Settings</h3>
+        </span>
+        {/snippet}
+        <div class="content">
+            <SelectProject width="100%" {disabled} />
+            {#if $settingsSource$ === 'local'}
+                <p class="info">
+                    <i class="bx bx-info-circle"></i>
+                    You are not signed in: your projects are stored in this browser only.<br>
+                    Connect with Firebase to manage them in your account.
+                </p>
+            {:else if $settingsSource$ === 'unreachable'}
+                <p class="info" role="status">
+                    <i class="bx bx-info-circle"></i>
+                    Your account cannot be reached: changes are stored in this browser only.
+                </p>
+            {/if}
+        </div>
+    </Expand>
     <p>
-        <!-- open for a config shared by URL -->
-        <Expand open={!!querystring()}>
+        <Expand open={$settingsSource$ === 'local'}>
             {#snippet header()}<span class="x-flex-full emphasis">
                 <h3>Manual configuration</h3>
             </span>{/snippet}
             <div class="content">
-                <FirebaseConfigEditForm {disabled} />
+                <SettingsEditForm {disabled} />
             </div>
         </Expand>
     </p>
@@ -144,12 +161,5 @@
         padding: 1em;
         border: 1px solid var(--color-bg-0);
 
-    }
-
-    .current-project {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        align-items: center;
-        gap: 1rem;
     }
 </style>

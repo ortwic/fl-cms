@@ -1,5 +1,7 @@
 <script lang="ts">
+    import { settingsSource$ } from '../../services/account/account-settings.service';
     import { settingsStore } from '../../stores/settings.store';
+    import SettingsImport from './SettingsImport.svelte';
 
     const { settings$ } = settingsStore;
 
@@ -18,16 +20,26 @@
     }
 </script>
 
-<select style:width={width} {disabled} name="config" 
-    value={$settings$.selectedProjectId} onchange={selectProject}>
-    {#each Object.entries($settings$.firebaseConfigs) as [value, config]}
-        <option {value}>{value}</option>
-    {/each}
-</select>
+<div class="select">
+    <select style:width={width} {disabled} name="config" 
+        value={$settings$.selectedProjectId} onchange={selectProject}>
+        {#each Object.entries($settings$.firebaseConfigs) as [value, config]}
+            <option {value}>{value}</option>
+        {/each}
+    </select>
+    <SettingsImport {disabled} caption={$settingsSource$ === 'cloud' ? 'Import settings' : 'Sign in with Google'} />
+</div>
 
-<style>
-    select,
-    option {
-        padding: 0.2rem;
+<style lang="scss">
+    .select {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 1rem;
+
+        select,
+        option {
+            padding: 0.2rem;
+        }
     }
 </style>

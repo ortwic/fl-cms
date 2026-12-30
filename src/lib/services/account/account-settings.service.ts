@@ -1,6 +1,7 @@
 import type { User } from 'firebase/auth';
-import { collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, getFirestore, setDoc, type Firestore } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, getFirestore, setDoc, type DocumentData, type Firestore } from 'firebase/firestore';
 import { BehaviorSubject, type Subscription } from 'rxjs';
+import type { UserAccount } from '../../models/user.type';
 import { showError } from '../../stores/notification.store';
 import { settingsStore } from '../../stores/settings.store';
 import type { AppConfig, AppSettings, RemoteSettings } from '../../stores/settings.type';
@@ -16,8 +17,8 @@ interface AccountSettings extends RemoteSettings {
 
 /** The settings of one user: `users/{uid}` with a `projects` collection. */
 export function createAccountSettings(firestore: Firestore, uid: string): AccountSettings {
-    const userDocument = doc(firestore, 'users', uid);
-    const projects = collection(userDocument, 'projects');
+    const userDocument = doc(firestore, 'users', uid); // TODO use type UserAccount and init values
+    const projects = collection(userDocument, 'projects'); // TODO use type AppConfig
 
     return {
         async read() {
@@ -57,13 +58,17 @@ function useLocalSettings(nextSource: SettingsSource): void {
 async function loadSettings(uid: string | null): Promise<void> {
     if (uid) {
         try {
-            const account = createAccountSettings(getFirestore(getAccountApp()), uid);
+            const app = getAccountApp();
+            const store = getFirestore(app);
+            const account = createAccountSettings(store, uid);
             const settings = await account.read();
             // the user may have signed out in the meantime
             if (currentSync?.uid === uid) {
                 settingsStore.useRemote(account, settings);
                 source.next('cloud');
             }
+            // TODO cristalize when an error is thrown and can we prevent it?
+            // In which cases is an account unreachable? Can we remove the unreachable state?
         } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
             showError(`Could not load the settings of your account: ${reason}`, 10);

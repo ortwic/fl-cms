@@ -1,43 +1,26 @@
 <script lang="ts">
-    import { FirebaseError } from 'firebase/app';
-    import Modal from '../common/ui/Modal.svelte';
-    import { googleAccountService } from '../../services/account/google-account.service';
-    import { accountUser$ } from '../../services/account/account.service';
-    import { settingsSource$ } from '../../services/account/account-settings.service';
+    import { googleAccountService, safeExec } from '../../services/account/google-account.service';
     import { showError, showInfo } from '../../stores/notification.store';
     import { settingsStore } from '../../stores/settings.store';
+    import Modal from '../common/ui/Modal.svelte';
     import Toolbar from '../common/ui/Toolbar.svelte';
 
     interface Props {
+        caption: string;
         disabled?: boolean;
     }
 
-    let { disabled = false }: Props = $props();
+    let { disabled = false, caption = "Import" }: Props = $props();
 
     const { projects$ } = googleAccountService;
     const { settings$ } = settingsStore;
 
     let isOpen = $state(false);
     let isAdding = $state(false);
-    let imageError = $state(false);
     let selectedProjectIds = $state<string[]>([]);
 
-    // the user closed the Google window or opened a new one, this is no failure
-    const CANCELLED_LOGIN_CODES = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
-
-    async function run(action: () => Promise<void>, failureMessage: string) {
-        try {
-            await action();
-        } catch (error) {
-            if (!(error instanceof FirebaseError && CANCELLED_LOGIN_CODES.includes(error.code))) {
-                const reason = error instanceof Error ? error.message : String(error);
-                showError(`${failureMessage}: ${reason}`, 10);
-            }
-        }
-    }
-
     function openProjectSelection() {
-        return run(async () => {
+        return safeExec(async () => {
             const projects = await googleAccountService.connect();
             if (projects.length > 0) {
                 selectedProjectIds = [];
@@ -50,15 +33,11 @@
 
     function addSelectedProjects() {
         isOpen = false;
-        return run(async () => {
+        return safeExec(async () => {
             isAdding = true;
             const failures = await googleAccountService.addProjects(selectedProjectIds).finally(() => isAdding = false);
             failures.forEach(({ projectId, reason }) => showError(`Could not add ${projectId}: ${reason}`, 10));
         }, 'Could not add the projects');
-    }
-
-    function signOut() {
-        return run(() => googleAccountService.signOut(), 'Could not sign out');
     }
 
     function toggleProject(projectId: string) {
@@ -68,48 +47,13 @@
     }
 </script>
 
-<div class="account">
-    {#if $accountUser$}
-    <Toolbar>
-        <button title="Sign out" type="button" class="clear" onclick={signOut}>
-            <i class="bx bx-log-out"></i> Sign out
-        </button>
-        {#snippet title()}
-        <p class="x-flex x-flex-full" title={$accountUser$.email}>
-            {#if $accountUser$.photoURL && !imageError}
-                <img
-                    class="avatar"
-                    src={$accountUser$.photoURL}
-                    alt="Avatar"
-                    onerror={() => imageError = true}
-                />
-            {:else}
-                <i class="bx bx-user-circle bx-lg"></i>
-            {/if}
-            Hello {$accountUser$.displayName}!
-        </p>
-        {/snippet}
-    </Toolbar>
-    {/if}
-    {#if $settingsSource$ === 'local'}
-        <p class="info">
-            You are not signed in: your projects are stored in this browser only.
-            Connect with Google to keep them in your account.
-        </p>
-    {:else if $settingsSource$ === 'unreachable'}
-        <p class="info" role="status">
-            Your account cannot be reached: changes are stored in this browser only.
-        </p>
-    {/if}
-    <p class="x-flex x-flex-full">
-        <button type="button" onclick={openProjectSelection} disabled={disabled || isAdding}>
-            <i class="bx bxl-google"></i> {$settingsSource$ === 'cloud' ? 'Add Google projects' : 'Connect with Google'}
-        </button>
-        {#if isAdding}
-            <span role="status"><i class="bx bx-loader bx-spin"></i> Applying settings ...</span>
-        {/if}
-    </p>
-</div>
+{#if isAdding}
+    <span role="status"><i class="bx bx-loader bx-spin"></i> Applying settings ...</span>
+{:else}
+    <button class="no-wrap" type="button" onclick={openProjectSelection} disabled={disabled || isAdding}>
+        <i class="bx bxl-google"></i> {caption}
+    </button>
+{/if}
 
 <Modal open={isOpen} width="min(48rem, calc(100% - 2rem))" onclose={() => isOpen = false}>
     <Toolbar>Select your projects</Toolbar>
@@ -142,12 +86,6 @@
 </Modal>
 
 <style lang="scss">
-    img.avatar {
-        border-radius: 50%;
-        width: 2rem;
-        height: 2rem;
-    }
-
     .card-grid {
         list-style: none;
         margin: 0;
