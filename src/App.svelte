@@ -1,20 +1,27 @@
 <script lang="ts">
     import { t } from 'svelte-i18n';
     import { onMount } from 'svelte';
+    import { filter, firstValueFrom } from 'rxjs';
     import { Router, push } from '@keenmate/svelte-spa-router';
     import { APP_AUTHOR, APP_DESCRIPTION, APP_ISSUES, APP_KEYWORDS, APP_LICENSE, APP_TITLE, APP_URL, APP_VERSION } from './app.info';
+    import { startSessionRestore } from './lib/stores/app.store';
     import { settingsStore } from './lib/stores/settings.store';
+    import { settingsSource$, startSettingsSync } from './lib/services/lightercms/lightercms-settings.service';
+    import Loading from './lib/components/common/ui/Loading.svelte';
     import Header from './lib/components/common/Header.svelte';
     import Snackbar from './lib/components/common/Snackbar.svelte';
     import { routes } from './routes.setup';
 
     // ensure settings are loaded on client side only
     onMount(() => {
-        const settings = settingsStore.restore();
+        const subscriptions = [startSettingsSync(), startSessionRestore()];
+        firstValueFrom(settingsSource$.pipe(filter((source) => source !== 'loading'))).then(() => {
+            if (!settingsStore.load().selectedProjectId) {
+                push('/settings');
+            }
+        });
 
-        if (!settings.selectedProjectId) {
-            push('/settings');
-        }
+        return () => subscriptions.forEach((subscription) => subscription.unsubscribe());
     });
 </script>
 
@@ -27,7 +34,12 @@
 <Header />
 
 <main>
-    <Router {routes} />
+    <!-- the pages need the settings, which are known once the sign in is restored -->
+    {#if $settingsSource$ === 'loading'}
+        <Loading title="settings" />
+    {:else}
+        <Router {routes} />
+    {/if}
 </main>
 
 <footer>

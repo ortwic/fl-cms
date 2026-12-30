@@ -2,13 +2,13 @@ import json from 'json5';
 import { BehaviorSubject } from 'rxjs';
 import { EMULATOR_HOSTNAME, getProjectKey } from '../utils/app.helper';
 import { showError } from './notification.store';
-import type { AppConfig, AppSettings } from './settings.type';
+import type { AppConfig, AppSettings, RemoteSettings } from './settings.type';
 
 export const CONFIG_KEY = 'ltcms-settings';
 export const DefaultAppSettings: AppSettings = {
     selectedProjectId: '',
     firebaseConfigs: {
-        'demo-lightercms': {
+        'demo-lightercms:localhost': {
             apiKey: 'default',
             authDomain: `http://${EMULATOR_HOSTNAME}:9099`,
             databaseURL: `http://${EMULATOR_HOSTNAME}:8080`,
@@ -22,7 +22,13 @@ export const DefaultAppSettings: AppSettings = {
 export function createSettingsStore() {
     const settings = new BehaviorSubject<AppSettings>(DefaultAppSettings);
 
+    let remote: RemoteSettings | null = null;
+
     function load(): AppSettings {
+        return remote ? structuredClone(settings.getValue()) : loadLocal();
+    }
+
+    function loadLocal(): AppSettings {
         const value = localStorage.getItem(CONFIG_KEY);
         try {
             return value && json.parse<AppSettings>(value) || structuredClone(DefaultAppSettings);
@@ -35,8 +41,20 @@ export function createSettingsStore() {
 
     function save(next: AppSettings): AppSettings {
         settings.next(next);
-        localStorage.setItem(CONFIG_KEY, JSON.stringify(next));
+        if (!remote) {
+            localStorage.setItem(CONFIG_KEY, JSON.stringify(next));
+        }
         return next;
+    }
+
+    /** The settings are published at once, a failed write to the account is reported afterwards. */
+    function writeRemote(write: (target: RemoteSettings) => Promise<void>): void {
+        if (remote) {
+            write(remote).catch((error) => {
+                const reason = error instanceof Error ? error.message : String(error);
+                showError(`Could not save the settings to your account: ${reason}`, 10);
+            });
+        }
     }
 
     return {
@@ -44,8 +62,15 @@ export function createSettingsStore() {
 
         load,
 
-        /** Publishes the persisted settings without writing them back. */
+        /** Publishes the settings of an account, changes are written there instead of this browser. */
+        useRemote(target: RemoteSettings, next: AppSettings): void {
+            remote = target;
+            settings.next(next);
+        },
+
+        /** Publishes the settings of this browser without writing them back. */
         restore(): AppSettings {
+            remote = null;
             const next = load();
             settings.next(next);
             return next;
@@ -58,6 +83,7 @@ export function createSettingsStore() {
         saveSelectedProjectId(projectId: string): AppSettings {
             const next = load();
             next.selectedProjectId = projectId;
+            writeRemote((target) => target.selectProject(projectId));
             return save(next);
         },
 
@@ -67,6 +93,8 @@ export function createSettingsStore() {
             const key = getProjectKey(config);
             next.firebaseConfigs[key] = config;
             next.selectedProjectId = key;
+            writeRemote((target) => target.saveProject(key, config));
+            writeRemote((target) => target.selectProject(key));
 
             return save(next);
         },
@@ -77,6 +105,8 @@ export function createSettingsStore() {
             const key = getProjectKey(config);
             delete next.firebaseConfigs[key];
             next.selectedProjectId = Object.keys(next.firebaseConfigs).at(0) ?? '';
+            writeRemote((target) => target.removeProject(key));
+            writeRemote((target) => target.selectProject(next.selectedProjectId));
 
             return save(next);
         },
