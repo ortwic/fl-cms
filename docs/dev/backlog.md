@@ -51,6 +51,9 @@ project. A first attempt with functions per project was dropped (PR #23).
 
 - #I9 | B | M? | D — Only the first added project is signed in with the token of LighterCMS. For the others the login uses
   the Google provider of the project, which may not be enabled (not tested).
+- #I10 | B | M? | D — Separate the sign in from the project import: two actions, only combined while there is no account
+  yet, then better as a wizard.
+- #I11 | B | S | F — Show a state while the projects are loaded, before the selection dialog opens.
 - #I8 | B | M? | D — UX: "Connect with Google" is only technically working. Design the button properly and require the
   consent first, as a checkbox: "By signing in you agree to our Terms and Conditions and our Privacy policy", each
   linked. LighterCMS needs its own pages for both, FireCMS shows the pattern with

@@ -5,7 +5,7 @@ import { showError, showWarn } from '../../stores/notification.store';
 import { settingsStore } from '../../stores/settings.store';
 import type { AppConfig } from '../../stores/settings.type';
 import { getProjectKey } from '../../utils/app.helper';
-import { getAccountApp, signInWithGoogle, signOutAccount } from './account.service';
+import { getAccountApp, signInWithGoogle } from './account.service';
 import { syncSettings } from './account-settings.service';
 import { FirebaseError } from 'firebase/app';
 
@@ -60,11 +60,8 @@ class GoogleAccountService {
         return projects;
     }
 
-    /** Signs out of LighterCMS and of the current project. */
-    async signOut(): Promise<void> {
-        const adapter = await firstValueFrom(appAdapter$);
-        await adapter.signOut();
-        await signOutAccount();
+    /** Forgets what belongs to the signed in Google account. */
+    reset(): void {
         this.googleAccessToken = '';
         this.projects.next([]);
     }

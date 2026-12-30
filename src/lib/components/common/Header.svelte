@@ -1,7 +1,8 @@
 <script lang="ts">
     import { tick } from "svelte";
     import { location } from "@keenmate/svelte-spa-router";
-    import { appAdapter$, currentClientUser$ } from '../../stores/app.store';
+    import { currentClientUser$ } from '../../stores/app.store';
+    import { session$ } from '../../services/account/session.service';
     import { colorScheme } from '../../stores/media.store';
     import { NavigationService, type NavigationItem } from '../../services/navigation.service';
 
@@ -11,7 +12,7 @@
     const navigation = $derived(new NavigationService({
         path: location(),
         colorScheme: $colorScheme,
-        authentication: $appAdapter$,
+        authentication: $session$,
         isLoggedIn: !!$currentClientUser$,
     }));
     const primary = $derived(navigation.primary);

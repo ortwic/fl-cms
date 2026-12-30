@@ -2,7 +2,6 @@ import { push } from "@keenmate/svelte-spa-router";
 import { EMULATOR_HOSTNAME } from "../utils/app.helper";
 import { toggleTheme, type ColorScheme } from "../stores/media.store";
 import { showError } from "../stores/notification.store";
-import { googleAccountService } from "./account/google-account.service";
 
 export type NavigationItem = {
     label: string;
@@ -13,9 +12,11 @@ export type NavigationItem = {
     select: () => void;
 };
 
+/** What the menu needs to know about the sign in, implemented by the session service. */
 type Authentication = {
     readonly validConfig: boolean;
     readonly authEmulated: boolean;
+    readonly hasAccount?: boolean;
     signIn(): Promise<void>;
     signOut(): Promise<void>;
 };
@@ -93,26 +94,18 @@ export class NavigationService {
                 select: () => this.goBack(),
             },
             {
-                label: authentication?.authEmulated ? `Login ${EMULATOR_HOSTNAME}` : 'Login with Google',
+                label: authentication?.authEmulated ? `Sign in ${EMULATOR_HOSTNAME}` : 'Sign in with Google',
                 icon: 'bx-log-in',
                 isVisible: isConfigured && !isLoggedIn,
                 isPrimary: true,
-                // TODO which sign in? Always sign in for the project?
                 select: () => this.safeExec(() => authentication!.signIn()),
             },
             {
-                label: 'Logout',
+                label: 'Sign out',
                 icon: 'bx-log-out',
-                isVisible: isLoggedIn,
+                isVisible: isLoggedIn || !!authentication?.hasAccount,
                 isPrimary: false,
-                select: () => {
-                    // TODO which sign out is the proper one?
-                    try {
-                        googleAccountService.signOut();
-                    } catch {
-                        this.safeExec(() => authentication!.signOut());
-                    }
-                },
+                select: () => this.safeExec(() => authentication!.signOut()),
             },
         ];
     }
