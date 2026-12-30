@@ -1,7 +1,7 @@
 import { BehaviorSubject, map, shareReplay } from "rxjs";
 import { getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from "firebase/app";
 import type { Auth, User, UserCredential } from "firebase/auth";
-import { connectAuthEmulator, EmailAuthProvider, getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut } from "firebase/auth";
+import { connectAuthEmulator, EmailAuthProvider, getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithCustomToken, signInWithPopup, signOut } from "firebase/auth";
 import { Firestore, connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 import { connectStorageEmulator, getStorage, type FirebaseStorage } from "firebase/storage";
 import { getProjectKey, shouldUseEmulator } from "../utils/app.helper";
@@ -123,6 +123,14 @@ class FirebaseAppAdapter {
             const { user } = this.authEmulated 
                 ? await this.signInToEmulator(auth)
                 : await signInWithPopup(auth, new GoogleAuthProvider());
+            await this.setSufficientUser(user);
+        }
+    }
+
+    async signInWithToken(customToken: string): Promise<void> {
+        const auth = this.getAuth();
+        if (auth) {
+            const { user } = await signInWithCustomToken(auth, customToken);
             await this.setSufficientUser(user);
         }
     }

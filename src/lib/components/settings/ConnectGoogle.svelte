@@ -1,0 +1,175 @@
+<script lang="ts">
+    import Modal from '../common/ui/Modal.svelte';
+    import { googleAccountService } from '../../services/google-account.service';
+    import { showError, showInfo } from '../../stores/notification.store';
+    import { settingsStore } from '../../stores/settings.store';
+
+    interface Props {
+        disabled?: boolean;
+    }
+
+    let { disabled = false }: Props = $props();
+
+    const { projects$ } = googleAccountService;
+    const { settings$ } = settingsStore;
+
+    let isOpen = $state(false);
+    let isBusy = $state(false);
+    let selectedProjectIds = $state<string[]>([]);
+
+    async function run(action: () => Promise<void>, failureMessage: string) {
+        isBusy = true;
+        try {
+            await action();
+        } catch (error) {
+            const reason = error instanceof Error ? error.message : String(error);
+            showError(`${failureMessage}: ${reason}`, 10);
+        } finally {
+            isBusy = false;
+        }
+    }
+
+    function openProjectSelection() {
+        return run(async () => {
+            const projects = await googleAccountService.connect();
+            if (projects.length > 0) {
+                selectedProjectIds = [];
+                isOpen = true;
+            } else {
+                showInfo('This Google account has no Firebase projects');
+            }
+        }, 'Could not connect with Google');
+    }
+
+    function addSelectedProjects() {
+        return run(async () => {
+            const failures = await googleAccountService.addProjects(selectedProjectIds);
+            isOpen = false;
+            failures.forEach(({ projectId, reason }) => showError(`Could not add ${projectId}: ${reason}`, 10));
+        }, 'Could not sign in');
+    }
+
+    function toggleProject(projectId: string) {
+        selectedProjectIds = selectedProjectIds.includes(projectId)
+            ? selectedProjectIds.filter((selected) => selected !== projectId)
+            : [...selectedProjectIds, projectId];
+    }
+</script>
+
+<p class="center">
+    <button type="button" class="emphasis highlight" onclick={openProjectSelection} disabled={disabled || isBusy}>
+        <i class="bx bxl-google"></i> Connect with Google
+    </button>
+</p>
+
+<Modal open={isOpen} width="min(48rem, calc(100% - 2rem))" closable={!isBusy} onclose={() => isOpen = false}>
+    <h3>Select your projects</h3>
+    <ul class="card-grid">
+        {#each $projects$ as { projectId, displayName } (projectId)}
+            {@const isSelected = selectedProjectIds.includes(projectId)}
+            <li>
+                <button type="button" class="card" class:selected={isSelected} aria-pressed={isSelected}
+                    disabled={isBusy} onclick={() => toggleProject(projectId)}>
+                    <span class="card-preview">
+                        <i class="bx bxl-firebase bx-lg"></i>
+                        <i class="check bx {isSelected ? 'bxs-check-circle' : 'bx-circle'}"></i>
+                    </span>
+                    <span class="card-footer">
+                        <strong title={displayName}>{displayName ?? projectId}</strong>
+                        <small title={projectId}>{projectId}</small>
+                        {#if projectId in $settings$.firebaseConfigs}
+                            <small class="added"><i class="bx bx-check"></i> Already added</small>
+                        {/if}
+                    </span>
+                </button>
+            </li>
+        {/each}
+    </ul>
+    <div class="actions">
+        {#if isBusy}
+            <span role="status">Adding projects ...</span>
+        {/if}
+        <button type="button" onclick={addSelectedProjects} disabled={isBusy || selectedProjectIds.length === 0}>
+            <i class="bx bx-plus"></i> Add {selectedProjectIds.length || ''}
+        </button>
+    </div>
+</Modal>
+
+<style lang="scss">
+    h3 {
+        margin: 0 0 1rem;
+    }
+
+    .card-grid {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+        gap: 0.75rem;
+    }
+
+    .card {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        overflow: hidden;
+        text-align: left;
+        cursor: pointer;
+        border: 1px solid var(--color-bg-0);
+        border-radius: 6px;
+        background-color: var(--color-bg-1);
+        transition: box-shadow 0.15s ease;
+
+        &:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        &.selected {
+            border-color: var(--color-theme-2);
+            box-shadow: 0 0 0 2px var(--color-theme-2);
+        }
+    }
+
+    .card-preview {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 6rem;
+
+        .check {
+            position: absolute;
+            top: 0.4rem;
+            right: 0.4rem;
+            font-size: 1.4rem;
+        }
+    }
+
+    .card-footer {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 0.4rem 0.6rem;
+        border-top: 1px solid var(--color-bg-0);
+
+        strong,
+        small {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    .actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+</style>

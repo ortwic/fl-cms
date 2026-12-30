@@ -3,31 +3,12 @@
     import Expand from '../lib/components/common/ui/Expand.svelte';
     import { currentClientUser$ } from '../lib/stores/app.store';
     import { settingsStore } from '../lib/stores/settings.store';
-    import { googleAccountService } from '../lib/services/google-account.service';
-    import { showError, showInfo } from '../lib/stores/notification.store';
+    import ConnectGoogle from '../lib/components/settings/ConnectGoogle.svelte';
     import SelectProject from '../lib/components/settings/SelectProject.svelte';
     import FirebaseConfigEditForm from '../lib/components/settings/FirebaseConfigEditForm.svelte';
     import TermsOfUseDialog from '../lib/components/common/TermsOfUseDialog.svelte'; 
     
-    const { projects$ } = googleAccountService;
-
     let disabled = $state(!settingsStore.anySettings());
-    let isConnecting = $state(false);
-
-    async function connectGoogleAccount() {
-        isConnecting = true;
-        try {
-            const projects = await googleAccountService.connect();
-            if (projects.length === 0) {
-                showInfo('This Google account has no Firebase projects');
-            }
-        } catch (error) {
-            const reason = error instanceof Error ? error.message : String(error);
-            showError(`Could not connect with Google: ${reason}`, 10);
-        } finally {
-            isConnecting = false;
-        }
-    }
 </script>
 
 <svelte:head>
@@ -35,33 +16,16 @@
 </svelte:head>
 
 <section class="text-column">
+    <ConnectGoogle disabled={disabled || !!$currentClientUser$} />
     <p>
         <Expand>
             {#snippet header()}<span class="x-flex-full emphasis">
-                <h3>Project settings</h3>
+                <h3>Manual configuration</h3>
             </span>{/snippet}
             <div class="content">
                 <div class="grid">
                     <span>Current project</span>
                     <SelectProject width="100%" disabled={!!$currentClientUser$} />
-
-                    <span></span>
-                    <span>
-                        <button type="button" onclick={connectGoogleAccount}
-                            disabled={disabled || isConnecting || !!$currentClientUser$}>
-                            <i class="bx bxl-google"></i> Connect with Google
-                        </button>
-                    </span>
-
-                    {#if $projects$.length > 0}
-                        <label for="googleProject">Project</label>
-                        <select id="googleProject" disabled={!!$currentClientUser$}>
-                            <option value="">Select a project to add</option>
-                            {#each $projects$ as { projectId }}
-                                <option value={projectId}>{projectId}</option>
-                            {/each}
-                        </select>
-                    {/if}
                 </div>
 
                 <FirebaseConfigEditForm {disabled} />

@@ -1,7 +1,11 @@
 import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { appAdapter$ } from '../stores/app.store';
+import { settingsStore } from '../stores/settings.store';
+import type { AppConfig } from '../stores/settings.type';
+import { getProjectKey } from '../utils/app.helper';
 
 /** The project of LighterCMS itself, its functions read the projects of the user. */
 const LIGHTERCMS_CONFIG: FirebaseOptions = {
@@ -19,22 +23,64 @@ export interface GoogleProject {
     displayName?: string;
 }
 
+export interface ProjectFailure {
+    projectId: string;
+    reason: string;
+}
+
+interface ProjectConnection {
+    config: AppConfig;
+    customToken: string;
+}
+
 export class GoogleAccountService {
     private readonly projects = new BehaviorSubject<GoogleProject[]>([]);
     private app: FirebaseApp | undefined;
+    private googleAccessToken = '';
 
     readonly projects$ = this.projects.asObservable();
 
     /** Signs in with Google and publishes the Firebase projects of this account. */
     async connect(): Promise<GoogleProject[]> {
-        const googleAccessToken = await this.requestAccessToken();
-        const listProjects = httpsCallable<{ googleAccessToken: string }, { projects: GoogleProject[] }>(
-            getFunctions(this.getAccountApp(), FUNCTIONS_REGION),
-            'listProjects',
-        );
-        const { data } = await listProjects({ googleAccessToken });
-        this.projects.next(data.projects);
-        return data.projects;
+        this.googleAccessToken = await this.requestAccessToken();
+        const { projects } = await this.callFunction<{ projects: GoogleProject[] }>('listProjects');
+        this.projects.next(projects);
+        return projects;
+    }
+
+    /**
+     * Saves the configs of the projects and signs in to the first one. A project which cannot be connected does not
+     * stop the others, it is returned with the reason.
+     */
+    async addProjects(projectIds: string[]): Promise<ProjectFailure[]> {
+        const connections: ProjectConnection[] = [];
+        const failures: ProjectFailure[] = [];
+        for (const projectId of projectIds) {
+            try {
+                connections.push(await this.callFunction<ProjectConnection>('connectProject', { projectId }));
+            } catch (error) {
+                const reason = error instanceof Error ? error.message : String(error);
+                failures.push({ projectId, reason });
+            }
+        }
+        await this.saveAndSignIn(connections);
+        return failures;
+    }
+
+    private async saveAndSignIn(connections: ProjectConnection[]): Promise<void> {
+        const [first] = connections;
+        if (first) {
+            connections.forEach(({ config }) => settingsStore.saveFirebaseConfig(config));
+            settingsStore.saveSelectedProjectId(getProjectKey(first.config));
+            const adapter = await firstValueFrom(appAdapter$);
+            await adapter.signInWithToken(first.customToken);
+        }
+    }
+
+    private async callFunction<Result>(name: string, request: { projectId?: string } = {}): Promise<Result> {
+        const callable = httpsCallable<object, Result>(getFunctions(this.getAccountApp(), FUNCTIONS_REGION), name);
+        const { data } = await callable({ ...request, googleAccessToken: this.googleAccessToken });
+        return data;
     }
 
     private getAccountApp(): FirebaseApp {
