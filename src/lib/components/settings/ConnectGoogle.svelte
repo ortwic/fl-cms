@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { FirebaseError } from 'firebase/app';
     import Modal from '../common/ui/Modal.svelte';
     import { googleAccountService } from '../../services/google-account.service';
     import { showError, showInfo } from '../../stores/notification.store';
@@ -15,19 +16,20 @@
     const { settings$ } = settingsStore;
 
     let isOpen = $state(false);
-    let isBusy = $state(false);
     let isAdding = $state(false);
     let selectedProjectIds = $state<string[]>([]);
 
+    // the user closed the Google window or opened a new one, this is no failure
+    const CANCELLED_LOGIN_CODES = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
+
     async function run(action: () => Promise<void>, failureMessage: string) {
-        isBusy = true;
         try {
             await action();
         } catch (error) {
-            const reason = error instanceof Error ? error.message : String(error);
-            showError(`${failureMessage}: ${reason}`, 10);
-        } finally {
-            isBusy = false;
+            if (!(error instanceof FirebaseError && CANCELLED_LOGIN_CODES.includes(error.code))) {
+                const reason = error instanceof Error ? error.message : String(error);
+                showError(`${failureMessage}: ${reason}`, 10);
+            }
         }
     }
 
@@ -60,7 +62,7 @@
 </script>
 
 <p>
-    <button type="button" class="" onclick={openProjectSelection} disabled={disabled || isBusy}>
+    <button type="button" class="" onclick={openProjectSelection} disabled={disabled || isAdding}>
         <i class="bx bxl-google"></i> Connect with Google
     </button>
     {#if isAdding}
@@ -68,14 +70,14 @@
     {/if}
 </p>
 
-<Modal open={isOpen} width="min(48rem, calc(100% - 2rem))" closable={!isBusy} onclose={() => isOpen = false}>
+<Modal open={isOpen} width="min(48rem, calc(100% - 2rem))" onclose={() => isOpen = false}>
     <Toolbar>Select your projects</Toolbar>
     <ul class="card-grid">
         {#each $projects$ as { projectId, displayName } (projectId)}
             {@const isSelected = selectedProjectIds.includes(projectId)}
             <li>
                 <button type="button" class="card" class:selected={isSelected} aria-pressed={isSelected}
-                    disabled={isBusy} onclick={() => toggleProject(projectId)}>
+                    onclick={() => toggleProject(projectId)}>
                     <span class="card-preview">
                         <i class="bx bxl-firebase bx-lg"></i>
                         <i class="check bx {isSelected ? 'bxs-check-circle' : 'bx-circle'}"></i>
@@ -92,7 +94,7 @@
         {/each}
     </ul>
     <div class="actions">
-        <button type="button" onclick={addSelectedProjects} disabled={isBusy || selectedProjectIds.length === 0}>
+        <button type="button" onclick={addSelectedProjects} disabled={selectedProjectIds.length === 0}>
             <i class="bx bx-plus"></i> Add {selectedProjectIds.length || ''}
         </button>
     </div>
