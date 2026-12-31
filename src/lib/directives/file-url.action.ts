@@ -1,5 +1,5 @@
 // in einem neuen lazy-load.action.ts
-import { currentStorage$ } from '../services/storage/storage.service';
+import { currentStorage$ } from '../services/project/storage.service';
 import { getCurrentValue } from '../utils/rx.helper';
 
 export function fileUrl(img: HTMLImageElement, path: string) {

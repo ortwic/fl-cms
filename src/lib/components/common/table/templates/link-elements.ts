@@ -1,5 +1,5 @@
 import type { AnyProperty, FileProperty } from '../../../../packages/firecms_core/types/properties.simple';
-import { currentStorage$ } from '../../../../services/storage/storage.service';
+import { currentStorage$ } from '../../../../services/project/storage.service';
 import { getCurrentValue } from '../../../../utils/rx.helper';
 import { isRelativeUrl } from '../../../../utils/string.helper';
 import { ICONS, isLoadable, kindOf, labelOf, youtubeThumbnail, type Kind } from '../../../../utils/url-preview';

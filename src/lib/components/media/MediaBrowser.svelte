@@ -4,7 +4,7 @@
     import type { Observable } from "rxjs";
     import type { StorageFile, StorageItem } from "../../models/storage.type";
     import { currentClientUser$ } from "../../stores/app.store";
-    import { currentStorage$ } from "../../services/storage/storage.service";
+    import { currentStorage$ } from "../../services/project/storage.service";
     import { confirmed } from "../../utils/input.helper";
     import Breadcrumb from "../common/ui/Breadcrumb.svelte";
     import Loading from "../common/ui/Loading.svelte";
