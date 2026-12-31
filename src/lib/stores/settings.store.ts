@@ -1,6 +1,6 @@
 import json from 'json5';
 import { BehaviorSubject } from 'rxjs';
-import { EMULATOR_HOSTNAME, getProjectKey } from '../utils/app.helper';
+import { EMULATOR_HOSTNAME } from '../utils/app.helper';
 import { showError } from './notification.store';
 import type { AppConfig, AppSettings } from './settings.type';
 
@@ -64,7 +64,7 @@ export function createSettingsStore() {
         saveFirebaseConfig(config: AppConfig): AppSettings {
             const next = load();
 
-            const key = getProjectKey(config);
+            const key = config.projectId;
             next.firebaseConfigs[key] = config;
             next.selectedProjectId = key;
 
@@ -74,7 +74,7 @@ export function createSettingsStore() {
         removeFirebaseConfig(config: AppConfig): AppSettings {
             const next = load();
 
-            const key = getProjectKey(config);
+            const key = config.projectId;
             delete next.firebaseConfigs[key];
             next.selectedProjectId = Object.keys(next.firebaseConfigs).at(0) ?? '';
 
