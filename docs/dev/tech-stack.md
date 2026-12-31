@@ -26,3 +26,13 @@ Specifics of this project, on top of the [style guide](../shared/style-guide.md)
     pnpm check
 
 A successful build proves nothing about runtime behaviour.
+
+## Setup of the lightercms project
+
+Once, in Cloud Shell with Node 22, `pnpm` and the Firebase CLI. Requires the Blaze plan.
+
+    gcloud services enable firebase.googleapis.com iam.googleapis.com iamcredentials.googleapis.com \
+        identitytoolkit.googleapis.com firebasestorage.googleapis.com --project=lightercms
+    gcloud iam service-accounts create lightercms-backend --project=lightercms
+    pnpm --dir functions install
+    firebase deploy -P lightercms --only functions

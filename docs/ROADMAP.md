@@ -1,53 +1,18 @@
-## Roadmap of features
+# Roadmap
 
-Overview of the features and a short history. This is not a working document: open work items are in [dev/backlog.md](dev/backlog.md).
+Short history of the features. Open items are in the [backlog](dev/backlog.md).
 
-### MVP
-- [x] Init sveltekit project
-- [x] Manage custom firebase configs (localstorage)
-- [x] Firestore access
-- [x] Manage collections in overall schema 
-  - [x] Easy creation of subcollection
-- [ ] Manage properties of collections 
-  - [x] Load templates
-  - [x] JSON support as MVP
-  - [ ] GUI for managing properties (see strand A)
-- [x] Edit contents
-  - [x] Integration of Markdown editor
-  - [x] Breadcrumb for better navigation
-  - [x] Other UI-Components for better UX
-- [x] Manage storage contents
-- [x] Emulator support for testing
-- [x] Svelte 5 Migration
-- [ ] Bugfixing and refactorings (open items: [backlog](dev/backlog.md))
-- [ ] Maybe SvelteKit... (see strand B)
+## Done
 
-### Strand A: schema configurator
+- Manage Firebase project configs, connect with Google
+- Collections and subcollections, schema as YAML with templates and a dialog to add properties
+- Edit documents and table cells, Markdown editor, breadcrumbs
+- Media management
+- Emulator support
+- Svelte 5
 
-Configure the schema (collections and their properties) comfortably, step by step instead of one big project. The YAML
-code editor stays the base. The schema follows the FireCMS data model (see its documentation); FireCMS features that
-are not needed (e.g. mandatory fields) are left out on purpose.
+## Ideas
 
-Prerequisite: a stable order of the schema elements.
-
-- [ ] K1: Insert the template snippet of a new element (text field, selection list with fixed values) at the cursor
-  position of the YAML editor, through a dialog (concept: `docs/concepts/schema/property-snippets.md`)
-- [ ] K2: Validate YAML and schema after inserting, show errors inline
-- [ ] K3: Autocomplete for keys and `dataType`
-
-### Strand B: user management and interop
-
-Today only a script sets the admin role.
-
-- [ ] U1: Manage users and roles in the app
-- [ ] U2: Connect with firebase and retrieve project configs
-- [ ] U3: Use custom auth claims to get access to foreign projects
-  - [Custom Claims](https://firebase.google.com/docs/auth/admin/custom-claims)
-  - [Custom Tokens](https://firebase.google.com/docs/auth/admin/create-custom-tokens)
-
-Open questions:
-
-- Custom claims are set with the Admin SDK, which belongs on a trusted server (to be checked in the linked docs). Is a
-  SPA enough, or is SvelteKit or something like Cloud Functions needed?
-- Where are the user data persisted? Idea: a special collection beside the schema (e.g. `__user`).
-- Fixed: the schema (`__schema`) stays in the Firestore it is used for.
+- Validate the schema after inserting a property and show errors inline
+- Autocomplete in the schema editor
+- User and role management (see backlog)

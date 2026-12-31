@@ -41,7 +41,7 @@
 ## References
 
 - The property data types and their configuration are defined in `src/lib/packages/firecms_core/types/properties.simple.ts`.
-- Schema storage and differences to FireCMS are documented in [schema-editor.md](schema-editor.md).
+- Schema storage and differences to FireCMS are documented in [schema-editor.md](../concepts/schema/schema-editor.md).
 
 ## Open ideas
 
