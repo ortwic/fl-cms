@@ -32,6 +32,9 @@
     const config = $derived(parsed.config);
     const valid = $derived(!!config && 'apiKey' in config && 'authDomain' in config && 'projectId' in config);
 
+    const settings$ = settingsStore.settings$;
+    const isForeign = $derived(!!config?.projectId && !!$settings$.foreignProjectIds?.includes(config.projectId));
+
     function setCurrentConfig(config: AppConfig) {
         textInput = config?.projectId ? json.stringify(config, null, 2) : '';
     }
@@ -75,7 +78,7 @@
             Save <a href="https://firebase.google.com/docs/web/setup" target="_blank">Firebase</a> config by projectId
         </label>
         <span class="x-flex-full">
-            <button title="Save" type="button" class="clear" onclick={preventDefault(save)} disabled={!valid || disabled}>
+            <button title="Save" type="button" class="clear" onclick={preventDefault(save)} disabled={!valid || disabled || isForeign}>
                 <i class="bx bx-save"></i>
             </button>
             <button title="Remove" type="button" class="clear" onclick={preventDefault(remove)} disabled={!valid || disabled}>
@@ -83,6 +86,9 @@
             </button>
         </span>
     </div>
+    {#if isForeign}
+        <p role="status"><i class="bx bx-lock-alt"></i> Only the owner can change this config.</p>
+    {/if}
     <textarea id="firebaseConfig" {disabled} bind:value={textInput} {placeholder} rows="10"></textarea>
     {#if $isReloadRequired$}
         <p class="info" role="status">

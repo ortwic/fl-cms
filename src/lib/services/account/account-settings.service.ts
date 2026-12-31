@@ -1,5 +1,5 @@
 import type { User } from 'firebase/auth';
-import { collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, getFirestore, setDoc, type CollectionReference, type DocumentData, type DocumentReference, type Firestore } from 'firebase/firestore';
+import { arrayRemove, arrayUnion, doc, getDocFromServer, getFirestore, setDoc, updateDoc, type DocumentReference, type Firestore, type Timestamp } from 'firebase/firestore';
 import { BehaviorSubject, type Subscription } from 'rxjs';
 import type { UserAccount } from '../../models/user.type';
 import { showError } from '../../stores/notification.store';
@@ -32,35 +32,86 @@ async function createAccount(userDocument: DocumentReference, user: User, select
     }
 }
 
-/** The settings of one user: `users/{uid}` with a `projects` collection. */
+/** A config shared by the users who know the project, only its owner changes it. */
+interface StoredProject {
+    ownerId: string;
+    config: AppConfig;
+    deletedAt?: Timestamp;
+}
+
+/**
+ * The settings of one user: `users/{uid}` with the ids of the known projects, which are stored in
+ * `projects/{projectId}`.
+ */
 export function createAccountSettings(firestore: Firestore, uid: string): AccountSettings {
     const userDocument = doc(firestore, 'users', uid);
-    const projects = collection(userDocument, 'projects') as CollectionReference<AppConfig>;
+    const projectDocument = (key: string) => doc(firestore, 'projects', key) as DocumentReference<StoredProject>;
+
+    async function readProject(key: string): Promise<StoredProject | undefined> {
+        return (await getDocFromServer(projectDocument(key))).data();
+    }
+
+    async function readProjects(keys: string[]): Promise<Omit<AppSettings, 'selectedProjectId'>> {
+        const projects = await Promise.all(keys.map(async (key) => ({ key, project: await readProject(key) })));
+        const firebaseConfigs: Record<string, AppConfig> = {};
+        const foreignProjectIds: string[] = [];
+        const deletedProjectIds: string[] = [];
+        for (const { key, project } of projects) {
+            if (project?.deletedAt) {
+                deletedProjectIds.push(key);
+            } else if (project) {
+                firebaseConfigs[key] = project.config;
+                if (project.ownerId !== uid) {
+                    foreignProjectIds.push(key);
+                }
+            }
+        }
+        return {
+            firebaseConfigs,
+            ...(foreignProjectIds.length > 0 && { foreignProjectIds }),
+            ...(deletedProjectIds.length > 0 && { deletedProjectIds }),
+        };
+    }
 
     return {
         async read(user) {
-            const [account, snapshot] = await Promise.all([getDocFromServer(userDocument), getDocsFromServer(projects)]);
+            const account = await getDocFromServer(userDocument);
             // a selection may have created the document before, without the profile
             if (user && !account.data()?.createdAt) {
                 await createAccount(userDocument, user, account.data()?.selectedProjectId);
             }
-            const firebaseConfigs = Object.fromEntries(
-                snapshot.docs.map((project) => [project.id, project.data()]),
-            );
+            const projects = await readProjects(account.data()?.projectIds ?? []);
             const storedId: string = account.data()?.selectedProjectId ?? '';
-            const selectedProjectId = storedId in firebaseConfigs ? storedId : Object.keys(firebaseConfigs).at(0) ?? '';
-            return { selectedProjectId, firebaseConfigs };
+            const selectedProjectId = storedId in projects.firebaseConfigs
+                ? storedId
+                : Object.keys(projects.firebaseConfigs).at(0) ?? '';
+            return { selectedProjectId, ...projects };
         },
 
         async saveProject(key, config) {
             // an emulator only exists on the machine of a developer
             if (!shouldUseEmulator(config.appId)) {
-                // Firestore does not accept undefined
-                await setDoc(doc(projects, key), JSON.parse(JSON.stringify(config)));
+                const stored = await readProject(key);
+                const isForeign = !!stored && stored.ownerId !== uid;
+                if (!isForeign) {
+                    // replaces the whole document, which restores a deleted project; Firestore does not accept undefined
+                    await setDoc(projectDocument(key), { ownerId: uid, config: JSON.parse(JSON.stringify(config)) });
+                }
+                await setDoc(userDocument, { projectIds: arrayUnion(key) }, { merge: true });
+                if (isForeign) {
+                    return { config: stored.config, deletedAt: stored.deletedAt?.toDate() };
+                }
             }
         },
 
-        removeProject: (key) => deleteDoc(doc(projects, key)),
+        async removeProject(key) {
+            const stored = await readProject(key);
+            if (stored?.ownerId === uid) {
+                // other users still refer to the project
+                await updateDoc(projectDocument(key), { deletedAt: new Date() });
+            }
+            await setDoc(userDocument, { projectIds: arrayRemove(key) }, { merge: true });
+        },
 
         selectProject: (selectedProjectId) => setDoc(userDocument, { selectedProjectId }, { merge: true }),
     };

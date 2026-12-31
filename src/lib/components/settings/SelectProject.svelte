@@ -26,6 +26,9 @@
         {#each Object.entries($settings$.firebaseConfigs) as [value, config]}
             <option {value}>{value}</option>
         {/each}
+        {#each $settings$.deletedProjectIds ?? [] as value}
+            <option {value} disabled>{value} (deleted by the owner)</option>
+        {/each}
     </select>
     <!-- without the settings of the account, imported projects would stay in this browser -->
     <SettingsImport disabled={disabled || $settingsSource$ !== 'cloud'} caption="Import settings" />

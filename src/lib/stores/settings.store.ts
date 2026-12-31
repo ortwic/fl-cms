@@ -2,7 +2,7 @@ import json from 'json5';
 import { BehaviorSubject } from 'rxjs';
 import { EMULATOR_HOSTNAME } from '../utils/app.helper';
 import { showError } from './notification.store';
-import type { AppConfig, AppSettings, RemoteSettings } from './settings.type';
+import type { AppConfig, AppSettings, ForeignProject, RemoteSettings } from './settings.type';
 
 export const CONFIG_KEY = 'ltcms-settings';
 export const DefaultAppSettings: AppSettings = {
@@ -57,6 +57,26 @@ export function createSettingsStore() {
         }
     }
 
+    function withoutId(ids: string[] | undefined, id: string): string[] {
+        return ids?.filter((other) => other !== id) ?? [];
+    }
+
+    /** Takes over the stored state of a project which belongs to another owner. */
+    function showForeignProject(key: string, { config, deletedAt }: ForeignProject): void {
+        const next = load();
+        if (deletedAt) {
+            delete next.firebaseConfigs[key];
+            next.deletedProjectIds = [...withoutId(next.deletedProjectIds, key), key];
+            if (next.selectedProjectId === key) {
+                next.selectedProjectId = Object.keys(next.firebaseConfigs).at(0) ?? '';
+            }
+        } else {
+            next.firebaseConfigs[key] = config;
+            next.foreignProjectIds = [...withoutId(next.foreignProjectIds, key), key];
+        }
+        save(next);
+    }
+
     return {
         settings$: settings.asObservable(),
 
@@ -93,7 +113,13 @@ export function createSettingsStore() {
             const key = config.projectId;
             next.firebaseConfigs[key] = config;
             next.selectedProjectId = key;
-            writeRemote((target) => target.saveProject(key, config));
+            writeRemote(async (target) => {
+                const foreign = await target.saveProject(key, config);
+                // the user may have signed out in the meantime
+                if (foreign && remote === target) {
+                    showForeignProject(key, foreign);
+                }
+            });
             writeRemote((target) => target.selectProject(key));
 
             return save(next);
