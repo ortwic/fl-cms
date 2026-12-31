@@ -1,6 +1,6 @@
 import json from 'json5';
 import { BehaviorSubject } from 'rxjs';
-import { EMULATOR_HOSTNAME, getProjectKey } from '../utils/app.helper';
+import { EMULATOR_HOSTNAME } from '../utils/app.helper';
 import { showError } from './notification.store';
 import type { AppConfig, AppSettings, RemoteSettings } from './settings.type';
 
@@ -8,7 +8,7 @@ export const CONFIG_KEY = 'ltcms-settings';
 export const DefaultAppSettings: AppSettings = {
     selectedProjectId: '',
     firebaseConfigs: {
-        'demo-lightercms:localhost': {
+        'demo-lightercms': {
             apiKey: 'default',
             authDomain: `http://${EMULATOR_HOSTNAME}:9099`,
             databaseURL: `http://${EMULATOR_HOSTNAME}:8080`,
@@ -90,7 +90,7 @@ export function createSettingsStore() {
         saveFirebaseConfig(config: AppConfig): AppSettings {
             const next = load();
 
-            const key = getProjectKey(config);
+            const key = config.projectId;
             next.firebaseConfigs[key] = config;
             next.selectedProjectId = key;
             writeRemote((target) => target.saveProject(key, config));
@@ -102,7 +102,7 @@ export function createSettingsStore() {
         removeFirebaseConfig(config: AppConfig): AppSettings {
             const next = load();
 
-            const key = getProjectKey(config);
+            const key = config.projectId;
             delete next.firebaseConfigs[key];
             next.selectedProjectId = Object.keys(next.firebaseConfigs).at(0) ?? '';
             writeRemote((target) => target.removeProject(key));

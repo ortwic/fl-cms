@@ -4,7 +4,6 @@ import { appAdapter$ } from '../../stores/app.store';
 import { showError, showInfo, showWarn } from '../../stores/notification.store';
 import { settingsStore } from '../../stores/settings.store';
 import type { AppConfig } from '../../stores/settings.type';
-import { getProjectKey } from '../../utils/app.helper';
 import { getAccountApp, signInWithGoogle } from './account.service';
 import { settingsSource$, syncSettings } from './account-settings.service';
 import { FirebaseError } from 'firebase/app';
@@ -128,7 +127,7 @@ class GoogleAccountService {
         const [first] = connections;
         if (first) {
             connections.forEach(({ config }) => settingsStore.saveFirebaseConfig(config));
-            settingsStore.saveSelectedProjectId(getProjectKey(first.config));
+            settingsStore.saveSelectedProjectId(first.config.projectId);
             const adapter = await firstValueFrom(appAdapter$);
             void this.signIn(adapter, first.config.projectId);
         }

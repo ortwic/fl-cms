@@ -4,7 +4,7 @@ import type { Auth, User, UserCredential } from "firebase/auth";
 import { connectAuthEmulator, EmailAuthProvider, getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithCustomToken, signInWithPopup, signOut } from "firebase/auth";
 import { Firestore, connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 import { connectStorageEmulator, getStorage, type FirebaseStorage } from "firebase/storage";
-import { getProjectKey, shouldUseEmulator } from "../utils/app.helper";
+import { shouldUseEmulator } from "../utils/app.helper";
 import { showError, showInfo, showWarn } from "./notification.store";
 import { settingsStore } from "./settings.store";
 import type { AppConfig, AppSettings } from "./settings.type";
@@ -32,7 +32,7 @@ const userForEmulator = {
 const startConfigs = new Map<string, string>();
 
 function differsFromStartConfig(config: AppConfig): boolean {
-    const name = getProjectKey(config);
+    const name = config.projectId;
     const sortedKeys = Object.keys(config).sort();
     const serialized = JSON.stringify(config, sortedKeys);
     const startConfig = startConfigs.get(name) ?? serialized;
@@ -63,7 +63,7 @@ class FirebaseAppAdapter {
 
     private getClientApp(config: AppConfig): FirebaseApp | null {
         if (config) {
-            const name = getProjectKey(config) ?? '[DEFAULT]';
+            const name = config.projectId ?? '[DEFAULT]';
             return getApps().find((app) => app.name === name) ?? initializeApp(config, name);
         }
         return null;
