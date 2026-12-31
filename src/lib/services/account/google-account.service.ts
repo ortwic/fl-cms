@@ -59,7 +59,7 @@ class GoogleAccountService {
     readonly selection$ = this.selection.asObservable();
 
     /** Signs in with Google, a new account is offered to import its projects right away. */
-    async signIn(): Promise<void> {
+    async signInToAccount(): Promise<void> {
         const isNewUser = await this.authenticate();
         // projects can only be saved to an account which can be reached
         if (isNewUser && await firstValueFrom(settingsSource$) === 'cloud') {

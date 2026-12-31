@@ -26,14 +26,14 @@ describe('GoogleAccountService', () => {
     it('offers a new account to select its projects', async () => {
         signsIn(true);
 
-        await googleAccountService.signIn();
+        await googleAccountService.signInToAccount();
 
         expect(await firstValueFrom(googleAccountService.selection$)).toBe(true);
     });
 
     it('imports without a second sign in', async () => {
         signsIn(false);
-        await googleAccountService.signIn();
+        await googleAccountService.signInToAccount();
         expect(listProjects).not.toHaveBeenCalled();
 
         await googleAccountService.openSelection();
