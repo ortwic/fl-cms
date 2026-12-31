@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { onMount } from 'svelte';
+    import { setPageMenu } from '../lib/services/navigation.service';
     import { routeParams, push } from '@keenmate/svelte-spa-router';
     import { APP_TITLE } from '../app.info';
     import MediaBrowser from '../lib/components/media/MediaBrowser.svelte';
@@ -9,6 +11,8 @@
     const path = fromRune(() => routeParams<{ wild?: string }>()?.wild ?? '');
 
     let preview = $state<StorageFile>();
+
+    onMount(() => setPageMenu({ primary: 'index', secondary: ['settings'] }));
 </script>
 
 <svelte:head>

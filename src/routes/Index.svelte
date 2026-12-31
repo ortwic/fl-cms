@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { setPageMenu } from '../lib/services/navigation.service';
     import { onMount } from 'svelte';
     import { link } from '@keenmate/svelte-spa-router';
     import { APP_TITLE } from '../app.info';
@@ -64,6 +65,8 @@
             }
         }
     }
+
+    onMount(() => setPageMenu({ primary: 'settings', secondary: ['media'] }));
 </script>
 
 <svelte:head>
