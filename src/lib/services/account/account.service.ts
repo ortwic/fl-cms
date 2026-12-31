@@ -1,5 +1,5 @@
 import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { getAdditionalUserInfo, getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { Observable, shareReplay } from 'rxjs';
 
 /** The project of LighterCMS itself: the account of the user, the functions and the settings. */
@@ -26,13 +26,8 @@ export const accountUser$ = new Observable<User | null>((subscriber) => onAuthSt
     (error) => subscriber.error(error),
 )).pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
-/** Signs in to the account only, without access to the Google projects. */
-export async function signInAccount(): Promise<void> {
-    await signInWithPopup(getAuth(getAccountApp()), new GoogleAuthProvider());
-}
-
 /** The access token allows to manage the Google projects of the user, it is not stored. */
-export async function signInWithGoogle(): Promise<{ user: User; accessToken: string }> {
+export async function signInWithGoogle(): Promise<{ user: User; accessToken: string; isNewUser: boolean }> {
     const provider = new GoogleAuthProvider();
     provider.addScope(GOOGLE_CLOUD_SCOPE);
     const result = await signInWithPopup(getAuth(getAccountApp()), provider);
@@ -40,7 +35,7 @@ export async function signInWithGoogle(): Promise<{ user: User; accessToken: str
     if (!accessToken) {
         throw new Error('Google did not return an access token.');
     }
-    return { user: result.user, accessToken };
+    return { user: result.user, accessToken, isNewUser: !!getAdditionalUserInfo(result)?.isNewUser };
 }
 
 export function signOutAccount(): Promise<void> {

@@ -1,6 +1,5 @@
 <script lang="ts">
-    import { signInAccount } from '../../services/account/account.service';
-    import { safeExec } from '../../services/account/google-account.service';
+    import { googleAccountService, safeExec } from '../../services/account/google-account.service';
     import { preventDefault } from '../../utils/event.helper';
     import TermsOfUseDialog from '../common/TermsOfUseDialog.svelte';
 
@@ -14,7 +13,7 @@
     }
 
     function signIn() {
-        return safeExec(signInAccount, 'Could not sign in with Google');
+        return safeExec(() => googleAccountService.signIn(), 'Could not sign in with Google');
     }
 </script>
 

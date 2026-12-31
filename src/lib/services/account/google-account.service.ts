@@ -1,16 +1,18 @@
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { appAdapter$ } from '../../stores/app.store';
-import { showError, showWarn } from '../../stores/notification.store';
+import { showError, showInfo, showWarn } from '../../stores/notification.store';
 import { settingsStore } from '../../stores/settings.store';
 import type { AppConfig } from '../../stores/settings.type';
 import { getProjectKey } from '../../utils/app.helper';
 import { getAccountApp, signInWithGoogle } from './account.service';
-import { syncSettings } from './account-settings.service';
+import { settingsSource$, syncSettings } from './account-settings.service';
 import { FirebaseError } from 'firebase/app';
 
 const CANCELLED_LOGIN_CODES = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
 const FUNCTIONS_REGION = 'europe-west1';
+// Google access tokens are valid for one hour
+const TOKEN_LIFETIME_MS = 50 * 60 * 1000;
 
 export interface GoogleProject {
     projectId: string;
@@ -45,25 +47,58 @@ export async function safeExec(action: () => Promise<void>, failureMessage: stri
 
 class GoogleAccountService {
     private readonly projects = new BehaviorSubject<GoogleProject[]>([]);
+    private readonly loading = new BehaviorSubject(false);
+    private readonly selection = new BehaviorSubject(false);
     private googleAccessToken = '';
+    private tokenExpiresAt = 0;
 
     readonly projects$ = this.projects.asObservable();
+    /** The projects are being loaded for the selection. */
+    readonly loading$ = this.loading.asObservable();
+    /** The user shall select the projects to import. */
+    readonly selection$ = this.selection.asObservable();
 
-    /** Signs in with Google and publishes the Firebase projects of this account. */
-    async connect(): Promise<GoogleProject[]> {
-        const { user, accessToken } = await signInWithGoogle();
-        this.googleAccessToken = accessToken;
-        // before projects are added, so that they are saved to the account
-        await syncSettings(user);
-        const { projects } = await this.callFunction<{ projects: GoogleProject[] }>('listProjects');
-        this.projects.next(projects);
-        return projects;
+    /** Signs in with Google, a new account is offered to import its projects right away. */
+    async signIn(): Promise<void> {
+        const isNewUser = await this.authenticate();
+        // projects can only be saved to an account which can be reached
+        if (isNewUser && await firstValueFrom(settingsSource$) === 'cloud') {
+            await this.openSelection();
+        }
+    }
+
+    /** Offers the Firebase projects for the import, signs in again only without a valid access token. */
+    async openSelection(): Promise<void> {
+        if (!this.googleAccessToken || Date.now() >= this.tokenExpiresAt) {
+            await this.authenticate();
+        }
+        this.loading.next(true);
+        try {
+            const { projects } = await this.callFunction<{ projects: GoogleProject[] }>('listProjects');
+            this.projects.next(projects);
+            if (projects.length > 0) {
+                this.selection.next(true);
+            } else {
+                showInfo('This Google account has no Firebase projects');
+            }
+        } catch (error) {
+            // the token may be the reason, the next attempt signs in again
+            this.googleAccessToken = '';
+            throw error;
+        } finally {
+            this.loading.next(false);
+        }
+    }
+
+    closeSelection(): void {
+        this.selection.next(false);
     }
 
     /** Forgets what belongs to the signed in Google account. */
     reset(): void {
         this.googleAccessToken = '';
         this.projects.next([]);
+        this.closeSelection();
     }
 
     /**
@@ -108,6 +143,15 @@ class GoogleAccountService {
             const reason = error instanceof Error ? error.message : String(error);
             showWarn(`${projectId} is added, but the sign in failed: ${reason}`, 10);
         }
+    }
+
+    private async authenticate(): Promise<boolean> {
+        const { user, accessToken, isNewUser } = await signInWithGoogle();
+        this.googleAccessToken = accessToken;
+        this.tokenExpiresAt = Date.now() + TOKEN_LIFETIME_MS;
+        // before projects are added, so that they are saved to the account
+        await syncSettings(user);
+        return isNewUser;
     }
 
     private async callFunction<Result>(name: string, request: { projectId?: string } = {}): Promise<Result> {

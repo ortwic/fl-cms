@@ -1,6 +1,6 @@
 <script lang="ts">
     import { googleAccountService, safeExec } from '../../services/account/google-account.service';
-    import { showError, showInfo } from '../../stores/notification.store';
+    import { showError } from '../../stores/notification.store';
     import { settingsStore } from '../../stores/settings.store';
     import Modal from '../common/ui/Modal.svelte';
     import Toolbar from '../common/ui/Toolbar.svelte';
@@ -12,30 +12,27 @@
 
     let { disabled = false, caption = "Import" }: Props = $props();
 
-    const { projects$ } = googleAccountService;
+    const { projects$, loading$, selection$ } = googleAccountService;
     const { settings$ } = settingsStore;
 
-    let isOpen = $state(false);
     let isAdding = $state(false);
     let selectedProjectIds = $state<string[]>([]);
 
     function openProjectSelection() {
-        return safeExec(async () => {
-            const projects = await googleAccountService.connect();
-            if (projects.length > 0) {
-                selectedProjectIds = [];
-                isOpen = true;
-            } else {
-                showInfo('This Google account has no Firebase projects');
-            }
-        }, 'Could not connect with Google');
+        return safeExec(() => googleAccountService.openSelection(), 'Could not load the projects');
+    }
+
+    function closeProjectSelection() {
+        selectedProjectIds = [];
+        googleAccountService.closeSelection();
     }
 
     function addSelectedProjects() {
-        isOpen = false;
+        const projectIds = selectedProjectIds;
+        closeProjectSelection();
         return safeExec(async () => {
             isAdding = true;
-            const failures = await googleAccountService.addProjects(selectedProjectIds).finally(() => isAdding = false);
+            const failures = await googleAccountService.addProjects(projectIds).finally(() => isAdding = false);
             failures.forEach(({ projectId, reason }) => showError(`Could not add ${projectId}: ${reason}`, 10));
         }, 'Could not add the projects');
     }
@@ -47,15 +44,17 @@
     }
 </script>
 
-<button class="no-wrap" type="button" onclick={openProjectSelection} disabled={disabled || isAdding}>
-{#if isAdding}
+<button class="no-wrap" type="button" onclick={openProjectSelection} disabled={disabled || isAdding || $loading$}>
+{#if $loading$}
+    <i class="bx bx-loader bx-spin"></i> Loading projects ...
+{:else if isAdding}
     <i class="bx bx-loader bx-spin"></i> Applying settings ...
 {:else}
     <i class="bx bxl-google"></i> {caption}
 {/if}
 </button>
         
-<Modal open={isOpen} width="min(48rem, calc(100% - 2rem))" onclose={() => isOpen = false}>
+<Modal open={$selection$} width="min(48rem, calc(100% - 2rem))" onclose={closeProjectSelection}>
     <Toolbar>Select your projects</Toolbar>
     <ul class="card-grid">
         {#each $projects$ as { projectId, displayName } (projectId)}
