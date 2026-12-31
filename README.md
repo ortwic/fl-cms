@@ -264,16 +264,11 @@ Check in **Firebase Console → Authentication → Users** → click your user �
 
 After signing out and back in (or after token refresh), the new role takes effect.
 
-### 3. Deploy Firestore & Storage Security Rules
+### 3. Security Rules of your project
 
-The rules for your project are located in `firebase/firestore.rules` and `firebase/storage.rules`. Deploy them via Firebase CLI:
-```bash
-firebase deploy -P <your-project> --config firebase.emulator.json --only firestore:rules,storage
-```
+LighterCMS does not manage the rules of your project and does not know them, they stay yours. Writing succeeds only if they allow it for your user, e.g. for the claim `role: "admin"`.
 
-`firebase.json` without `--config` belongs to LighterCMS itself and contains `firebase/lightercms.rules`, do not deploy it to your project.
-
-Or paste the rules manually in **Firebase Console → Firestore → Rules** and **Storage → Rules**.
+`firebase/firestore.rules` and `firebase/storage.rules` are the rules of the emulator, they can serve as an example. Edit them in **Firebase Console → Firestore → Rules** and **Storage → Rules** or deploy your own from your project.
 
 ### Note
 
