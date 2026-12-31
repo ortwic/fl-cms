@@ -150,3 +150,29 @@ describe('currentStorage$', () => {
         expect(getCurrentValue(next.items$)).toEqual([]);
     });
 });
+
+describe('StorageService without a storage bucket', () => {
+    it('ends with an empty list instead of throwing', async () => {
+        fb.ref.mockImplementation(() => {
+            throw new Error('storage/no-default-bucket');
+        });
+        const service = getCurrentValue(currentStorage$);
+        const emitted: unknown[] = [];
+
+        service.listAll('').subscribe((items) => emitted.push(items));
+
+        await vi.waitFor(() => expect(emitted).toHaveLength(2));
+        expect(emitted[1]).toEqual([]);
+    });
+
+    it('reports the missing bucket and does not ask Firebase', () => {
+        const { storageBucket, ...config } = makeConfig('p2');
+        settingsStore.saveFirebaseConfig(config as AppConfig);
+        const service = getCurrentValue(currentStorage$);
+
+        service.listAll('');
+
+        expect(service.missingBucket).toBe(true);
+        expect(fb.listAll).not.toHaveBeenCalled();
+    });
+});

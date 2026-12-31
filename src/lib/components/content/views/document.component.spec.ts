@@ -6,7 +6,7 @@ import { renderRune } from '../../../../tests/render';
 import { showcase, showcaseDocument } from '../../../../tests/seed.data';
 import '../../../extensions/array.extension';
 import { currentClientUser$ } from '../../../stores/app.store';
-import { ContentService } from '../../../services/db/content.service';
+import { ContentService } from '../../../services/project/content.service';
 
 vi.mock('../../../stores/app.store', async () => {
     const { BehaviorSubject, of } = await import('rxjs');

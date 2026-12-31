@@ -2,7 +2,7 @@
     import { DEFAULT_STORAGE_PATH } from '../../../schema/property-snippets';
     import type { StorageConfig } from "../../../packages/firecms_core/types/properties.simple";
     import type { StorageFile } from "../../../models/storage.type";
-    import { resolveFileUrl$ } from "../../../services/storage/storage.service";
+    import { resolveFileUrl$ } from "../../../services/project/storage.service";
     import MediaDialog from "../../media/MediaDialog.svelte";
     import Input from "../../common/ui/Input.svelte";
     

@@ -1,3 +1,4 @@
+import 'boxicons/css/boxicons.min.css';
 import './styles/common.css';
 import './styles/utils.css';
 import './styles/bytemd-custom.css';

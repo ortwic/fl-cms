@@ -125,3 +125,24 @@ describe('appAdapter$', () => {
         expect((after.getStorage() as any).app.options.projectId).toBe('p2');
     });
 });
+
+describe('restoreSession()', () => {
+    it('listens to the sign in which Firebase kept for the project', async () => {
+        const user = userWithClaims({});
+
+        getCurrentValue(appAdapter$, 'appAdapter$').restoreSession();
+        await fb.authListener!(user);
+
+        expect(getCurrentValue(currentClientUser$)).toBe(user);
+    });
+
+    it('clears the client user without a configured project', async () => {
+        await authListener()(userWithClaims({}));
+        localStorage.setItem(CONFIG_KEY, JSON.stringify({ selectedProjectId: '', firebaseConfigs: {} }));
+        settingsStore.restore();
+
+        getCurrentValue(appAdapter$, 'appAdapter$').restoreSession();
+
+        expect(getCurrentValue(currentClientUser$)).toBeNull();
+    });
+});

@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { onMount } from 'svelte';
+    import { setPageMenu } from '../lib/services/navigation.service';
     import { APP_FUNDING, APP_TITLE } from '../app.info';
     import Expand from '../lib/components/common/ui/Expand.svelte';
     import { currentClientUser$ } from '../lib/stores/app.store';
@@ -9,6 +11,8 @@
     import TermsOfUseDialog from '../lib/components/common/TermsOfUseDialog.svelte'; 
     
     let disabled = $state(!settingsStore.anySettings());
+
+    onMount(() => setPageMenu({ primary: 'back', secondary: ['media'] }));
 </script>
 
 <svelte:head>

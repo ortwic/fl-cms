@@ -4,7 +4,7 @@
     import type { Observable } from "rxjs";
     import type { StorageFile, StorageItem } from "../../models/storage.type";
     import { currentClientUser$ } from "../../stores/app.store";
-    import { currentStorage$ } from "../../services/storage/storage.service";
+    import { currentStorage$ } from "../../services/project/storage.service";
     import { confirmed } from "../../utils/input.helper";
     import Breadcrumb from "../common/ui/Breadcrumb.svelte";
     import Loading from "../common/ui/Loading.svelte";
@@ -27,7 +27,8 @@
 
     let { path = of(''), onfolderchange, onfileselect, accept }: Props = $props();
 
-    const disabled = $derived(!$currentClientUser$);
+    const missingBucket = $derived(!!$currentStorage$?.missingBucket);
+    const disabled = $derived(!$currentClientUser$ || missingBucket);
 
     let viewMode = $state<ViewMode>('list');
     let preview = $state.raw<StorageFile | undefined>();
@@ -131,7 +132,12 @@
 
 <section class="content-64">
     <Loading {isLoading} title={$path}>
-        {#if viewMode === 'list'}
+        {#if missingBucket}
+            <p class="info" role="status">
+                <i class="bx bx-info-circle"></i>
+                No storage bucket configured. Add <code>storageBucket</code> to the project settings to use media.
+            </p>
+        {:else if viewMode === 'list'}
             <MediaList
                 {items}
                 onfolderclick={folderClicked}
@@ -166,6 +172,10 @@
 <input type="file" bind:this={upload} onchange={uploadFile} {accept} />
 
 <style lang="scss">
+
+    section {
+        box-sizing: border-box; // the padding of content-64 must not widen the page
+    }
 
     input[type="file"] {
         display: none;

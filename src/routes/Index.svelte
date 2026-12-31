@@ -1,11 +1,12 @@
 <script lang="ts">
+    import { setPageMenu } from '../lib/services/navigation.service';
     import { onMount } from 'svelte';
     import { link } from '@keenmate/svelte-spa-router';
     import { APP_TITLE } from '../app.info';
     import type { Collection } from '../lib/models/schema.type';
     import { showError, showWarn } from '../lib/stores/notification.store';
     import { currentClientUser$ } from '../lib/stores/app.store';
-    import { createSchemaStore } from '../lib/services/db/firestore.helper';
+    import { createSchemaStore } from '../lib/services/project/firestore.helper';
     import Modal from '../lib/components/common/ui/Modal.svelte';
     import SelectCollection from '../lib/components/schema/SelectCollection.svelte';
     import { preventDefault } from "../lib/utils/event.helper";
@@ -64,6 +65,8 @@
             }
         }
     }
+
+    onMount(() => setPageMenu({ primary: 'settings', secondary: ['media'] }));
 </script>
 
 <svelte:head>

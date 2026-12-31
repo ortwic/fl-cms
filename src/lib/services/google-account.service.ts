@@ -6,7 +6,6 @@ import { appAdapter$ } from '../stores/app.store';
 import { showWarn } from '../stores/notification.store';
 import { settingsStore } from '../stores/settings.store';
 import type { AppConfig } from '../stores/settings.type';
-import { getProjectKey } from '../utils/app.helper';
 
 /** The project of LighterCMS itself, its functions read the projects of the user. */
 const LIGHTERCMS_CONFIG: FirebaseOptions = {
@@ -81,7 +80,7 @@ export class GoogleAccountService {
         const [first] = connections;
         if (first) {
             connections.forEach(({ config }) => settingsStore.saveFirebaseConfig(config));
-            settingsStore.saveSelectedProjectId(getProjectKey(first.config));
+            settingsStore.saveSelectedProjectId(first.config.projectId);
             const adapter = await firstValueFrom(appAdapter$);
             void this.signIn(adapter, first.config.projectId);
         }

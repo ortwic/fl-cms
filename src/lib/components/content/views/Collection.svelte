@@ -11,8 +11,8 @@
     import { createChronologicalId } from '../../../utils/id.helper';
     import type { Entity, Collection } from '../../../models/schema.type';
     import { currentClientUser$ } from '../../../stores/app.store';
-    import { DocumentStore } from '../../../services/db/document.service';
-    import { timestampToIsoDate } from '../../../services/db/firestore.helper';
+    import { DocumentStore } from '../../../services/project/document.service';
+    import { timestampToIsoDate } from '../../../services/project/firestore.helper';
     import { createDocumentSource, DOCUMENT_PAGING } from '../../../stores/data-source.store';
     import type { DocumentSourceOptions } from '../../../stores/data-source.types';
     import { showError, showInfo } from '../../../stores/notification.store';

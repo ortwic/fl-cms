@@ -15,7 +15,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { BehaviorSubject, firstValueFrom, Observable, of } from 'rxjs';
-import type { DocumentStore } from '../services/db/document.service';
+import type { DocumentStore } from '../services/project/document.service';
 import type { Entity } from '../models/schema.type';
 import { createDocumentSource } from './data-source.store';
 import type { DocumentSource, DocumentSourceOptions } from './data-source.types';
