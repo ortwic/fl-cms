@@ -266,7 +266,7 @@ After signing out and back in (or after token refresh), the new role takes effec
 
 ### 3. Security Rules of your project
 
-LighterCMS does not manage the rules of your project and does not know them, they stay yours. Writing succeeds only if they allow it for your user, e.g. for the claim `role: "admin"`.
+Writing succeeds only if the rules of your project allow it for your user, e.g. for the claim `role: "admin"`.
 
 `firebase/firestore.rules` and `firebase/storage.rules` are the rules of the emulator, they can serve as an example. Edit them in **Firebase Console → Firestore → Rules** and **Storage → Rules** or deploy your own from your project.
 
