@@ -51,8 +51,6 @@ project. A first attempt with functions per project was dropped (PR #23).
 
 - #I9 | B | M? | D — Only the first added project is signed in with the token of LighterCMS. For the others the login uses
   the Google provider of the project, which may not be enabled (not tested).
-- #I10 | B | M? | D — A new account is offered the project selection after the first sign in. Open: a wizard which
-  guides through it.
 - #I8 | B | M? | D — UX: the sign in requires to agree to the Terms of Use, which are a dialog. LighterCMS needs its own
   pages for terms and privacy policy, FireCMS shows the pattern with
   [terms](https://firecms.co/policy/terms_conditions) and [privacy](https://firecms.co/policy/privacy_policy).
