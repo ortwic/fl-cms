@@ -4,6 +4,7 @@
     import { catchError, map, of, switchMap } from "rxjs";
     import type { Collection, Entity } from "../../models/schema.type";
     import Modal from "../common/ui/Modal.svelte";
+    import DocumentLabel from "../common/ui/DocumentLabel.svelte";
     import Toolbar from "../common/ui/Toolbar.svelte";
     import { createDocumentStore } from "../../services/project/firestore.helper";
     import { createDocumentSource, DOCUMENT_PAGING } from "../../stores/data-source.store";
@@ -61,17 +62,6 @@
 
 </script>
 
-{#snippet label(id: string, title: string)}
-    <span class="document-label">
-        {#if title}
-        <span class="document-title" {title}>{title}</span>
-        <span class="document-id" title={id}>(<span class="shortened">{id}</span>)</span>
-        {:else}
-        {id}
-        {/if}
-    </span>
-{/snippet}
-
 <Toolbar>
     {#snippet title()}
     <span class="no-wrap">{path}</span>
@@ -85,7 +75,7 @@
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <!-- svelte-ignore a11y_missing_attribute -->
         <a role="button" onclick={preventDefault(() => lastSelectedId = nav.id)} class="pointer">
-            {@render label(nav.id, nav.title)}
+            <DocumentLabel id={nav.id} title={nav.title} />
         </a>
         <Modal open={lastSelectedId === nav.id} width="max-content" onclose={() => (lastSelectedId = '')}>
             {#if lastSelectedId === nav.id}
@@ -96,7 +86,7 @@
     {:else}
     <li>
         <a role="button" use:link href='/page/{nav.path}'>
-            {@render label(nav.id, nav.title)}
+            <DocumentLabel id={nav.id} title={nav.title} />
         </a>
     </li>
     {/if}
@@ -121,29 +111,5 @@
         box-sizing: border-box;
         max-width: 100%;
         margin-block: calc(-.6em - 1px);
-    }
-
-    .document-label {
-        display: flex;
-        gap: .4em;
-        white-space: nowrap;
-    }
-
-    .document-title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .document-id {
-        display: inline-flex;
-        flex-shrink: 0;
-        color: var(--color-text-disabled);
-    }
-
-    .shortened {
-        max-width: 8ch;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
     }
 </style>
