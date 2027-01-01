@@ -1,6 +1,6 @@
 {
   "firestore": {
-    "rules": "firebase/lightercms.rules"
+    "rules": "firebase/firestore.rules"
   },
   "hosting": [
     {
