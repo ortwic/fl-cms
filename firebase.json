@@ -34,9 +34,6 @@
       ]
     }
   ],
-  "storage": {
-    "rules": "firebase/storage.rules"
-  },
   "functions": {
     "source": "functions",
     "predeploy": "pnpm --dir \"$RESOURCE_DIR\" build"

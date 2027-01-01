@@ -17,7 +17,7 @@ describe('settings of an account with the rules of LighterCMS', () => {
     beforeAll(async () => {
         testEnv = await initializeTestEnvironment({
             projectId: 'demo-lightercms-account',
-            firestore: { rules: readFileSync('firebase/lightercms.rules', 'utf8') },
+            firestore: { rules: readFileSync('firebase/firestore.rules', 'utf8') },
         });
     }, 15_000);
 

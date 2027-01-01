@@ -11,18 +11,6 @@
         "prod": [
           "lightercms"
         ]
-      },
-      "storage": {
-        "demo-lightercms": [
-          "firebase/storage.rules"
-        ]
-      }
-    },
-    "demo-lightercms": {
-      "storage": {
-        "demo-lightercms": [
-          "firebase/storage.rules"
-        ]
       }
     }
   },
