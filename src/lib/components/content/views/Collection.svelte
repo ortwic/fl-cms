@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { toPlainValue } from '../../../utils/firestore-values';
     import '../../../../styles/tabulator.css';
     import yaml from 'js-yaml';
     import { onDestroy, untrack, type Snippet } from 'svelte';
@@ -175,7 +176,9 @@
     }
 
     function importDocuments(schema: Collection | null, importData: Entity[]) {
-        $documentStore$.setDocuments(...importData.map((doc) => toImportedDocument(schema, doc)));
+        const store = $documentStore$;
+        const createReference = (path: string) => store.toReference(path);
+        store.setDocuments(...importData.map((doc) => toImportedDocument(schema, doc, createReference)));
     }
 
     async function exportDocuments() {
@@ -184,7 +187,7 @@
             const str = yaml.dump(docs, {
                 noArrayIndent: true,
                 indent: 2,
-                replacer: (k, v) => timestampToIsoDate(v),
+                replacer: (k, v) => toPlainValue(timestampToIsoDate(v)),
             }); 
             const blob = new Blob([str], { type: 'application/x-yaml' });
             const url = window.URL.createObjectURL(blob);

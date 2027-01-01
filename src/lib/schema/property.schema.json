@@ -14,7 +14,7 @@
             "properties": {
                 "dataType": {
                     "description": "Type of the property, decides the editor, table column and further settings.",
-                    "enum": ["string", "number", "boolean", "date", "url", "file", "reference", "array", "map", "set"]
+                    "enum": ["string", "number", "boolean", "date", "url", "file", "geopoint", "reference", "array", "map", "set"]
                 },
                 "name": { "type": "string", "description": "Label shown in form and table." },
                 "order": { "type": "number", "description": "Sort order of the properties." },
@@ -68,6 +68,10 @@
                 {
                     "if": { "properties": {"dataType": {"enum": ["file"]}}, "required": ["dataType"] },
                     "then": { "$ref": "#/definitions/file" }
+                },
+                {
+                    "if": { "properties": {"dataType": {"enum": ["geopoint"]}}, "required": ["dataType"] },
+                    "then": { "$ref": "#/definitions/geopoint" }
                 },
                 {
                     "if": { "properties": {"dataType": {"enum": ["reference"]}}, "required": ["dataType"] },
@@ -257,6 +261,22 @@
             "additionalProperties": false,
             "required": ["storage"]
         },
+        "geopoint": {
+            "properties": {
+                "dataType": { "$ref": "#/definitions/c_dataType" },
+                "name": { "$ref": "#/definitions/c_name" },
+                "order": { "$ref": "#/definitions/c_order" },
+                "defaultValue": { "$ref": "#/definitions/c_defaultValue" },
+                "readOnly": { "$ref": "#/definitions/c_readOnly" },
+                "columnWidth": { "$ref": "#/definitions/c_columnWidth" },
+                "description": { "$ref": "#/definitions/c_description" },
+                "propertyConfig": { "$ref": "#/definitions/c_propertyConfig" },
+                "hideFromCollection": { "$ref": "#/definitions/c_hideFromCollection" },
+                "disabled": { "$ref": "#/definitions/c_disabled" },
+                "validation": { "$ref": "#/definitions/c_validation" }
+            },
+            "additionalProperties": false
+        },
         "reference": {
             "properties": {
                 "dataType": { "$ref": "#/definitions/c_dataType" },
@@ -272,11 +292,11 @@
                 "validation": { "$ref": "#/definitions/c_validation" },
                 "path": {
                     "type": "string",
-                    "description": "Path of the referenced collection. No effect in the app."
+                    "description": "Path of the referenced collection, its documents can be selected."
                 },
                 "previewProperties": {
                     "type": "array",
-                    "description": "Properties of the preview. No effect in the app.",
+                    "description": "Properties of the referenced document which name it.",
                     "items": { "type": "string" }
                 }
             },
@@ -312,6 +332,7 @@
                                             "date",
                                             "url",
                                             "file",
+                                            "geopoint",
                                             "reference",
                                             "map",
                                             "set"
@@ -417,7 +438,7 @@
         },
         "c_dataType": {
             "description": "Type of the property, decides the editor, table column and further settings.",
-            "enum": ["string", "number", "boolean", "date", "url", "file", "reference", "array", "map", "set"]
+            "enum": ["string", "number", "boolean", "date", "url", "file", "geopoint", "reference", "array", "map", "set"]
         },
         "c_name": { "type": "string", "description": "Label shown in form and table." },
         "c_order": { "type": "number", "description": "Sort order of the properties." },

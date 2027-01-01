@@ -13,8 +13,8 @@ shows, and the collection is saved as before.
 Not part of this feature:
 
 - Regenerating the JSON schema the editor validates against (own task). It was adjusted only as far as the dialog needs
-  it: `file` and `reference` as data types, `path`, `url` as boolean or preview type, an empty `properties:`.
-  `geopoint` is still reported as an error.
+  it: `file`, `geopoint` and `reference` as data types, `path`, `url` as boolean or preview type, an empty
+  `properties:`.
 - Better autocomplete in the editor.
 
 ## Flow
@@ -22,7 +22,8 @@ Not part of this feature:
 1. Small buttons inside the editor, faint until the mouse is over them: a pencil at the end of the key line of every
    property, and an "add" bar below every property (so it is visible between which two properties a new one goes), also
    below an empty `properties:` and in an empty document. The editor is focused when it opens.
-2. The add bar opens a menu of the data types: `string`, `url`, `file`, `number`, `boolean`, `date`, `reference`,
+2. The add bar opens a menu of the data types: `string`, `url`, `file`, `number`, `boolean`, `date`, `geopoint`,
+   `reference`,
    `array`, `map`, `set`, `dict`.
 3. The chosen type opens the dialog. Its title shows where the property goes (e.g. "New content > seo > string",
    nothing for the root, only property names, not structural keys like `properties`).
@@ -76,7 +77,7 @@ Other rules:
 
 ### Type descriptions
 
-Shown in the dialog, in the words of LighterCMS. `geopoint` is not offered (defined but not supported).
+Shown in the dialog, in the words of LighterCMS.
 
 | Type        | Description in the dialog |
 | ----------- | ------------------------- |
@@ -86,6 +87,7 @@ Shown in the dialog, in the words of LighterCMS. `geopoint` is not offered (defi
 | `date`      | A date, or a date with time. It can be set automatically when the entry is created or updated, e.g. for created and updated timestamps. |
 | `url`       | A web address, stored as text. Shown as a link, or as a preview of an image, video or audio. |
 | `file`      | A file in Cloud Storage, chosen in the media browser. Stores its path, or its download URL if "Store URL" is set. |
+| `geopoint`  | A position on earth as latitude and longitude, linked to a map. |
 | `reference` | A link to a document of another collection. |
 | `array`     | A list of values that all have the same type. For different types in one list use `set`. |
 | `map`       | A nested object with its own, fixed properties. For arbitrary keys use `dict`. |

@@ -57,7 +57,7 @@ not see, e.g. a field read through a spread (_not verified_).
 ## Not checked
 
 - `description`.
-- `reference` (`path`, `previewProperties`) and `geopoint`. Both are not in the `dataType` enum of the editor schema.
+- `reference` (`path`, `previewProperties`) and `geopoint`.
 - `propertiesOrder`: dropped with #D6, but still in the types and in the editor schema.
 
 ## Open

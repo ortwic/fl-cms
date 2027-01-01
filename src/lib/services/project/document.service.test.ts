@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { collection, doc, getDocFromServer, getDocs, setDoc, type Firestore } from 'firebase/firestore';
+import { GeoPoint, collection, doc, getDocFromServer, getDocs, setDoc, type Firestore } from 'firebase/firestore';
 import type { RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { filter, firstValueFrom } from 'rxjs';
 import { setupTestEnvironment } from '../../../tests/firebase.setup';
@@ -52,6 +52,16 @@ describe('document store firebase tests', () => {
     });
 
     describe('setDocument', () => {
+        it('stores references and positions as Firestore types', async () => {
+            const writer = doc(firestore, 'writers', 'ada');
+
+            await store.setDocument({ id: 'typed', writers: [writer], place: new GeoPoint(1, 2) } as any);
+
+            const result = await stored('typed');
+            expect(result!.writers[0].path).toBe('writers/ada');
+            expect(result!.place.isEqual(new GeoPoint(1, 2))).toBe(true);
+        });
+
         it('stores and emits the new order of list items which differ only in their helper id', async () => {
             const first = { text: 'same', [HELPER_ID]: 1 };
             const second = { text: 'same', [HELPER_ID]: 2 };

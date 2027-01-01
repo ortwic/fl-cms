@@ -458,7 +458,6 @@ export interface DateProperty extends BaseProperty<Date> {
 /**
  * @group Entity properties
  */
-// TODO: currently this is the only unsupported field
 export interface GeopointProperty extends BaseProperty<GeoPoint> {
 
     dataType: "geopoint";

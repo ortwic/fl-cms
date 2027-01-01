@@ -10,7 +10,7 @@ import { toEnumEntries } from '../utils/content.helper';
 export const DEFAULT_STORAGE_PATH = '/';
 
 /** What the type menu offers. */
-export const dataTypes: SnippetDataType[] = ['string', 'url', 'file', 'number', 'boolean', 'date', 'reference', 'array', 'map', 'set', 'dict'];
+export const dataTypes: SnippetDataType[] = ['string', 'url', 'file', 'number', 'boolean', 'date', 'geopoint', 'reference', 'array', 'map', 'set', 'dict'];
 
 /** The content area as it is inserted, with one block type for text. */
 export const contentAreaTemplate = {

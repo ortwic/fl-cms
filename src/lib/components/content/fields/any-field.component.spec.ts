@@ -1,3 +1,4 @@
+import { GeoPoint } from 'firebase/firestore';
 import { vi, describe, it, expect, beforeAll } from 'vitest';
 import { fireEvent, screen } from '@testing-library/svelte';
 import { stubDomApis } from '../../../../tests/dom.stubs';
@@ -103,5 +104,34 @@ describe('AnyField stores the type of the property', () => {
         await fireEvent.change(screen.getByRole('combobox'), { target: { value: '2' } });
 
         expect(onchanged).toHaveBeenCalledWith(2, true);
+    });
+});
+
+describe('AnyField with a position', () => {
+    beforeAll(stubDomApis);
+
+    it.each([
+        ['48.2, 16.37', new GeoPoint(48.2, 16.37)],
+        ['', null],
+    ])('reports "%s" as %o', async (text, expected) => {
+        const onchanged = vi.fn();
+        renderRune(AnyField as any, { name: 'field', property: { dataType: 'geopoint' }, value: new GeoPoint(1, 2), onchanged });
+        const input = element('input[type=text]')!;
+
+        await fireEvent.input(input, { target: { value: text } });
+        await fireEvent.blur(input);
+
+        expect(onchanged).toHaveBeenCalledWith(expected, true);
+    });
+
+    it('keeps the stored position when the input is no position', async () => {
+        const onchanged = vi.fn();
+        renderRune(AnyField as any, { name: 'field', property: { dataType: 'geopoint' }, value: new GeoPoint(1, 2), onchanged });
+
+        await fireEvent.input(element('input[type=text]')!, { target: { value: 'Athens' } });
+        await fireEvent.blur(element('input[type=text]')!);
+
+        expect(onchanged).not.toHaveBeenCalled();
+        expect(element('input[type=text]')!.value).toBe('1, 2');
     });
 });

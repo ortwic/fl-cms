@@ -1,6 +1,7 @@
+import { GeoPoint } from 'firebase/firestore';
 import { describe, it, expect } from 'vitest';
 import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
-import { arrayToRecord, arrayToNestedRecord, objectToIterableArray, sortPropertiesByOrder, createUpdateValues, mergeObject, toImportedDocument } from './content.helper';
+import { arrayToRecord, arrayToNestedRecord, objectToIterableArray, sortPropertiesByOrder, createUpdateValues, mergeObject, toImportedDocument, readReferenceTitle } from './content.helper';
 
 describe('arrayToRecord', () => {
     it('should convert array to simple key-value record', () => {
@@ -341,5 +342,30 @@ describe('toImportedDocument', () => {
             days: [imported, ''],
             content: [{ type: 'when', value: imported }],
         });
+    });
+});
+
+describe('positions and references', () => {
+    it('are restored from an import', () => {
+        const properties = {
+            place: { dataType: 'geopoint' },
+            writers: { dataType: 'array', of: { dataType: 'reference' } },
+        };
+        const imported = { place: { latitude: 1, longitude: 2 }, writers: ['writers/ada', 'no path'] };
+
+        const document = toImportedDocument({ properties } as never, imported, (path) => `ref:${path}`);
+
+        expect(document).toEqual({ place: new GeoPoint(1, 2), writers: ['ref:writers/ada', 'no path'] });
+    });
+
+    it.each([
+        ['preview properties', ['born'], '1815'],
+        ['the document title', undefined, 'Ada'],
+    ])('are named by %s', (_, previewProperties, expected) => {
+        const properties = { name: { dataType: 'string', showInPreview: true } };
+
+        const title = readReferenceTitle(properties as never, previewProperties, { name: 'Ada', born: 1815 });
+
+        expect(title).toBe(expected);
     });
 });

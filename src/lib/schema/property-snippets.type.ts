@@ -1,6 +1,6 @@
 import type { PropertyRecord } from '../packages/firecms_core/types/properties.simple';
 
-/** Data types the property dialog can create (`geopoint` is not supported by the app, see `properties.simple.ts`). */
+/** Data types the property dialog can create. */
 export type SnippetDataType =
     | 'string'
     | 'number'
@@ -8,6 +8,7 @@ export type SnippetDataType =
     | 'date'
     | 'url'
     | 'file'
+    | 'geopoint'
     | 'reference'
     | 'array'
     | 'map'

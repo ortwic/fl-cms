@@ -10,7 +10,7 @@ property types described in the [FireCMS property docs](https://firecms.co/docs/
 from FireCMS and adapted, see `src/lib/packages/firecms_core/types/` (`properties.simple.ts` is the reference).
 
 Only a fraction of the FireCMS features is implemented. Advanced features such as validation are not supported yet,
-and the `geopoint` type is defined but not supported (comment in `properties.simple.ts`). Everything that is not
+and `vector` is not supported. Everything that is not
 defined in `properties.simple.ts` is not part of the LighterCMS schema.
 
 ### Differences to FireCMS
