@@ -68,9 +68,7 @@ class GoogleAccountService {
 
     /** Offers the Firebase projects for the import, signs in again only without a valid access token. */
     async openSelection(): Promise<void> {
-        if (!this.googleAccessToken || Date.now() >= this.tokenExpiresAt) {
-            await this.authenticate();
-        }
+        await this.ensureAccessToken();
         this.loading.next(true);
         try {
             const { projects } = await this.callFunction<{ projects: GoogleProject[] }>('listProjects');
@@ -86,6 +84,24 @@ class GoogleAccountService {
             throw error;
         } finally {
             this.loading.next(false);
+        }
+    }
+
+    /**
+     * Signs in to the selected project, unless the user is signed in there already. An own project is signed in
+     * with a token of the account, the project of another owner or an emulator with its own sign in.
+     */
+    async signInToProject(): Promise<void> {
+        const adapter = await firstValueFrom(appAdapter$);
+        if (!adapter.validConfig || await adapter.hasSession()) {
+            return;
+        }
+        const { foreignProjectIds = [] } = await firstValueFrom(settingsStore.settings$);
+        if (adapter.authEmulated || foreignProjectIds.includes(adapter.projectId)) {
+            await adapter.signIn();
+        } else {
+            await this.ensureAccessToken();
+            await this.signIn(adapter, adapter.projectId);
         }
     }
 
@@ -140,7 +156,14 @@ class GoogleAccountService {
             await adapter.signInWithToken(customToken);
         } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
-            showWarn(`${projectId} is added, but the sign in failed: ${reason}`, 10);
+            showWarn(`${projectId}: the sign in failed: ${reason}`, 10);
+        }
+    }
+
+    /** Signs in to the account again only without a valid access token. */
+    private async ensureAccessToken(): Promise<void> {
+        if (!this.googleAccessToken || Date.now() >= this.tokenExpiresAt) {
+            await this.authenticate();
         }
     }
 

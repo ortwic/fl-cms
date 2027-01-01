@@ -69,6 +69,17 @@ class FirebaseAppAdapter {
         return null;
     }
 
+    get projectId(): string {
+        return this.config.projectId!;
+    }
+
+    /** Whether the user is signed in to the project, waits for the sign in Firebase kept for it. */
+    async hasSession(): Promise<boolean> {
+        const auth = this.getAuth();
+        await auth?.authStateReady();
+        return !!auth?.currentUser;
+    }
+
     getFirestore(): Firestore | null {
         if (this.app) {
             const store = getFirestore(this.app);

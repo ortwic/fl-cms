@@ -13,7 +13,10 @@
     }
 
     function signIn() {
-        return safeExec(() => googleAccountService.signInToAccount(), 'Could not sign in with Google');
+        return safeExec(async () => {
+            await googleAccountService.signInToAccount();
+            await googleAccountService.signInToProject();
+        }, 'Could not sign in with Google');
     }
 </script>
 

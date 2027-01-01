@@ -12,8 +12,17 @@ export const session$ = combineLatest([appAdapter$, account$]).pipe(
         authEmulated: project.authEmulated,
         hasAccount: !!account,
 
-        /** Signs in to the current project, the account is signed in on the settings page. */
-        signIn: () => project.signIn(),
+        /** Signs in to the account first, its settings tell the project. An emulator works without an account. */
+        async signIn(): Promise<void> {
+            if (project.authEmulated && !account) {
+                await project.signIn();
+            } else {
+                if (!account) {
+                    await googleAccountService.signInToAccount();
+                }
+                await googleAccountService.signInToProject();
+            }
+        },
 
         async signOut(): Promise<void> {
             try {
