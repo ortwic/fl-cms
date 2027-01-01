@@ -19,10 +19,11 @@
 
 <UserGreetings />
 
+{#if !$accountUser$}
+    <AccountSignIn />
+{/if}
+
 <section class="text-column">
-    {#if !$accountUser$}
-        <AccountSignIn />
-    {/if}
     <Expand>
         {#snippet header()}
         <span class="x-flex-full emphasis">

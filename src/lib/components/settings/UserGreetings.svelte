@@ -28,34 +28,31 @@
 </script>
 
 <header>
-    {#if $accountUser$}
     <Toolbar>
         {#snippet title()}
-        <p class="x-flex x-flex-full" title={$accountUser$.email}>
-            {#if $accountUser$.photoURL && !imageError}
-                <img
-                    class="avatar"
-                    src={$accountUser$.photoURL}
-                    alt="Avatar"
-                    onerror={() => imageError = true}
-                />
+        <p class="greeting">
+            <span class="title no-wrap">
+                LighterCMS
+                <span class="caption">&gt;</span> 
+            </span>
+            {#if $accountUser$}
+                {#if $accountUser$.photoURL && !imageError}
+                    <img
+                        class="avatar"
+                        src={$accountUser$.photoURL}
+                        alt="Avatar"
+                        onerror={() => imageError = true}
+                    />
+                {:else}
+                    <i class="bx bx-user-circle bx-sm"></i>
+                {/if}
+                <span class="no-wrap">Hello {$accountUser$.displayName}!</span>
             {:else}
-                <i class="bx bx-user-circle bx-lg"></i>
+                {greeting}
             {/if}
-            Hello {$accountUser$.displayName}!
         </p>
         {/snippet}
     </Toolbar>
-    {:else}
-    <Toolbar>
-        {#snippet title()}
-        <p class="x-flex x-flex-full">
-            <i class="bx bx-info-circle"></i>
-            {greeting}
-        </p>
-        {/snippet}
-    </Toolbar>
-    {/if}
 </header>
 
 <style lang="scss">
@@ -63,5 +60,17 @@
         border-radius: 50%;
         width: 2rem;
         height: 2rem;
+    }
+ 
+    .greeting {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: .6rem;
+        flex-flow: wrap;
+    }
+
+    .title {
+        letter-spacing: .2rem;
     }
 </style>

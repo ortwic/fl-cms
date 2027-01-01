@@ -49,14 +49,9 @@ Firebase config, login, roles.
 LighterCMS is the central place for managing projects and their users. Nothing has to be deployed per configured
 project. A first attempt with functions per project was dropped (PR #23).
 
-- #I9 | B | M? | D — Only the first added project is signed in with the token of LighterCMS. For the others the login uses
-  the Google provider of the project, which may not be enabled (not tested).
 - #I8 | B | M? | D — UX: the sign in requires to agree to the Terms of Use, which are a dialog. LighterCMS needs its own
   pages for terms and privacy policy, FireCMS shows the pattern with
   [terms](https://firecms.co/policy/terms_conditions) and [privacy](https://firecms.co/policy/privacy_policy).
-- #I12 | B | M? | D — UX: the demo project is preset for every user, but it only works with a local emulator. Decide
-  how demo and emulator appear: offer the demo only while the emulator runs (to verify: can the app detect that), and
-  name it, e.g. "Demo mode".
 - #I2 | B | L? | V — List the users of the selected project and assign roles, replacing `scripts/set-admin.mjs`. Likely
   the same mechanism as #I7. To verify: the
   [Identity Toolkit API](https://docs.cloud.google.com/identity-platform/docs/reference/rest/v1/projects.accounts/query)
