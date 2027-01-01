@@ -5,7 +5,7 @@ import { connectAuthEmulator, EmailAuthProvider, getAuth, GoogleAuthProvider, on
 import { Firestore, connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 import { connectStorageEmulator, getStorage, type FirebaseStorage } from "firebase/storage";
 import { shouldUseEmulator } from "../utils/app.helper";
-import { showError, showInfo, showWarn } from "./notification.store";
+import { showError, showInfo } from "./notification.store";
 import { settingsStore } from "./settings.store";
 import type { AppConfig, AppSettings } from "./settings.type";
 

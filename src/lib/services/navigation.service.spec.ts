@@ -4,7 +4,7 @@ import { NavigationService, pageMenu$, setPageMenu, type NavigationState, type P
 vi.mock('@keenmate/svelte-spa-router', () => ({ push: vi.fn() }));
 vi.mock('../stores/media.store', () => ({ toggleTheme: () => {} }));
 
-const settingsMenu: PageMenu = { primary: 'back', secondary: ['media'] };
+const settingsMenu: PageMenu = { primary: 'index', secondary: ['media'] };
 
 function menu(state: Partial<NavigationState> & { validConfig?: boolean } = {}) {
     const { validConfig = true, ...rest } = state;

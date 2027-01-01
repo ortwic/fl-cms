@@ -2,7 +2,6 @@ import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/
 import { getAdditionalUserInfo, getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { Observable, shareReplay } from 'rxjs';
 
-/** The project of LighterCMS itself: the account of the user, the functions and the settings. */
 const LIGHTERCMS_CONFIG: FirebaseOptions = {
     apiKey: 'AIzaSyCQ4ueok2nKSuK1hvSxzMRLo_Kd3tmaBIg',
     authDomain: 'lightercms.firebaseapp.com',

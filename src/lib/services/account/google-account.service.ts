@@ -154,6 +154,8 @@ class GoogleAccountService {
 
     /** A new role takes some minutes to be effective, so a failure is only a warning. */
     private async signIn(adapter: TokenSignIn, projectId: string): Promise<boolean> {
+        showInfo(`Signing in to ${projectId} ...`);
+        
         try {
             const { customToken } = await this.callFunction<{ customToken: string }>('createProjectToken', { projectId });
             return await adapter.signInWithToken(customToken);
