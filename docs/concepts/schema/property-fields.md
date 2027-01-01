@@ -71,7 +71,7 @@ Nothing here is decided. Ideas and questions for a later clean-up:
 - The editor schema `property.schema.json` has to follow (remove keys by hand), as its own task.
 - Existing schemas in Firestore that contain removed fields keep working, the app ignores them. The editor schema
   would report them as unknown until they are deleted in the editor.
-- The property dialog offers all relevant fields of a type, so a field that is
+- The dialog of [property-snippets.md](property-snippets.md) offers all relevant fields of a type, so a field that is
   removed from the app has to be removed from the dialog, too.
 - Idea, also for this clean-up (then more a refactoring than a thinning): split the type `map`. The `keyValue` mode is
   very special (a key-value table with arbitrary keys, shown by `DictBlock`), it has little in common with a map that
