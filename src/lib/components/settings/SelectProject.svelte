@@ -14,17 +14,16 @@
 
     function selectProject(ev: Event) {
         const target = ev.target as HTMLSelectElement;
-        if (target?.value) {
-            settingsStore.saveSelectedProjectId(target.value);
-        }
+        settingsStore.saveSelectedProjectId(target.value);
     }
 </script>
 
 <div class="select">
     <select style:width={width} {disabled} name="config" 
         value={$settings$.selectedProjectId} onchange={selectProject}>
+        <option value=""></option>
         {#each Object.entries($settings$.firebaseConfigs) as [value, config]}
-            <option {value}>{value}</option>
+            <option {value}>{value} {$settingsSource$ === 'local' ? '(local)' : ''}</option>
         {/each}
         {#each $settings$.deletedProjectIds ?? [] as value}
             <option {value} disabled>{value} (deleted by the owner)</option>
