@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { push } from '@keenmate/svelte-spa-router';
     import { googleAccountService, safeExec } from '../../services/account/google-account.service';
     import { preventDefault } from '../../utils/event.helper';
     import TermsOfUseDialog from '../common/TermsOfUseDialog.svelte';
@@ -15,7 +16,9 @@
     function signIn() {
         return safeExec(async () => {
             await googleAccountService.signInToAccount();
-            await googleAccountService.signInToProject();
+            if (await googleAccountService.signInToProject()) {
+                void push('/');
+            }
         }, 'Could not sign in with Google');
     }
 </script>

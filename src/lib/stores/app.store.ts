@@ -155,37 +155,41 @@ class FirebaseAppAdapter {
         }
     }
 
-    async signIn(): Promise<void> {
+    /** @returns whether the user is signed in with the role the project requires */
+    async signIn(): Promise<boolean> {
         const auth = this.getAuth();
         if (auth) {
             const { user } = this.authEmulated 
                 ? await this.signInToEmulator(auth)
                 : await signInWithPopup(auth, new GoogleAuthProvider());
-            await this.setSufficientUser(user);
+            return this.setSufficientUser(user);
         }
+        return false;
     }
 
-    async signInWithToken(customToken: string): Promise<void> {
+    async signInWithToken(customToken: string): Promise<boolean> {
         const auth = this.getAuth();
         if (auth) {
             const { user } = await signInWithCustomToken(auth, customToken);
-            await this.setSufficientUser(user);
+            return this.setSufficientUser(user);
         }
+        return false;
     }
 
-    private async setSufficientUser(user: User | null): Promise<void> {
+    private async setSufficientUser(user: User | null): Promise<boolean> {
         if (user) {
             const { claims } = await user.getIdTokenResult(false);
             if (!this.editRole || claims.role === this.editRole) {
                 showInfo(`Signed in to ${this.projectId}`);
                 clientUser.next(user);
-                return;
+                return true;
             } 
             
             showError(`You are not an ${this.editRole}!
 Set role to "${this.editRole}" with set-admin script and this uid: ${user.uid}`, 10);
         }
         clientUser.next(null);
+        return false;
     }
 
     private async signInToEmulator(auth: Auth): Promise<UserCredential> {

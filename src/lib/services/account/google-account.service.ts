@@ -30,7 +30,7 @@ interface ProjectConnection {
 }
 
 interface TokenSignIn {
-    signInWithToken(customToken: string): Promise<void>;
+    signInWithToken(customToken: string): Promise<boolean>;
 }
 
 export async function safeExec(action: () => Promise<void>, failureMessage: string) {
@@ -90,19 +90,22 @@ class GoogleAccountService {
     /**
      * Signs in to the selected project, unless the user is signed in there already. An own project is signed in
      * with a token of the account, the project of another owner or an emulator with its own sign in.
+     * @returns whether the user is signed in to the selected project
      */
-    async signInToProject(): Promise<void> {
+    async signInToProject(): Promise<boolean> {
         const adapter = await firstValueFrom(appAdapter$);
-        if (!adapter.validConfig || await adapter.hasSession()) {
-            return;
+        if (!adapter.validConfig) {
+            return false;
+        }
+        if (await adapter.hasSession()) {
+            return true;
         }
         const { foreignProjectIds = [] } = await firstValueFrom(settingsStore.settings$);
         if (adapter.authEmulated || foreignProjectIds.includes(adapter.projectId)) {
-            await adapter.signIn();
-        } else {
-            await this.ensureAccessToken();
-            await this.signIn(adapter, adapter.projectId);
+            return adapter.signIn();
         }
+        await this.ensureAccessToken();
+        return this.signIn(adapter, adapter.projectId);
     }
 
     closeSelection(): void {
@@ -150,13 +153,14 @@ class GoogleAccountService {
     }
 
     /** A new role takes some minutes to be effective, so a failure is only a warning. */
-    private async signIn(adapter: TokenSignIn, projectId: string): Promise<void> {
+    private async signIn(adapter: TokenSignIn, projectId: string): Promise<boolean> {
         try {
             const { customToken } = await this.callFunction<{ customToken: string }>('createProjectToken', { projectId });
-            await adapter.signInWithToken(customToken);
+            return await adapter.signInWithToken(customToken);
         } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
             showWarn(`${projectId}: the sign in failed: ${reason}`, 10);
+            return false;
         }
     }
 

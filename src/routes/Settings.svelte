@@ -10,7 +10,7 @@
     import SettingsEditForm from '../lib/components/settings/SettingsEditForm.svelte';
     import UserGreetings from '../lib/components/settings/UserGreetings.svelte';
 
-    onMount(() => setPageMenu({ primary: 'back', secondary: ['media'] }));
+    onMount(() => setPageMenu({ primary: 'index', secondary: ['media'] }));
 </script>
 
 <svelte:head>

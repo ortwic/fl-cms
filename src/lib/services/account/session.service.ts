@@ -1,3 +1,4 @@
+import { push } from '@keenmate/svelte-spa-router';
 import { catchError, combineLatest, map, of, startWith } from 'rxjs';
 import { appAdapter$ } from '../../stores/app.store';
 import { accountUser$, signOutAccount } from './account.service';
@@ -14,13 +15,12 @@ export const session$ = combineLatest([appAdapter$, account$]).pipe(
 
         /** Signs in to the account first, its settings tell the project. An emulator works without an account. */
         async signIn(): Promise<void> {
-            if (project.authEmulated && !account) {
-                await project.signIn();
-            } else {
-                if (!account) {
-                    await googleAccountService.signInToAccount();
-                }
-                await googleAccountService.signInToProject();
+            const emulatorOnly = project.authEmulated && !account;
+            if (!emulatorOnly && !account) {
+                await googleAccountService.signInToAccount();
+            }
+            if (await (emulatorOnly ? project.signIn() : googleAccountService.signInToProject())) {
+                void push('/');
             }
         },
 
