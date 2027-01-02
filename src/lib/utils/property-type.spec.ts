@@ -16,7 +16,7 @@ describe('inputKind', () => {
         ['checkbox', { dataType: 'boolean' }, true],
         ['url', { dataType: 'string', url: true }, 'a'],
         ['text', { dataType: 'string' }, 'a'],
-        ['text', { dataType: 'reference' }, 'a'],
+        ['reference', { dataType: 'reference' }, 'a'],
         ['number', { dataType: 'number' }, 1],
         ['date', { dataType: 'date' }, '2026-01-02'],
         ['json', { dataType: 'reference' }, {}],

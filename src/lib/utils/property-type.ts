@@ -80,9 +80,8 @@ const matchers = {
     geopoint: (property, value) =>
         property.dataType === 'geopoint' && (value === null || value === undefined || value instanceof GeoPoint),
     reference: (property, value) => property.dataType === 'reference'
-        && (value === null || value === undefined || value instanceof DocumentReference),
-    text: (property, value) =>
-        property.dataType === 'string' || (['file', 'reference'].includes(property.dataType) && isText(value)),
+        && (value === null || value === undefined || isText(value) || value instanceof DocumentReference),
+    text: (property, value) => property.dataType === 'string' || (property.dataType === 'file' && isText(value)),
     number: (property) => property.dataType === 'number',
     date: (property) => property.dataType === 'date',
 } satisfies Record<string, Matcher>;

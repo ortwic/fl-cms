@@ -8,55 +8,99 @@ vi.mock('../../../services/project/firestore.helper', async () => {
     const { of } = await import('rxjs');
     const { initializeApp } = await import('firebase/app');
     const { getFirestore } = await import('firebase/firestore');
-    const writers = [{ id: 'ada', name: 'Ada' }, { id: 'alan', name: 'Alan' }];
-    const store = {
-        path: 'writers',
-        countDocuments: () => of(writers.length),
-        getDocuments: () => of(writers),
-        getDocument: (id: string) => of(writers.find((writer) => writer.id === id)),
-    };
-    const schema = { properties: { name: { dataType: 'string', showInPreview: true } } };
+    const { referencedDocuments, users, websites } = await import('../../../../tests/seed.data');
+    const listDocuments = (path: string) => Object.entries(referencedDocuments)
+        .filter(([key]) => key.slice(0, key.lastIndexOf('/')) === path)
+        .map(([key, document]) => ({ ...document, id: key.slice(path.length + 1) }));
+    const createStore = (path: string) => ({
+        path,
+        countDocuments: () => of(listDocuments(path).length),
+        getDocuments: () => of(listDocuments(path)),
+        getDocument: (id: string) => of(listDocuments(path).find((document) => document.id === id)),
+    });
+    const flatten = (collection: any, parent?: any): any[] =>
+        [{ ...collection, parent }, ...collection.subcollections.flatMap((child: any) => flatten(child, collection))];
+    const collections = [websites, users].flatMap((collection) => flatten(collection));
+    // the seed has no preview property, which names the documents of the users
+    collections.find(({ path }) => path === 'users').properties = { name: { dataType: 'string', showInPreview: true } };
     return {
         currentFirestore$: of(getFirestore(initializeApp({ projectId: 'demo-reference' }))),
-        createDocumentStore: () => of(store),
-        createSchemaStore: () => of({ getCollectionFromFullPath: () => of(schema) }),
+        createDocumentStore: (path: string) => of(createStore(path)),
+        createSchemaStore: () => of({
+            collections$: of(collections),
+            getCollectionFromFullPath: (path: string) => {
+                const schemaPath = path.split('/').filter((_, i) => i % 2 === 0).join('/');
+                return of(collections.find((collection) => collection.path === schemaPath));
+            },
+        }),
     };
 });
 
 function renderSelect(props: object = {}) {
     const onchanged = vi.fn();
-    renderRune(ReferenceSelect as any, { path: 'writers', value: null, onchanged, ...props });
+    renderRune(ReferenceSelect as any, { value: null, onchanged, ...props });
     return onchanged;
 }
 
 const referenceTo = (path: string) => expect.objectContaining({ path });
+const open = () => fireEvent.click(screen.getByTitle('Select document'));
+const choose = (text: string) => fireEvent.click(screen.getByText(text));
 
 describe('ReferenceSelect', () => {
     beforeAll(stubDomApis);
 
-    it('reports the document picked from the filtered list', async () => {
+    it('leads through the parent document to a document of a subcollection', async () => {
+        const onchanged = renderSelect({ path: 'websites/authors', previewProperties: ['name'] });
+        await open();
+
+        await choose('main');
+        await choose('Alan Turing');
+
+        expect(onchanged).toHaveBeenCalledWith(referenceTo('websites/main/authors/alan'));
+    });
+
+    it('leads through the collections without a path', async () => {
         const onchanged = renderSelect();
-        await fireEvent.click(screen.getByTitle('Select document'));
+        await open();
+
+        await choose('users');
+        await choose('Grace Hopper');
+
+        expect(onchanged).toHaveBeenCalledWith(referenceTo('users/grace'));
+    });
+
+    it('goes back to the collections', async () => {
+        renderSelect();
+        await open();
+        await choose('users');
+
+        await choose('Back');
+
+        expect(screen.getByText('websites')).toBeTruthy();
+    });
+
+    it('filters the documents', async () => {
+        renderSelect({ path: 'websites/main/authors', previewProperties: ['name'] });
+        await open();
 
         await fireEvent.input(screen.getByLabelText('Search'), { target: { value: 'alan' } });
 
-        expect(screen.queryByText('Ada')).toBeNull();
-        await fireEvent.click(screen.getByText('Alan'));
-        expect(onchanged).toHaveBeenCalledWith(referenceTo('writers/alan'));
+        expect(screen.queryByText('Ada Lovelace')).toBeNull();
+        expect(screen.getByText('Alan Turing')).toBeTruthy();
+        expect(screen.queryByText('Back')).toBeNull();
     });
 
-    it('completes a typed id with the collection', async () => {
-        const onchanged = renderSelect();
-        const input = screen.getByPlaceholderText('writers/id');
+    it('offers a selection for a path stored as text', async () => {
+        renderSelect({ path: 'websites/authors', previewProperties: ['name'], value: 'websites/main/authors/ada' });
 
-        await fireEvent.input(input, { target: { value: 'ada' } });
-        await fireEvent.blur(input);
+        await open();
 
-        expect(onchanged).toHaveBeenCalledWith(referenceTo('writers/ada'));
+        expect(screen.queryByRole('textbox')).toBeNull();
+        expect(screen.getByText('Alan Turing')).toBeTruthy();
     });
 
     it('removes the reference', async () => {
-        const onchanged = renderSelect({ value: { path: 'writers/ada' } });
+        const onchanged = renderSelect({ value: 'users/grace' });
 
         await fireEvent.click(screen.getByTitle('Remove reference'));
 
@@ -64,16 +108,8 @@ describe('ReferenceSelect', () => {
     });
 
     it('points out a document which does not exist', () => {
-        renderSelect({ value: { path: 'writers/nobody' } });
+        renderSelect({ value: 'users/nobody' });
 
         expect(screen.getByText('Document not found')).toBeTruthy();
-    });
-
-    it('offers no list without a collection path', () => {
-        renderSelect({ path: undefined });
-
-        const button = screen.getByTitle<HTMLButtonElement>('Set the collection path in the schema to select a document');
-
-        expect(button.disabled).toBe(true);
     });
 });

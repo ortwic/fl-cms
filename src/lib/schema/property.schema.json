@@ -292,7 +292,7 @@
                 "validation": { "$ref": "#/definitions/c_validation" },
                 "path": {
                     "type": "string",
-                    "description": "Path of the referenced collection, its documents can be selected."
+                    "description": "Restricts the choice to one collection, e.g. `authors` or `websites/authors`."
                 },
                 "previewProperties": {
                     "type": "array",

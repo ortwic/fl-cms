@@ -1,3 +1,4 @@
+import { GeoPoint } from "firebase/firestore";
 import { HELPER_ID } from "../lib/models/content.type";
 import type { Collection } from "../lib/models/schema.type";
 
@@ -118,6 +119,11 @@ export const showcase = {
         hero: { dataType: 'map', properties: { heroImage: { dataType: 'file', preview: 'image', storage }, heroLink: { dataType: 'url', url: true } } },
         homepage: { dataType: 'url', url: true },
         rating: { dataType: 'number' },
+        location: { dataType: 'geopoint' },
+        // of a subcollection, chosen through its website
+        editor: { dataType: 'reference', path: 'websites/authors', previewProperties: ['name'] },
+        // any collection of the schema
+        related: { dataType: 'array', of: { dataType: 'reference' } },
         visible: { dataType: 'boolean' },
         published: { dataType: 'date' },
         cover: { dataType: 'file', preview: 'image', storage },
@@ -202,6 +208,10 @@ export const showcaseDocument = {
     audience: 'team',
     homepage: 'https://example.com/home',
     rating: 42,
+    location: new GeoPoint(37.98, 23.72),
+    // plain paths, a test has no database to create references with
+    editor: 'websites/main/authors/ada',
+    related: ['users/grace'],
     visible: true,
     published: { seconds: 1_800_000_000, nanoseconds: 0 },
     cover: 'https://example.com/cover.png',
@@ -247,4 +257,12 @@ export const showcaseDocument = {
             [HELPER_ID]: 19,
         },
     ],
+};
+
+/** Documents of the collections above, the references of the showcase lead to them. */
+export const referencedDocuments: Record<string, Record<string, unknown>> = {
+    'websites/main': { title: 'Main website', language: 'en' },
+    'websites/main/authors/ada': { name: 'Ada Lovelace', email: 'ada@example.com' },
+    'websites/main/authors/alan': { name: 'Alan Turing', email: 'alan@example.com' },
+    'users/grace': { name: 'Grace Hopper', email: 'grace@example.com' },
 };

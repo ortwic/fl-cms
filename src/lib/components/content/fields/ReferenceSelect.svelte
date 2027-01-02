@@ -7,14 +7,14 @@
     import { readReferenceTitle } from '../../../utils/content.helper';
     import { toDocumentPath } from '../../../utils/firestore-values';
     import { trimSlashes } from '../../../utils/string.helper';
-    import Input from '../../common/ui/Input.svelte';
     import Modal from '../../common/ui/Modal.svelte';
     import ReferencePicker from './ReferencePicker.svelte';
 
     interface Props {
         id?: string;
-        value: DocumentReference | null | undefined;
-        /** The referenced collection, without it a document cannot be picked from a list. */
+        /** A reference, data stored as text names the path or the id of the document. */
+        value: DocumentReference | string | null | undefined;
+        /** Restricts the choice to one collection, without it every collection is offered. */
         path?: string;
         previewProperties?: string[];
         placeholder?: string;
@@ -27,11 +27,12 @@
     // follows `value`, but shows a selection right away
     let shown = $derived(value);
     let open = $state(false);
-    let rejections = $state(0);
 
-    const trimmedPath = $derived(trimSlashes(path) ?? '');
-    const collectionPath = $derived(trimmedPath.split('/').length % 2 ? trimmedPath : '');
-    const documentPath = $derived(shown?.path ?? '');
+    const collectionPath = $derived(trimSlashes(path) ?? '');
+    // an id alone belongs to the collection, if the path leads to one
+    const idCollection = $derived(collectionPath.split('/').length % 2 ? collectionPath : '');
+    const documentPath = $derived(typeof shown === 'string' ? toDocumentPath(shown, idCollection) ?? '' : shown?.path ?? '');
+    const label = $derived(documentPath || (typeof shown === 'string' && shown) || placeholder || 'Select document');
     const info$ = $derived(createInfo(documentPath));
 
     /** What is known about the referenced document: its title or that it does not exist. */
@@ -68,48 +69,31 @@
     function select(targetPath: string) {
         update(doc($currentFirestore$!, targetPath));
     }
-
-    function enterPath(text: string) {
-        const targetPath = toDocumentPath(text, collectionPath);
-        if (!text.trim()) {
-            update(null);
-        } else if (targetPath) {
-            select(targetPath);
-        } else {
-            showError(`'${text}' is not a path of a document`);
-            rejections++;
-        }
-    }
 </script>
 
-<div>
-    <div class="reference">
-        {#key rejections}
-            <Input type="text" {id} placeholder={placeholder ?? `${collectionPath || 'collection'}/id`} value={documentPath}
-                {disabled} onchanged={enterPath} />
-        {/key}
-        <button type="button" class="icon clear" disabled={disabled || !collectionPath} onclick={() => open = true}
-            title={collectionPath ? 'Select document' : 'Set the collection path in the schema to select a document'}>
-            <i class="bx bx-folder-open"></i>
-        </button>
-        {#if documentPath}
-        <button type="button" class="icon clear" title="Remove reference" {disabled} onclick={() => update(null)}>
-            <i class="bx bx-x"></i>
-        </button>
-        <a use:link href="/page/{documentPath}" title="Open document"><i class="bx bx-link-external"></i></a>
+<div class="reference">
+    <button type="button" {id} class="input target" title="Select document" {disabled} onclick={() => open = true}>
+        {#if $info$.title}
+        <span>{$info$.title}</span>
         {/if}
-    </div>
-    {#if $info$.isMissing}
-    <span class="small hl">Document not found</span>
-    {:else if $info$.title}
-    <span class="small">{$info$.title}</span>
+        <span class="path" class:small={!!$info$.title}>{label}</span>
+        {#if $info$.isMissing}
+        <span class="small hl">Document not found</span>
+        {/if}
+    </button>
+    {#if shown}
+    <button type="button" class="icon clear" title="Remove reference" {disabled} onclick={() => update(null)}>
+        <i class="bx bx-x"></i>
+    </button>
+    {/if}
+    {#if documentPath}
+    <a use:link href="/page/{documentPath}" title="Open document"><i class="bx bx-link-external"></i></a>
     {/if}
 </div>
 
 <Modal {open} width="32rem" onclose={() => open = false}>
     {#if open}
-    <ReferencePicker path={collectionPath} {previewProperties} selected={documentPath}
-        onselect={(documentId) => select(`${collectionPath}/${documentId}`)} />
+    <ReferencePicker path={collectionPath} {previewProperties} selected={documentPath} onselect={select} />
     {/if}
 </Modal>
 
@@ -118,5 +102,15 @@
         display: flex;
         align-items: center;
         gap: .5rem;
+    }
+
+    .target {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+        font-weight: normal;
+        overflow-wrap: anywhere;
     }
 </style>
