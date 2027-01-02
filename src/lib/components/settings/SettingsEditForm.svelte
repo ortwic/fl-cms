@@ -75,7 +75,7 @@
 <form class="y-flex">
     <div class="x-flex-full">
         <label for="firebaseConfig">
-            Save <a href="https://firebase.google.com/docs/web/setup" target="_blank">Firebase</a> config by projectId
+            Saves <a href="https://firebase.google.com/docs/web/setup" target="_blank">Firebase</a> config by projectId
         </label>
         <span class="x-flex-full">
             <button title="Save" type="button" class="clear" onclick={preventDefault(save)}
