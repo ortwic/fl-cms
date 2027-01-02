@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { PreviewType } from '../../../packages/firecms_core/types/properties.simple';
+    import type { PreviewType } from '../../../models/property.type';
     import { ICONS, isLoadable, kindOf, labelOf, youtubeThumbnail } from '../../../utils/url-preview';
 
     interface Props {

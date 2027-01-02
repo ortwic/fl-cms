@@ -35,11 +35,7 @@
 
 <TermsOfUseDialog bind:open={showTerms} />
 
-<style lang="scss">
-    h1 {
-        letter-spacing: .3rem;
-    }
-    
+<style lang="scss">    
     .sign-in {
         display: flex;
         justify-content: center;

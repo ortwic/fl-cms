@@ -3,7 +3,7 @@
     import { switchMap } from 'rxjs';
     import { push } from '@keenmate/svelte-spa-router';
     import type { EditorHandle, PropertyEntry, TargetLevel } from '../../directives/schema-editor.type';
-    import type { Properties, PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
+    import type { Properties, PropertyRecord } from '../../models/property.type';
     import { ARRAY_KEY } from '../../directives/schema-yaml-tree';
     import { templates } from '../../schema/predefined-collections';
     import { checkContentKey, checkHelperId, contentAreaTemplate, createInsert, createItemInsert, createUpdate, describeTarget, detectType, readMapping, dataTypes } from '../../schema/property-snippets';

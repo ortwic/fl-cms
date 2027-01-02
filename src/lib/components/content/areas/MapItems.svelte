@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
     import type { DocumentData } from 'firebase/firestore';
-    import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
+    import type { AnyProperty } from '../../../models/property.type';
     import type { UpdateArgs } from '../../../models/schema.type';
     import { inputKind, isCompactValue, isLongText } from '../../../utils/property-type';
     import LabeledField from '../fields/LabeledField.svelte';

@@ -1,4 +1,4 @@
-import { EntityReference, GeoPoint, Vector } from "./entities";
+import { EntityReference, GeoPoint, Vector } from "./entity.type";
 
 /**
  * Required as hook for ts-json-schema-generator only

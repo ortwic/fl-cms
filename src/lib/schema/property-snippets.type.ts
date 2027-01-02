@@ -1,4 +1,4 @@
-import type { PropertyRecord } from '../packages/firecms_core/types/properties.simple';
+import type { PropertyRecord } from '../models/property.type';
 
 /** Data types the property dialog can create. */
 export type SnippetDataType =

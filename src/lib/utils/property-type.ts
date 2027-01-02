@@ -1,4 +1,4 @@
-import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty } from '../packages/firecms_core/types/properties.simple';
+import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty } from '../models/property.type';
 import { DocumentReference, GeoPoint } from 'firebase/firestore';
 import { DateTime } from 'luxon';
 import { timestampToIsoDate } from '../services/project/firestore.helper';

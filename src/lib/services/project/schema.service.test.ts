@@ -3,7 +3,7 @@ import { collection, doc, getDocFromServer, setDoc, type Firestore } from "fireb
 import type { RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import { SchemaStore } from './schema.service';
 import { setupTestEnvironment } from "../../../tests/firebase.setup";
-import type { Properties } from '../../packages/firecms_core/types/properties.simple';
+import type { Properties } from '../../models/property.type';
 import { DocumentStore } from './document.service';
 import type { Collection } from '../../models/schema.type';
 import { comments, posts, websites } from '../../../tests/seed.data';

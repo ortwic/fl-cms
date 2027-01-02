@@ -1,4 +1,4 @@
-import type { CMSType } from "../packages/firecms_core/types/properties.simple";
+import type { CMSType } from "./property.type";
 import type { Entity } from "./schema.type";
 
 export type Content = Entity & { content: SectionType[] };

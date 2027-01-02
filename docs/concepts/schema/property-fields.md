@@ -1,8 +1,4 @@
-# Property fields and their effect in the app
-
-Which fields of the property types (`src/lib/packages/firecms_core/types/properties.simple.ts`) the app evaluates and
-which it does not. This is the base for a later thinning of the schema, it does not decide anything. LighterCMS is meant to
-be light and lean: a field that only describes and changes nothing adds no value.
+# Property fields
 
 ## Evaluated by the app
 
@@ -55,16 +51,8 @@ Nothing here is decided. Ideas and questions for a later clean-up:
 
 - Rule: a field stays in the schema only if the app evaluates it, otherwise it is removed. If it is needed later, it is
   added again together with its evaluation.
-- Where the thinned types would live: `properties.simple.ts` is in `firecms_core/types/`, where mirrored FireCMS files
-  are not to be changed.
 - The editor schema `property.schema.json` has to follow (remove keys by hand), as its own task.
 - Existing schemas in Firestore that contain removed fields keep working, the app ignores them. The editor schema
   would report them as unknown until they are deleted in the editor.
 - The dialog of [property-snippets.md](property-snippets.md) offers all relevant fields of a type, so a field that is
   removed from the app has to be removed from the dialog, too.
-- Idea, also for this clean-up (then more a refactoring than a thinning): split the type `map`. The `keyValue` mode is
-  very special (a key-value table with arbitrary keys, shown by `DictBlock`), it has little in common with a map that
-  has fixed child `properties`. It could become its own type, e.g. `table` or `dictionary`. This follows the rule of
-  thumb of `schema-editor.md`: where FireCMS puts a flag on an existing property, LighterCMS prefers an explicit data type.
-  It would touch the types, the editor schema, `AnyField.svelte`, `Section.svelte` and the existing schemas in
-  Firestore (migration).

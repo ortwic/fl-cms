@@ -1,5 +1,5 @@
 import type { DocumentData } from "firebase/firestore";
-import type { EntityCollection } from "../packages/firecms_core/types/collections";
+import type { EntityCollection } from "./collection.type";
 
 type PartialBy<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 type PureCollection = Omit<EntityCollection<{}>, 'subcollections' | 'path' | 'id'>;

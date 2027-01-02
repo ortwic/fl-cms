@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { GeoPoint } from 'firebase/firestore';
-import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
+import type { AnyProperty } from '../models/property.type';
 import { inputKind, isCompactValue, toDateInputValue } from './property-type';
 
 describe('inputKind', () => {

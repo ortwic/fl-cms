@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EntityValues, EntityStatus } from "../types/entities";
+import type { EntityValues, EntityStatus } from "../../../models/entity.type";
 import type { Property, CMSType, PropertyOrBuilder, PropertyBuilder, PropertiesOrBuilders, Properties, DataType } from "../types/properties";
 import type { ResolvedProperty, ResolvedProperties } from "../types/resolved_entities";
 

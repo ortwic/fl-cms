@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { DefaultSelectedViewBuilder, DefaultSelectedViewParams } from "../types/collections";
+import type { DefaultSelectedViewBuilder, DefaultSelectedViewParams } from "../../../models/collection.type";
 import type { PropertiesOrBuilders, PropertyOrBuilder } from "../types/properties";
 import { isPropertyBuilder } from "./entities";
 

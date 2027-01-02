@@ -1,4 +1,4 @@
-import type { AnyProperty, FileProperty } from '../../../../packages/firecms_core/types/properties.simple';
+import type { AnyProperty, FileProperty } from '../../../../models/property.type';
 import { currentStorage$ } from '../../../../services/project/storage.service';
 import { getCurrentValue } from '../../../../utils/rx.helper';
 import { isRelativeUrl } from '../../../../utils/string.helper';

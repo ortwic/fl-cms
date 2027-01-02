@@ -1,5 +1,5 @@
 import yaml from 'js-yaml';
-import type { EnumValues, PropertyRecord } from '../packages/firecms_core/types/properties.simple';
+import type { EnumValues, PropertyRecord } from '../models/property.type';
 import type { TargetLevel } from '../directives/schema-editor.type';
 import { CONTENT_KEY, HELPER_ID } from '../models/content.type';
 import { ARRAY_KEY } from '../directives/schema-yaml-tree';

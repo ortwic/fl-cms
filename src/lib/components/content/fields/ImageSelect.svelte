@@ -1,6 +1,6 @@
 <script lang="ts">
     import { DEFAULT_STORAGE_PATH } from '../../../schema/property-snippets';
-    import type { StorageConfig } from "../../../packages/firecms_core/types/properties.simple";
+    import type { StorageConfig } from "../../../models/property.type";
     import type { StorageFile } from "../../../models/storage.type";
     import { resolveFileUrl$ } from "../../../services/project/storage.service";
     import MediaDialog from "../../media/MediaDialog.svelte";

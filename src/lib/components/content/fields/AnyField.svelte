@@ -1,6 +1,6 @@
 <script lang="ts">
     import { untrack } from 'svelte';
-    import type { AnyProperty } from '../../../packages/firecms_core/types/properties.simple';
+    import type { AnyProperty } from '../../../models/property.type';
     import type { UpdateArgs } from '../../../models/schema.type';
     import { sortByOrder } from '../../../utils/content.helper';
     import { currentClientUser$ } from '../../../stores/app.store';

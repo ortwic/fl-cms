@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { EntityReference, type EntityValues, GeoPoint, Vector } from "./entities";
+import { EntityReference, type EntityValues, GeoPoint, Vector } from "../../../models/entity.type";
 import type { ResolvedArrayProperty, ResolvedStringProperty } from "./resolved_entities";
-import type { FilterValues } from "./collections";
+import type { FilterValues } from "../../../models/collection.type";
 
 /**
  * @group Entity properties

@@ -3,7 +3,7 @@ import { isPlainObject, toPreview } from './string.helper';
 import { createGeoPoint, toDocumentPath } from './firestore-values';
 import { showError } from '../stores/notification.store';
 import type { Collection } from "../models/schema.type";
-import type { AnyProperty, CMSType, EnumValueConfig, EnumValues } from "../packages/firecms_core/types/properties.simple";
+import type { AnyProperty, CMSType, EnumValueConfig, EnumValues } from "../models/property.type";
 import { HELPER_ID, type SectionType } from "../models/content.type";
 import { isMapProperty, isBlockSetProperty } from "./property-type";
 

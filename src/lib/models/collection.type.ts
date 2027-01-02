@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { Entity, EntityStatus, EntityValues } from "./entities";
-import type { EnumValues, Properties as PropertiesOrBuilders } from "./properties.simple";
+import type { Entity, EntityStatus, EntityValues } from "./entity.type";
+import type { EnumValues, Properties as PropertiesOrBuilders } from "./property.type";
 
 /**
  * This interface represents a view that includes a collection of entities.

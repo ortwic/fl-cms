@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { PreviewType, StorageConfig } from "../../../packages/firecms_core/types/properties.simple";
+    import type { PreviewType, StorageConfig } from "../../../models/property.type";
     import type { StorageFile } from "../../../models/storage.type";
     import { DEFAULT_STORAGE_PATH } from '../../../schema/property-snippets';
     import { resolveFileUrl$ } from "../../../services/project/storage.service";

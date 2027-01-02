@@ -1,6 +1,6 @@
 import { GeoPoint } from 'firebase/firestore';
 import { describe, it, expect } from 'vitest';
-import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
+import type { AnyProperty } from '../models/property.type';
 import { arrayToRecord, arrayToNestedRecord, objectToIterableArray, sortPropertiesByOrder, createUpdateValues, mergeObject, toImportedDocument, readReferenceTitle } from './content.helper';
 
 describe('arrayToRecord', () => {

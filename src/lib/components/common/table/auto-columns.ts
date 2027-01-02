@@ -1,5 +1,5 @@
 import type { ColumnDefinition, CellComponent, Editor, MenuObject } from "tabulator-tables";
-import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty, StringProperty } from "../../../packages/firecms_core/types/properties.simple";
+import type { AnyProperty, BlockSetProperty, FileProperty, MapProperty, StringProperty } from "../../../models/property.type";
 import { arrayInputEditor, autoFilter, createImagePreview, createLinkPreview, createMarkdown, createPlainText, dateInputEditor, fitsArrayInput, fitsTextInput, label, timestamp } from "./templates";
 import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";

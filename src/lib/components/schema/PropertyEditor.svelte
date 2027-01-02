@@ -1,6 +1,6 @@
 <script lang="ts">
     import { untrack } from 'svelte';
-    import type { EnumValues, PropertyRecord } from '../../packages/firecms_core/types/properties.simple';
+    import type { EnumValues, PropertyRecord } from '../../models/property.type';
     import { DEFAULT_STORAGE_PATH, checkKey, formatValues, loadProperty, suggestPreview, parseValues } from '../../schema/property-snippets';
     import type { EditedProperty, SnippetDataType } from '../../schema/property-snippets.type';
     import labels from '../../schema/property-labels.json';

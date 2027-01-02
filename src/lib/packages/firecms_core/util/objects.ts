@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import hash from "object-hash";
-import { GeoPoint } from "../types/entities";
+import { GeoPoint } from "../../../models/entity.type";
 
 export const pick: <T>(obj: T, ...args: any[]) => T = (obj: any, ...args: any[]) => ({
     ...args.reduce((res, key) => ({

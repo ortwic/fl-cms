@@ -48,11 +48,6 @@
 - The center action represents the most likely next step: settings without a project, login when logged out, back on the settings page, index on other pages and settings on the index. Actions which are unavailable or lead to the current page are hidden.
 - Back from the settings goes back in the history, without one to the index.
 
-## References
-
-- The property data types and their configuration are defined in `src/lib/packages/firecms_core/types/properties.simple.ts`.
-- Schema storage and differences to FireCMS are documented in [schema-editor.md](schema-editor.md).
-
 ## Open ideas
 
 - Further settings (e.g. users, `__user`) as special collections beside or within the schema.

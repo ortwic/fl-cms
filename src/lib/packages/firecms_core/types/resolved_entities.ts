@@ -11,8 +11,8 @@ import type {
     ReferenceProperty,
     StringProperty
 } from "./properties";
-import { EntityReference, GeoPoint } from "./entities";
-import type { EntityCollection } from "./collections";
+import { EntityReference, GeoPoint } from "../../../models/entity.type";
+import type { EntityCollection } from "../../../models/collection.type";
 
 /**
  * This is the same entity collection you define, only all the property builders

@@ -1,6 +1,6 @@
 <script lang="ts" generics="T extends CMSType">
     import { flip } from "svelte/animate";
-    import type { AnyProperty, CMSType, Properties } from "../../../packages/firecms_core/types/properties.simple";
+    import type { AnyProperty, CMSType, Properties } from "../../../models/property.type";
     import { HELPER_ID, type SectionType } from "../../../models/content.type";
     import type { UpdateArgs } from "../../../models/schema.type";
     import { arrayPropertyToMapProperty, defaultValueByType } from "../../../utils/content.helper";

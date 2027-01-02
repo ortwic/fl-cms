@@ -1,5 +1,5 @@
 import { map, type Observable } from "rxjs";
-import type { AnyProperty, Properties } from "../../packages/firecms_core/types/properties.simple";
+import type { AnyProperty, Properties } from "../../models/property.type";
 import type { DocumentContract } from "../../contracts/document.contract";
 import { CONTENT_KEY, HELPER_ID, type Content, type SectionType } from "../../models/content.type";
 import type { Collection, UpdateArgs } from "../../models/schema.type";

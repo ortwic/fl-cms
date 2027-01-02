@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { EnumValues } from "../../../packages/firecms_core/types/properties.simple";
+    import type { EnumValues } from "../../../models/property.type";
     import { toEnumEntries } from "../../../utils/content.helper";
 
     interface Props {

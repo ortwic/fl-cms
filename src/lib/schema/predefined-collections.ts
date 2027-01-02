@@ -1,4 +1,4 @@
-import type { EntityCollection } from "../packages/firecms_core/types/collections";
+import type { EntityCollection } from "../models/collection.type";
 
 export const templates: Record<string, EntityCollection> = {
     'blog': {

@@ -1,4 +1,4 @@
-import type { PreviewType } from '../packages/firecms_core/types/properties.simple';
+import type { PreviewType } from '../models/property.type';
 
 export type Kind = PreviewType | 'youtube' | 'website';
 

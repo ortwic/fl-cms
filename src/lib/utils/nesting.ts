@@ -1,5 +1,5 @@
 import { getContext, setContext } from 'svelte';
-import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
+import type { AnyProperty } from '../models/property.type';
 import { isLargeContainer } from './content.helper';
 
 const NESTING_DEPTH = Symbol('nesting depth');
