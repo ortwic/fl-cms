@@ -11,7 +11,7 @@ service cloud.firestore {
     }
 
     match /projects/{projectId} {
-      allow read: if request.auth != null || request.auth.token.role == "admin";
+      allow read: if request.auth != null && request.auth.token.role == "admin";
       allow get: if request.auth != null || request.auth.token.role == "admin";
       allow create: if request.resource.data.ownerId == request.auth.uid;
       allow update: if resource.data.ownerId == request.auth.uid
