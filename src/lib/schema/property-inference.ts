@@ -1,7 +1,7 @@
 import { DocumentReference, GeoPoint, Timestamp } from 'firebase/firestore';
 import { buildEntityPropertiesFromData, type InferenceTypeBuilder } from '../packages/schema_inference';
 
-export async function buildEntityProperties<T extends {}>(data: T[]) {
+export async function inferProperties<T extends {}>(data: T[]) {
     return adaptProperties(await buildEntityPropertiesFromData(data, defaultTypeBuilder));
 }
 
@@ -30,7 +30,7 @@ function adaptProperty({ email, ...property }: Record<string, any>): Record<stri
     return property;
 }
 
-export const defaultTypeBuilder: InferenceTypeBuilder = (value: any) => {
+const defaultTypeBuilder: InferenceTypeBuilder = (value: any) => {
     if (typeof value === "number")
         return "number";
     else if (typeof value === "string")
