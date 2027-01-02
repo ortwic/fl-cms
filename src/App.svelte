@@ -11,9 +11,6 @@
     import Header from './lib/components/common/Header.svelte';
     import Snackbar from './lib/components/common/Snackbar.svelte';
     import { routes } from './routes.setup';
-    import { googleAccountService } from './lib/services/account/google-account.service';
-
-    const { loading$ } = googleAccountService;
 
     // ensure settings are loaded on client side only
     onMount(() => {
@@ -42,7 +39,6 @@
     {:else}
         <Router {routes} />
     {/if}
-    <Loading title="account" isLoading={$loading$} overlay />
 </main>
 
 <footer>

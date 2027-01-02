@@ -14,8 +14,12 @@
 
 
 <section>
-    {#each $messages$ as item}
-        <div class="message {item.type}" in:fade={{ duration: 200 }} out:fade={{ duration: 200 }}>
+    {#each $messages$ as item (item)}
+        <div class="message {item.type}" role={item.busy ? 'status' : undefined}
+            in:fade={{ duration: 200 }} out:fade={{ duration: 200 }}>
+            {#if item.busy}
+                <i class="bx bx-loader bx-spin"></i>
+            {/if}
             {item.message}
             {@render message?.()}
         </div>

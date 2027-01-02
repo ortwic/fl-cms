@@ -4,6 +4,8 @@ type NotificationType = 'info' | 'warn' | 'error';
 type Message = {
     message: string;
     type: NotificationType;
+    /** An action is running, shown with a spinner. */
+    busy?: boolean;
 };
 
 export function createMessageStack() {
@@ -20,6 +22,7 @@ export function createMessageStack() {
             }
             return null;
         },
+        remove: (message: Message) => items.next(items.value.filter((item) => item !== message)),
         exists: (value: Message) => items.value.some((item) => item.message === value.message)
     };
 }
@@ -31,8 +34,19 @@ function show(message: Message, timeoutSec = 2) {
         messageStack.push(message);
 
         if (timeoutSec > 0) {
-            setTimeout(() => messageStack.pop(), timeoutSec * 1000);
+            setTimeout(() => messageStack.remove(message), timeoutSec * 1000);
         }
+    }
+}
+
+/** Shows the label as long as the task runs. */
+export async function showProgress<Result>(label: string, task: () => Promise<Result>): Promise<Result> {
+    const message: Message = { message: label, type: 'info', busy: true };
+    messageStack.push(message);
+    try {
+        return await task();
+    } finally {
+        messageStack.remove(message);
     }
 }
 

@@ -1,7 +1,7 @@
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { BehaviorSubject, distinctUntilChanged, firstValueFrom, map } from 'rxjs';
 import { appAdapter$ } from '../../stores/app.store';
-import { showError, showInfo, showWarn } from '../../stores/notification.store';
+import { showError, showInfo, showProgress, showWarn } from '../../stores/notification.store';
 import { settingsStore } from '../../stores/settings.store';
 import type { AppConfig } from '../../stores/settings.type';
 import { getAccountApp, signInWithGoogle } from './account.service';
@@ -70,7 +70,7 @@ class GoogleAccountService {
     async openSelection(): Promise<void> {
         await this.ensureAccessToken();
         try {
-            const { projects } = await this.whileLoading(() => this.callFunction<{ projects: GoogleProject[] }>('listProjects'));
+            const { projects } = await this.whileLoading('Loading your projects ...', () => this.callFunction<{ projects: GoogleProject[] }>('listProjects'));
             this.projects.next(projects);
             if (projects.length > 0) {
                 this.selection.next(true);
@@ -121,7 +121,7 @@ class GoogleAccountService {
      * which cannot be connected does not stop the others, it is returned with the reason.
      */
     addProjects(projectIds: string[]): Promise<ProjectFailure[]> {
-        return this.whileLoading(() => this.connectProjects(projectIds));
+        return this.whileLoading('Adding projects ...', () => this.connectProjects(projectIds));
     }
 
     private async connectProjects(projectIds: string[]): Promise<ProjectFailure[]> {
@@ -155,10 +155,8 @@ class GoogleAccountService {
 
     /** A new role takes some minutes to be effective, so a failure is only a warning. */
     private async signIn(adapter: TokenSignIn, projectId: string): Promise<boolean> {
-        showInfo(`Signing in to ${projectId} ...`);
-
         try {
-            return await this.whileLoading(async () => {
+            return await this.whileLoading(`Signing in to ${projectId} ...`, async () => {
                 const { customToken } = await this.callFunction<{ customToken: string }>('createProjectToken', { projectId });
                 return adapter.signInWithToken(customToken);
             });
@@ -181,14 +179,14 @@ class GoogleAccountService {
         this.googleAccessToken = accessToken;
         this.tokenExpiresAt = Date.now() + TOKEN_LIFETIME_MS;
         // before projects are added, so that they are saved to the account
-        await this.whileLoading(() => syncSettings(user));
+        await this.whileLoading('Loading your settings ...', () => syncSettings(user));
         return isNewUser;
     }
 
-    private async whileLoading<Result>(task: () => Promise<Result>): Promise<Result> {
+    private async whileLoading<Result>(label: string, task: () => Promise<Result>): Promise<Result> {
         this.pending.next(this.pending.value + 1);
         try {
-            return await task();
+            return await showProgress(label, task);
         } finally {
             this.pending.next(this.pending.value - 1);
         }

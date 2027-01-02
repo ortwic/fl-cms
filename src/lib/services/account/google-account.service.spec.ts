@@ -10,7 +10,8 @@ vi.mock('./account.service', () => ({ getAccountApp: vi.fn(), signInWithGoogle: 
 vi.mock('./account-settings.service', () => ({ settingsSource$: of('cloud'), syncSettings: vi.fn() }));
 vi.mock('../../stores/app.store', () => ({ appAdapter$: of() }));
 vi.mock('../../stores/settings.store', () => ({ settingsStore: {} }));
-vi.mock('../../stores/notification.store', () => ({ showError: vi.fn(), showInfo: vi.fn(), showWarn: vi.fn() }));
+vi.mock('../../stores/notification.store', () => ({ showError: vi.fn(), showInfo: vi.fn(), showWarn: vi.fn(),
+    showProgress: (_label: string, task: () => Promise<unknown>) => task() }));
 
 function signsIn(isNewUser: boolean) {
     vi.mocked(signInWithGoogle).mockResolvedValue({ user: {} as never, accessToken: 'token', isNewUser });

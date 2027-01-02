@@ -27,7 +27,8 @@ vi.mock('../../stores/settings.store', async () => {
     const { defer, of } = await import('rxjs');
     return { settingsStore: { settings$: defer(() => of({ ...state })) } };
 });
-vi.mock('../../stores/notification.store', () => ({ showError: vi.fn(), showInfo: vi.fn(), showWarn: vi.fn() }));
+vi.mock('../../stores/notification.store', () => ({ showError: vi.fn(), showInfo: vi.fn(), showWarn: vi.fn(),
+    showProgress: (_label: string, task: () => Promise<unknown>) => task() }));
 
 describe('GoogleAccountService signInToProject()', () => {
     beforeEach(() => {
