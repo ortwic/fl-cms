@@ -1,7 +1,6 @@
 # Property snippets: add and edit properties through a dialog
 
-Concept and behaviour of the feature. The document describes what the feature does, not how it is built. Statements marked _not verified_ have not been checked
-in a running app.
+Concept and behaviour of the feature. The document describes what the feature does, not how it is built.
 
 ## Goal
 
@@ -9,13 +8,6 @@ Add a property to a collection, or change one, without typing YAML by hand. The 
 schema stays the base and the only source of truth. A dialog collects the settings of one property and writes them as
 YAML text into the editor. There is no second view and no second state: what the dialog produces is what the editor
 shows, and the collection is saved as before.
-
-Not part of this feature:
-
-- Regenerating the JSON schema the editor validates against (own task). It was adjusted only as far as the dialog needs
-  it: `file`, `geopoint` and `reference` as data types, `path`, `url` as boolean or preview type, an empty
-  `properties:`.
-- Better autocomplete in the editor.
 
 ## Flow
 
@@ -114,8 +106,7 @@ References: FireCMS [string](https://firecms.co/docs/properties/config/string/),
 | `dict`  | `map` with `keyValue: true`, or the list of column names |
 
 On save `null` is dropped, except for `properties` and `of` of the schema, so the add bar is still there after
-reopening. _Not verified:_ whether the JSON schema of the editor reports the empty `of:` until the type of the item is
-chosen.
+reopening.
 
 ## Editing
 
