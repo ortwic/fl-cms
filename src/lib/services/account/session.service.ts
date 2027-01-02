@@ -36,6 +36,7 @@ export const session$ = combineLatest([appAdapter$, account$]).pipe(
                     await signOutAccount();
                 }
             }
+            void push('/settings');
         },
     })),
 );

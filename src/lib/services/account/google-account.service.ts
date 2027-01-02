@@ -1,5 +1,5 @@
 import { getFunctions, httpsCallable } from 'firebase/functions';
-import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, firstValueFrom, map } from 'rxjs';
 import { appAdapter$ } from '../../stores/app.store';
 import { showError, showInfo, showWarn } from '../../stores/notification.store';
 import { settingsStore } from '../../stores/settings.store';
@@ -46,14 +46,14 @@ export async function safeExec(action: () => Promise<void>, failureMessage: stri
 
 class GoogleAccountService {
     private readonly projects = new BehaviorSubject<GoogleProject[]>([]);
-    private readonly loading = new BehaviorSubject(false);
+    private readonly pending = new BehaviorSubject(0);
     private readonly selection = new BehaviorSubject(false);
     private googleAccessToken = '';
     private tokenExpiresAt = 0;
 
     readonly projects$ = this.projects.asObservable();
-    /** The projects are being loaded for the selection. */
-    readonly loading$ = this.loading.asObservable();
+    /** Something takes a while, e.g. a function call or a sign in. */
+    readonly loading$ = this.pending.pipe(map((pending) => pending > 0), distinctUntilChanged());
     /** The user shall select the projects to import. */
     readonly selection$ = this.selection.asObservable();
 
@@ -69,9 +69,8 @@ class GoogleAccountService {
     /** Offers the Firebase projects for the import, signs in again only without a valid access token. */
     async openSelection(): Promise<void> {
         await this.ensureAccessToken();
-        this.loading.next(true);
         try {
-            const { projects } = await this.callFunction<{ projects: GoogleProject[] }>('listProjects');
+            const { projects } = await this.whileLoading(() => this.callFunction<{ projects: GoogleProject[] }>('listProjects'));
             this.projects.next(projects);
             if (projects.length > 0) {
                 this.selection.next(true);
@@ -82,8 +81,6 @@ class GoogleAccountService {
             // the token may be the reason, the next attempt signs in again
             this.googleAccessToken = '';
             throw error;
-        } finally {
-            this.loading.next(false);
         }
     }
 
@@ -123,7 +120,11 @@ class GoogleAccountService {
      * Saves the configs of the projects and starts to sign in to the first one, without waiting for it. A project
      * which cannot be connected does not stop the others, it is returned with the reason.
      */
-    async addProjects(projectIds: string[]): Promise<ProjectFailure[]> {
+    addProjects(projectIds: string[]): Promise<ProjectFailure[]> {
+        return this.whileLoading(() => this.connectProjects(projectIds));
+    }
+
+    private async connectProjects(projectIds: string[]): Promise<ProjectFailure[]> {
         const connections: ProjectConnection[] = [];
         const failures: ProjectFailure[] = [];
         for (const projectId of projectIds) {
@@ -155,10 +156,12 @@ class GoogleAccountService {
     /** A new role takes some minutes to be effective, so a failure is only a warning. */
     private async signIn(adapter: TokenSignIn, projectId: string): Promise<boolean> {
         showInfo(`Signing in to ${projectId} ...`);
-        
+
         try {
-            const { customToken } = await this.callFunction<{ customToken: string }>('createProjectToken', { projectId });
-            return await adapter.signInWithToken(customToken);
+            return await this.whileLoading(async () => {
+                const { customToken } = await this.callFunction<{ customToken: string }>('createProjectToken', { projectId });
+                return adapter.signInWithToken(customToken);
+            });
         } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
             showWarn(`${projectId}: the sign in failed: ${reason}`, 10);
@@ -178,8 +181,17 @@ class GoogleAccountService {
         this.googleAccessToken = accessToken;
         this.tokenExpiresAt = Date.now() + TOKEN_LIFETIME_MS;
         // before projects are added, so that they are saved to the account
-        await syncSettings(user);
+        await this.whileLoading(() => syncSettings(user));
         return isNewUser;
+    }
+
+    private async whileLoading<Result>(task: () => Promise<Result>): Promise<Result> {
+        this.pending.next(this.pending.value + 1);
+        try {
+            return await task();
+        } finally {
+            this.pending.next(this.pending.value - 1);
+        }
     }
 
     private async callFunction<Result>(name: string, request: { projectId?: string } = {}): Promise<Result> {

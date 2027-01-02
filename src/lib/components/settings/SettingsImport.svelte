@@ -15,7 +15,6 @@
     const { projects$, loading$, selection$ } = googleAccountService;
     const { settings$ } = settingsStore;
 
-    let isAdding = $state(false);
     let selectedProjectIds = $state<string[]>([]);
 
     function openProjectSelection() {
@@ -31,8 +30,7 @@
         const projectIds = selectedProjectIds;
         closeProjectSelection();
         return safeExec(async () => {
-            isAdding = true;
-            const failures = await googleAccountService.addProjects(projectIds).finally(() => isAdding = false);
+            const failures = await googleAccountService.addProjects(projectIds);
             failures.forEach(({ projectId, reason }) => showError(`Could not add ${projectId}: ${reason}`, 10));
         }, 'Could not add the projects');
     }
@@ -44,14 +42,8 @@
     }
 </script>
 
-<button class="no-wrap" type="button" onclick={openProjectSelection} disabled={disabled || isAdding || $loading$}>
-{#if $loading$}
-    <i class="bx bx-loader bx-spin"></i> Loading projects ...
-{:else if isAdding}
-    <i class="bx bx-loader bx-spin"></i> Applying settings ...
-{:else}
+<button class="no-wrap" type="button" onclick={openProjectSelection} disabled={disabled || $loading$}>
     <i class="bx bxl-google"></i> {caption}
-{/if}
 </button>
         
 <Modal open={$selection$} width="min(48rem, calc(100% - 2rem))" onclose={closeProjectSelection}>

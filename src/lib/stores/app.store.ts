@@ -62,8 +62,9 @@ class FirebaseAppAdapter {
     }
 
     private getClientApp(config: AppConfig): FirebaseApp | null {
-        if (config) {
-            const name = config.projectId ?? '[DEFAULT]';
+        // without a selected project the config is empty
+        if (config.projectId) {
+            const name = config.projectId;
             return getApps().find((app) => app.name === name) ?? initializeApp(config, name);
         }
         return null;

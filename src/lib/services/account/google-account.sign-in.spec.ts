@@ -48,6 +48,17 @@ describe('GoogleAccountService signInToProject()', () => {
         expect(adapter.signIn).not.toHaveBeenCalled();
     });
 
+    it('is loading until the sign in is done', async () => {
+        const states: boolean[] = [];
+        const subscription = googleAccountService.loading$.subscribe((state) => states.push(state));
+
+        await googleAccountService.signInToProject();
+        subscription.unsubscribe();
+
+        expect(states.at(-1)).toBe(false);
+        expect(states).toContain(true);
+    });
+
     it('signs in to the project of another owner with its own sign in', async () => {
         state.foreignProjectIds = ['p'];
 
