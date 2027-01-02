@@ -80,7 +80,9 @@ Want to try out or test LighterCMS without touching real data? See [Local Test E
 
 ### Firebase Setup
 
-Add your connection info in the settings page. They'll be stored in local storage of your browser only!
+Sign in with Google on the settings page and pick your Firebase projects, their configs are saved in your LighterCMS account.
+
+Alternatively add a config by hand (manual configuration). Without a sign in it is stored in local storage of your browser only.
 
 ``` js
 const firebaseConfig = {
@@ -163,7 +165,7 @@ LighterCMS has no Firestore of its own, it always works on the Firestore of *you
 pnpm fbem
 ```
 
-This starts the Auth, Firestore and Storage emulators under the project ID `demo-lightercms` and makes sure that the emulator user `john.doe@example.com` (password `password`) exists and has the custom claim `role: "admin"`. The rules in `firebase/` require this claim for **reading** Firestore (`firestore.rules`) and for **writing** to Storage (`storage.rules`), so without it the CMS can't read content and uploads are denied.
+This starts the Auth, Firestore and Storage emulators under the project ID `demo-lightercms` and makes sure that the emulator user `john.doe@example.com` (password `password`) exists and has the custom claim `role: "admin"`. The rules in `firebase/project/` require this claim for **reading** Firestore (`firestore.rules`) and for **writing** to Storage (`storage.rules`), so without it the CMS can't read content and uploads are denied.
 
 | Service      | Port                                     |
 | ------------ | ---------------------------------------- |
@@ -262,14 +264,11 @@ Check in **Firebase Console → Authentication → Users** → click your user �
 
 After signing out and back in (or after token refresh), the new role takes effect.
 
-### 3. Deploy Firestore & Storage Security Rules
+### 3. Security Rules of your project
 
-The rules are located in `firestore.rules` and `storage.rules`. Deploy them via Firebase CLI:
-```bash
-firebase deploy --only firestore:rules,storage
-```
+Writing succeeds only if the rules of your project allow it for your user, e.g. for the claim `role: "admin"`.
 
-Or paste the rules manually in **Firebase Console → Firestore → Rules** and **Storage → Rules**.
+`firebase/project/firestore.rules` and `firebase/project/storage.rules` are the rules of the emulator, they can serve as an example. Edit them in **Firebase Console → Firestore → Rules** and **Storage → Rules** or deploy your own from your project.
 
 ### Note
 

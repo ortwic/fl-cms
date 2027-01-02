@@ -15,7 +15,7 @@ export type NavigationItem = {
 };
 
 // the order of the pool is the order in the menu
-const POOL = ['settings', 'media', 'index', 'back'] as const;
+const POOL = ['settings', 'media', 'index'] as const;
 
 export type ActionId = typeof POOL[number];
 
@@ -40,10 +40,11 @@ export function setPageMenu(menu: PageMenu): () => void {
     };
 }
 
-/** What the menu needs to know about the sign in. */
+/** What the menu needs to know about the sign in, implemented by the session service. */
 type Authentication = {
     readonly validConfig: boolean;
     readonly authEmulated: boolean;
+    readonly hasAccount?: boolean;
     signIn(): Promise<void>;
     signOut(): Promise<void>;
 };
@@ -69,12 +70,12 @@ export class NavigationService {
     }
 
     get secondary(): NavigationItem[] {
-        const { isLoggedIn } = this.state;
+        const { isLoggedIn, authentication } = this.state;
         // without a project only the settings lead somewhere, and they are the primary step then
         const actions = this.isConfigured
             ? POOL.filter(id => this.offers(id) && !(isLoggedIn && id === this.state.menu.primary))
             : [];
-        const signOut = isLoggedIn ? [this.signOut()] : [];
+        const signOut = isLoggedIn || authentication?.hasAccount ? [this.signOut()] : [];
 
         return [this.theme(), ...actions.map(id => this.action(id)), ...signOut];
     }
@@ -96,8 +97,6 @@ export class NavigationService {
                 return { label: 'Media', icon: 'bx-folder-open', select: () => void push('/media') };
             case 'index':
                 return { label: 'Index', icon: 'bxs-grid', select: () => void push('/') };
-            case 'back':
-                return { label: 'Back', icon: 'bx-arrow-back', select: () => this.goBack() };
         }
     }
 
@@ -124,15 +123,11 @@ export class NavigationService {
 
     private signOut(): NavigationItem {
         const { authentication } = this.state;
-        return { label: 'Sign out', icon: 'bx-log-out', select: () => void this.safeExec(() => authentication!.signOut()) };
-    }
-
-    private goBack() {
-        if (history.length > 1) {
-            history.back();
-        } else {
-            push('/');
-        }
+        return {
+            label: 'Sign out',
+            icon: 'bx-log-out',
+            select: () => void this.safeExec(() => authentication!.signOut()),
+        };
     }
 
     private async safeExec(action: () => Promise<void>) {

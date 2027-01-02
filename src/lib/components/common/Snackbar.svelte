@@ -14,15 +14,19 @@
 
 
 <section>
-    {#each $messages$ as item}
-        <div class="message {item.type}" in:fade={{ duration: 200 }} out:fade={{ duration: 200 }}>
+    {#each $messages$ as item (item)}
+        <div class="message {item.type}" role={item.type === 'pending' ? 'status' : undefined}
+            in:fade={{ duration: 200 }} out:fade={{ duration: 200 }}>
+            {#if item.type === 'pending'}
+                <i class="bx bx-loader bx-spin"></i>
+            {/if}
             {item.message}
             {@render message?.()}
         </div>
     {/each}
 </section>
 
-<style>
+<style lang="scss">
     section {
         position: fixed;
         z-index: 2e3;
@@ -55,5 +59,38 @@
     .message.error {
         color: white;
         background-color: firebrick;
+    }
+
+    .message.pending {
+        position: relative;
+        overflow: hidden;
+        background-color: var(--color-bg-0);
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                transparent 35%,
+                rgba(255, 255, 255, 0.18) 50%,
+                transparent 65%
+            );
+            transform: translateX(-100%);
+            animation: shimmer 2.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+    }
+
+    @keyframes shimmer {
+        0% {
+            transform: translateX(-100%);
+        }
+        25% {
+            transform: translateX(100%);
+        }
+        100% {
+            transform: translateX(100%);
+        }
     }
 </style>
