@@ -1,5 +1,7 @@
 import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app';
-import { getAdditionalUserInfo, getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+    getAdditionalUserInfo, getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User,
+} from 'firebase/auth';
 import { Observable, shareReplay } from 'rxjs';
 
 const LIGHTERCMS_CONFIG: FirebaseOptions = {

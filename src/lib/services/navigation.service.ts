@@ -123,7 +123,11 @@ export class NavigationService {
 
     private signOut(): NavigationItem {
         const { authentication } = this.state;
-        return { label: 'Sign out', icon: 'bx-log-out', select: () => void this.safeExec(() => authentication!.signOut()) };
+        return {
+            label: 'Sign out',
+            icon: 'bx-log-out',
+            select: () => void this.safeExec(() => authentication!.signOut()),
+        };
     }
 
     private async safeExec(action: () => Promise<void>) {

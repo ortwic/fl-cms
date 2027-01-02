@@ -1,5 +1,8 @@
 import type { User } from 'firebase/auth';
-import { arrayRemove, arrayUnion, doc, getDocFromServer, getFirestore, setDoc, updateDoc, type DocumentReference, type Firestore, type Timestamp } from 'firebase/firestore';
+import {
+    arrayRemove, arrayUnion, doc, getDocFromServer, getFirestore, setDoc, updateDoc,
+    type DocumentReference, type Firestore, type Timestamp,
+} from 'firebase/firestore';
 import { BehaviorSubject, type Subscription } from 'rxjs';
 import type { UserAccount } from '../../models/user.type';
 import { showError } from '../../stores/notification.store';
@@ -94,7 +97,8 @@ export function createAccountSettings(firestore: Firestore, uid: string): Accoun
                 const stored = await readProject(key);
                 const isForeign = !!stored && stored.ownerId !== uid;
                 if (!isForeign) {
-                    // replaces the whole document, which restores a deleted project; Firestore does not accept undefined
+                    // replaces the whole document, which restores a deleted project
+                    // Firestore does not accept undefined
                     await setDoc(projectDocument(key), { ownerId: uid, config: JSON.parse(JSON.stringify(config)) });
                 }
                 await setDoc(userDocument, { projectIds: arrayUnion(key) }, { merge: true });

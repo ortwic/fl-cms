@@ -1,5 +1,5 @@
 import { getFunctions, httpsCallable } from 'firebase/functions';
-import { BehaviorSubject, distinctUntilChanged, firstValueFrom, map } from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, firstValueFrom, map, type ObservedValueOf } from 'rxjs';
 import { appAdapter$ } from '../../stores/app.store';
 import { showError, showInfo, showProgress, showWarn } from '../../stores/notification.store';
 import { settingsStore } from '../../stores/settings.store';
@@ -43,6 +43,8 @@ export async function safeExec(action: () => Promise<void>, failureMessage: stri
         }
     }
 }
+
+type ProjectAdapter = ObservedValueOf<typeof appAdapter$>;
 
 class GoogleAccountService {
     private readonly projects = new BehaviorSubject<GoogleProject[]>([]);
@@ -94,18 +96,15 @@ class GoogleAccountService {
      */
     async signInToProject(): Promise<boolean> {
         const adapter = await firstValueFrom(appAdapter$);
-        if (!adapter.validConfig) {
-            return false;
-        }
-        if (await adapter.hasSession()) {
-            return true;
-        }
+        return adapter.validConfig && (await adapter.hasSession() || this.startSession(adapter));
+    }
+
+    private async startSession(adapter: ProjectAdapter): Promise<boolean> {
         const { foreignProjectIds = [] } = await firstValueFrom(settingsStore.settings$);
-        if (adapter.authEmulated || foreignProjectIds.includes(adapter.projectId)) {
-            return adapter.signIn();
-        }
-        await this.ensureAccessToken();
-        return this.signIn(adapter, adapter.projectId);
+        const hasOwnSignIn = adapter.authEmulated || foreignProjectIds.includes(adapter.projectId);
+        return hasOwnSignIn
+            ? adapter.signIn()
+            : this.ensureAccessToken().then(() => this.signIn(adapter, adapter.projectId));
     }
 
     closeSelection(): void {
@@ -160,7 +159,10 @@ class GoogleAccountService {
     private async signIn(adapter: TokenSignIn, projectId: string): Promise<boolean> {
         try {
             return await this.whileLoading(`Signing in to ${projectId} ...`, async () => {
-                const { customToken } = await this.callFunction<{ customToken: string }>('createProjectToken', { projectId });
+                const { customToken } = await this.callFunction<{ customToken: string }>(
+                    'createProjectToken',
+                    { projectId },
+                );
                 return adapter.signInWithToken(customToken);
             });
         } catch (error) {

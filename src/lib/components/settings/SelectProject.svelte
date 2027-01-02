@@ -18,7 +18,10 @@
         settingsStore.saveSelectedProjectId(target.value);
         // with an account, started here because a popup needs the click of the user
         if ($settingsSource$ === 'cloud') {
-            void safeExec(async () => void await googleAccountService.signInToProject(), 'Could not sign in to the project');
+            void safeExec(
+                async () => void await googleAccountService.signInToProject(),
+                'Could not sign in to the project'
+            );
         }
     }
 </script>

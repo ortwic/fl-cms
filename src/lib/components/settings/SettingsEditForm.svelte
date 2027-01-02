@@ -78,7 +78,8 @@
             Save <a href="https://firebase.google.com/docs/web/setup" target="_blank">Firebase</a> config by projectId
         </label>
         <span class="x-flex-full">
-            <button title="Save" type="button" class="clear" onclick={preventDefault(save)} disabled={!valid || disabled || isForeign}>
+            <button title="Save" type="button" class="clear" onclick={preventDefault(save)}
+                disabled={!valid || disabled || isForeign}>
                 <i class="bx bx-save"></i>
             </button>
             <button title="Remove" type="button" class="clear" onclick={preventDefault(remove)} disabled={!valid || disabled}>
