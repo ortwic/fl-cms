@@ -181,7 +181,6 @@ class FirebaseAppAdapter {
         if (user) {
             const { claims } = await user.getIdTokenResult(false);
             if (!this.editRole || claims.role === this.editRole) {
-                showInfo(`Signed in to ${this.projectId}`);
                 clientUser.next(user);
                 return true;
             } 

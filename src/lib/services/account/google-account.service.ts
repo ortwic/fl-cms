@@ -70,7 +70,10 @@ class GoogleAccountService {
     async openSelection(): Promise<void> {
         await this.ensureAccessToken();
         try {
-            const { projects } = await this.whileLoading('Loading your projects ...', () => this.callFunction<{ projects: GoogleProject[] }>('listProjects'));
+            const { projects } = await this.whileLoading(
+                'Loading your projects ...', 
+                () => this.callFunction<{ projects: GoogleProject[] }>('listProjects')
+            );
             this.projects.next(projects);
             if (projects.length > 0) {
                 this.selection.next(true);

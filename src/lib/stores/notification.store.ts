@@ -1,11 +1,9 @@
 import { BehaviorSubject } from 'rxjs';
 
-type NotificationType = 'info' | 'warn' | 'error';
+type NotificationType = 'info' | 'warn' | 'error' | 'pending';
 type Message = {
     message: string;
     type: NotificationType;
-    /** An action is running, shown with a spinner. */
-    busy?: boolean;
 };
 
 export function createMessageStack() {
@@ -39,9 +37,8 @@ function show(message: Message, timeoutSec = 2) {
     }
 }
 
-/** Shows the label as long as the task runs. */
 export async function showProgress<Result>(label: string, task: () => Promise<Result>): Promise<Result> {
-    const message: Message = { message: label, type: 'info', busy: true };
+    const message: Message = { message: label, type: 'pending' };
     messageStack.push(message);
     try {
         return await task();
