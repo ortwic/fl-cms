@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { DataType } from "../firecms_core/types/properties";
 
+// Zwischenergebnis des Zählens, nur intern. Form siehe increaseTypeCount.
 export type TypesCount = {
     number?: number,
     string?: number,
@@ -16,6 +17,8 @@ export type TypesCountRecord<K extends keyof DataType = any> = {
     [P in K]: TypesCount
 };
 
+// Gesammelte Werte eines Schlüssels: alle Werte und die Häufigkeit je Wert.
+// mapValues wird gelesen, aber nie gefüllt (gefüllt wird "map", das hier fehlt).
 export type ValuesCountEntry = {
     values: any[];
     valuesCount: Map<any, number>;
@@ -24,6 +27,7 @@ export type ValuesCountEntry = {
 
 export type ValuesCountRecord = Record<string, ValuesCountEntry>;
 
+// Eingabe der Builder in builders/.
 export type InferencePropertyBuilderProps = {
 
     /**

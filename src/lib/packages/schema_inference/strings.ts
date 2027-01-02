@@ -2,6 +2,8 @@
 import type { ValuesCountEntry } from "./types";
 import { DocumentReference } from "firebase/firestore";
 
+// Liefert den Ordner des ersten Werts mit "/", wenn mehr als ⅔ aller Werte damit beginnen,
+// sonst undefined. Für Storage-Pfad und Referenz-Pfad.
 export function findCommonInitialStringInPath(valuesCount?: ValuesCountEntry) {
 
     if (!valuesCount) return undefined;
@@ -30,6 +32,7 @@ export function findCommonInitialStringInPath(valuesCount?: ValuesCountEntry) {
 
 }
 
+// Diese drei Funktionen werden nicht benutzt.
 export function removeInitialAndTrailingSlashes(s: string): string {
     return removeInitialSlash(removeTrailingSlash(s));
 }

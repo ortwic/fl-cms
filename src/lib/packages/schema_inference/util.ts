@@ -1,5 +1,6 @@
 import { unslugify } from "../firecms_core/util/strings";
 
+// Macht aus den Texten Auswahlwerte { id, label }, nach label sortiert. Andere Typen fallen weg.
 export function extractEnumFromValues(values: unknown[]) {
     if (!Array.isArray(values)) {
         return [];

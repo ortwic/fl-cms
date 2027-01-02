@@ -21,8 +21,16 @@ import { buildValidation } from "./builders/validation_builder";
 import { buildReferenceProperty } from "./builders/reference_property_builder";
 import { extractEnumFromValues } from "./util";
 
+// ABLAUF (Einstieg: buildEntityPropertiesFromData)
+// 1. Zählen: Für jeden Schlüssel aller Dokumente wird gezählt, welche Datentypen wie oft vorkommen
+//    (typesCount), und die Werte selbst werden gesammelt (valuesCount).
+// 2. Bauen: Pro Schlüssel gewinnt der häufigste Typ, daraus entsteht eine Property.
+// 
+// Der Aufrufer liefert die Funktion, die den Typ eines einzelnen Werts bestimmt.
 export type InferenceTypeBuilder = (value: any) => DataType;
 
+// Einstieg. Leere Dokumente werden übersprungen, zählen aber bei data.length mit.
+// Das async ist ohne Wirkung, es wird auf nichts gewartet.
 export async function buildEntityPropertiesFromData(data: object[], getType: InferenceTypeBuilder): Promise<Properties> {
     const typesCount: TypesCountRecord = {};
     const valuesCount: ValuesCountRecord = {};
@@ -40,6 +48,9 @@ export async function buildEntityPropertiesFromData(data: object[], getType: Inf
     return buildPropertiesFromCount(data.length, typesCount, valuesCount);
 }
 
+// Von LighterCMS nicht benutzt. Ergänzt eine bereits definierte Property anhand von Werten:
+// bei Auswahlwerten werden die gefundenen Werte vor die vorhandenen gehängt (auch doppelt),
+// sonst gewinnen die vorhandenen Einstellungen über die abgeleiteten.
 export function buildPropertyFromData(data: any[], property: Property, getType: InferenceTypeBuilder): Property {
     const typesCount = {};
     const valuesCount: ValuesCountRecord = {};
@@ -61,6 +72,8 @@ export function buildPropertyFromData(data: any[], property: Property, getType: 
     return mergeDeep(generatedProperty, property);
 }
 
+// Von LighterCMS nicht benutzt. Sortiert Schlüssel: Wunschschlüssel, dann "title"/"name", dann
+// Schlüssel, die das enthalten, dann Bilder, sonst alphabetisch.
 export function buildPropertiesOrder(properties: Properties<any>, priorityKeys?: string[]): string [] {
     const lowerCasePriorityKeys = (priorityKeys ?? []).map((key) => key.toLowerCase());
 
@@ -82,6 +95,11 @@ export function buildPropertiesOrder(properties: Properties<any>, priorityKeys?:
     return keys;
 }
 
+// Zählt einen Wert unter seinem Typ. typesCount hat je nach Typ eine andere Form:
+// - einfacher Typ: eine Zahl, z. B. { string: 3 }
+// - map: je Unterschlüssel wieder ein typesCount, z. B. { map: { city: { string: 3 } } }
+// - array: je Elementtyp eine Zahl. Gezählt wird pro Liste nur einmal ihr häufigster Elementtyp.
+//   Deshalb ist bei Maps in Listen nur { array: { map: 1 } } bekannt, ihre Felder gehen verloren.
 /**
  * @param type
  * @param typesCount
@@ -117,6 +135,8 @@ function increaseTypeCount(type: DataType, typesCount: TypesCount, fieldValue: a
     }
 }
 
+// Zählt den Wert eines Schlüssels. null und undefined legen nur den Schlüssel an: Kommt er nie
+// mit einem Wert vor, wird daraus später "string".
 function increaseMapTypeCount(
     typesCountRecord: TypesCountRecord,
     key: string,
@@ -135,6 +155,10 @@ function increaseMapTypeCount(
     }
 }
 
+// Sammelt die Werte je Schlüssel, als Grundlage für die Erkennung von URL, Auswahlwerten usw.
+// - map: rekursiv unter .map (gelesen wird später aber .mapValues, daher keine Erkennung in Maps)
+// - array: gesammelt werden die einzelnen Elemente, nicht die Listen
+// - sonst: nur "truthy" Werte, false, 0 und "" fehlen also
 function increaseValuesCount(
     typeValuesRecord: ValuesCountRecord,
     key: string,
@@ -182,6 +206,8 @@ function increaseValuesCount(
 
 }
 
+// Höchster Zähler in einem typesCount, steigt bei map und array in die Tiefe ab.
+// Damit lassen sich verschachtelte Typen mit einfachen vergleichen.
 function getHighestTypesCount(typesCount: TypesCount): number {
     let highestCount = 0;
     Object.entries(typesCount).forEach(([type, count]) => {
@@ -201,12 +227,14 @@ function getHighestTypesCount(typesCount: TypesCount): number {
     return highestCount;
 }
 
+// Dasselbe über alle Unterschlüssel einer Map.
 function getHighestRecordCount(record: TypesCountRecord): number {
     return Object.entries(record)
         .map(([key, typesCount]) => getHighestTypesCount(typesCount))
         .reduce((a, b) => Math.max(a, b), 0);
 }
 
+// Der Typ mit dem höchsten Zähler, bei Gleichstand der zuerst gezählte. Ohne Zähler "string".
 function getMostProbableType(typesCount: TypesCount): DataType {
     let highestCount = -1;
     let probableType: DataType = "string"; //default
@@ -227,6 +255,8 @@ function getMostProbableType(typesCount: TypesCount): DataType {
     return probableType;
 }
 
+// Baut eine Property aus den Zählern, rekursiv für map und array.
+// Nur einfache Typen (auch Listenelemente) bekommen validation.
 function buildPropertyFromCount(key: string, totalDocsCount: number, mostProbableType: DataType, typesCount: TypesCount, valuesResult?: ValuesCountEntry): Property {
     let title: string | undefined;
 
@@ -237,6 +267,7 @@ function buildPropertyFromCount(key: string, totalDocsCount: number, mostProbabl
     let result: Property | undefined = undefined;
     if (mostProbableType === "map") {
 
+        // "Key-Value"-Erkennung: ohne Wirkung, result wird unten immer überschrieben.
         const highVariability = checkTypesCountHighVariability(typesCount);
         if (highVariability) {
             result = {
@@ -293,6 +324,7 @@ function buildPropertyFromCount(key: string, totalDocsCount: number, mostProbabl
     };
 }
 
+// Baut für jeden Schlüssel die Property des häufigsten Typs.
 function buildPropertiesFromCount(totalDocsCount: number, typesCountRecord: TypesCountRecord, valuesCountRecord?: ValuesCountRecord): Properties {
     const res: Properties = {};
     Object.entries(typesCountRecord).forEach(([key, typesCount]) => {
@@ -302,6 +334,7 @@ function buildPropertiesFromCount(totalDocsCount: number, typesCountRecord: Type
     return res;
 }
 
+// Höchster Zähler irgendwo unterhalb. Nur für die Key-Value-Erkennung.
 function countMaxDocumentsUnder(typesCount: TypesCount) {
     let count = 0;
     Object.entries(typesCount).forEach(([type, value]) => {
@@ -315,6 +348,7 @@ function countMaxDocumentsUnder(typesCount: TypesCount) {
     return count;
 }
 
+// Häufigster Elementtyp einer Liste (nicht nur der des ersten Elements).
 function getMostProbableTypeInArray(array: any[], getType: InferenceTypeBuilder): DataType {
     const typesCount: TypesCount = {};
     array.forEach((value) => {
@@ -323,6 +357,7 @@ function getMostProbableTypeInArray(array: any[], getType: InferenceTypeBuilder)
     return getMostProbableType(typesCount);
 }
 
+// true, wenn mehr als die Hälfte der Unterschlüssel selten ist (unter einem Drittel des Maximums).
 function checkTypesCountHighVariability(typesCount: TypesCount) {
     const maxCount = countMaxDocumentsUnder(typesCount);
     let keysWithFewValues = 0;
@@ -336,6 +371,8 @@ function checkTypesCountHighVariability(typesCount: TypesCount) {
     return keysWithFewValues / Object.entries(typesCount.map ?? {}).length > 0.5;
 }
 
+// Schlüssel zu Anzeigename: "first_name" wird "First Name". Das Trennen von camelCase greift
+// nicht, weil der Aufrufer den Schlüssel schon kleingeschrieben übergibt.
 function formatString(input: string): string {
     const normalized = input
         .replace(/[_-]+/g, " ")
@@ -353,6 +390,7 @@ function formatString(input: string): string {
     return formatted;
 }
 
+// Von LighterCMS nicht benutzt, es übergibt eine eigene Typbestimmung.
 export function inferTypeFromValue(value: any): DataType {
     if (typeof value === "string") return "string";
     if (typeof value === "number") return "number";

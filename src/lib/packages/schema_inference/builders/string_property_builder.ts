@@ -7,8 +7,12 @@ const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"];
 const AUDIO_EXTENSIONS = [".mp3", ".ogg", ".opus", ".aac"];
 const VIDEO_EXTENSIONS = [".avi", ".mp4"];
 
+// Feiner als die Endungen oben: prüft, ob ein Text wie eine E-Mail-Adresse aussieht.
 const emailRegEx = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
+// Verfeinert einen Text anhand seiner Werte. "Meistens" heißt: mehr Treffer als ⅔ aller
+// Dokumente. URL, E-Mail und User-ID werden unabhängig geprüft. Trifft nichts davon zu, folgen
+// Auswahlwerte, danach Datei.
 export function buildStringProperty({
                                         totalDocsCount,
                                         valuesResult
@@ -22,6 +26,8 @@ export function buildStringProperty({
     if (valuesResult) {
 
         const totalEntriesCount = valuesResult.values.length;
+        // Anzahl verschiedener Werte. Auswahlwerte: weniger als ein Drittel aller Werte ist verschieden
+        // und es sind mindestens zwei.
         const totalValues = Array.from(valuesResult.valuesCount.keys()).length;
 
         const config: Partial<StringProperty> = {};
@@ -40,6 +46,7 @@ export function buildStringProperty({
             config.email = true;
         }
 
+        // 28 Zeichen ohne Leerzeichen gelten als Firebase-User-ID und werden schreibgeschützt.
         const probablyUserIds = valuesResult.values
             .filter((value) => typeof value === "string" && value.length === 28 && !value.includes(" "))
             .length > totalDocsCount / 3 * 2;
@@ -84,6 +91,7 @@ export function buildStringProperty({
 }
 
 // TODO: support returning multiple types
+// Dateityp anhand der Endung (Groß-/Kleinschreibung zählt), sonst false.
 function probableFileType(valuesCount: ValuesCountEntry, totalDocsCount: number): boolean | FileType {
     const probablyAnImage = valuesCount.values
         .filter((value) => typeof value === "string" &&
