@@ -1,55 +1,36 @@
 <script lang="ts">
-    import { FirebaseError } from 'firebase/app';
-    import Modal from '../common/ui/Modal.svelte';
-    import { googleAccountService } from '../../services/google-account.service';
-    import { showError, showInfo } from '../../stores/notification.store';
+    import { googleAccountService, safeExec } from '../../services/account/google-account.service';
+    import { showError } from '../../stores/notification.store';
     import { settingsStore } from '../../stores/settings.store';
+    import Modal from '../common/ui/Modal.svelte';
     import Toolbar from '../common/ui/Toolbar.svelte';
 
     interface Props {
+        caption: string;
         disabled?: boolean;
     }
 
-    let { disabled = false }: Props = $props();
+    let { disabled = false, caption = "Import" }: Props = $props();
 
-    const { projects$ } = googleAccountService;
+    const { projects$, loading$, selection$ } = googleAccountService;
     const { settings$ } = settingsStore;
 
-    let isOpen = $state(false);
-    let isAdding = $state(false);
     let selectedProjectIds = $state<string[]>([]);
 
-    // the user closed the Google window or opened a new one, this is no failure
-    const CANCELLED_LOGIN_CODES = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
-
-    async function run(action: () => Promise<void>, failureMessage: string) {
-        try {
-            await action();
-        } catch (error) {
-            if (!(error instanceof FirebaseError && CANCELLED_LOGIN_CODES.includes(error.code))) {
-                const reason = error instanceof Error ? error.message : String(error);
-                showError(`${failureMessage}: ${reason}`, 10);
-            }
-        }
+    function openProjectSelection() {
+        return safeExec(() => googleAccountService.openSelection(), 'Could not load the projects');
     }
 
-    function openProjectSelection() {
-        return run(async () => {
-            const projects = await googleAccountService.connect();
-            if (projects.length > 0) {
-                selectedProjectIds = [];
-                isOpen = true;
-            } else {
-                showInfo('This Google account has no Firebase projects');
-            }
-        }, 'Could not connect with Google');
+    function closeProjectSelection() {
+        selectedProjectIds = [];
+        googleAccountService.closeSelection();
     }
 
     function addSelectedProjects() {
-        isOpen = false;
-        return run(async () => {
-            isAdding = true;
-            const failures = await googleAccountService.addProjects(selectedProjectIds).finally(() => isAdding = false);
+        const projectIds = selectedProjectIds;
+        closeProjectSelection();
+        return safeExec(async () => {
+            const failures = await googleAccountService.addProjects(projectIds);
             failures.forEach(({ projectId, reason }) => showError(`Could not add ${projectId}: ${reason}`, 10));
         }, 'Could not add the projects');
     }
@@ -61,16 +42,11 @@
     }
 </script>
 
-<p>
-    <button type="button" class="" onclick={openProjectSelection} disabled={disabled || isAdding}>
-        <i class="bx bxl-google"></i> Connect with Google
-    </button>
-    {#if isAdding}
-        <span role="status"><i class="bx bx-loader bx-spin"></i> Applying settings ...</span>
-    {/if}
-</p>
-
-<Modal open={isOpen} width="min(48rem, calc(100% - 2rem))" onclose={() => isOpen = false}>
+<button class="no-wrap" type="button" onclick={openProjectSelection} disabled={disabled || $loading$}>
+    <i class="bx bxl-google"></i> {caption}
+</button>
+        
+<Modal open={$selection$} width="min(48rem, calc(100% - 2rem))" onclose={closeProjectSelection}>
     <Toolbar>Select your projects</Toolbar>
     <ul class="card-grid">
         {#each $projects$ as { projectId, displayName } (projectId)}

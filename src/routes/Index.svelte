@@ -12,7 +12,7 @@
     import { preventDefault } from "../lib/utils/event.helper";
 
     const schemaStore$ = createSchemaStore();
-    const schemas$ = $schemaStore$.collections$;
+    const schemas$ = $schemaStore$?.collections$;
 
     const disabled = $derived(!$currentClientUser$);
 

@@ -1,6 +1,7 @@
 <script lang="ts">
     import { tick } from "svelte";
-    import { appAdapter$, currentClientUser$ } from '../../stores/app.store';
+    import { currentClientUser$ } from '../../stores/app.store';
+    import { session$ } from '../../services/account/session.service';
     import { colorScheme } from '../../stores/media.store';
     import { KEEP_OPEN, NavigationService, pageMenu$, type NavigationItem } from '../../services/navigation.service';
 
@@ -10,7 +11,7 @@
     const navigation = $derived(new NavigationService({
         menu: $pageMenu$,
         colorScheme: $colorScheme,
-        authentication: $appAdapter$,
+        authentication: $session$,
         isLoggedIn: !!$currentClientUser$,
     }));
     const primary = $derived(navigation.primary);

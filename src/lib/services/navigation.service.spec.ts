@@ -4,7 +4,7 @@ import { NavigationService, pageMenu$, setPageMenu, type NavigationState, type P
 vi.mock('@keenmate/svelte-spa-router', () => ({ push: vi.fn() }));
 vi.mock('../stores/media.store', () => ({ toggleTheme: () => {} }));
 
-const settingsMenu: PageMenu = { primary: 'back', secondary: ['media'] };
+const settingsMenu: PageMenu = { primary: 'index', secondary: ['media'] };
 
 function menu(state: Partial<NavigationState> & { validConfig?: boolean } = {}) {
     const { validConfig = true, ...rest } = state;
@@ -20,11 +20,11 @@ function menu(state: Partial<NavigationState> & { validConfig?: boolean } = {}) 
 
 describe('NavigationService', () => {
     it('offers what the page declares, with theme first and sign out last', () => {
-        expect(menu()).toEqual(['Back', 'Light theme', 'Media', 'Sign out']);
+        expect(menu()).toEqual(['Index', 'Light theme', 'Media', 'Sign out']);
     });
 
     it('offers to sign in first', () => {
-        expect(menu({ isLoggedIn: false })).toEqual(['Sign in with Google', 'Light theme', 'Media', 'Back']);
+        expect(menu({ isLoggedIn: false })).toEqual(['Sign in with Google', 'Light theme', 'Media', 'Index']);
     });
 
     it('leads to the settings without a project', () => {

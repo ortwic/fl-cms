@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG_KEY, DefaultAppSettings, settingsStore } from './settings.store';
 import type { AppConfig, AppSettings } from './settings.type';
 import { firstValueFrom } from 'rxjs';
@@ -313,5 +313,49 @@ describe('removeFirebaseConfig()', () => {
         expect(saved.firebaseConfigs['alpha']).toEqual(alpha);
         expect(saved.firebaseConfigs['gamma']).toEqual(gamma);
         expect(saved.firebaseConfigs['beta']).toBeUndefined();
+    });
+});
+describe('useRemote()', () => {
+    const remoteStub = () => ({
+        saveProject: vi.fn(async () => {}),
+        removeProject: vi.fn(async () => {}),
+        selectProject: vi.fn(async () => {}),
+    });
+    const account: AppSettings = { selectedProjectId: 'cloud', firebaseConfigs: { cloud: makeConfig('cloud') } };
+
+    afterEach(() => {
+        settingsStore.restore();
+    });
+
+    it('writes changes to the account and leaves localStorage untouched', () => {
+        const remote = remoteStub();
+        settingsStore.useRemote(remote, structuredClone(account));
+
+        const result = settingsStore.saveFirebaseConfig(makeConfig('added'));
+
+        expect(Object.keys(result.firebaseConfigs)).toEqual(['cloud', 'added']);
+        expect(remote.saveProject).toHaveBeenCalledWith('added', makeConfig('added'));
+        expect(remote.selectProject).toHaveBeenCalledWith('added');
+        expect(localStorage.getItem(CONFIG_KEY)).toBeNull();
+    });
+
+    it('reports a failed write', async () => {
+        const remote = remoteStub();
+        remote.selectProject.mockRejectedValue(new Error('offline'));
+        settingsStore.useRemote(remote, structuredClone(account));
+        while (messageStack.pop()) { /* messages of earlier tests */ }
+
+        settingsStore.saveSelectedProjectId('cloud');
+
+        await vi.waitFor(() => expect(messageStack.pop()).toEqual(expect.objectContaining({ type: 'error' })));
+    });
+
+    it('returns to the settings of the browser on restore', () => {
+        seedLocalStorage({ selectedProjectId: 'own', firebaseConfigs: { own: makeConfig('own') } });
+        settingsStore.useRemote(remoteStub(), structuredClone(account));
+
+        const result = settingsStore.restore();
+
+        expect(result.selectedProjectId).toBe('own');
     });
 });

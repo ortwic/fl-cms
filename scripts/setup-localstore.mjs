@@ -13,12 +13,13 @@ const PROJECT_ID = 'demo-lightercms';
 // keep in sync with userForEmulator in src/lib/stores/app.store.ts
 const USER = { email: 'john.doe@example.com', password: 'password', displayName: 'John Doe' };
 
-const firebaseJson = JSON.parse(readFileSync(new URL('../firebase.json', import.meta.url), 'utf8'));
+const firebaseJson = JSON.parse(readFileSync(new URL('../firebase.emulator.json', import.meta.url), 'utf8'));
 const authHost = `127.0.0.1:${firebaseJson.emulators?.auth?.port ?? 9099}`;
 
 // Extra arguments are passed to the Firebase CLI, e.g. `pnpm fbem --only auth`
 const args = [
     'emulators:start',
+    '--config', 'firebase.emulator.json',
     '--only', 'auth,firestore,storage',
     '--project', PROJECT_ID,
     '--import', 'firestore.local',

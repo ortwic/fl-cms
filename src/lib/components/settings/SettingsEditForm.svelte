@@ -34,6 +34,9 @@
     const config = $derived(parsed.config);
     const valid = $derived(!!config && 'apiKey' in config && 'authDomain' in config && 'projectId' in config);
 
+    const settings$ = settingsStore.settings$;
+    const isForeign = $derived(!!config?.projectId && !!$settings$.foreignProjectIds?.includes(config.projectId));
+
     onMount(() => setConfigFromUrl());
 
     function setConfigFromUrl() {
@@ -65,10 +68,10 @@
 
     function share() {
         if (config?.projectId) {
-            const url = new URL(window.location.toString().split('?').at(0)!);
-            Object.entries(config).forEach(([key, value]) => url.searchParams.append(key, value));
-            navigator.clipboard.writeText(url.toString());
-            showInfo(`Copied ${url} to clipboard`);
+            const params = new URLSearchParams(Object.entries(config));
+            const url = `${window.location.href}?${params}`;
+            navigator.clipboard.writeText(url);
+            showInfo(`Copied ${params} to clipboard`);
         }
     }
 
@@ -97,18 +100,16 @@
 </script>
 
 <form class="y-flex">
-    <p class="info">
-        Firebase project configurations are stored locally in your browser only.
-    </p>
     <div class="x-flex-full">
         <label for="firebaseConfig">
-            Save <a href="https://firebase.google.com/docs/web/setup" target="_blank">Firebase</a> config by projectId
+            Saves <a href="https://firebase.google.com/docs/web/setup" target="_blank">Firebase</a> config by projectId
         </label>
         <span class="x-flex-full">
             <button title="Share" type="button" class="clear" onclick={preventDefault(share)} disabled={!valid || disabled}>
                 <i class="bx bx-share-alt"></i>
             </button>
-            <button title="Save" type="button" class="clear" onclick={preventDefault(save)} disabled={!valid || disabled}>
+            <button title="Save" type="button" class="clear" onclick={preventDefault(save)}
+                disabled={!valid || disabled || isForeign}>
                 <i class="bx bx-save"></i>
             </button>
             <button title="Remove" type="button" class="clear" onclick={preventDefault(remove)} disabled={!valid || disabled}>
@@ -116,6 +117,9 @@
             </button>
         </span>
     </div>
+    {#if isForeign}
+        <p role="status"><i class="bx bx-lock-alt"></i> Only the owner can change this config.</p>
+    {/if}
     <textarea id="firebaseConfig" {disabled} bind:value={textInput} {placeholder} rows="10"></textarea>
     {#if $isReloadRequired$}
         <p class="info" role="status">
