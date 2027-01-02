@@ -1,4 +1,6 @@
-import { isPlainObject } from './string.helper';
+import type { DocumentReference } from 'firebase/firestore';
+import { isPlainObject, toPreview } from './string.helper';
+import { createGeoPoint, toDocumentPath } from './firestore-values';
 import { showError } from '../stores/notification.store';
 import type { Collection } from "../models/schema.type";
 import type { AnyProperty, CMSType, EnumValueConfig, EnumValues } from "../packages/firecms_core/types/properties.simple";
@@ -75,6 +77,17 @@ export function readDocumentTitle(properties: Collection['properties'], document
         .map((value) => value.trim())
         .filter(Boolean)
         .join(', ');
+}
+
+/** The text which names a referenced document: its preview properties, without them the title of the document. */
+export function readReferenceTitle(
+    properties: Collection['properties'],
+    previewProperties: string[] | undefined,
+    document: Record<string, unknown>,
+): string {
+    return previewProperties?.length
+        ? toPreview(previewProperties.map((key) => document[key]))
+        : readDocumentTitle(properties, document);
 }
 
 export function sortPropertiesByOrder<T>(props: T): T {
@@ -164,28 +177,49 @@ export function objectToIterableArray(
     }, [] as Array<Record<string, unknown>>) : [];
 }
 
-/** An export writes dates as text, this turns them back into dates, following the schema. */
-export function toImportedDocument<T extends object>(collection: Pick<Collection, 'properties'> | null, document: T): T {
-    return toImportedMap(collection?.properties as Record<string, AnyProperty> | undefined, document);
+type CreateReference = (path: string) => DocumentReference | string;
+
+/** An export writes dates, positions and references as plain values, this turns them back, following the schema. */
+export function toImportedDocument<T extends object>(
+    collection: Pick<Collection, 'properties'> | null,
+    document: T,
+    createReference: CreateReference = (path) => path,
+): T {
+    const properties = collection?.properties as Record<string, AnyProperty> | undefined;
+    return toImportedMap(properties, document, createReference);
 }
 
-function toImportedMap<T extends object>(properties: Record<string, AnyProperty> | undefined, map: T): T {
+function toImportedMap<T extends object>(
+    properties: Record<string, AnyProperty> | undefined,
+    map: T,
+    createReference: CreateReference,
+): T {
     return Object.fromEntries(Object.entries(map)
-        .map(([key, value]) => [key, toImportedValue(properties?.[key], value)])) as T;
+        .map(([key, value]) => [key, toImportedValue(properties?.[key], value, createReference)])) as T;
 }
 
-function toImportedValue(property: any, value: unknown): unknown {
+function toImportedValue(property: any, value: unknown, createReference: CreateReference): unknown {
     let imported = value;
     if (property?.dataType === 'date' && typeof value === 'string' && value !== '') {
         imported = toImportedDate(value);
+    } else if (property?.dataType === 'geopoint' && isPlainObject(value)) {
+        imported = toImportedGeoPoint(value as { latitude?: unknown; longitude?: unknown });
+    } else if (property?.dataType === 'reference' && typeof value === 'string' && toDocumentPath(value)) {
+        imported = createReference(toDocumentPath(value)!);
     } else if (Array.isArray(value)) {
         imported = value.map((item) => property?.oneOf
-            ? toImportedBlock(property.oneOf.properties, item)
-            : toImportedValue(property?.of, item));
+            ? toImportedBlock(property.oneOf.properties, item, createReference)
+            : toImportedValue(property?.of, item, createReference));
     } else if (property?.properties && isPlainObject(value)) {
-        imported = toImportedMap(property.properties, value);
+        imported = toImportedMap(property.properties, value, createReference);
     }
     return imported;
+}
+
+function toImportedGeoPoint(value: { latitude?: unknown; longitude?: unknown }): unknown {
+    const { latitude, longitude } = value;
+    const isNumeric = typeof latitude === 'number' && typeof longitude === 'number';
+    return (isNumeric && createGeoPoint(latitude, longitude)) || value;
 }
 
 function toImportedDate(text: string): Date | string {
@@ -199,8 +233,13 @@ function toImportedDate(text: string): Date | string {
 }
 
 /** A block names the property of its value in `type`. */
-function toImportedBlock(properties: Record<string, AnyProperty> | undefined, block: any): unknown {
-    return isPlainObject(block) ? toImportedMap({ value: properties?.[(block as any).type] as AnyProperty }, block) : block;
+function toImportedBlock(
+    properties: Record<string, AnyProperty> | undefined,
+    block: any,
+    createReference: CreateReference,
+): unknown {
+    const valueProperty = { value: properties?.[block?.type] as AnyProperty };
+    return isPlainObject(block) ? toImportedMap(valueProperty, block, createReference) : block;
 }
 
 /** Merges two objects, everything else is replaced: spreading a text would save its single characters. */

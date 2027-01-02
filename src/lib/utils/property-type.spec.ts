@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { GeoPoint } from 'firebase/firestore';
 import type { AnyProperty } from '../packages/firecms_core/types/properties.simple';
 import { inputKind, isCompactValue, toDateInputValue } from './property-type';
 
@@ -15,11 +16,14 @@ describe('inputKind', () => {
         ['checkbox', { dataType: 'boolean' }, true],
         ['url', { dataType: 'string', url: true }, 'a'],
         ['text', { dataType: 'string' }, 'a'],
-        ['text', { dataType: 'reference' }, 'a'],
+        ['reference', { dataType: 'reference' }, 'a'],
         ['number', { dataType: 'number' }, 1],
         ['date', { dataType: 'date' }, '2026-01-02'],
         ['json', { dataType: 'reference' }, {}],
         ['json', { dataType: 'geopoint' }, {}],
+        ['geopoint', { dataType: 'geopoint' }, new GeoPoint(1, 2)],
+        ['geopoint', { dataType: 'geopoint' }, null],
+        ['reference', { dataType: 'reference' }, null],
     ])('chooses %s for %o', (expected, property, value) => {
         const kind = inputKind(property as AnyProperty, value);
 

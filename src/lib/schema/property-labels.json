@@ -6,6 +6,7 @@
         "date": "A date, or a date with time. It can be set automatically when the entry is created or updated, e.g. for created and updated timestamps.",
         "url": "A web address, stored as text. Shown as a link, or as a preview of an image, video or audio.",
         "file": "A file in Cloud Storage, chosen in the media browser. Stores its path, or its download URL if \"Store URL\" is set.",
+        "geopoint": "A position on earth as latitude and longitude, linked to a map.",
         "reference": "A link to a document of another collection.",
         "array": "A list of values that all have the same type. For different types in one list use set.",
         "map": "A nested object with its own, fixed properties. For arbitrary keys use dict.",

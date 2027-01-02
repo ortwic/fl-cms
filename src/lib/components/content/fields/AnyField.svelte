@@ -17,6 +17,8 @@
     import ListItems from '../areas/ListItems.svelte';
     import MapItems from '../areas/MapItems.svelte';
     import TagEditor from '../../common/ui/TagEditor.svelte';
+    import ReferenceSelect from './ReferenceSelect.svelte';
+    import { formatGeoPoint, parseGeoPoint } from '../../../utils/firestore-values';
     import { showError } from '../../../stores/notification.store';
     import { toPreview } from '../../../utils/string.helper';
     import { toStoredChoice, toStoredDate, toStoredNumber, inputKind, toDateInputValue } from '../../../utils/property-type';
@@ -48,7 +50,10 @@
     // the type of the property does not follow from `kind`, the template reads its options from here
     const options = $derived(property as any);
 
-    // a rejected tag must disappear again, although the value stays the same
+    const mapLink = (latitude: number, longitude: number) =>
+        `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=15/${latitude}/${longitude}`;
+
+    // a rejected input must disappear again, although the value stays the same
     let rejections = $state(0);
 
     function changedTags(tags: string[]) {
@@ -59,6 +64,17 @@
             rejections++;
         } else {
             changed(next);
+        }
+    }
+
+    function changedPosition(text: string) {
+        const isCleared = !text.trim();
+        const position = parseGeoPoint(text);
+        if (isCleared || position) {
+            onchanged?.(position ?? null, true);
+        } else {
+            showError('Expected latitude, longitude, e.g. 37.98, 23.72');
+            rejections++;
         }
     }
 
@@ -130,6 +146,21 @@
     <UrlPreview url={link} type={typeof options.url === 'string' ? options.url : undefined} />
     {/if}
 </div>
+{:else if kind === 'geopoint'}
+<div class="geopoint">
+    {#key rejections}
+        <Input type="text" id={name} placeholder={placeholder ?? 'latitude, longitude'}
+            value={value ? formatGeoPoint(value) : ''} {disabled} onchanged={changedPosition} />
+    {/key}
+    {#if value}
+    <a href={mapLink(value.latitude, value.longitude)} target="_blank" rel="noopener noreferrer" title="Show on map">
+        <i class="bx bx-map"></i>
+    </a>
+    {/if}
+</div>
+{:else if kind === 'reference'}
+<ReferenceSelect id={name} {value} path={options.path} previewProperties={options.previewProperties} {placeholder}
+    {disabled} onchanged={(next) => onchanged?.(next, true)} />
 {:else if kind === 'text'}
 <Input type="text" id={name} {placeholder} value={value ?? ''} {disabled} onchanged={(next) => changed(next)}
     multiline={property.dataType === 'string' && options.multiline} />
@@ -146,7 +177,8 @@
 {/if}
 
 <style>
-    .url {
+    .url,
+    .geopoint {
         display: flex;
         align-items: center;
         gap: .5rem;

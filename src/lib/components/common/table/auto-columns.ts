@@ -5,6 +5,7 @@ import type { ColumnOptions } from "../../../models/column.type";
 import type { SectionType } from "../../../models/content.type";
 import type { Collection } from "../../../models/schema.type";
 import { sortByOrder, toEnumEntries } from "../../../utils/content.helper";
+import { toReadableValue } from "../../../utils/firestore-values";
 import { isBlockSetProperty, isFileType, isUrlProperty, isMarkdown } from "../../../utils/property-type";
 
 export function prepareColumnDefinitions<T>(schema: Collection | null, options: ColumnOptions<T>): ColumnDefinition[] {
@@ -116,6 +117,16 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             // objects such as references have no text to show
             return createPlainText(typeof value === 'object' ? '' : value);
         };
+        /** For objects of Firestore: shown, sorted and filtered by their text, not editable inline. */
+        const readableColumn = (): Partial<ColumnDefinition> => {
+            const textOf = (value: unknown) => String(toReadableValue(value) ?? '');
+            return {
+                formatter: (cell: CellComponent) => createPlainText(textOf(previewFormatter(cell))),
+                sorter: (a: unknown, b: unknown) => textOf(a).localeCompare(textOf(b)),
+                headerFilter: 'input',
+                headerFilterFunc: (term: string, value: unknown) => textOf(value).toLowerCase().includes(term.toLowerCase())
+            };
+        };
         const markdownFormatter = (cell: CellComponent) => {
             const value = previewFormatter(cell);
             return createMarkdown(value);
@@ -146,9 +157,10 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
                 }
                 return { formatter: textFormatter, sorter: 'number', ...editor('number') };
 
-            // a reference is an object, the text editor would replace it
+            // objects, the text editor would replace them
             case 'reference':
-                return { formatter: textFormatter };
+            case 'geopoint':
+                return readableColumn();
 
             case 'date':
                 return { ...timestamp(), ...(prop.autoValue ? {} : editor(dateInputEditor)) };
@@ -220,7 +232,8 @@ export function prepareColumnDefinitions<T>(schema: Collection | null, options: 
             }, span);
     }
 
-    function aggregate(prop: AnyProperty, value: object, key?: string): HTMLElement[] {
+    function aggregate(prop: AnyProperty, rawValue: object, key?: string): HTMLElement[] {
+        const value = toReadableValue(rawValue) as object;
         if (typeof value === 'string' && (isUrlProperty(prop, 'image') || isFileType(prop, 'image'))) {
             return [createImagePreview(value, prop.name)];
         } else if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {

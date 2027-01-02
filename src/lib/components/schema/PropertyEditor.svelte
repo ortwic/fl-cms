@@ -149,7 +149,7 @@
             {@render number(property.storage, 'maxSize', 'Maximum size (bytes)')}
             {@render choice('preview', 'Preview', options.preview)}
             {:else if dataType === 'reference'}
-            {@render text(property, 'path', 'Collection path', 'e.g. authors')}
+            {@render text(property, 'path', 'Collection path', 'e.g. authors or websites/authors')}
             {@render list('Preview properties', property.previewProperties ?? [], (labels) => (property.previewProperties = labels))}
             {:else if dataType === 'dict'}
             {@render list('Column names (empty for one value per key)', Array.isArray(property.keyValue) ? property.keyValue : [],

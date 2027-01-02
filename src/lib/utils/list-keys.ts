@@ -1,4 +1,5 @@
 import objectHash from 'object-hash';
+import { toPlainValue } from './firestore-values';
 
 interface KeyedContent {
     key: number;
@@ -17,7 +18,7 @@ export function createListKeys() {
     let nextUnusedKey = 0;
 
     return <T>(items: T[]): KeyedItem<T>[] => {
-        const hashes = items.map((item) => objectHash(item ?? null));
+        const hashes = items.map((item) => objectHash(item ?? null, { replacer: toPlainValue }));
         const unassignedEntries = new Set(previousEntries);
         const assignmentsByPosition: (KeyedContent | undefined)[] = [];
 

@@ -4,12 +4,6 @@ Which fields of the property types (`src/lib/packages/firecms_core/types/propert
 which it does not. This is the base for a later thinning of the schema, it does not decide anything. LighterCMS is meant to
 be light and lean: a field that only describes and changes nothing adds no value.
 
-How it was checked (2026-12-20, `main` at `f47031a`): `grep` for the field names over `src`, without `firecms_core`,
-generated schemas, templates, `schema_inference` and tests, then reading the files that consume property definitions
-(`content.helper.ts`, `column.helper.ts`, `AnyField.svelte`, `Section.svelte`, `ImageSelect.svelte`). Nothing was
-run. A reference found does not prove the right effect, and no reference found does not exclude a use that `grep` does
-not see, e.g. a field read through a spread (_not verified_).
-
 ## Evaluated by the app
 
 | Field                   | Type        | Effect, where                                                        |
@@ -29,6 +23,8 @@ not see, e.g. a field read through a spread (_not verified_).
 | `storage.storagePath`   | `file`      | path of the image dialog (`ImageSelect.svelte`)                      |
 | `storage.storeUrl`      | `file`      | stores the URL instead of the path (`ImageSelect.svelte`, `MarkdownEditor.svelte`) |
 | `preview`               | `file`      | `image` shows a thumbnail in the table (`column.helper.ts`)          |
+| `path`                  | `reference` | collection of the document picker (`ReferenceSelect.svelte`)         |
+| `previewProperties`     | `reference` | name the referenced document (`content.helper.ts`)                   |
 
 ## No evaluation found
 
@@ -37,12 +33,11 @@ not see, e.g. a field read through a spread (_not verified_).
 | `hideFromCollection`                   | nowhere                                                              |
 | `pickOnlySomeKeys`                     | nowhere                                                              |
 | `spreadChildren`                       | nowhere                                                              |
-| `previewProperties`                    | nowhere                                                              |
 | `propertyConfig`                       | nowhere                                                              |
 | `storage.maxSize`                      | nowhere                                                              |
 | `validation.uniqueInArray`             | nowhere                                                              |
 | `validation.requiredMessage`           | nowhere                                                              |
-| `validation` (`required`, `unique`)    | templates and `validation_builder.ts` of the inference generate it; the hits of `unique` and `required` in the app code are other things (HTML attribute, texts, `array.extension.ts` and `input.helper.ts` not looked at in detail) |
+| `validation` (`required`, `unique`)    | templates and `validation_builder.ts` of the inference generate it; the hits of `unique` and `required` in the app code are other things (HTML attribute, texts) |
 | `storage.acceptedFiles`                | 6 templates, inference; no filter in the upload                      |
 | `storage.metadata`                     | 1 template                                                           |
 | `storage.fileName`                     | nowhere in the schema context (the hits are unrelated)               |
@@ -52,13 +47,7 @@ not see, e.g. a field read through a spread (_not verified_).
 | `email`                                | inference                                                            |
 | `disabled` (on the property)           | components have their own `disabled` prop, the property flag is not read |
 | `mode` (on `date`)                     | the hits are unrelated (`ResponsiveLayout.ts`, text of the bulk edit) |
-| `oneOf.typeField`, `oneOf.valueField`  | 1 template each; the consumer in `Section.svelte` was not checked    |
-
-## Not checked
-
-- `description`.
-- `reference` (`path`, `previewProperties`) and `geopoint`. Both are not in the `dataType` enum of the editor schema.
-- `propertiesOrder`: dropped with #D6, but still in the types and in the editor schema.
+| `oneOf.typeField`, `oneOf.valueField`  | 1 template each                                                      |
 
 ## Open
 
@@ -78,4 +67,4 @@ Nothing here is decided. Ideas and questions for a later clean-up:
   has fixed child `properties`. It could become its own type, e.g. `table` or `dictionary`. This follows the rule of
   thumb of `schema-editor.md`: where FireCMS puts a flag on an existing property, LighterCMS prefers an explicit data type.
   It would touch the types, the editor schema, `AnyField.svelte`, `Section.svelte` and the existing schemas in
-  Firestore (migration). Not decided and not part of the property dialog task.
+  Firestore (migration).

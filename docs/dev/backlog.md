@@ -33,7 +33,6 @@ Documents and table: editing, import and export, bulk edit, media browser, markd
   collects the edited cells into one `Change[]` and calls `updateHandler` once; `Collection.svelte` decides between
   `setDocument` and a Firestore `writeBatch`.
 - #C28 | C | L? | E — `validation` (`required`, `unique` etc.) has no effect.
-- #C29 | C | L? | D — References have no selection: a text value gets a text input, everything else the JSON editor.
 
 ### Schema and definition
 
@@ -41,6 +40,15 @@ Collections and properties. So far mainly the YAML editor, little else.
 
 - #D16 | C | M? | D — UX: The type menu of the schema editor has too many entries. Show only the most used data types
   and move the others behind a submenu or a separate popup.
+- #D17 | C | M? | D — DX: Replace the code copied from FireCMS in `src/lib/packages` with own code.
+  - Keep `properties.simple.ts`: move it out of `packages`, with a comment naming the FireCMS file it is derived from.
+    Remove everything else, the few types still needed become own ones.
+  - Write the test first, then an own inference which is at least as good. It still covers `validation`, `email` (not
+    written to the schema) and `acceptedFiles`.
+  - Open: drop the guess which sets `readOnly: true` for texts of 28 characters without spaces (taken as user ids)?
+  - Open: also detect choices, URLs and files for fields inside maps (not done today) and drop the key-value detection,
+    which has no effect?
+  - Branch from `main` after #29 is merged, no version bump.
 
 ### Interop and users
 
@@ -88,5 +96,4 @@ Noticed, but deliberately not fixed. Change nothing for them unless the owner mo
 
 - #C37 — YouTube thumbnails are built from the address of the link (`url-preview.ts`). No official guarantee for this
   image address or the link formats is known, so it may break. Fallback: an unknown format is treated like any other
-  address, an image which does not load becomes a tile with the domain. Not verified what YouTube returns for a
-  deleted video.
+  address, an image which does not load becomes a tile with the domain.

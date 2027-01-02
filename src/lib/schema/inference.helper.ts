@@ -1,4 +1,4 @@
-import { Timestamp } from 'firebase/firestore';
+import { DocumentReference, GeoPoint, Timestamp } from 'firebase/firestore';
 import { buildEntityPropertiesFromData, type InferenceTypeBuilder } from '../packages/schema_inference';
 
 export async function buildEntityProperties<T extends {}>(data: T[]) {
@@ -41,5 +41,9 @@ export const defaultTypeBuilder: InferenceTypeBuilder = (value: any) => {
         return "array";
     else if (value instanceof Timestamp)
         return "date";
+    else if (value instanceof GeoPoint)
+        return "geopoint";
+    else if (value instanceof DocumentReference)
+        return "reference";
     return "map";
 };

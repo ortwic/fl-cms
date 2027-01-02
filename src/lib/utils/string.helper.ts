@@ -1,4 +1,5 @@
 import { HELPER_ID } from "../models/content.type";
+import { toReadableValue } from "./firestore-values";
 
 /**
  * normalize path: remove duplicate slashes and trim
@@ -37,7 +38,9 @@ export function toPreview(value: unknown): string {
 function plainValues(value: unknown, name = ''): string[] {
     let values: string[] = [];
     // timestamps are shown as the date they stand for
-    const item = typeof (value as any)?.toDate === 'function' ? (value as any).toDate().toISOString() : value;
+    const item = typeof (value as any)?.toDate === 'function'
+        ? (value as any).toDate().toISOString()
+        : toReadableValue(value);
     if (Array.isArray(item) || isPlainObject(item)) {
         values = Object.entries(item as object)
             .filter(([key]) => key !== HELPER_ID)

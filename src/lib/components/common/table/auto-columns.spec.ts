@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { DocumentReference, GeoPoint } from 'firebase/firestore';
 import { within } from '@testing-library/svelte';
 import { prepareColumnDefinitions } from './auto-columns';
 
@@ -63,5 +64,25 @@ describe('table preview of maps', () => {
 
         expect(cell.querySelector('strong')?.textContent).toBe('bold');
         expect(cell.querySelector('[onerror], script, [href^="javascript:"]')).toBeNull();
+    });
+});
+
+describe('table preview of positions and references', () => {
+    // a real reference links to its database, which links back
+    const referenceTo = (path: string) => {
+        const reference = Object.create(DocumentReference.prototype);
+        Object.defineProperty(reference, 'path', { value: path });
+        reference.self = reference;
+        return reference;
+    };
+
+    it.each([
+        ['a position', { dataType: 'geopoint' }, new GeoPoint(1, 2), '1, 2'],
+        ['a reference', { dataType: 'reference' }, referenceTo('writers/ada'), 'writers/ada'],
+        ['a reference in a map', { dataType: 'map' }, { by: referenceTo('writers/ada') }, 'by: writers/ada'],
+    ])('shows %s as text', (_, property, value, expected) => {
+        const cell = formatCell(property, value);
+
+        expect(cell.textContent).toBe(expected);
     });
 });

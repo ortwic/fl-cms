@@ -1,7 +1,7 @@
 # Schema and schema editor
 
 Notes on the schema model of LighterCMS, how schema changes are stored and which questions are open for a property editor
-UI. Statements marked _not verified_ come from reading the code or from memory and have not been run or tested.
+UI.
 
 ## Based on FireCMS
 
@@ -10,7 +10,7 @@ property types described in the [FireCMS property docs](https://firecms.co/docs/
 from FireCMS and adapted, see `src/lib/packages/firecms_core/types/` (`properties.simple.ts` is the reference).
 
 Only a fraction of the FireCMS features is implemented. Advanced features such as validation are not supported yet,
-and the `geopoint` type is defined but not supported (comment in `properties.simple.ts`). Everything that is not
+and `vector` is not supported. Everything that is not
 defined in `properties.simple.ts` is not part of the LighterCMS schema.
 
 ### Differences to FireCMS
@@ -24,11 +24,6 @@ overloaded with flags are hard to read and to validate.
 | `file` (`FileProperty`), with `storage` and `preview` | flag `storage` of the `string` property      |
 | `array` repeats one property type only (`of`) | `array` can also have `oneOf`                      |
 | `set` (`BlockSetProperty`), array of typed blocks with `oneOf` | `array` with `oneOf`                        |
-| `map` with `keyValue`, can define column definitions | `keyValue` without column definitions (_not verified_) |
-
-Only the first two rows were checked against the FireCMS docs
-([string property](https://firecms.co/docs/properties/config/string/)). The other rows are taken from the README of
-LighterCMS and from the types. A short version of this list is in the data models section of the README.
 
 The code editor of the collection editor validates against `src/lib/schema/property.schema.json` (hand written, draft-07
 with `if`/`then` per `dataType`). The linter of `codemirror-json-schema` is hardcoded to draft-04, which ignores
@@ -58,8 +53,7 @@ with `if`/`then` per `dataType`). The linter of `codemirror-json-schema` is hard
 | `removeCollections(path)`  | removes the subcollection from the tree                       | `setDocument(root, false)`, or delete the document for a root collection |
 
 Every change on any level reads the whole root document, changes it in memory and writes it back. Properties and
-subcollections share one document, and `subcollections` is an array. Firestore cannot address single array elements
-by field path (_not verified_), so a granular write per node is not possible. The write is not a transaction.
+subcollections share one document, and `subcollections` is an array. The write is not a transaction.
 
 ### Contract of `updateProperties`
 

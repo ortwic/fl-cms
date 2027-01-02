@@ -1,4 +1,4 @@
-import type { CollectionReference, DocumentData, Firestore, Query, QueryConstraint, QueryDocumentSnapshot, SnapshotOptions } from 'firebase/firestore';
+import type { CollectionReference, DocumentData, DocumentReference, Firestore, Query, QueryConstraint, QueryDocumentSnapshot, SnapshotOptions } from 'firebase/firestore';
 import { collection, onSnapshot, doc, writeBatch, query, getDocs, setDoc, startAfter, limit, getCountFromServer } from 'firebase/firestore';
 import { collectionData, docData, collectionCount } from 'rxfire/firestore';
 import { of, Observable } from 'rxjs';
@@ -6,18 +6,19 @@ import { shareReplay, startWith } from 'rxjs/operators';
 import type { DocumentContract } from '../../contracts/document.contract';
 import type { Entity } from '../../models/schema.type';
 import { showError } from '../../stores/notification.store';
+import { isPlainObject } from '../../utils/string.helper';
 
 export interface PageResult<T, TCursor> {
     docs: T[];
     nextCursor: TCursor | null;
 }
 
-// firestore does not accept undefined values
+// firestore does not accept undefined values, objects like references must not be touched
 const omitUndefined = (data: Record<string, unknown>) => {
     Object.keys(data).forEach((key) => {
         if (data[key] === undefined) {
             delete data[key];
-        } else if (data[key] && typeof data[key] === 'object') {
+        } else if (Array.isArray(data[key]) || isPlainObject(data[key])) {
             omitUndefined(data[key] as Record<string, unknown>);
         }
     });
@@ -66,6 +67,11 @@ export class DocumentStore<T extends Entity> implements DocumentContract<T> {
                 }
             )
         );
+    }
+
+    /** The reference to a document, without a database the path stays a text. */
+    toReference(path: string): DocumentReference | string {
+        return this.store ? doc(this.store, path) : path;
     }
 
     countDocuments(): Observable<number> {

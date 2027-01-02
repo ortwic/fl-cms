@@ -1,4 +1,5 @@
 import type { AnyProperty, ArrayProperty, UrlProperty, MapProperty, StringProperty, FileProperty, PreviewType, DataType, BlockSetProperty } from '../packages/firecms_core/types/properties.simple';
+import { DocumentReference, GeoPoint } from 'firebase/firestore';
 import { DateTime } from 'luxon';
 import { timestampToIsoDate } from '../services/project/firestore.helper';
 
@@ -76,8 +77,11 @@ const matchers = {
         && (property as any).enumValues !== undefined,
     checkbox: (property) => property.dataType === 'boolean',
     url: (property) => isUrlProperty(property),
-    text: (property, value) =>
-        property.dataType === 'string' || (['file', 'reference'].includes(property.dataType) && isText(value)),
+    geopoint: (property, value) =>
+        property.dataType === 'geopoint' && (value === null || value === undefined || value instanceof GeoPoint),
+    reference: (property, value) => property.dataType === 'reference'
+        && (value === null || value === undefined || isText(value) || value instanceof DocumentReference),
+    text: (property, value) => property.dataType === 'string' || (property.dataType === 'file' && isText(value)),
     number: (property) => property.dataType === 'number',
     date: (property) => property.dataType === 'date',
 } satisfies Record<string, Matcher>;
@@ -116,7 +120,7 @@ export const toStoredDate = (local: string) => local === '' ? null : new Date(lo
 
 export const toStoredChoice = (property: AnyProperty, id: string) => property.dataType === 'number' ? Number(id) : id;
 
-const compactKinds: InputKind[] = ['text', 'number', 'date', 'choice', 'checkbox', 'url', 'image', 'file'];
+const compactKinds: InputKind[] = ['text', 'number', 'date', 'choice', 'checkbox', 'url', 'image', 'file', 'geopoint', 'reference'];
 
 /** Running text, also somewhere within a map or list, needs the whole width. */
 export function isLongText(property: AnyProperty | undefined): boolean {
