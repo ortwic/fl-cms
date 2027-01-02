@@ -41,7 +41,7 @@ describe('FirebaseConfigEditForm', () => {
         await type(`const firebaseConfig = ${JSON.stringify(config)};`);
         expect(buttons().some((button) => button.disabled)).toBe(false);
 
-        await fireEvent.click(buttons()[0]);
+        await fireEvent.click(buttons()[1]);
         expect(mocks.saveFirebaseConfig).toHaveBeenCalledWith(config);
     });
 
@@ -60,7 +60,7 @@ describe('FirebaseConfigEditForm', () => {
         renderRune(SettingsEditForm as any, {});
         await type(JSON.stringify(config));
 
-        await fireEvent.click(buttons()[1]);
+        await fireEvent.click(buttons()[2]);
 
         expect(mocks.removeFirebaseConfig).toHaveBeenCalledWith(config);
         expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('');
