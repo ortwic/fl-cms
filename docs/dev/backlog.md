@@ -45,10 +45,9 @@ Collections and properties. So far mainly the YAML editor, little else.
     Remove everything else, the few types still needed become own ones.
   - Write the test first, then an own inference which is at least as good. It still covers `validation`, `email` (not
     written to the schema) and `acceptedFiles`.
-  - Open: drop the guess which sets `readOnly: true` for texts of 28 characters without spaces (taken as user ids)?
-  - Open: also detect choices, URLs and files for fields inside maps (not done today) and drop the key-value detection,
+  - Drop the guess which sets `readOnly: true` for texts of 28 characters without spaces (taken as user ids)
+  - Also detect choices, URLs and files for fields inside maps (not done today) and drop the key-value detection,
     which has no effect?
-  - Branch from `main` after #29 is merged, no version bump.
 
 ### Interop and users
 
