@@ -1,6 +1,8 @@
 <script lang="ts">
     import json from 'json5';
+    import { onMount } from 'svelte';
     import { map } from 'rxjs';
+    import { querystring } from '@keenmate/svelte-spa-router';
     import { isReloadRequired$ } from '../../stores/app.store';
     import { settingsStore } from '../../stores/settings.store';
     import type { AppConfig } from '../../stores/settings.type';
@@ -35,6 +37,22 @@
     const settings$ = settingsStore.settings$;
     const isForeign = $derived(!!config?.projectId && !!$settings$.foreignProjectIds?.includes(config.projectId));
 
+    onMount(() => setConfigFromUrl());
+
+    function setConfigFromUrl() {
+        if (querystring()) {
+            const params = new URLSearchParams(querystring());
+            const projectId = params.get('projectId');
+            const apiKey = params.get('apiKey');
+            const authDomain = params.get('authDomain') ?? `${projectId}.firebaseapp.com`;
+            const databaseURL = params.get('databaseURL') ?? undefined;
+            const storageBucket = params.get('storageBucket') ?? undefined;
+            if (projectId && apiKey) {
+                setCurrentConfig({ projectId, apiKey, authDomain, databaseURL, storageBucket });
+            }
+        }
+    }
+
     function setCurrentConfig(config: AppConfig) {
         textInput = config?.projectId ? json.stringify(config, null, 2) : '';
     }
@@ -45,6 +63,15 @@
             return { config: configString ? json.parse<AppConfig>(configString) : undefined };
         } catch {
             return { failed: true };
+        }
+    }
+
+    function share() {
+        if (config?.projectId) {
+            const params = new URLSearchParams(Object.entries(config));
+            const url = `${window.location.href}?${params}`;
+            navigator.clipboard.writeText(url);
+            showInfo(`Copied ${params} to clipboard`);
         }
     }
 
@@ -78,6 +105,9 @@
             Saves <a href="https://firebase.google.com/docs/web/setup" target="_blank">Firebase</a> config by projectId
         </label>
         <span class="x-flex-full">
+            <button title="Share" type="button" class="clear" onclick={preventDefault(share)} disabled={!valid || disabled}>
+                <i class="bx bx-share-alt"></i>
+            </button>
             <button title="Save" type="button" class="clear" onclick={preventDefault(save)}
                 disabled={!valid || disabled || isForeign}>
                 <i class="bx bx-save"></i>

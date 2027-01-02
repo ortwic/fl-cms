@@ -1,7 +1,8 @@
 <script lang="ts">
     import { onMount } from 'svelte';
-    import { setPageMenu } from '../lib/services/navigation.service';
+    import { querystring } from '@keenmate/svelte-spa-router';
     import { APP_FUNDING, APP_TITLE } from '../app.info';
+    import { setPageMenu } from '../lib/services/navigation.service';
     import Expand from '../lib/components/common/ui/Expand.svelte';
     import { settingsSource$ } from '../lib/services/account/account-settings.service';
     import { accountUser$ } from '../lib/services/account/account.service';
@@ -46,7 +47,7 @@
             {/if}
         </div>
     </Expand>
-    <Expand open={$settingsSource$ === 'local'}>
+    <Expand open={$settingsSource$ === 'local' || !!querystring()}>
         {#snippet header()}<span class="x-flex-full emphasis">
             <h3>Advanced</h3>
         </span>{/snippet}
